@@ -1,0 +1,12 @@
+== /event-outcome?event=Will%20Club%20Atltico%20de%20Madrid%20win%20on%202026-02-21%3F
+{"verdict":"resolved","outcome":"yes","resolved_yes":true,"answer":"Yes: Atlético Madrid beat Espanyol 4–2 on 2026-02-21 (final: Atlético Madrid 4, Espanyol 2), according to ESPN"}
+== /event-outcome?event=What%20was%20the%20final%20score%20of%20Bears%20vs%20Lions%3F
+{"verdict":"resolved","outcome":"yes","resolved_yes":true,"answer":"Chicago Bears beat Detroit Lions 39–35 on 2026-11-26 (final: Detroit Lions 35, Chicago Bears 39), according to"}
+== /token-holders?chain=ethereum&token=AAVE
+{"verdict":"holder_count","holders":197372,"answer":"Aave (AAVE) on Ethereum has 197,372 distinct holder addresses, read from the chain's own transfer index at con"}
+== /token-holders?chain=ethereum&token=Uniswap
+{"verdict":"holder_count","holders":432373,"answer":"Uniswap (UNI) on Ethereum has 432,373 distinct holder addresses, read from the chain's own transfer index at c"}
+== /ssl-check?query=github.com
+{"verdict":"valid","answer":"The TLS/SSL certificate configuration for github.com is valid."}
+== /convert?from=USD&to=EUR&amount=10
+{"verdict":"converted","answer":"10.00 USD is 9.13 EUR at a rate of 1 USD = 0.9127 EUR, equivalently 1 EUR = 1.0957 USD."}
