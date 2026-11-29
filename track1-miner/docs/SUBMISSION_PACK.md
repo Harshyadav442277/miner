@@ -10,11 +10,11 @@ day of submission.
 |---|---|
 | Track | Miners / Providers |
 | Project | LiveCert, miner id 4433, slug `livecert`, registration **6126** (manifest `f47f018`, hash `0xbad6049c…`; active per `GET /api/miners/6126`, and 44 of 44 intents `online` per `GET /miner-status?miner=livecert`, both read 2026-11-29 ~13:00 UTC; 5292 is superseded; re-check before submitting) |
-| Endpoint | `https://miner-wine.vercel.app` (`/status` gives the release; `docs/openapi.json` describes every route) |
+| Endpoint | `https://miner-wine.vercel.app` (`/health` shows it is up; each answer's `receipt.deployment` names the release; `docs/openapi.json` describes every route) |
 | Intents | 44: `GET https://devnode.telegraphprotocol.com/api/miners/6126` → `supported_intents` |
 | Missions | The intents touch all 15 missions (`track1-miner/docs/evidence/track1-diagnosis-2026-11-17/missions/matrix.json`) |
 | Wallet | `0xdAd201ef02f5C1FBB8f9e931AE9B7c1bF493A39e` (fee and miner address) |
-| GitHub user that starred `telegraphprotocol/bounties` | Owner to confirm the star before submitting |
+| GitHub user that starred `telegraphprotocol/bounties` | `Harshyadav442277` (starred; checked with the GitHub API 2026-11-29) |
 
 ## 02 Demo script (2–5 min, screen recording)
 
