@@ -52,7 +52,7 @@ import { analyseSentimentPhrased } from "./prose-phrase";
 import { securityReview, type SecurityReviewResult } from "./securityreview";
 import { classifyText, type ClassifyResult } from "./classify";
 import { synthesise, type SynthesisResult } from "./synthesis";
-import { ledger, licensingFor } from "./sources";
+import { answerLicensing, ledger } from "./sources";
 import { capture, captureEnabled, record } from "./capture";
 
 const CACHE_TTL_MS = Number(process.env.CACHE_TTL_MS ?? 60_000);
@@ -283,7 +283,7 @@ function sendAnswer(res: ServerResponse, _question: string, body: unknown): void
   const scored = scoredFields(path, body);
   if (process.env.LOG_QUERY === "on") process.stdout.write(`${resultLine(path, { ...(body as object), ...scored })}\n`);
   const wrapped = envelope(Object.keys(scored).length ? { ...(body as object), ...scored } : body, now, currentReceipt(now));
-  const licensing = licensingFor(path);
+  const licensing = answerLicensing(path);
   send(res, 200, licensing && wrapped && typeof wrapped === "object" && !Array.isArray(wrapped) ? { ...wrapped, licensing } : wrapped);
 }
 

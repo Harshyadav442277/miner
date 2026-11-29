@@ -222,6 +222,21 @@ export function licensingFor(path: string): {
   };
 }
 
+/**
+ * The licensing an answer carries: its endpoint's status, the attribution notices its sources' terms ask for, the
+ * barred sources left uncalled, and the ledger that lists every source. The per-source list stays in /sources.
+ * Since 2026-11-28 a 512-token reward model judges each answer, and the node re-serialises keys alphabetically, so
+ * the full block (up to ~180 tokens) sat ahead of the scored fields: a sanctions answer's `matched` began near token
+ * 520 (2026-11-29). Pure.
+ */
+export function answerLicensing(path: string): { endpoint_status: LicenceStatus; ledger: string; notices?: string[]; not_called?: string[] } | null {
+  const full = licensingFor(path);
+  if (!full) return null;
+  const skipped = full.upstreams.filter((u) => u.called === false).map((u) => u.source);
+  return { endpoint_status: full.endpoint_status, ledger: full.ledger, ...(full.notices ? { notices: full.notices } : {}),
+    ...(skipped.length ? { not_called: skipped } : {}) };
+}
+
 /** The /sources ledger: every source, and every endpoint with its weakest status. */
 export function ledger(): unknown {
   return {
