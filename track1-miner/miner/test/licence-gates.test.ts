@@ -45,8 +45,8 @@ for (const [url, what] of REFUSED) {
     assert.equal(body.error, "not_licensed", `${url}: ${String(body.reason)}`);
     assert.match(String(body.reason), /does not license its data for resale, and this is a paid service/);
     assert.deepEqual(barredCalls(urls), []);
-    const lic = body.licensing as { upstreams: Array<{ status: string; called?: boolean }> };
-    for (const u of lic.upstreams) if (u.status === "barred") assert.equal(u.called, false, "a barred upstream is listed as not called");
+    const lic = body.licensing as { not_called?: string[] };
+    assert.ok((lic.not_called ?? []).length > 0, "the barred upstreams are named as not called");
   });
 }
 

@@ -1,5 +1,28 @@
 # GAPS.md — honesty ledger
 
+## 2026-11-29 ~14:00 UTC (19:30 IST) — new judge and ranking; `be96bac` live; G381–G384 new
+
+Records: `release-2026-11-27-scoreboards/`, `release-2026-11-29-compact-licensing/`.
+
+- **G381 — The network changed its judge around epoch 68 (2026-11-28). `FACT`, read on the docs 2026-11-29.**
+  MiniCheck-DeBERTa-v3-Large, 512-token input; one adapter hash `2d70a848…` on every judged intent. Top scores fell to
+  0.1–0.4 for every miner. Deterministic intents still score ~1.0.
+- **G382 — Rank is not the epoch score. `OPEN`, cause `NOT ESTABLISHED`.** Rank 1 was the top score in 2 of 12
+  sampled epochs. The docs say ranking uses "current evaluation results and availability"; the formula is not
+  published. Whether a smoothed history or availability drives it is unknown.
+- **G383 — Our answers reach the judge unshaped. `INFERRED`.** The Daemon feed's `result` for our rows is our whole
+  JSON with keys sorted; the node shaped a txlens answer to the intent's fields. With 512 tokens, sanctions'
+  `matched` started near token 520 (chars/3.6 estimate). `be96bac` shrinks the licensing block; score effect not
+  observed. A re-signed `intent_mapping` might make the node shape our answers; that is an owner decision (G371).
+- **G384 — Disqualification rule (since 2026-11-27). `FACT`.** Two epochs in a row with a timeout or non-2xx
+  disqualify an intent until the owner calls `requalifyMiner`. 44/44 `online` at 13:00 UTC; no `failure_reason` in
+  our last 100 rows. The only non-2xx we send is a 404 for undeclared paths.
+- **Usage evidence:** 227 paid requests answered in 29 h (28–29 Nov), 81 by ranked routing, including all 77 ranked
+  event requests (`routed-requests-2026-11-28-29.json`). Testnet, not app-attributed.
+- **SMART_CONTRACT_AUDIT has no score row for us in epochs 72, 73, 75, 76, 78** while others were scored. Our 31
+  archived audit calls since 11-28 all answered 200 with a verdict. Cause `NOT ESTABLISHED`.
+- **OpenAlex answers 429 to the owner's machine** (live paperfraud tests fail locally); production reads it normally.
+
 ## 2026-11-27 ~16:00 UTC (21:30 IST) — `89acf9d` live; G378–G380 new
 
 Record: `track1-miner/docs/evidence/release-2026-11-27-json-room/`. Preflight 7/7 in one run, twice.

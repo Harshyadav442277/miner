@@ -1,5 +1,15 @@
 # MEMORY.md — session continuity
 
+## 2026-11-29 ~14:00 UTC (19:30 IST): CURRENT — `be96bac` LIVE (`miner-k5xycueco`); submission pack refreshed
+
+- Production `dpl_FofoP2hTLoSeZwnHaYrcsPPtux38`. Unit 1124/1124; preflight 6/7 (two live paperfraud tests: OpenAlex
+  429 to this machine only); watch 6126 active; 44/44 intents `online`. Rollback: `miner-l3q8rjayi` (`0fb2186`).
+- `0fb2186` (scoreboards, token table) was live since 11-27 but unmerged; merged as #69.
+- Network changed: new 512-token MiniCheck judge from epoch ~68, scores 0.1–0.4 for all; rank is not the epoch score
+  (G381, G382). Disqualification rule since 11-27; requalify needs the owner's wallet (G384).
+- Evidence: 227 paid requests in 29 h, all 77 ranked event requests routed to us. SUBMISSION_PACK.md refreshed.
+- Deadline Dec 1 23:59 UTC (Dec 2 05:29 IST). The owner submits. Check `/miner-status?miner=livecert` daily.
+
 ## 2026-11-27 ~16:00 UTC (21:30 IST): CURRENT — `89acf9d` LIVE (`miner-19i4dsbxb`); preflight 7/7 in one run
 
 - Production `dpl_6kcdtkx4mbfYpUgFK796wpzW5HLf`. Unit 1120/1120, preflight 7/7, watch 6126 active. Rollback:

@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { handleRequest } from "../src/handler";
+import { licensingFor } from "../src/sources";
 
 function get(url: string): Promise<Record<string, unknown>> {
   return new Promise((resolve) => {
@@ -37,9 +38,11 @@ test("an answer carries its endpoint's licensing, after the route's own fields",
   noNetwork(t, (u) => (u.includes("ecb.europa.eu") ? new Response(ecb) : new Response("", { status: 500 })));
   const body = await get("/convert?from=USD&to=EUR&amount=100");
   assert.equal(body.verdict, "converted");
-  const lic = body.licensing as { endpoint_status: string; upstreams: Array<{ source: string; status: string }>; notices?: string[]; ledger: string };
+  const lic = body.licensing as { endpoint_status: string; upstreams?: unknown; notices?: string[]; ledger: string };
   assert.equal(lic.ledger, "/sources");
-  assert.deepEqual(lic.upstreams.map((u) => u.source).sort(), ["European Central Bank", "Frankfurter"]);
+  // The per-source list is in the ledger, not in every answer: it sat ahead of the scored fields for a 512-token judge.
+  assert.equal(lic.upstreams, undefined);
+  assert.deepEqual(licensingFor("/convert")!.upstreams.map((u) => u.source).sort(), ["European Central Bank", "Frankfurter"]);
   assert.equal(lic.endpoint_status, "licensed", "the ECB's condition is met by the notice and the computed-rate sentence");
   assert.deepEqual(lic.notices, ["European Central Bank data are available free of charge at https://www.ecb.europa.eu."]);
   assert.match(String(body.reason), /computed from them/);

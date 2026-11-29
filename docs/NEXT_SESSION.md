@@ -1,4 +1,4 @@
-# Next session: start-up prompt (written 2026-11-27 ~16:00 UTC / 21:30 IST)
+# Next session: start-up prompt (written 2026-11-29 ~14:00 UTC / 19:30 IST)
 
 Paste the block below into a new session. Update this file at the end of each session.
 
@@ -10,20 +10,20 @@ Goal: win the Miners / Providers track. Final submission 2026-12-01 23:59 UTC (2
 Start by reading, in order:
 1. CLAUDE.md
 2. MEMORY.md (top block)
-3. GAPS.md (the 2026-11-27 and 2026-11-26 blocks)
+3. GAPS.md (the 2026-11-29 block first)
 4. TASKS.md
-5. track1-miner/docs/evidence/release-2026-11-27-json-room/README.md
+5. track1-miner/docs/evidence/release-2026-11-29-compact-licensing/README.md, then track1-miner/docs/SUBMISSION_PACK.md
 
 State as of 2026-11-26 04:00 UTC:
-- Production: 89acf9d (miner-19i4dsbxb, dpl_6kcdtkx4mbfYpUgFK796wpzW5HLf). Main matches production after PR merge.
-- Rollback: miner-pymeiko6m (bb6e288).
+- Production: be96bac (miner-k5xycueco, dpl_FofoP2hTLoSeZwnHaYrcsPPtux38). Main matches production after PR merge.
+- Rollback: miner-l3q8rjayi (0fb2186).
 - Registration 6126 active, manifest f47f018. Repo variable REGISTRATION_ID is 6126.
 - Log fields: `LLM <model> HTTP <status> code=<Groq code> json=<0/1>`; `REVIEW … sha=<8 hex> via=<model|cache> salvaged=<0/1>`; `XCHAIN no_reference ref=<shape> chains=<n> proof=<0/1>`.
 - Archivers: local (C:\Users\hyada\tg-deploy\scores, only while the PC is awake) and `.github/workflows/requests.yml` (hosted, needs repo secret VERCEL_TOKEN; check whether the owner has added it with `gh secret list`). Merge both by row `id`.
 - The main checkout is on Codex's branch codex/rank1-14-intents and holds Codex's uncommitted edits. Work in a worktree branched from origin/main, and don't touch Codex's files.
 
 Next, in order:
-1. Re-read epochs 68+ with track1-miner/tools/epoch-history.mjs (judge "another miner scored" by `top`, never by third place). Split each epoch at the 89acf9d release (2026-11-27 ~15:41 UTC).
+1. Check /miner-status?miner=livecert (all 44 online), then recent epochs with `node track1-miner/tools/recent-scores.mjs <sinceISO>` (epoch-history.mjs now takes >15 min). A new 512-token judge since epoch ~68 (G381); rank is not the epoch score (G382).
 2. Run `node track1-miner/tools/schema-sweep.mjs https://miner-wine.vercel.app` — it found G370; re-check every SCORED null.
 3. CODE_REVIEW (G364): join `sha=` repeats with `via=` and scores; a fix that turns `Comment` into another verdict needs the owner (G244).
 4. Still losing (G380): WEB_SEARCH, FINANCIAL, NEWS_SEARCH; re-count json_validate_failed in the archive (G378); FRAUD entity names.
@@ -54,7 +54,7 @@ Rules:
   - Write regex-heavy code with the Edit or Write tools; sed and Python heredocs have eaten \b, \s and \n here.
   - The no-control-bytes test catches eaten escapes.
   - Use MSYS_NO_PATHCONV=1 with gh.
-- GAPS numbers: take the next free number above the highest in GAPS.md (G380 on 2026-11-27); two sessions have collided before.
+- GAPS numbers: take the next free number above the highest in GAPS.md (G384 on 2026-11-29); two sessions have collided before.
 
 Owner-only items to remind them of:
 - one app partner for a Stablecoin pre-payment screening workflow, with an independent reproduction (the biggest scoring gap: no verified app usage);

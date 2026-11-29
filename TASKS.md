@@ -5,6 +5,13 @@ Season II (H2): Nov 1 00:00 UTC – **Dec 1 23:59 UTC** 2026, every track (`RULE
 items were cut on 2026-10-17 and 2026-10-29; they are in `git log -p -- TASKS.md`. One task = one change = one
 commit.
 
+## 2026-11-29 — `be96bac` live; final days
+
+- [x] Merge the live-but-unmerged `0fb2186` (#69); compact licensing in answers (`be96bac`); SUBMISSION_PACK refreshed.
+- [ ] Daily until Dec 1: `/miner-status?miner=livecert` (44 online), watch 6126, archiver chain (G384).
+- [ ] Owner: submit from track1-miner/docs/SUBMISSION_PACK.md by 2026-12-01 23:59 UTC; refresh its scores that day.
+- [ ] Owner decision: re-sign the YAML (G371, G383) only if worth a new registration this close to the deadline.
+
 ## 2026-11-27 — `89acf9d` live
 
 - [x] JSON reply room (G378); null scored fields (G379); research paragraph answer; dangling words; owner's X post done.
