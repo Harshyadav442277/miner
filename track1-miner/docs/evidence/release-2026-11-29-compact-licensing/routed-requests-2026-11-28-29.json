@@ -1,0 +1,1599 @@
+{
+ "source": "GET https://devnode.telegraphprotocol.com/daemon/api/questions?limit=100&offset=0..2900 (rows with source=user and routing.miner_slug=livecert), read 2026-11-29 ~13:40 UTC",
+ "window": [
+  "2026-11-28T09:11:52.517114Z",
+  "2026-11-29T13:31:55.647649Z"
+ ],
+ "count": 227,
+ "rows": [
+  {
+   "created_at": "2026-11-28T09:11:52.517114Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0xc3d7b41fa9418599ce082f66f6346c9904e76e824be9bb0b602807ee15664387"
+  },
+  {
+   "created_at": "2026-11-28T09:14:59.188197Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0x8d82e46f1f434f29a69910027b326385d5ad419d88d3a6943a3df96c8729bc88"
+  },
+  {
+   "created_at": "2026-11-28T09:15:13.653957Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0x5f5e437dc62e75a621c3c8619603d4a071925c9205af01e5fbcd06bb6c450c6c"
+  },
+  {
+   "created_at": "2026-11-28T09:15:28.131987Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0x470f3afc63d6d38b7e0cd02098c15a925e50f81730268c8f2d248f6c349959dd"
+  },
+  {
+   "created_at": "2026-11-28T09:15:44.676027Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0x60f6195dcdd3766a39193b94257a84190a9c670298cb0146ad2dcc222d456897"
+  },
+  {
+   "created_at": "2026-11-28T09:16:00.277961Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0x68fc043f185d4995ce6bd17c674331ad34080102f0b85f635e3d184fd733567f"
+  },
+  {
+   "created_at": "2026-11-28T09:16:16.609605Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0xb97e7c661f8077e5c26816d2f50232567c452274ae80f26c5dffce9659fa7325"
+  },
+  {
+   "created_at": "2026-11-28T09:16:34.947499Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0x768c3bbd543326dbe3334be281dcb0fb20485e17b0add9f8cef280a9a25eedd0"
+  },
+  {
+   "created_at": "2026-11-28T09:16:53.687388Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0x9d7c98bee4112e74a6870a3afce6cef2dcbe9891f3aedfdc5b7cc4a1af4d7b49"
+  },
+  {
+   "created_at": "2026-11-28T09:17:13.492219Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0x83045a1a9f15077be2b84bba6dafcad26043324be65982ecbfb9a67c49356bae"
+  },
+  {
+   "created_at": "2026-11-28T09:17:26.200546Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0x7c2de50197d5b33ea69ea1d50a5901b0d1f857f52b67aa0d2c06ead70f5e1f46"
+  },
+  {
+   "created_at": "2026-11-28T09:17:37.123433Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0x085fe2fb938132f926a2441b3967bdc4a34a9234f83930b7213061d5ac2e16f4"
+  },
+  {
+   "created_at": "2026-11-28T09:17:50.036271Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0x73233dcbac6322003a9f3f5cb8bc2efd3fd7e8fb8456d6d018040cbc668d99e9"
+  },
+  {
+   "created_at": "2026-11-28T09:17:59.896733Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0x564956267bfb636af4f7e13a734cd0246e8a88f96e9e2c5ca596ceb11ab99e5b"
+  },
+  {
+   "created_at": "2026-11-28T09:18:02.401013Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x49bdf8e7c45e841fdf89fe91a441cd7d713862a4b8b95592c3e6ceb813570ac4"
+  },
+  {
+   "created_at": "2026-11-28T09:18:12.342809Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0xd985b861e49a2cd5931d219cde52d8e40f2bbb2e92d2250d01083b75c157bbe9"
+  },
+  {
+   "created_at": "2026-11-28T09:18:22.688171Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0xbf963bf25770c762843b48a9da9420857fa5072148e29de44df511c0ad563d0d"
+  },
+  {
+   "created_at": "2026-11-28T09:18:34.590028Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0x27a362f777580fc31ce3037250d1243c631122bc85c9d3bcb5cf8b25aa0c8de2"
+  },
+  {
+   "created_at": "2026-11-28T09:18:47.272779Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0xd69a2c5302a70bc1652b8c08e5e42e059f67834fdffefb0ca43f8c13c3c6678a"
+  },
+  {
+   "created_at": "2026-11-28T09:18:58.227327Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0x590d0110624bee24f6efc98634e5c33ef0748cb26a3364f502c7c94839710a5a"
+  },
+  {
+   "created_at": "2026-11-28T09:19:11.962921Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0x6e9fac5e96ab15c32b682dad4e7fdafbffb296c109a699a27470845246b8191c"
+  },
+  {
+   "created_at": "2026-11-28T09:19:25.119596Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0xfec8711ff06a6a8e7e9013416dc6f545d2efac91707157acce7bbeeda971380b"
+  },
+  {
+   "created_at": "2026-11-28T09:19:40.601549Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0x5dafcfa32e6a6966d4ddde60a1c5526a97a7c5afa262a66c88fb327f9d944754"
+  },
+  {
+   "created_at": "2026-11-28T09:19:54.62415Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0x065f68b4e10030905922706e22b18170467fccc21986b4e756f4439c9ba0328c"
+  },
+  {
+   "created_at": "2026-11-28T09:20:07.510565Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0xf91ea04bb97c3cd3082213d1875d507868c74a12e58f74951a07f0a0a3001478"
+  },
+  {
+   "created_at": "2026-11-28T09:20:22.860477Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0xe0566cf322e368a9410e4fdea2f97ecb6cf1100dcdc136e8a906ccbc65aa5722"
+  },
+  {
+   "created_at": "2026-11-28T09:20:47.394532Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x2cc726409eca707f4792cc43d89085bfcf651538c6a70a8e9e99825e76dc5e07"
+  },
+  {
+   "created_at": "2026-11-28T09:21:12.310506Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x170ee86190bbaa0f34d02270a0788d5da73c86fc12d4fc9dadbe2c187e88ccfd"
+  },
+  {
+   "created_at": "2026-11-28T09:21:41.409066Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x989c8467132551fcd68cb2494ca08ceb1e0d17aae798686d60cc279d796cd249"
+  },
+  {
+   "created_at": "2026-11-28T09:22:10.194151Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x7b18954ae8c5621d987113e7aaa8ac13ea0144ac061ed1b8e1533abfe367cf51"
+  },
+  {
+   "created_at": "2026-11-28T09:22:35.027046Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x23659076fdb4a0e2e7dd1d098dd921b2299a878834cbc8d22bf72637217dad26"
+  },
+  {
+   "created_at": "2026-11-28T09:23:02.616091Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x1f14b65227d7a7093356c2739ef00cd4487c0cc1a4f547a6bc94b373881d69c6"
+  },
+  {
+   "created_at": "2026-11-28T09:23:30.800364Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x30fb4997efd864bfecb249a3c46f8ea51fe9851c9733089e6657a4ce1136ebab"
+  },
+  {
+   "created_at": "2026-11-28T09:23:49.347966Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x3ec56ebdadedeeef2e873b4eec4ce93b570c320cb662eb2abcb67b605887cbc3"
+  },
+  {
+   "created_at": "2026-11-28T09:24:09.637936Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0xb4c1f35379093cd038afa616bfa3f97149abb392f4e225491823c864ce3a347a"
+  },
+  {
+   "created_at": "2026-11-28T09:24:48.500864Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x385b6e656381151492f4a18c22a7108bef46dfe52e1b7e284b5abeed98ba1c84"
+  },
+  {
+   "created_at": "2026-11-28T09:25:38.105964Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0xbf960753c8726b3c816bdb52cc0b9d21bfc231b33429ac657b32c884b0142f7a"
+  },
+  {
+   "created_at": "2026-11-28T09:26:20.979623Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x19fc36003f4dc498be8101385d7af38558e4e09d2041fccdc181784aadb3665e"
+  },
+  {
+   "created_at": "2026-11-28T09:26:50.29252Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x52985e070e31bd367d935912f52eea0ea8f8a048a1c8ee9bf11f12369664df16"
+  },
+  {
+   "created_at": "2026-11-28T09:27:18.430981Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x3abb21eb233e365f9c84cdadc8566e5985415dfd55b7029b1f86ada72abb5104"
+  },
+  {
+   "created_at": "2026-11-28T10:02:25.959162Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0xcd89eab2ebb684a56be44d19b494d829b11d84bedad2e38c8d88c82c6efdd782"
+  },
+  {
+   "created_at": "2026-11-28T10:02:40.366622Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0x4a65425d1885ffc630080b944440028116cf6b09e591c8e574bdf9de17f69851"
+  },
+  {
+   "created_at": "2026-11-28T10:02:55.13891Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0xcf0f608ff4a3aef05ad43b4ea64910f34c4c338c2bf672a20c2c2a94ff23612f"
+  },
+  {
+   "created_at": "2026-11-28T10:03:08.847112Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0x6135ee183571ae337c3bd2425c05c97ba1d0ff9b63e6d0bf668da51eab91063b"
+  },
+  {
+   "created_at": "2026-11-28T10:03:23.315365Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0x3df2232bf7e7345d8a0f63eaabb3f66dd4c33878bb61290839e941d6c538f7a5"
+  },
+  {
+   "created_at": "2026-11-28T10:03:37.263059Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0xa730340c3524907905239af93fe2953b81495afea15a52abef5c60b0621f095f"
+  },
+  {
+   "created_at": "2026-11-28T10:03:51.760991Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0xc0850d8cbc0f510da377b593c1f63a091dd81033cd3765653d712a4fb87a61a5"
+  },
+  {
+   "created_at": "2026-11-28T10:04:04.271588Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0x5001aa7852437c76a79e8acf1630d65b5dd5804fe3256c735bb930c7dd595e7e"
+  },
+  {
+   "created_at": "2026-11-28T10:04:14.449488Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0xb84f72bb4f6a5921dc19502364a17c61a9a7cf0b48879e70326087854e393348"
+  },
+  {
+   "created_at": "2026-11-28T10:04:23.944801Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0x9266bac68a5da230ecadc2cd9f37acf34d71efce69322bb0555548104bea682e"
+  },
+  {
+   "created_at": "2026-11-28T10:04:34.743628Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0x08c1cbe739dddbb57355c24685f1e67fa5c056d8419600f7fa9f2aae66fe5da7"
+  },
+  {
+   "created_at": "2026-11-28T10:04:50.709353Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0x2b5028fff75e98402e59dd4ea7bade9c7c75e6fc85c5f98e6c4593f08f3028a5"
+  },
+  {
+   "created_at": "2026-11-28T10:05:01.747312Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0x17a1bd8fe001612d657fc72062ce4e122e04434593485b7cf14f56bfb244c8e3"
+  },
+  {
+   "created_at": "2026-11-28T10:05:17.22659Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0xe3802d025f472c5c61906486bf40af53b84f17199849517a5404fa86f626804a"
+  },
+  {
+   "created_at": "2026-11-28T10:05:28.986563Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0x4dce958066725393bb677fe71a1cf6a7004b9aea505be4ab9e8743ac190fe042"
+  },
+  {
+   "created_at": "2026-11-28T10:05:40.668598Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0xdbd61abda7237da2b38101bed474fa8cf42d99fb47a68abc748552ae398367d6"
+  },
+  {
+   "created_at": "2026-11-28T10:05:52.641142Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0x1691caa635c1a92840a8ecdb392e3ecabf6176e05cb9ccf2e986fc8f390bb6b8"
+  },
+  {
+   "created_at": "2026-11-28T10:06:04.72769Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0x7de7e14edfc679f9db8e9fb3b0e48cc30761b7cec65a03d32f65ca515795ca9d"
+  },
+  {
+   "created_at": "2026-11-28T10:06:19.163111Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0xd7ec6a07683b180ca1c690a1dbc82bfb272e7a8025d1571880dacbf677eca16a"
+  },
+  {
+   "created_at": "2026-11-28T10:06:32.637244Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0x11824c58a97aca794825cd154530ca51dc127c7e8d9790fc6345424c288fba22"
+  },
+  {
+   "created_at": "2026-11-28T10:06:47.280735Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0xd94f597263d473af32aed6d778d94635396d2738af864fb96d86d6a43f36f286"
+  },
+  {
+   "created_at": "2026-11-28T10:07:01.635774Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0xa0df0ab0837eeb1c5b803726602a16adee6bbec893ffa692f7f58b847e5cac41"
+  },
+  {
+   "created_at": "2026-11-28T10:07:15.173456Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0x7694384fb53f8e46b3639804b8604e5b72ef58f7b3d9cdd04265bfe020821912"
+  },
+  {
+   "created_at": "2026-11-28T10:07:26.501619Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0x0e334cea3fba6438e1f0ac219b9525b6b6a35aaa045d7b86c6367fb62babb407"
+  },
+  {
+   "created_at": "2026-11-28T10:07:42.039424Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0xbefcd0164e064c98f9bd7c9a39c48ba36f972306d62105ae08ecb5291e51829f"
+  },
+  {
+   "created_at": "2026-11-28T10:08:01.521858Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x29d0d759ef5b7752456d1cffa31c56c57ebb8905de76c9a0d0d3ea6d295c368a"
+  },
+  {
+   "created_at": "2026-11-28T10:08:24.598684Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0xad570303b895bc4c479b602c2b931dd15b7185aa701129eb61bd44882e22abfb"
+  },
+  {
+   "created_at": "2026-11-28T10:08:43.454425Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0xc396b3bb3b9dc1f467b65a828724fcae18603b881161e0efa2f89e497b225f65"
+  },
+  {
+   "created_at": "2026-11-28T10:09:02.855123Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x8f14e1b268b51e810002fcac1392f24bc03720a56c373d2fa663a87bb7967fbf"
+  },
+  {
+   "created_at": "2026-11-28T10:09:28.041334Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x0647203aae740f61cd170d326f33b484acca1940dc9445e9d9257ed83215b186"
+  },
+  {
+   "created_at": "2026-11-28T10:09:54.512948Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x9d5d7be608ac7ae0aa37ec48581c3fe6a04bcdf1aabb92aabb694e9df34cb27a"
+  },
+  {
+   "created_at": "2026-11-28T10:10:18.028187Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0xe7baffbdacaef4d3f90f83e1ee48a559729da2772899142de6fa9530c6565229"
+  },
+  {
+   "created_at": "2026-11-28T10:10:39.785411Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x402f9690e3fb701200fb81b24bd5ddf0c450870ae655cbe2b5f7df9892ffcc8c"
+  },
+  {
+   "created_at": "2026-11-28T10:11:05.234295Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0xbc53c0399234f6847a45986944b3b22be04496da6f483f7200f74e96c797524b"
+  },
+  {
+   "created_at": "2026-11-28T10:11:31.538054Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x265a368facff07f6b52499bb02949fe13c91a2d4164a39b88c5d0eae840375ca"
+  },
+  {
+   "created_at": "2026-11-28T10:11:57.503967Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x157556f9fe0e4a1cee865588e90c360a2b9825b553b53943dfb262c7fca277d5"
+  },
+  {
+   "created_at": "2026-11-28T10:12:50.498445Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0xdb86c862114d1b96c2477d22b54cf5037b9881aa5f79f31b7c16cbde433d32a5"
+  },
+  {
+   "created_at": "2026-11-28T10:13:25.244674Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0xc77eccc045024a1a9828a9e7e4ead7cf89a443e85139249735f69a4feb47fc5f"
+  },
+  {
+   "created_at": "2026-11-28T10:13:56.387134Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x56acab584a4d876479b2d2e57a979e8b601181ea6f0a52d30a8a08105ae3ee7b"
+  },
+  {
+   "created_at": "2026-11-28T10:14:22.444658Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0xb1b999d7b9eed989454b9a1f8c15973fc6abcc231854b23fd425220642aea9fe"
+  },
+  {
+   "created_at": "2026-11-28T10:14:45.483493Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x87d0e34dab7101ae195d3068693425faa20acff79c503b8e43e39858c3ab327f"
+  },
+  {
+   "created_at": "2026-11-28T10:15:11.63334Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x75a5f4964fff8ab7303e667f63680c17a25e97b70bde95f434f9960bf71480df"
+  },
+  {
+   "created_at": "2026-11-28T10:15:40.11901Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x04daec91c09e8cc64ee6f8221833065a50a41b29161a60ac834a08fdae6d1762"
+  },
+  {
+   "created_at": "2026-11-28T10:35:56.451725Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0x8b1495744e091de0940ffd8f581e5d6b3c538715ee710acda4823b25d4565927"
+  },
+  {
+   "created_at": "2026-11-28T10:38:56.105604Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0xcd1d07d2f1e6569ab02f08a042275559de7abfba4983223935a1abdb7b1fc9df"
+  },
+  {
+   "created_at": "2026-11-28T10:39:14.672883Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0x84b01ca020800a31cdef2cfe1a7947da98823f9cccbe22a103970096d3f5023f"
+  },
+  {
+   "created_at": "2026-11-28T10:39:58.751522Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x567ff5951224d871aa5ddde1080adac46128fcbd7cc9da0313f7e7d9c1100e0d"
+  },
+  {
+   "created_at": "2026-11-28T10:40:13.214317Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0xba1a4062cc66e8517d870d2d8530a75f70f9f9497af9f537a3b0326bb5c3f324"
+  },
+  {
+   "created_at": "2026-11-28T10:42:03.855111Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x961932732e1a84ae2f430c73375ba6e22b0915500950302e3ffdf93e5283267b"
+  },
+  {
+   "created_at": "2026-11-28T10:42:21.163272Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0xb52739a5dac2bd82b42f9b9db9aba7c7de2bd4212fc5affdf27e1db1537eb312"
+  },
+  {
+   "created_at": "2026-11-28T10:42:47.915996Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0x221c396a7aa55d4133b3781c85d86049af84822151f2228ff1ab315e5283afd9"
+  },
+  {
+   "created_at": "2026-11-28T10:43:48.690921Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0x47484411c290e349d658b083e1ccab2e834c04b7dd298c57786a3ad92fda3247"
+  },
+  {
+   "created_at": "2026-11-28T10:45:53.667695Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0x5227c92f89ff0a969214cce817160344696843b3da5fbfae5b98f9b7211b3a49"
+  },
+  {
+   "created_at": "2026-11-28T10:47:38.592942Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x75627e1f40c50a2f6a8bc2b27838dfa0086a332c5b0df676ea6151a235ad32bb"
+  },
+  {
+   "created_at": "2026-11-28T10:47:55.77469Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0x5d45a820f9f03cff09c5e50c1603859ae04be244cd5e285e3d74fd363f296759"
+  },
+  {
+   "created_at": "2026-11-28T10:48:57.943904Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x0d7621b0d9847851f7f9b40f54280b4a9ffcf6c501aa178b09fe6c03d70db341"
+  },
+  {
+   "created_at": "2026-11-28T10:49:08.260954Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0x57308bdfaf6c61c91f03b9beaba85d4513dadc539b8d824ef6dafe86c584ac57"
+  },
+  {
+   "created_at": "2026-11-28T10:51:17.577865Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0xb4e4f67dddc46fc71d1494211b85e6fb51539d1607d1fbe5dbd169026ad43ae5"
+  },
+  {
+   "created_at": "2026-11-28T10:52:18.725932Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x5a05ebe50627cd1b503ca33bec79c02437e4ce20451019278ffc2b339a93e7ef"
+  },
+  {
+   "created_at": "2026-11-28T10:52:33.07878Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0x62b431d8602f9b9031ad372ee2f45146058a88ac6a681e51f7dc979de6c7b597"
+  },
+  {
+   "created_at": "2026-11-28T10:53:19.178522Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0xea37fd82042be9a6f7f0057a664b7319dd56ae039c57707c6b18821f2ac35993"
+  },
+  {
+   "created_at": "2026-11-28T10:53:32.559902Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0x56f75a87c2bf5f748b6acda0ce66b67bfd5e33f3c65da433b5d23df871f90286"
+  },
+  {
+   "created_at": "2026-11-28T10:54:10.071183Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x44c69b1adcf74629e0adb5b496006275b341f83d6d56290dfc75d31d104b6425"
+  },
+  {
+   "created_at": "2026-11-28T10:54:26.097758Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0xc0f49eaba4f1d8535aa01661ffda2344e90557815e1e2ea9a024d9dda4d29a31"
+  },
+  {
+   "created_at": "2026-11-28T10:54:59.544016Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x1bd02919c9f61d46a46ac21b89f4b8d8775afd318f1d876ef6a5e044b99c5478"
+  },
+  {
+   "created_at": "2026-11-28T10:55:24.335491Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0x161b6ef1c08384b754f3eb74c6df4a6cce02250c26982c24b5183e0c3d278188"
+  },
+  {
+   "created_at": "2026-11-28T10:55:58.487924Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x3777a603c994e40c1208b54e643686b89191704c044a3594a0e8616f6460b2a0"
+  },
+  {
+   "created_at": "2026-11-28T10:56:23.193411Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0x973883469e6cc83a9d6672cfb8bb7e339816ca42c2b978d9ffbe766a9804f8e3"
+  },
+  {
+   "created_at": "2026-11-28T10:57:07.600058Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x0e01ffd178d61a440fe1077199d40eb58094e3816758a208974784c1e9e62fee"
+  },
+  {
+   "created_at": "2026-11-28T10:57:23.594208Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0x26ef47f402fb10e89880acd6a15701a67586bafcf6315d2dff68eb800ee4cd2d"
+  },
+  {
+   "created_at": "2026-11-28T10:58:20.725507Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0x8c3bf396b0572e454fcd5d118cf5640cb6f9ec73677ecf700668cc8e8d888898"
+  },
+  {
+   "created_at": "2026-11-28T10:59:19.901317Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0xb0792570e774fa96e10fa64e6c9bc187688d5024849b2563cbf88ee839a8befe"
+  },
+  {
+   "created_at": "2026-11-28T11:00:16.873392Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0x126994d3fa75d4f3fe2175dc6619718ecea481963d964264ee9210dabfc22209"
+  },
+  {
+   "created_at": "2026-11-28T11:00:43.93233Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0xc4cde30cad951a9ad9d36e0154f88ea002fbdf02d6a5b7347efde7e20ddb6a68"
+  },
+  {
+   "created_at": "2026-11-28T11:01:08.110419Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0x85e192bffd63b1df7ccb27b9f1d70c322f97ea3bbe30d1c22389629100749dfd"
+  },
+  {
+   "created_at": "2026-11-28T11:01:34.017447Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0xe5a7c27d581853490b43e20252861f8d03818e4081d8646eeda67f2bcb4b4501"
+  },
+  {
+   "created_at": "2026-11-28T11:02:27.111202Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0xfa16db21f8407f5eb9d444359646a28581113fab842a0d67196e39537c2a2829"
+  },
+  {
+   "created_at": "2026-11-28T11:02:36.000198Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0x3f45b534c319cd9ced8d8e79cb8e0fe91ca76cd38fba53e7b8a2f2230b877f51"
+  },
+  {
+   "created_at": "2026-11-28T11:03:23.795572Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x155fc81c858b754b4f826f917d95407ab56fe315af9d48962c04cbe72f6b5337"
+  },
+  {
+   "created_at": "2026-11-28T11:03:35.37987Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0x1054829220ab9061d119cdb185548555779f29ec266467362bfc9240f1ab8094"
+  },
+  {
+   "created_at": "2026-11-28T11:04:21.861659Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0xda511fe0a5ba6a646ca5dd72bf5b646486bf137ac788c7b8b7bfc452698dc572"
+  },
+  {
+   "created_at": "2026-11-28T11:04:35.98296Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0x22a377293b98b57e8d8e180463a5a12a50b01996d3c8a166f0a4e158b732bf6f"
+  },
+  {
+   "created_at": "2026-11-28T11:05:18.513671Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x40bd7093839c2fd82410ba4813ff7bec4ea13bdd8dff7930007509eeac844bcb"
+  },
+  {
+   "created_at": "2026-11-28T11:05:33.968805Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0xf1c4d2fb0a52b6108255938cded02fa577af51d883687766781cfa4788f463d6"
+  },
+  {
+   "created_at": "2026-11-28T11:06:26.340391Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x7727ac3f28689a2ee36b1ff2da5c42b6f02fda5fcdf1bcda6eb2caf46a1957dd"
+  },
+  {
+   "created_at": "2026-11-28T11:06:37.04356Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0x52c5085e139c28e831b7d047b0ee793573044983545649e51afeafe30081f24b"
+  },
+  {
+   "created_at": "2026-11-28T11:07:27.469469Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x5f31120a9c425b661ac30330f2fced2537ae4d7a321324c05fc5607576e11068"
+  },
+  {
+   "created_at": "2026-11-28T11:07:37.561116Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0x6442a252bf105a85b5517ffff1094392e98e54255f3b92a7114f8d8ef1fccf63"
+  },
+  {
+   "created_at": "2026-11-28T13:54:31.441787Z",
+   "intent": "IP_GEOLOCATION_GENERAL",
+   "status": "success",
+   "routing": "user-directed",
+   "signal_hash": "0xf545cce19023b15c75ceb83f0c558080e36241fc0aed6fc40687afc3221806aa"
+  },
+  {
+   "created_at": "2026-11-28T13:59:08.331167Z",
+   "intent": "GAS_PRICE_GENERAL",
+   "status": "success",
+   "routing": "input schema v3 mapped in code to GET /gas-price",
+   "signal_hash": "0xe00a353f02daf173e44dc3e5b2606cf4a721028a682db2c36be19879869e9043"
+  },
+  {
+   "created_at": "2026-11-28T13:59:32.249138Z",
+   "intent": "GAS_PRICE_GENERAL",
+   "status": "success",
+   "routing": "input schema v3 mapped in code to GET /gas-price",
+   "signal_hash": "0x387d2c959042848148c8098951c3dee5e8f98f98982f1c3e30ec83945cd88579"
+  },
+  {
+   "created_at": "2026-11-28T14:02:35.671988Z",
+   "intent": "URL_SCAN_VERDICT",
+   "status": "success",
+   "routing": "user-directed",
+   "signal_hash": "0xb8056900bdaa3af7e5cb6c0220d223d144bc04603f4137ca15ee976aad8e99e8"
+  },
+  {
+   "created_at": "2026-11-28T14:03:09.701558Z",
+   "intent": "WALLET_BALANCE_CHECK_GENERAL",
+   "status": "success",
+   "routing": "input schema v5 mapped in code to GET /wallet-balance",
+   "signal_hash": "0x589736d1612286bdd46c41eb2f9b2e8cc61a7dca00d5fcb6e6d5f708ad77af59"
+  },
+  {
+   "created_at": "2026-11-28T14:03:44.496557Z",
+   "intent": "WALLET_BALANCE_CHECK_GENERAL",
+   "status": "success",
+   "routing": "Intent: The user is asking for the balance of a specific tok",
+   "signal_hash": "0xe03837967362f5b011f975b84310465b15d790ffaba1f121dea90dfdc2285371"
+  },
+  {
+   "created_at": "2026-11-28T14:03:47.19419Z",
+   "intent": "WALLET_BALANCE_CHECK_GENERAL",
+   "status": "success",
+   "routing": "input schema v5 mapped in code to GET /wallet-balance",
+   "signal_hash": "0x97359bf07e3d3c12ec12343351c818c8d3930730c9bdfb413409d39a3dfa5d2e"
+  },
+  {
+   "created_at": "2026-11-28T14:04:25.817077Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "status": "success",
+   "routing": "input schema v3 mapped in code to GET /chat",
+   "signal_hash": "0x9c52e6b5dedc19376415bd23cf0d487c2e6dab90670301e78cdd31e1f67df4c7"
+  },
+  {
+   "created_at": "2026-11-28T14:04:30.837491Z",
+   "intent": "GAS_PRICE_GENERAL",
+   "status": "success",
+   "routing": "input schema v3 mapped in code to GET /gas-price",
+   "signal_hash": "0x6587d0155cc943ad01b9765b7531b4311695cfc4e900627cf0a4363b086307c6"
+  },
+  {
+   "created_at": "2026-11-28T14:04:52.536403Z",
+   "intent": "WALLET_BALANCE_CHECK_GENERAL",
+   "status": "success",
+   "routing": "Intent:  (runner-up: the top intent's required input is not ",
+   "signal_hash": "0xd2d8c45ababf18ada413fe24a9b2465a565ba7ed5763f32fcf6f79899d9d729c"
+  },
+  {
+   "created_at": "2026-11-28T14:04:56.094504Z",
+   "intent": "GAS_PRICE_GENERAL",
+   "status": "success",
+   "routing": "input schema v3 mapped in code to GET /gas-price",
+   "signal_hash": "0x631d60cea3f6a6f7ef51be6cbb1eab298f752858e901baab449c68f648b77f66"
+  },
+  {
+   "created_at": "2026-11-28T14:05:19.992545Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "status": "success",
+   "routing": "input schema v3 mapped in code to GET /chat",
+   "signal_hash": "0x402cb9c7744edc393c1a4ea88b7c4707da0e23a806b5f098ed13ba34b11adee6"
+  },
+  {
+   "created_at": "2026-11-28T14:05:21.065162Z",
+   "intent": "WALLET_BALANCE_CHECK_GENERAL",
+   "status": "success",
+   "routing": "input schema v5 mapped in code to GET /wallet-balance",
+   "signal_hash": "0x309496756655cf6dbd789c7b1a910fbac6eb1724d0d9400a89b35d92e50dcdcc"
+  },
+  {
+   "created_at": "2026-11-28T14:05:21.309269Z",
+   "intent": "IP_GEOLOCATION_GENERAL",
+   "status": "success",
+   "routing": "user-directed",
+   "signal_hash": "0x209e72fcf1e5e8080fc0dd328910952c21406037126f970f392fb3d4a7ca8722"
+  },
+  {
+   "created_at": "2026-11-28T14:05:54.218353Z",
+   "intent": "IP_GEOLOCATION_GENERAL",
+   "status": "success",
+   "routing": "user-directed",
+   "signal_hash": "0xc5b91885221fa50711dab5217275c97a87cc0e7e030449bb139a59f0d10c4240"
+  },
+  {
+   "created_at": "2026-11-28T14:05:54.738231Z",
+   "intent": "WALLET_BALANCE_CHECK_GENERAL",
+   "status": "success",
+   "routing": "Intent: The user is asking for the balance of a specific tok",
+   "signal_hash": "0x4db7041f6ebae12fda67e21fba9d7824f0eb4283885c74c4aba7a228fd95000f"
+  },
+  {
+   "created_at": "2026-11-28T14:07:24.66513Z",
+   "intent": "URL_SCAN_VERDICT",
+   "status": "success",
+   "routing": "user-directed",
+   "signal_hash": "0x0e1fe6d01eafde25acf7cb1c30bf464a2ad8a1eb87a01b6f49e0ef634e6070ec"
+  },
+  {
+   "created_at": "2026-11-28T14:07:32.749021Z",
+   "intent": "WALLET_BALANCE_CHECK_GENERAL",
+   "status": "success",
+   "routing": "Intent: The user is asking for the ETH balance of a specific",
+   "signal_hash": "0xe604b24174cf868aad334dc327e7bbe480bb17302b7d4e3f648abce0c5ab848d"
+  },
+  {
+   "created_at": "2026-11-28T14:07:58.857018Z",
+   "intent": "GAS_PRICE_GENERAL",
+   "status": "success",
+   "routing": "input schema v3 mapped in code to GET /gas-price",
+   "signal_hash": "0x9e097405291426b098e78aa43234411e3624a3b76f62d44ffd7509e182f365e6"
+  },
+  {
+   "created_at": "2026-11-28T14:08:00.081028Z",
+   "intent": "STORM_ALERT_GENERAL",
+   "status": "success",
+   "routing": "user-directed",
+   "signal_hash": "0xac7c939703e10d3a833c06b85a190880c81e3a4cd347fde613e380ae15244088"
+  },
+  {
+   "created_at": "2026-11-28T14:08:06.553331Z",
+   "intent": "WALLET_BALANCE_CHECK_GENERAL",
+   "status": "success",
+   "routing": "input schema v5 mapped in code to GET /wallet-balance",
+   "signal_hash": "0x3e097a79f6e39b0e4b05800d9e40360c2fbcffd4ccfc75f22885a22bc6c71e1d"
+  },
+  {
+   "created_at": "2026-11-28T14:08:08.445969Z",
+   "intent": "TOKEN_HOLDER_COUNT_GENERAL",
+   "status": "success",
+   "routing": "input schema v3 mapped in code to GET /token-holders",
+   "signal_hash": "0x64c36b26f406b9111151dddcc38a91220c0c05698556a93ee178ff692f347f2c"
+  },
+  {
+   "created_at": "2026-11-28T14:08:34.072508Z",
+   "intent": "URL_SCAN_VERDICT",
+   "status": "success",
+   "routing": "user-directed",
+   "signal_hash": "0x6a01a5071a2122ae4d3da61a0c72e9bd969ec5bacb4cb1dc89d4b94e993c3c77"
+  },
+  {
+   "created_at": "2026-11-28T14:08:35.72552Z",
+   "intent": "STOCK_PRICE_US_EQUITY",
+   "status": "success",
+   "routing": "user-directed",
+   "signal_hash": "0xe778e6a7dc8937ed3ca6a0a10890ee5f6e06aa3d1fa6e8d937d285f843e22a4f"
+  },
+  {
+   "created_at": "2026-11-28T14:08:57.914361Z",
+   "intent": "STOCK_PRICE_US_EQUITY",
+   "status": "success",
+   "routing": "user-directed",
+   "signal_hash": "0xce0b73729be158a63efbb676b4c2f8559eded76265a547483c8e9e06c87a4afd"
+  },
+  {
+   "created_at": "2026-11-28T14:09:04.627048Z",
+   "intent": "STORM_ALERT_GENERAL",
+   "status": "success",
+   "routing": "user-directed",
+   "signal_hash": "0x6bac4cb684028480d87ac6e78045e35e7636e8244eccf4a19ab7ff9cc0cbd7ca"
+  },
+  {
+   "created_at": "2026-11-28T14:09:14.706453Z",
+   "intent": "TOKEN_HOLDER_COUNT_GENERAL",
+   "status": "success",
+   "routing": "input schema v3 mapped in code to GET /token-holders",
+   "signal_hash": "0xa8e3699678e9a71a59bafc2f23b2f836142de0fa98e0b7bc7cd1ae45d3826cce"
+  },
+  {
+   "created_at": "2026-11-28T14:09:35.011503Z",
+   "intent": "GAS_PRICE_GENERAL",
+   "status": "success",
+   "routing": "input schema v3 mapped in code to GET /gas-price",
+   "signal_hash": "0x868abf5e2fc26bea252eabd33c08ebb92454df95f3bccf1e9f82903876767822"
+  },
+  {
+   "created_at": "2026-11-28T14:54:56.157877Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0xc1326afa878251eb160e64e536f1412fde094e22f21cf85302ff3e6176459d47"
+  },
+  {
+   "created_at": "2026-11-28T15:10:38.915568Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x53593fdb3fe24960fc3dbe585834afee8b5aae641f27c5782bd42bdb0272d49e"
+  },
+  {
+   "created_at": "2026-11-28T16:21:58.486131Z",
+   "intent": "TOKEN_HOLDER_COUNT_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0xfb6c583efd678d8496ff2cd572a24541daef9e39ce835a8d6d4f12715a10d9b4"
+  },
+  {
+   "created_at": "2026-11-28T17:17:33.934584Z",
+   "intent": "URL_SAFE_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0xf993e3d6c82186d30c503fcbd3c701b0e1171054b6172a88902e60e8169221ee"
+  },
+  {
+   "created_at": "2026-11-28T17:18:56.995677Z",
+   "intent": "SANCTIONS_SCREENING_MATCH_GENERAL",
+   "status": "success",
+   "routing": "user-directed",
+   "signal_hash": "0xeb03a3f2264e9ac74f8812a707cc947aed7f8550ad629d4d3dde2cc05a8c7ae6"
+  },
+  {
+   "created_at": "2026-11-28T17:18:58.749112Z",
+   "intent": "SANCTIONS_SCREENING_MATCH_GENERAL",
+   "status": "success",
+   "routing": "user-directed",
+   "signal_hash": "0x21411b5365fdecb4894a72ac1a68beb5cf81eb734e097277e526b8d01b359d44"
+  },
+  {
+   "created_at": "2026-11-28T17:20:01.424304Z",
+   "intent": "SANCTIONS_SCREENING_MATCH_GENERAL",
+   "status": "success",
+   "routing": "user-directed",
+   "signal_hash": "0xb73ac1e72107a02dd5cc70f81265b05505f4369503e844615ad489d8be9e87e5"
+  },
+  {
+   "created_at": "2026-11-28T17:20:03.134367Z",
+   "intent": "SANCTIONS_SCREENING_MATCH_GENERAL",
+   "status": "success",
+   "routing": "user-directed",
+   "signal_hash": "0xbff899002f81787db8e1a77f5f0f2e58d4f72306c5f8e9b9d40b0c82fc85f2bd"
+  },
+  {
+   "created_at": "2026-11-28T17:22:15.923047Z",
+   "intent": "SANCTIONS_SCREENING_MATCH_GENERAL",
+   "status": "success",
+   "routing": "user-directed",
+   "signal_hash": "0xb601afbe85eb692077a8ae9afd85f072554c8853932a50ff5226a37d23d4f748"
+  },
+  {
+   "created_at": "2026-11-28T17:22:17.569297Z",
+   "intent": "SANCTIONS_SCREENING_MATCH_GENERAL",
+   "status": "success",
+   "routing": "user-directed",
+   "signal_hash": "0x0c0bef3d07e685ad69194fab41428dd9c8e8ecc4cb6d24858e6d501315da8ffe"
+  },
+  {
+   "created_at": "2026-11-28T17:25:51.819799Z",
+   "intent": "SANCTIONS_SCREENING_MATCH_GENERAL",
+   "status": "success",
+   "routing": "user-directed",
+   "signal_hash": "0xbafe57c7347847b1e096e9bb595984ac2f70c318b6bed2cd28d03dceb75bb5c9"
+  },
+  {
+   "created_at": "2026-11-28T17:25:53.578464Z",
+   "intent": "SANCTIONS_SCREENING_MATCH_GENERAL",
+   "status": "success",
+   "routing": "user-directed",
+   "signal_hash": "0xb7acdc2b3fad3e5815c256f187ce24969b5ca1eaa0761ab8d3796d5772fe98fb"
+  },
+  {
+   "created_at": "2026-11-28T17:28:04.644319Z",
+   "intent": "SANCTIONS_SCREENING_MATCH_GENERAL",
+   "status": "success",
+   "routing": "user-directed",
+   "signal_hash": "0x8187910063fd8dcd7047eaba9bf40b75e91e05ca4705b794bc7fd50e145737eb"
+  },
+  {
+   "created_at": "2026-11-28T17:28:06.299441Z",
+   "intent": "SANCTIONS_SCREENING_MATCH_GENERAL",
+   "status": "success",
+   "routing": "user-directed",
+   "signal_hash": "0x8e44e97414539b5bf43a59feeffa74a8a1acace5aa4843b930d80bbeb2b733df"
+  },
+  {
+   "created_at": "2026-11-28T17:34:25.273432Z",
+   "intent": "SANCTIONS_SCREENING_MATCH_GENERAL",
+   "status": "success",
+   "routing": "user-directed",
+   "signal_hash": "0xcefa7dd3fb5a03ea32f5125c09c4ec2d4e625b70c5a8828b10ea6a3829d6628b"
+  },
+  {
+   "created_at": "2026-11-28T17:34:27.079767Z",
+   "intent": "SANCTIONS_SCREENING_MATCH_GENERAL",
+   "status": "success",
+   "routing": "user-directed",
+   "signal_hash": "0xf0a214365c8d83614e2d67e8977dc569c4da475f8e0e56e96cb856b088a75e38"
+  },
+  {
+   "created_at": "2026-11-28T17:35:53.693872Z",
+   "intent": "SANCTIONS_SCREENING_MATCH_GENERAL",
+   "status": "success",
+   "routing": "user-directed",
+   "signal_hash": "0x4f0547ade664ee721db12ebca6b31784869620180ab8e3d8c520c510d6b15dfe"
+  },
+  {
+   "created_at": "2026-11-28T17:35:55.421845Z",
+   "intent": "SANCTIONS_SCREENING_MATCH_GENERAL",
+   "status": "success",
+   "routing": "user-directed",
+   "signal_hash": "0xf82fec65336563882018b940c3dd64a9f521e1b76dfa496e6f58fe49cb3e50b6"
+  },
+  {
+   "created_at": "2026-11-28T23:20:49.866814Z",
+   "intent": "ONCHAIN_TX_LOOKUP_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0xe35c1cfeaf4348b27380ff90f482d28adcd52c1faf524e213efecf273d663b05"
+  },
+  {
+   "created_at": "2026-11-28T23:20:52.406064Z",
+   "intent": "ONCHAIN_TX_LOOKUP_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0xb9964308bd8e67ad38426369cb60b2dc31e59736e01416198c07b573f7f9f449"
+  },
+  {
+   "created_at": "2026-11-28T23:20:55.713773Z",
+   "intent": "ONCHAIN_TX_LOOKUP_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x9f5648cf8d5952a72ac4e602d573a0e1586e0cd64a27ffbc8d4c3070d3354872"
+  },
+  {
+   "created_at": "2026-11-28T23:20:59.17966Z",
+   "intent": "ONCHAIN_TX_LOOKUP_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x9419857f6e9bd890927a37903a5284a80a20170166edc3aa7ddc03310eecdf5c"
+  },
+  {
+   "created_at": "2026-11-28T23:21:02.17631Z",
+   "intent": "ONCHAIN_TX_LOOKUP_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0xe022b7f9909ed7942ef1d9fb93474e7042ee1b50e27998f48a03145cbd199b72"
+  },
+  {
+   "created_at": "2026-11-28T23:21:05.126256Z",
+   "intent": "ONCHAIN_TX_LOOKUP_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x7dda4d4b5f9b3f5bbb5e8ea2a2540e9f62dfd8ab9f7c4a5820c982ea979ca3f3"
+  },
+  {
+   "created_at": "2026-11-28T23:21:08.119863Z",
+   "intent": "ONCHAIN_TX_LOOKUP_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x46afc10d0e494568755ed9b8aad3c07fa442acf2dbd26b6b8ac7532e3c0f4480"
+  },
+  {
+   "created_at": "2026-11-28T23:21:11.063335Z",
+   "intent": "ONCHAIN_TX_LOOKUP_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x44db86dcf3883a0ca5ba0af44a505f8fef1acc66f82269d5aa2c2d81e7351f4b"
+  },
+  {
+   "created_at": "2026-11-28T23:21:14.201958Z",
+   "intent": "ONCHAIN_TX_LOOKUP_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x46c57819a9ff5d268cf3f081086386bfdcc7dae1ba6d7adae26052824e6d6bd0"
+  },
+  {
+   "created_at": "2026-11-28T23:21:16.554263Z",
+   "intent": "ONCHAIN_TX_LOOKUP_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x70961d05d63d42a558aa42ef1a09776eb7067bf79dc37633638b6ea50e3c462f"
+  },
+  {
+   "created_at": "2026-11-28T23:21:19.293114Z",
+   "intent": "ONCHAIN_TX_LOOKUP_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x5db9b2996a30c73a39111221a0ed2e3db94df441419cfabf1a700b0429573d6b"
+  },
+  {
+   "created_at": "2026-11-28T23:21:22.14905Z",
+   "intent": "ONCHAIN_TX_LOOKUP_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x85deeb5045169e4ae0c6cd54dd50b5cee866633f3cbf34a72d3b851126f26862"
+  },
+  {
+   "created_at": "2026-11-28T23:36:31.773705Z",
+   "intent": "ONCHAIN_METRIC_VERIFY_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x0d43558c70da44a66af837822083db6631974ead2064b9c02b256c987187ded1"
+  },
+  {
+   "created_at": "2026-11-28T23:36:34.607857Z",
+   "intent": "ONCHAIN_METRIC_VERIFY_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x61bbe9746e20d93aa28f31a214465f79c3725c97dd2ebb813b9599fe075453c9"
+  },
+  {
+   "created_at": "2026-11-28T23:36:36.972617Z",
+   "intent": "ONCHAIN_METRIC_VERIFY_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0xfbf8c65611680991166d5762d67db58d3c1bf819f2ce2d620c57b83ac774cb23"
+  },
+  {
+   "created_at": "2026-11-28T23:36:39.094851Z",
+   "intent": "ONCHAIN_METRIC_VERIFY_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0xb15138d73577611b25486db8ce91fd39686c42ea127b58dcd4736ed681f49848"
+  },
+  {
+   "created_at": "2026-11-28T23:36:41.702063Z",
+   "intent": "ONCHAIN_METRIC_VERIFY_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0xe6b210193628b975fcfaa5ea2ec6a7252406a7b384572fb4c0972e702ee587cf"
+  },
+  {
+   "created_at": "2026-11-28T23:36:43.458678Z",
+   "intent": "ONCHAIN_METRIC_VERIFY_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x9c0fef857f01ee8fbfcc0622ce4a906c64334dc8c04e10a168214b77216017eb"
+  },
+  {
+   "created_at": "2026-11-28T23:36:46.361311Z",
+   "intent": "ONCHAIN_METRIC_VERIFY_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x6633626ae7ee2ecc6cece1c6990ce15019bb7379f0087a3efcfa3bc4d0d56989"
+  },
+  {
+   "created_at": "2026-11-28T23:36:49.283302Z",
+   "intent": "ONCHAIN_METRIC_VERIFY_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x49675e4151baa4cccd8ee08b6bafb00be8e16ba4518ebdae666c5536403245d9"
+  },
+  {
+   "created_at": "2026-11-28T23:36:51.327337Z",
+   "intent": "ONCHAIN_METRIC_VERIFY_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x89de79d710d684cc084aa45704a8d2c1b89f4fd2a123933e01e097bf1cc4fbd2"
+  },
+  {
+   "created_at": "2026-11-28T23:36:53.724754Z",
+   "intent": "ONCHAIN_METRIC_VERIFY_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x31d1e8c3d4b552b6cc988bd4b735564bdabed02427c355340180c530d9213481"
+  },
+  {
+   "created_at": "2026-11-28T23:36:56.505729Z",
+   "intent": "ONCHAIN_METRIC_VERIFY_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x0cf0ab198db057d22a34ba14d43b06b6c5c37f8896c81591a1ad01f0ab27fdd4"
+  },
+  {
+   "created_at": "2026-11-28T23:36:58.993876Z",
+   "intent": "ONCHAIN_METRIC_VERIFY_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x40884b509d4659d452d72b0fbe78ed48a3d53dc94cc3a883616042ae686219ea"
+  },
+  {
+   "created_at": "2026-11-29T00:52:27.011456Z",
+   "intent": "SANCTIONS_SCREENING_MATCH_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x29391411e7456297b388b8e405f58db2a09a10afb91a11e838bd7a6429be5179"
+  },
+  {
+   "created_at": "2026-11-29T00:52:27.011654Z",
+   "intent": "SANCTIONS_SCREENING_MATCH_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x56b7e0e96b081dd376a0b0bbaca869ffda1d3a62a531141ffc1859e7046d2e53"
+  },
+  {
+   "created_at": "2026-11-29T00:52:27.011865Z",
+   "intent": "SANCTIONS_SCREENING_MATCH_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x8c108f0d82f1513770d6ea342089ba09447270d10a26cf73a9f8dcda37b11566"
+  },
+  {
+   "created_at": "2026-11-29T00:52:27.091144Z",
+   "intent": "SANCTIONS_SCREENING_MATCH_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x422bc41d69cfb96902c27c6e4a8a83373cfcfbc01ffc34db815243e8f4d7a164"
+  },
+  {
+   "created_at": "2026-11-29T00:52:27.774367Z",
+   "intent": "SANCTIONS_SCREENING_MATCH_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x0d7c663f8c5a4372998ef9893898a2c28f81cc914e59d7198c08299fd2d0b081"
+  },
+  {
+   "created_at": "2026-11-29T00:52:27.774723Z",
+   "intent": "SANCTIONS_SCREENING_MATCH_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0xea7cc117c5d28d5cf61f8936ab598cffb553a3411a2b410c94f665232ed907a4"
+  },
+  {
+   "created_at": "2026-11-29T02:21:44.621659Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x1aaf857f098c6f8d14fc97b24e58de019e3f9d6bebc13d61f8218b8e4de33557"
+  },
+  {
+   "created_at": "2026-11-29T04:08:37.290431Z",
+   "intent": "TOKEN_HOLDER_COUNT_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0x35667003cb838dd90afb38c606e3f747a4c28028d1cfbae3b011eb11490f2d72"
+  },
+  {
+   "created_at": "2026-11-29T04:15:14.62277Z",
+   "intent": "TOKEN_HOLDER_COUNT_GENERAL",
+   "status": "success",
+   "routing": "engine chose by rank",
+   "signal_hash": "0x36156ba4c1766ebc4d1e458239d8bf24360e855541c6207d718a569391b692af"
+  },
+  {
+   "created_at": "2026-11-29T05:00:16.53788Z",
+   "intent": "WEB_SEARCH_GENERAL",
+   "status": "success",
+   "routing": "Intent:  (runner-up: the top intent's required input is not ",
+   "signal_hash": "0x03dbf522d45ff42dfa248546ccdfa83da4f78c1f70c22bd76ed0c9be87deb7af"
+  },
+  {
+   "created_at": "2026-11-29T05:23:31.954188Z",
+   "intent": "WEATHER_CHECK_TEMPERATURE",
+   "status": "success",
+   "routing": "input schema v3 mapped in code to GET /weather-forecast",
+   "signal_hash": "0xbd91d7f3f0fe3abc8ab9b92c5d622bc0e244ab7f137530f38994d99e2359a3a7"
+  },
+  {
+   "created_at": "2026-11-29T05:28:58.833113Z",
+   "intent": "WEATHER_CHECK_TEMPERATURE",
+   "status": "success",
+   "routing": "input schema v3 mapped in code to GET /weather-forecast",
+   "signal_hash": "0x1c3cc9f500f5a54805c57544654fec5df0459c592b203a69b0656ebb923a0778"
+  },
+  {
+   "created_at": "2026-11-29T05:50:53.434535Z",
+   "intent": "WEATHER_CHECK_TEMPERATURE",
+   "status": "success",
+   "routing": "input schema v3 mapped in code to GET /weather-forecast",
+   "signal_hash": "0x79eb8746cfd2847ebeb635d14b6b7dbd82877976f30184f4f780ad95f3aa76f0"
+  },
+  {
+   "created_at": "2026-11-29T06:17:53.031726Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x9fdbcacb71d7768056a64f64d0b03e453f188ed06b786b45888baa96b3c2d794"
+  },
+  {
+   "created_at": "2026-11-29T09:30:50.477131Z",
+   "intent": "FACT_CHECK_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x2d3c61ce88326de5c7c011cfd18740a3085e1696496af972d6540bead18f5b96"
+  },
+  {
+   "created_at": "2026-11-29T09:30:54.381707Z",
+   "intent": "FACT_CHECK_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0xcae9fc06972caec433f61654e4c531130738d0a71add678e5d2d74c64dfb7925"
+  },
+  {
+   "created_at": "2026-11-29T10:08:04.781005Z",
+   "intent": "FACT_CHECK_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0xa3321f52533c315d1da168cc66ebeecb8649b430743d4abc33009c40b659150b"
+  },
+  {
+   "created_at": "2026-11-29T10:08:09.08971Z",
+   "intent": "FACT_CHECK_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x9d8a9f5ab70e92f56aca10abcf53bbbcafe9a9c580dfc3b62fe3d96b2ea4d395"
+  },
+  {
+   "created_at": "2026-11-29T10:08:14.058359Z",
+   "intent": "FACT_CHECK_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0xf6ebf4f7b904d4d593d112e622ca9c4160d108502b0f8c7aff72a831b864275d"
+  },
+  {
+   "created_at": "2026-11-29T10:08:19.760494Z",
+   "intent": "FACT_CHECK_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0xd23704921fb86d23116ece32cf6162a0bb41cf43fa6920358a1ea59ee6b37d6f"
+  },
+  {
+   "created_at": "2026-11-29T10:08:23.523482Z",
+   "intent": "FACT_CHECK_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x581790dc978717ec1f086604d301e395a81f4a5be57e8601f504aa7ec678116a"
+  },
+  {
+   "created_at": "2026-11-29T10:08:27.422779Z",
+   "intent": "FACT_CHECK_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x7b3beac6ccd0d79b3e648f9a4f4c16523b1037bc14833483cf1584ec1462d2ca"
+  },
+  {
+   "created_at": "2026-11-29T10:19:35.100438Z",
+   "intent": "DNS_RECORD_LOOKUP_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x1ced9f8b88b9d96212fce4bc37b64525cfbe6afbae33c1248ea0c2d712572802"
+  },
+  {
+   "created_at": "2026-11-29T10:19:37.657427Z",
+   "intent": "DNS_RECORD_LOOKUP_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x6cb528fa801dd096a48932fb30accaa5228b0256be3311af64d9d8cd38bc16a8"
+  },
+  {
+   "created_at": "2026-11-29T10:19:40.1032Z",
+   "intent": "DNS_RECORD_LOOKUP_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x6d5595eadb9bb32aa465ed0f28547b9bc3eb0d70a822eae01164c6daa1f270bb"
+  },
+  {
+   "created_at": "2026-11-29T10:19:42.702951Z",
+   "intent": "DNS_RECORD_LOOKUP_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x4910a402f0c3add3573c0a5aa88343b0de7c1d77a7df4d4695b824decfe5a4b2"
+  },
+  {
+   "created_at": "2026-11-29T10:19:45.787258Z",
+   "intent": "DNS_RECORD_LOOKUP_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x67b0c8bb37bf0cec26c37e2e35b23f0f31789e213b9fa8b65f42b316ba3a3ea0"
+  },
+  {
+   "created_at": "2026-11-29T10:19:48.996562Z",
+   "intent": "DNS_RECORD_LOOKUP_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x56d923a7ec21c8f7905c8e15a2d287393c8a177797eee5d277c2fdbd06178f29"
+  },
+  {
+   "created_at": "2026-11-29T13:31:55.647649Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "status": "success",
+   "routing": "caller named livecert",
+   "signal_hash": "0x845e95e9ac19e00f2a3259c412c413d42143f31cf9977eb0f3a17d907c8e9414"
+  }
+ ]
+}

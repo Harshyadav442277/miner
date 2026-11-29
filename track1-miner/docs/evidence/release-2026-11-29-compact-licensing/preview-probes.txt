@@ -1,0 +1,10 @@
+== /sanctions-screen?name=Kim%20Jong%20Un
+{"verdict":"match","matched":true,"licensing":{"endpoint_status":"unclear","ledger":"/sources","notices":["EU financial sanctions list: © European Union, reused under CC BY 4.0; names re-encoded into a search index.","UK Sanctions List (FCDO): contains public sector information licensed under the Open Government Licence v3.0."]},"tokens":794}
+== /convert?from=USD&to=EUR&amount=10
+{"verdict":"converted","licensing":{"endpoint_status":"licensed","ledger":"/sources","notices":["European Central Bank data are available free of charge at https://www.ecb.europa.eu."]},"tokens":320}
+== /cve?query=CVE-2021-44228
+{"verdict":"critical","licensing":{"endpoint_status":"conditional","ledger":"/sources","notices":["CVE content is copyright 1999-2026 The MITRE Corporation, used under the CVE Terms of Use: https://www.cve.org/Legal/TermsOfUse","This product uses the NVD API but is not endorsed or certified by the NVD."]},"tokens":758}
+== /headlines?query=technology
+{"verdict":"headlines","licensing":{"endpoint_status":"barred","ledger":"/sources"},"tokens":679}
+== /ssl-check?query=github.com
+{"verdict":"valid","licensing":{"endpoint_status":"licensed","ledger":"/sources"},"tokens":300}
