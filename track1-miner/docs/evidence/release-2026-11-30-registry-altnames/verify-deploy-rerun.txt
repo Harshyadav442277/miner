@@ -1,0 +1,45 @@
+verifying https://miner-wine.vercel.app
+
+  PASS  served over HTTPS
+  PASS  GET /health — 200 in 633ms
+
+  verdict matrix:
+  PASS  github.com -> valid — got valid, 490ms
+  PASS  expired.badssl.com -> expired — got expired, 783ms
+  PASS  expired-rsa-dv.ssl.com -> expired — got expired, 295ms
+  FAIL  self-signed.badssl.com -> self_signed — got unknown, 11288ms
+  PASS  wrong.host.badssl.com -> hostname_mismatch — got hostname_mismatch, 280ms
+  PASS  untrusted-root.badssl.com -> untrusted — got untrusted, 3601ms
+  PASS  no-such-host-xyz123-telegraph.invalid -> unreachable — got unreachable, 714ms
+
+  storm-alert:
+  PASS  Chennai -> graded verdict — got none, 356ms
+  PASS  reports a 48h window — reason names the window
+  PASS  unresolvable place -> unknown — got unknown
+  PASS  missing location -> honest 200 — got 200
+
+  weather-forecast:
+  PASS  London -> condition — got rain, 343ms
+  PASS  temperature range is sane — 10.1 to 12.4
+  PASS  missing location -> honest 200 — got 200
+
+  input handling:
+  PASS  malformed domain -> honest 200 — got 200
+  PASS  accepts a full URL via ?url= — reason names cloudflare.com=true
+
+  ip-geolocate:
+  PASS  8.8.8.8 -> anycast, Google named — got anycast, 395ms
+  PASS  missing ip -> honest 200 — got 200
+
+  translate:
+  PASS  French "good morning" -> Bonjour — got bonjour, 286ms
+  PASS  missing text -> honest 200 — got 200
+
+  papers:
+  PASS  bare topic -> real papers — 5 papers in prose, 2249ms
+  PASS  missing topic -> honest 200 — got 200
+
+  latency: median 490ms, p95 11288ms, max 11288ms
+  !! p95 above 5s — validators spot-check every ~20s; this will cost score.
+
+2 CHECK(S) FAILED — fix before registering.

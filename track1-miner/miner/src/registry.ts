@@ -58,7 +58,7 @@ interface LeiRecord {
   attributes: {
     lei: string;
     entity: {
-      legalName: { name: string }; otherNames?: Array<{ name: string }>;
+      legalName: { name: string }; otherNames?: Array<{ name: string }>; transliteratedOtherNames?: Array<{ name: string }>;
       legalAddress: Address; headquartersAddress?: Address;
       registeredAt?: { id: string | null }; registeredAs?: string | null;
       jurisdiction?: string | null; category?: string | null;
@@ -99,7 +99,10 @@ const addressText = (a: Address | undefined): string | null =>
 
 /** A register's spelled-out legal form at the end of a name, which is no more part of the name than "AG" is. */
 const SPELLED_FORM = /[\s,]+(?:aktiengesellschaft|gesellschaft mit beschränkter haftung|societas europaea|société anonyme|sociedad anónima|naamloze vennootschap|besloten vennootschap|public limited company|società per azioni|kabushiki kaisha)\s*$/i;
-const registryTokens = (name: string): string[] => nameTokens(name.replace(SPELLED_FORM, ""));
+/** Short Nordic and other legal forms the shared name tokens keep as letters: "Maersk A/S" read as maersk a s and
+ * missed the bare name "Maersk" (2026-11-30). Registry only; sanctions matching keeps its own rules. */
+const SHORT_FORM = /[\s,]+(?:a\/s|aps|ab|oyj?|asa|as|kgaa|kg|ltda|s\.?a\.?s\.?|k\.?k\.?)\.?\s*$/i;
+const registryTokens = (name: string): string[] => nameTokens(name.replace(SPELLED_FORM, "").replace(SHORT_FORM, ""));
 
 /** GLEIF's ranking of a name search, re-ranked: closest name, then live general companies over funds and branches. */
 export function rankRecords(want: string, records: LeiRecord[]): LeiRecord[] {
@@ -127,6 +130,33 @@ export function longForms(name: string): string[] {
   const m = String(name ?? "").trim().match(/^(.+?)[\s,]+((?:[A-Za-z]\.?){2,4}|GmbH|plc|Ltd|Inc|SpA)\.?$/);
   const key = m?.[2]?.replace(/\./g, "").toLowerCase();
   return m && key && LONG_FORMS[key] ? LONG_FORMS[key]!.map((l) => `${m[1]!.trim()} ${l}`) : [];
+}
+
+/**
+ * Other spellings a register may file a name under, best first. Pure.
+ * - "Kraken (Payward, Inc.)": the name in brackets, then the name before them (2026-11-30, asked by the network).
+ * - "NEXT P.L.C.": the form without dots; GLEIF files it as NEXT PLC and found nothing for the dotted one.
+ * - each of those with its legal form spelled out (longForms).
+ */
+export function altNames(name: string): string[] {
+  const n = String(name ?? "").trim();
+  const bases: string[] = [];
+  const p = n.match(/^(.+?)\s*\(([^()]{2,})\)\s*$/);
+  if (p) bases.push(p[2]!.trim(), p[1]!.trim());
+  for (const b of [n, ...bases]) {
+    const undotted = b.replace(/(^|[\s,])((?:[A-Za-z]\.){2,4})$/, (_m, sep: string, form: string) => sep + form.replace(/\./g, ""));
+    if (undotted !== b) bases.push(undotted);
+  }
+  const out = [...bases, ...[n, ...bases].flatMap(longForms)];
+  return [...new Set(out)].filter((x) => x && x !== n);
+}
+
+/** Whether a record carries the name asked, as its legal name or one of its other or transliterated names. Pure. */
+export function namesRecord(want: string, r: LeiRecord): boolean {
+  const e = r.attributes.entity;
+  const w = registryTokens(want);
+  return [e.legalName, ...(e.otherNames ?? []), ...(e.transliteratedOtherNames ?? [])]
+    .some((x) => !!x?.name && nameScore(w, registryTokens(x.name)) >= 1);
 }
 
 export interface Party { name: string; lei: string }
@@ -236,12 +266,20 @@ export async function lookupRegistry(question: string, companyParam = "", number
     // "Siemens AG" found Siemens Energy AG and its siblings, none of them the company; the register names it
     // "Siemens Aktiengesellschaft" (2026-11-08). "Robert Bosch GmbH" found Robert Bosch Krankenhaus GmbH. The
     // long forms are searched when the short one finds no record of exactly that name, and an exact one wins.
-    const longs = await Promise.all(longForms(s.name).map((n) =>
+    // Other spellings (altNames) are searched the same way. Last, a full-text search finds a record by one of its other
+    // names: Huawei Technologies Co., Ltd. is filed under 华为技术有限公司 with the English name beside it (2026-11-30).
+    const longs = await Promise.all(altNames(s.name).map((n) =>
       gleif(`lei-records?filter%5Bentity.legalName%5D=${encodeURIComponent(n.slice(0, 120))}${country}&page%5Bsize%5D=15`)
         .then((j) => ({ n, list: rankRecords(n, ((j as { data?: LeiRecord[] } | null)?.data ?? [])) }))
         .catch(() => ({ n, list: [] as LeiRecord[] }))));
-    const hit = longs.find((l) => exact(l.n, l.list[0])) ?? (ranked.length ? undefined : longs.find((l) => l.list.length));
-    if (hit) ranked = [...hit.list, ...ranked.filter((r) => !hit.list.includes(r))];
+    let hit = longs.find((l) => exact(l.n, l.list[0])) ?? (ranked.length ? undefined : longs.find((l) => l.list.length));
+    if (!hit && !ranked.length) {
+      const full = await gleif(`lei-records?filter%5Bfulltext%5D=${encodeURIComponent(s.name.slice(0, 120))}${country}&page%5Bsize%5D=15`)
+        .then((j) => ((j as { data?: LeiRecord[] } | null)?.data ?? []).filter((r) => namesRecord(s.name, r)))
+        .catch(() => [] as LeiRecord[]);
+      if (full.length) hit = { n: s.name, list: full };
+    }
+    if (hit) ranked = [...hit.list, ...ranked.filter((r) => !hit!.list.includes(r))];
   }
   let best = (us?.lei && records.find((r) => r.id === us.lei)) || ranked[0];
   // The jurisdiction asked is enforced on the record chosen: "Apple Inc." with jurisdiction US-DE (or "Delaware")
@@ -285,7 +323,10 @@ export async function lookupRegistry(question: string, companyParam = "", number
   const agent = (e.legalAddress.addressLines ?? []).find((l) => /\bc\/o\b|registered agent|corporation service|ct corporation/i.test(l)) ?? null;
   const incorporated = e.creationDate?.slice(0, 10) ?? null;
   const status = e.status === "ACTIVE" ? "active" : "inactive";
-  const lead = `${e.legalName.name} is ${status}` +
+  // A legal name in another script leads with the Latin name the register also files: "华为技术有限公司" alone did
+  // not say which company was found for "Huawei Technologies Co., Ltd." (2026-11-30).
+  const latin = /[A-Za-z]/.test(e.legalName.name) ? null : (e.otherNames ?? []).find((o) => /^[\p{Script=Latin}\p{N}\p{P}\p{Zs}&]+$/u.test(o.name))?.name;
+  const lead = `${latin ? `${latin} (${e.legalName.name})` : e.legalName.name} is ${status}` +
     `${e.registeredAs ? `, registered${register ? ` with ${register}` : ""} under company number ${e.registeredAs}` : ""}` +
     `${e.jurisdiction ? ` in ${e.jurisdiction}` : ""}${incorporated ? `, incorporated ${incorporated}` : ""}.`;
   const parents = direct || ultimate

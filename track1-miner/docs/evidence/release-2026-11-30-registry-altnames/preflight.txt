@@ -1,0 +1,70 @@
+preflight against https://miner-wine.vercel.app
+
+  unit + live suite                      FAIL
+  verify-deploy                          FAIL
+  param shapes (engine-shaped)           PASS
+  intent answers (correctness)           FAIL
+  hostile inputs                         PASS
+  upstream health                        PASS
+  no-regression (8 identical, 0 differ)  PASS
+
+--- unit + live suite ---
+...
+  
+  'The scholarly index could not be read, so no retraction record was retrieved for "Experimental Biology and Medicine". That is a source outage rather than a clean record, and the two are not the same thing. Misconduct findings, paper-mill membership and predatory-publisher status are not recorded by this source and were not checked, so they are neither confirmed nor ruled out.'
+  
+      at TestContext.<anonymous> (C:\Users\hyada\tg-deploy\wt-perf\track1-miner\miner\dist-test\test\paperfraud.test.js:55:22)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'The scholarly index could not be read, so no retraction record was retrieved for "Experimental Biology and Medicine". That is a source outage rather than a clean record, and the two are not the same thing. Misconduct findings, paper-mill membership and predatory-publisher status are not recorded by this source and were not checked, so they are neither confirmed nor ruled out.',
+    expected: /not evidence of fraud and not evidence against it/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+--- verify-deploy ---
+  FAIL  wrong.host.badssl.com -> hostname_mismatch — got unknown, 11290ms
+  PASS  untrusted-root.badssl.com -> untrusted — got untrusted, 7796ms
+  PASS  no-such-host-xyz123-telegraph.invalid -> unreachable — got unreachable, 403ms
+
+...
+  PASS  missing ip -> honest 200 — got 200
+
+  translate:
+  PASS  French "good morning" -> Bonjour — got bonjour, 626ms
+  PASS  missing text -> honest 200 — got 200
+
+  papers:
+  PASS  bare topic -> real papers — 5 papers in prose, 5554ms
+  PASS  missing topic -> honest 200 — got 200
+
+  latency: median 754ms, p95 11290ms, max 11290ms
+  !! p95 above 5s — validators spot-check every ~20s; this will cost score.
+
+2 CHECK(S) FAILED — fix before registering.
+
+--- intent answers (correctness) ---
+FAIL
+      - both indexes down and we answered single_source/undefined, want upstream_unavailable
+      - an outage was not described as one
+  SANCTIONS_SCREENING_MATCH PASS
+...
+  CRYPTO_TRANSFER_VERIFY PASS
+  MACRO_ECONOMIC_INDICATOR PASS
+  URL_SAFE               PASS
+  QUESTION_ANSWERING     PASS
+  DNS_RECORD_LOOKUP      PASS
+  TOKEN_TOTAL_SUPPLY_VERIFY PASS
+  CHAT_COMPLETION        PASS
+  CODE_REVIEW            PASS
+  SECURITY_REVIEW        PASS
+  SMART_CONTRACT_AUDIT   PASS
+  TEXT_GENERATION        PASS
+  ONCHAIN_METRIC_VERIFY  PASS
+
+43/44 intents answering correctly.
+
+4/7 gates passed — re-run the failing gate alone before believing it.
