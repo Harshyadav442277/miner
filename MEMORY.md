@@ -1,5 +1,13 @@
 # MEMORY.md — session continuity
 
+## 2026-11-30 ~18:40 UTC (2026-12-01 00:10 IST): CURRENT — `e7674d3` LIVE (`miner-or0ouds3b`); docs and /openapi.json
+
+- Production `dpl_JDuzANz2ad3ymLfZna4nuXs6b7MY`. Rollback `miner-ab8y57rz8` (`05ad74a`); before the chat/web trim: `miner-cjwu8g73z`.
+- Added: `/openapi.json` (from miner.yaml), `track1-miner/docs/QUICKSTART.md`, READMEs now say 44 intents / registration 6126,
+  submission pack consumption row: 538 routed requests 11-28 to 11-30 (not app-attributed). Unit 1142/1142.
+- Owner still to do: post the Discord showcase, reply to the touchstone author, paste X links into SUBMISSION_PACK, submit (G374).
+- No deploy after 2026-12-01 08:00 UTC except a rollback.
+
 ## 2026-11-30 ~18:15 UTC (23:45 IST): CURRENT — `05ad74a` LIVE (`miner-ab8y57rz8`); chat and web lean
 
 - Production `dpl_4S14m4eFwQ5Cvd6ZgDTySVx6Bk48`. Rollback `miner-cjwu8g73z` (`07f3f6d`). Unit 1141/1141; no full preflight (G397).
