@@ -1,5 +1,17 @@
 # GAPS.md — honesty ledger
 
+## 2026-11-30 ~18:15 UTC (23:45 IST) — `05ad74a` live; G398–G399 new
+
+Record: `track1-miner/docs/evidence/release-2026-11-30-chat-web-lean/`.
+
+- **G398 — Chat and web search answer lean by default. `LIVE` (`05ad74a`).** Held out: chat 0.174 → 0.211, web 0.149 → 0.178.
+  Score effect on the network `NOT OBSERVED`. G395 widens: the manifest's field lists and "every answer names its source"
+  now overstate the default chat and web replies too; `detail=full` returns everything.
+- **G399 — A third party reports LiveCert right on 13/14 fact checks (X post, 2026-11-30). `UNVERIFIED`.** Questions
+  and grading not published. The feed shows a touchstone probe our DNS route answered correctly. Our own read of 6
+  shared claims: 5 right, 1 `Unverified` on a known myth. My claim to the owner that fact-check wording explains our
+  rank was wrong: leading the answer with the reason measured 0.143 vs 0.144.
+
 ## 2026-11-30 ~13:45 UTC (19:15 IST) — `07f3f6d` live; G390 acted on; G395–G397 new
 
 Record: `track1-miner/docs/evidence/release-2026-11-30-registry-lean/`.

@@ -16,7 +16,7 @@ day of submission.
 | Wallet | `0xdAd201ef02f5C1FBB8f9e931AE9B7c1bF493A39e` (fee and miner address) |
 | GitHub user that starred `telegraphprotocol/bounties` | `Harshyadav442277` (starred; checked with the GitHub API 2026-11-29) |
 
-Note, 2026-11-30: `/contract-audit` and `/company-registry` reply without `receipt` unless called with `detail=full`; the
+Note, 2026-11-30: `/contract-audit`, `/company-registry`, `/chat` and `/web-search` reply without some metadata (`receipt`, `confidence`, licensing, by route) unless called with `detail=full`; the
 registry also leaves `reason`, `not_in_sources`, `us_filer`, `other_candidates` and `confidence` to `detail=full`, which the
 signed manifest's field list does not yet say. Both keep `checked_at`.
 
@@ -70,6 +70,7 @@ curl "https://miner-wine.vercel.app/dns?domain=example.com&type=A"
 | Registration | `GET /api/miners/6126` |
 | Paid usage, 1–4 Nov (network, not app-attributed) | 385 user signals; 341 Sepolia receipts, each a 0.01 test-USDC payer-to-Diamond transfer, 3.41 test USDC in all; 15 known payer wallets (Codex re-check, `docs/CODEX_AUDIT_2026-11-22_RESPONSE.md` on `codex/rank1-14-intents`) |
 | Consumption (H2 mission apps) | **None verified yet.** Collect app, operator, request id, Miner–Intent pair and receipt for each |
+| Third-party accuracy check (X post by @ThePythonBoy352 promoting the touchstone-checked miner, reposted by the owner, seen 2026-11-30) | Says LiveCert was right on 13/14 of their fact checks while the rank-1 miner for FACT_CHECK got 0/13, and names touchstone-checked as buying from such miners. **Not reproduced by us**: the 14 questions and their grading are not published. Partly corroborated in the public Daemon feed: the same operator (the touchstone-checked miner, operator inferred from the post) probed miners with a made-up domain on 2026-11-29 10:19 UTC (`touchstone-nonexistent-8f3a1c.com`) and LiveCert answered NXDOMAIN correctly. The post promotes a competing miner, so this is not an independent app |
 
 ## 05 Public summary (draft, about 120 words)
 

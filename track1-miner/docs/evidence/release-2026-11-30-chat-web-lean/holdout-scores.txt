@@ -1,0 +1,25 @@
+30 0 errors
+CHAT (held out) n=182
+   as_is                                      0.1743  +0.0000  better on 0/182
+   -source                                    0.1890  +0.0147  better on 47/182
+   -source-lic                                0.2037  +0.0294  better on 144/182
+   -source-lic-conf                           0.2110  +0.0366  better on 158/182
+   -source-lic-conf-reason                    0.2103  +0.0360  better on 146/182
+   -source-lic-conf-reason-receipt            0.1939  +0.0196  better on 117/182
+SANCTIONS (fresh) n=45
+   as_is                                      0.1528  +0.0000  better on 0/45
+   -lic                                       0.1431  -0.0097  better on 21/45
+   -lic-receipt                               0.1481  -0.0047  better on 25/45
+   -lic-receipt-listschk                      0.1453  -0.0075  better on 16/45
+   -lic-receipt-listschk-closest-dob-conf     0.1446  -0.0082  better on 15/45
+   -lic-receipt-answer                        0.1504  -0.0024  better on 27/45
+WEB (fresh) n=30
+   as_is                                      0.1487  +0.0000  better on 0/30
+   -lic                                       0.1437  -0.0050  better on 4/30
+   -lic-receipt                               0.1686  +0.0199  better on 16/30
+   -lic-receipt-conf                          0.1661  +0.0174  better on 15/30
+   -lic-receipt-conf-dup                      0.1607  +0.0119  better on 13/30
+   -lic-receipt-conf-dup-articles             0.1781  +0.0294  better on 22/30
+   -lic-receipt-conf-dup-reason               0.1358  -0.0129  better on 5/30
+
+[exited with code 0]

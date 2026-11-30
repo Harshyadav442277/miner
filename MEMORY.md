@@ -1,5 +1,17 @@
 # MEMORY.md — session continuity
 
+## 2026-11-30 ~18:15 UTC (23:45 IST): CURRENT — `05ad74a` LIVE (`miner-ab8y57rz8`); chat and web lean
+
+- Production `dpl_4S14m4eFwQ5Cvd6ZgDTySVx6Bk48`. Rollback `miner-cjwu8g73z` (`07f3f6d`). Unit 1141/1141; no full preflight (G397).
+- Sanctions and fact check measured no gain and are unchanged. e88 had not scored registry, audit or chat at 18:12 UTC.
+- Local measuring scripts: `track1-miner/docs/evidence/release-2026-11-30-chat-web-lean/holdout.py`.
+
+## 2026-11-30 ~17:30 UTC (23:00 IST): final run — no deploy; `07f3f6d` stays
+
+- Owner: "final epoch is coming. improve it for the last run". e88 was scoring (weather 1.0, SSL 1.0 in). No deploy
+  and no release gates: a cold start or a Groq burst mid-epoch costs more than any change with evidence. Production
+  3 h: 2 Groq 429s, 2 unknowns. Rollback stays `miner-lhkfeonmh` only if registry reads below 0.3 (G390).
+
 ## 2026-11-30 ~13:45 UTC (19:15 IST): CURRENT — `07f3f6d` LIVE (`miner-cjwu8g73z`); registry answers lean
 
 - Production `dpl_J7bVbHsCGLeUA35jceW5cypJura9`. Rollback: `miner-lhkfeonmh` (`d47c308`). Unit 1138/1138.
