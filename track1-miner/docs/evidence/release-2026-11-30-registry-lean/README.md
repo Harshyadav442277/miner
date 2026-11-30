@@ -49,7 +49,7 @@ the reply keeps most of the manifest's fields.
 **Groq answered 429 `rate_limit_exceeded` on gpt-oss-120b and qwen3.8-27b for every model route from ~13:45 UTC**
 (Vercel logs, 44 lines in 15 min); single audit and chat calls answered `unknown`. The archive shows 0–5 Groq 429s
 an hour normally, clustered in the hours release gates run. Two preflights and re-runs within an hour likely spent
-the account's free-plan quota (8K tokens/min, 200K tokens/day per model, per `src/llm.ts`). See GAPS G397.
+the account's free-plan quota (8K tokens/min, 200K tokens/day per model, per `src/llm.ts`). Both answered again by 13:52 UTC (the minute limit, not the day). See GAPS G397.
 
 ## Not verified
 
