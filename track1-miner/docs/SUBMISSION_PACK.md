@@ -18,7 +18,7 @@ day of submission.
 
 Note, 2026-11-30: `/contract-audit`, `/company-registry`, `/chat` and `/web-search` reply without some metadata (`receipt`, `confidence`, licensing, by route) unless called with `detail=full`; the
 registry also leaves `reason`, `not_in_sources`, `us_filer`, `other_candidates` and `confidence` to `detail=full`, which the
-signed manifest's field list does not yet say. Both keep `checked_at`.
+signed manifest's field list does not yet say. All four keep `checked_at`.
 
 ## 02 Demo script (2–5 min, screen recording)
 
