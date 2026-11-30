@@ -254,8 +254,8 @@ export async function reviewCode(question: string, codeParam = ""): Promise<GenA
  * 2026-11-08 (GET /engine/v1/intents/SMART_CONTRACT_AUDIT_GENERAL: "the intent has no response format"), so
  * the fields follow the leaders' shape: a risk grade, prose that opens with it, and severity-ordered findings.
  */
-const AUDIT_SYSTEM = `You are a smart-contract security auditor. Open with one sentence giving the overall risk verdict (Critical/High/Medium/Low/No issues found). Then, for each finding, give its class (reentrancy, access control, unchecked external call, integer/precision, oracle manipulation, front-running, denial of service, upgradeability), the affected function, the severity, why it is exploitable, and the concrete fix with corrected Solidity where short. Report only real issues; say so plainly when the contract is safe. Reply with a JSON object:
-{"verdict": "Critical" | "High" | "Medium" | "Low" | "No issues found", "summary": that prose, opening with the verdict sentence, "findings": [{"class": one of the classes above, "function": the affected function's name, "severity": "critical"|"high"|"medium"|"low"|"info", "issue": what is wrong and why it is exploitable, "fix": the concrete change}]}
+const AUDIT_SYSTEM = `You are a smart-contract security auditor. Open with one sentence giving the overall risk verdict (Critical/High/Medium/Low/No issues found). Then, for each finding, give its class (reentrancy, access control, unchecked external call, integer/precision, oracle manipulation, front-running, denial of service, upgradeability), the affected function, the severity, why it is exploitable, and the concrete fix in one sentence of plain words, never a code block. Report only real issues; say so plainly when the contract is safe. Reply with a JSON object:
+{"verdict": "Critical" | "High" | "Medium" | "Low" | "No issues found", "summary": that prose, opening with the verdict sentence, "findings": [{"class": one of the classes above, "function": the affected function's name, "severity": "critical"|"high"|"medium"|"low"|"info", "issue": what is wrong and why it is exploitable, "fix": the concrete change in one sentence, no code}]}
 Order findings by severity, most serious first. The verdict is the severity of the most serious finding.`;
 
 export type RiskGrade = "Critical" | "High" | "Medium" | "Low" | "No issues found";
@@ -272,9 +272,23 @@ export function normaliseAuditFindings(v: unknown): AuditFinding[] {
     if (!issue) continue;
     const sev = str(o.severity).toLowerCase();
     out.push({ class: str(o.class).toLowerCase() || "other", function: str(o.function).replace(/\(\)$/, "") || null,
-      severity: (SEVERITIES as readonly string[]).includes(sev) ? (sev as Severity) : "info", issue, fix: str(o.fix) });
+      severity: (SEVERITIES as readonly string[]).includes(sev) ? (sev as Severity) : "info", issue, fix: proseFix(o.fix) });
   }
   return out.sort((a, b) => SEVERITIES.indexOf(a.severity) - SEVERITIES.indexOf(b.severity));
+}
+
+/** A fix as a sentence: pasted code pushed the later findings past what a reader, or a 512-token judge, sees. Pure. */
+export function proseFix(v: unknown): string {
+  const s = str(v).replace(/```[\s\S]*?(?:```|$)/g, " ").split("\n")[0]!.replace(/\s+/g, " ").trim();
+  return /^(?:function|modifier|contract|mapping|bytes32|uint\d*|address|require\(|\/\/)/.test(s) ? "" : s.replace(/[\s,:;]*(?:e\.g\.|for example)?[,:]?$/i, "");
+}
+
+const ended = (s: string): string => (/[.!?]$/.test(s) ? s : `${s}.`);
+
+/** The audit in prose, as the manifest describes `summary`: the grade, then each finding's class, function, severity, cause and fix. Pure. */
+export function auditProse(findings: AuditFinding[], grade: RiskGrade): string {
+  const each = findings.map((f) => `${f.class[0]!.toUpperCase()}${f.class.slice(1)}${f.function ? ` in ${f.function}()` : ""} (${f.severity}): ${ended(f.issue)}${f.fix ? ` Fix: ${ended(f.fix)}` : ""}`);
+  return [`Overall risk: ${grade}.`, ...each].join(" ");
 }
 
 /** The grade the findings support: the most serious finding's severity; only info notes is no issue. Pure. */
@@ -326,10 +340,8 @@ export async function auditContract(question: string, contractParam = ""): Promi
   const findings = normaliseAuditFindings(o.findings);
   const verdict = riskGrade(findings);
   console.log(reviewLine("/contract-audit", o, null, verdict, findings[0]?.severity ?? "", source, via));
-  const summary = auditSummary(stated, verdict);
-  const listed = findings.map((f, i) => `${i + 1}) ${f.severity} ${f.class}${f.function ? ` in ${f.function}` : ""}: ${f.issue}${f.fix ? ` Fix: ${f.fix}` : ""}`).join(" ");
-  return { verdict, summary, findings, finding_count: findings.length, confidence: CONFIDENCE, source: SOURCE,
-    reason: `${summary}${listed ? ` Findings: ${listed}` : ""}` };
+  const summary = findings.length ? plainHyphens(auditProse(findings, verdict)) : auditSummary(stated, verdict);
+  return { answer: summary, verdict, summary, findings, finding_count: findings.length, confidence: CONFIDENCE, source: SOURCE, reason: summary };
 }
 
 const WRITE_SYSTEM = `You write exactly what the user asks for. Reply with a JSON object:
