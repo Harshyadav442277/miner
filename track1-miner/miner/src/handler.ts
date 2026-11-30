@@ -6,7 +6,7 @@ import { checkStorm, type StormResult } from "./storm";
 import { alertAnswer, asksAlert, officialAlertAnswer, type AlertCheckResult } from "./alertcheck";
 import { translate, type TranslationResult } from "./translate";
 import { academicAnswer, findPapers, type PaperResult } from "./papers";
-import { envelope, leadSentence, served } from "./envelope";
+import { envelope, LEAN_WITHOUT_LICENSING, leadSentence, served } from "./envelope";
 import { fitPairs, scoredFields } from "./intent-fields";
 import { currentReceipt, installRecorder, readsSoFar, replayFromCache, withReceipt, type UpstreamRead } from "./receipt";
 import { MISSION_ROUTES, type MissionAnswer } from "./mission-routes";
@@ -285,7 +285,8 @@ function sendAnswer(res: ServerResponse, _question: string, body: unknown): void
   const scored = scoredFields(path, body);
   if (process.env.LOG_QUERY === "on") process.stdout.write(`${resultLine(path, { ...(body as object), ...scored })}\n`);
   const wrapped = served(path, envelope(Object.keys(scored).length ? { ...(body as object), ...scored } : body, now, currentReceipt(now)), wantsFull.has(res));
-  const licensing = answerLicensing(path);
+  const lean = LEAN_WITHOUT_LICENSING.has(path) && !wantsFull.has(res) && !(wrapped as { error?: unknown } | null)?.error;
+  const licensing = lean ? null : answerLicensing(path);
   send(res, 200, licensing && wrapped && typeof wrapped === "object" && !Array.isArray(wrapped) ? { ...wrapped, licensing } : wrapped);
 }
 
