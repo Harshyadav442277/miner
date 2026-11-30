@@ -1,4 +1,4 @@
-# LiveCert, Miners / Providers: submission pack (rules §08), draft of 2026-11-17, facts refreshed 2026-11-29
+# LiveCert, Miners / Providers: submission pack (rules §08), draft of 2026-11-17, facts refreshed 2026-11-30
 
 The deadline is Dec 1, 2026, 23:59 UTC (Dec 2, 05:29 IST). The owner submits through the H2 website; Claude drafts.
 Every figure here comes from a dated evidence file. Re-read each figure, and replace any older than a week, on the
@@ -58,11 +58,11 @@ curl "https://miner-wine.vercel.app/dns?domain=example.com&type=A"
 
 | What | Where |
 |---|---|
-| Per-intent standing with ranks, epochs and ties | `track1-miner/docs/evidence/release-2026-11-29-compact-licensing/scores-since-0fb2186.txt` (epochs 67–79). From epoch ~68 the network judges with a new 512-token model (MiniCheck): top scores on judged intents fell to 0.1–0.4 for every miner, and rank is not the epoch score. Deterministic intents: SSL 1.00, currency 1.00, crypto price 0.95–0.98, weather 0.81–0.96. Refresh on submission day |
+| Per-intent standing with ranks, epochs and ties | `track1-miner/docs/evidence/release-2026-11-30-registry-bare-name/epochs-77-83.txt` (epochs 77–83, read 2026-11-30 ~01:28 UTC). From epoch ~68 the network judges with a 512-token model (MiniCheck): top scores on judged intents fell to about 0.1–0.4 for every miner, and rank is not the epoch score. Smart contract audit and company registry moved to family adapters in e82–e83 (we have no audit row there and score 0.41 on registry). Deterministic intents, e77–83: SSL 1.00, currency 1.00, crypto price 0.91–0.98, weather 0.64–0.95. Refresh on submission day |
 | Routed paid requests, 28–29 Nov | `…/release-2026-11-29-compact-licensing/routed-requests-2026-11-28-29.json`: **227** `source: user` requests answered by LiveCert in 29 h (all `success`), 8.7% of the feed's 2,622; **81** routed by the engine's ranking (77 EVENT_OUTCOME: every ranked event request in the window), 100 naming LiveCert. Daemon feed, testnet; not app-attributed |
 | Availability and latency per endpoint | `…/track1-diagnosis-2026-11-17/availability.md`: 99.76% of 1,653 calls, 45 sweeps |
 | Capacity | `…/capacity-ssl-c10-60s.json`: 10 callers, 60 s, 1,691 requests, 0 errors |
-| Releases and gates | `track1-miner/docs/evidence/release-*/README.md` (latest: `release-2026-11-29-compact-licensing`; 7/7 in one run at `release-2026-11-27-json-room`) |
+| Releases and gates | `track1-miner/docs/evidence/release-*/README.md` (latest: `release-2026-11-30-registry-bare-name`; 7/7 in one run at `release-2026-11-27-json-room`) |
 | Registration | `GET /api/miners/6126` |
 | Paid usage, 1–4 Nov (network, not app-attributed) | 385 user signals; 341 Sepolia receipts, each a 0.01 test-USDC payer-to-Diamond transfer, 3.41 test USDC in all; 15 known payer wallets (Codex re-check, `docs/CODEX_AUDIT_2026-11-22_RESPONSE.md` on `codex/rank1-14-intents`) |
 | Consumption (H2 mission apps) | **None verified yet.** Collect app, operator, request id, Miner–Intent pair and receipt for each |

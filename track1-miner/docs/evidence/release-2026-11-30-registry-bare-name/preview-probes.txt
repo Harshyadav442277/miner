@@ -1,0 +1,16 @@
+== company-registry?company=Siemens&jurisdiction=DE
+{"answer":"Siemens Aktiengesellschaft is active, registered with Local Court München under company number HRB 6684 in DE, incorporated 1996-08-27.","subject":"Siemens","not_in_sources":["directors and officers","benefic
+== company-registry?company=Siemens%20AG&jurisdiction=Germany
+{"answer":"Siemens Aktiengesellschaft is active, registered with Local Court München under company number HRB 6684 in DE, incorporated 1996-08-27.","subject":"Siemens AG","not_in_sources":["directors and officers","bene
+== company-registry?company=Robert%20Bosch%20GmbH
+{"answer":"Robert Bosch Gesellschaft mit beschränkter Haftung is active, registered with Local Court Stuttgart under company number HRB 14000 in DE, incorporated 1917-07-16.","subject":"Robert Bosch GmbH","not_in_source
+== company-registry?company=Apple%20Inc&jurisdiction=US
+{"answer":"Apple Inc. is active, registered with Secretary of State under company number 806592 in US-CA, incorporated 1977-01-03.","subject":"Apple Inc","not_in_sources":["directors and officers","beneficial owners (GLE
+== company-registry?company=Coinbase%20Global%2C%20Inc.&jurisdiction=United%20States
+{"answer":"Coinbase Global, Inc. is active, registered with Corporations Section (Texas Secretary of State) under company number 0806346623 in US-TX, incorporated 2014-01-27.","subject":"Coinbase Global, Inc.","not_in_so
+== company-registry?company=Tesco%20PLC
+{"answer":"TESCO PLC is active, registered with Companies House under company number 00445790 in GB, incorporated 1947-11-27.","subject":"Tesco PLC","not_in_sources":["directors and officers","beneficial owners (GLEIF re
+== ssl-check?query=github.com
+{"answer":"The TLS/SSL certificate configuration for github.com is valid.","domain":"github.com","verdict":"valid","valid":true,"chain_complete":true,"issuer":"Sectigo Limited","valid_to":"2027-01-27","days_remaining":58
+== gas-price?chain=ethereum
+{"answer":"The current gas price on ethereum is 0.082598 Gwei, or about 0.083 Gwei, as of block 26,524,881.","chain":"ethereum","gwei":0.082598064,"base_fee_gwei":0.082593426,"priority_gwei":0.000004638000000001252,"bloc

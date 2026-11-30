@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { longForms, lookupRegistry } from "../src/registry";
+import { longForms, lookupRegistry, rankRecords } from "../src/registry";
 
 // "Siemens AG" found no record on 2026-11-08: GLEIF's search returned Siemens Energy AG and its siblings, and the
 // register names the company "Siemens Aktiengesellschaft".
@@ -65,4 +65,11 @@ test("a long form of exactly the asked name outranks a longer name the short for
   const r = await lookupRegistry("Is Robert Bosch GmbH an active registered company?");
   assert.equal(r.lei, "BOSCH", r.reason);
   assert.deepEqual(r.other_candidates!.map((c) => c.lei), ["KH"]);
+});
+
+// "Siemens" asked in DE answered not_found on 2026-11-30: the register's "Siemens Aktiengesellschaft" scored
+// under the name threshold because the spelled-out legal form counted as a second word of the name.
+test("a bare name finds the company its register spells with a long legal form", () => {
+  const found = rankRecords("Siemens", [record("F1", "Siemens Stiftung"), record("S1", "Siemens Aktiengesellschaft")] as never);
+  assert.deepEqual(found.map((r) => r.id), ["S1"]);
 });

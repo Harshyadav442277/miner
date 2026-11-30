@@ -97,16 +97,20 @@ async function codeName(kind: "entity-legal-forms" | "registration-authorities",
 const addressText = (a: Address | undefined): string | null =>
   a ? [...(a.addressLines ?? []), a.city, a.region, a.postalCode, a.country].filter(Boolean).join(", ") || null : null;
 
+/** A register's spelled-out legal form at the end of a name, which is no more part of the name than "AG" is. */
+const SPELLED_FORM = /[\s,]+(?:aktiengesellschaft|gesellschaft mit beschränkter haftung|societas europaea|société anonyme|sociedad anónima|naamloze vennootschap|besloten vennootschap|public limited company|società per azioni|kabushiki kaisha)\s*$/i;
+const registryTokens = (name: string): string[] => nameTokens(name.replace(SPELLED_FORM, ""));
+
 /** GLEIF's ranking of a name search, re-ranked: closest name, then live general companies over funds and branches. */
 export function rankRecords(want: string, records: LeiRecord[]): LeiRecord[] {
-  const w = nameTokens(want);
+  const w = registryTokens(want);
   // The name must match on its own; status only orders the names that do.
   const bonus = (r: LeiRecord): number => {
     const e = r.attributes.entity;
     return (e.status === "ACTIVE" ? 0.03 : 0) + (r.attributes.registration.status === "ISSUED" ? 0.02 : 0)
       + (e.category === "GENERAL" ? 0.03 : e.category === "FUND" || e.category === "BRANCH" ? -0.1 : 0);
   };
-  return records.map((r) => ({ r, n: nameScore(w, nameTokens(r.attributes.entity.legalName.name)) }))
+  return records.map((r) => ({ r, n: nameScore(w, registryTokens(r.attributes.entity.legalName.name)) }))
     .filter((x) => x.n >= 0.9).map((x) => ({ r: x.r, s: x.n + bonus(x.r) })).sort((a, b) => b.s - a.s).map((x) => x.r);
 }
 
@@ -227,7 +231,7 @@ export async function lookupRegistry(question: string, companyParam = "", number
   // An EDGAR filer that names its own LEI settles which record it is.
   let ranked = s.lei || s.number ? records : rankRecords(s.name, records);
   const exact = (want: string, r: LeiRecord | undefined): boolean =>
-    !!r && nameScore(nameTokens(want), nameTokens(r.attributes.entity.legalName.name)) >= 1;
+    !!r && nameScore(registryTokens(want), registryTokens(r.attributes.entity.legalName.name)) >= 1;
   if (!s.lei && !s.number && !exact(s.name, ranked[0]) && !(us?.lei && records.some((r) => r.id === us.lei))) {
     // "Siemens AG" found Siemens Energy AG and its siblings, none of them the company; the register names it
     // "Siemens Aktiengesellschaft" (2026-11-08). "Robert Bosch GmbH" found Robert Bosch Krankenhaus GmbH. The
