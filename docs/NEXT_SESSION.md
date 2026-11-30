@@ -14,7 +14,9 @@ Start by reading, in order:
 4. TASKS.md
 5. track1-miner/docs/evidence/release-2026-11-30-registry-bare-name/README.md, then track1-miner/docs/SUBMISSION_PACK.md
 
-State as of 2026-11-30 02:00 UTC:
+State as of 2026-11-30 09:25 UTC:
+- NOW: d9e3f35 (miner-jn7gb0vyn) is production, rollback miner-osw9lf64o. Read the audit epochs after 09:20 UTC first.
+  G390 (registry trim) waits for the owner. Older lines below are superseded where they differ.
 - Production: 9b44bed (miner-osw9lf64o, dpl_EUHAYJdcehv5FSWQmHPYQmwq6yRj). Main matches production after PR merge.
 - Rollback: miner-k5xycueco (be96bac). No deploy after 2026-12-01 08:00 UTC except a rollback.
 - Open: G386 (registry 0.41 under its new family judge), G387 (no audit row), G388 (audit verdict varies). Testing
@@ -58,7 +60,7 @@ Rules:
   - Write regex-heavy code with the Edit or Write tools; sed and Python heredocs have eaten \b, \s and \n here.
   - The no-control-bytes test catches eaten escapes.
   - Use MSYS_NO_PATHCONV=1 with gh.
-- GAPS numbers: take the next free number above the highest in GAPS.md (G388 on 2026-11-30); two sessions have collided before.
+- GAPS numbers: take the next free number above the highest in GAPS.md (G390 on 2026-11-30); two sessions have collided before.
 
 Owner-only items to remind them of:
 - one app partner for a Stablecoin pre-payment screening workflow, with an independent reproduction (the biggest scoring gap: no verified app usage);

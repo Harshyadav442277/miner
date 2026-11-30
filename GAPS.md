@@ -1,5 +1,17 @@
 # GAPS.md — honesty ledger
 
+## 2026-11-30 ~09:25 UTC (14:55 IST) — `d9e3f35` live; G389–G390 new
+
+Record: `track1-miner/docs/evidence/release-2026-11-30-audit-judge/`.
+
+- **G387 — update.** Audit rows exist again: e84 0.034, e85 0.902. The e82–e83 absence stays unexplained.
+- **G386 — update.** Cause measured locally, see G390.
+- **G389 — Audit reply trimmed to what its judge reads. `LIVE`, score effect `NOT OBSERVED`.** The default reply no
+  longer carries `receipt`, `checked_at` or `confidence`; `detail=full` does. So "every answer carries a receipt" is
+  false for `/contract-audit`. The gain is a local measurement on six contracts and may not carry.
+- **G390 — Registry reply scores low mainly for its extra fields. `OPEN`, owner decision.** Trimming it measured
+  0.76 vs 0.43 locally but removes fields the signed manifest says are returned.
+
 ## 2026-11-30 ~02:00 UTC (07:30 IST) — `9b44bed` live; epochs 80–83; G385–G388 new
 
 Record: `track1-miner/docs/evidence/release-2026-11-30-registry-bare-name/`.

@@ -1,5 +1,13 @@
 # MEMORY.md — session continuity
 
+## 2026-11-30 ~09:25 UTC (14:55 IST): CURRENT — `d9e3f35` LIVE (`miner-jn7gb0vyn`); audit answers rewritten
+
+- Production `dpl_A6uzbxJdDJSKbMRT95a626HaRE58`. Preflight 7/7. Rollback: `miner-osw9lf64o` (`9b44bed`).
+- Both family adapters run locally (`C:\Users\hyada\tg-eval\judges-2026-11-30`); record: `track1-miner/docs/evidence/release-2026-11-30-audit-judge/`.
+- Audit: local 0.36 → 0.73, not yet scored by an epoch (G389). Registry: a trimmed reply measures 0.76 vs 0.43 but
+  breaks the manifest's field list; owner decision pending (G390).
+- Epochs 84–85 after `9b44bed`: no failures; audit 0.034 then 0.902; registry 0.645, 0.660.
+
 ## 2026-11-30 ~02:00 UTC (07:30 IST): CURRENT — `9b44bed` LIVE (`miner-osw9lf64o`); epochs 80–83 read
 
 - Production `dpl_EUHAYJdcehv5FSWQmHPYQmwq6yRj`. Unit 1125/1125. Preflight 5/7; the news test passed alone, verify-deploy failed again alone and passed on the third run. Watch 6126

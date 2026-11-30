@@ -16,6 +16,8 @@ day of submission.
 | Wallet | `0xdAd201ef02f5C1FBB8f9e931AE9B7c1bF493A39e` (fee and miner address) |
 | GitHub user that starred `telegraphprotocol/bounties` | `Harshyadav442277` (starred; checked with the GitHub API 2026-11-29) |
 
+Note, 2026-11-30: `/contract-audit` replies without `receipt` or `checked_at` unless called with `detail=full`.
+
 ## 02 Demo script (2–5 min, screen recording)
 
 1. **0:00–0:30, the problem.** An app needs an answer it can act on and check: is this wallet sanctioned, has this
@@ -71,8 +73,8 @@ curl "https://miner-wine.vercel.app/dns?domain=example.com&type=A"
 
 > LiveCert is a Telegraph miner that sells checkable answers across 44 intents, from sanctions screening and SEC or
 > Federal Register filings to gas prices, DNS and CVE scores. Every answer starts with the direct answer, then the
-> scored value under the intent's own field name, then a receipt of the primary sources it read, so an app or a
-> reviewer can re-check it. Each source's terms are recorded in a public ledger, and a licence gate refuses the
+> scored value under the intent's own field name, then a receipt of the primary sources it read (on request with `detail=full` for contract
+> audits), so an app or a reviewer can re-check it. Each source's terms are recorded in a public ledger, and a licence gate refuses the
 > sources that bar resale for a commercial deployment; on this testnet deployment the gate is off. It is live at
 > miner-wine.vercel.app and registered on the Telegraph devnode (registration 6126). Try it with the curl lines in
 > the README. Integration recipes for each mission are in docs/INTEGRATE_LIVECERT.md. Issues and reproduction
