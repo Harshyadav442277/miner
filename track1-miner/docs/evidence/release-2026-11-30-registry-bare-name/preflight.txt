@@ -1,0 +1,45 @@
+preflight against https://miner-wine.vercel.app
+
+  unit + live suite                      FAIL
+  verify-deploy                          FAIL
+  param shapes (engine-shaped)           PASS
+  intent answers (correctness)           PASS
+  hostile inputs                         PASS
+  upstream health                        PASS
+  no-regression (8 identical, 0 differ)  PASS
+
+--- unit + live suite ---
+...
+ℹ skipped 2
+ℹ todo 0
+ℹ duration_ms 216338.2534
+
+✖ failing tests:
+
+test at dist-test\test\news.test.js:110:26
+✖ an unanswerable topic still returns prose, never an empty reason (270.6283ms)
+  Error: upstream 429
+      at getHeadlines (C:\Users\hyada\tg-deploy\m9b44bed\track1-miner\miner\dist-test\src\news.js:186:19)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (C:\Users\hyada\tg-deploy\m9b44bed\track1-miner\miner\dist-test\test\news.test.js:111:19)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+--- verify-deploy ---
+...
+  PASS  missing ip -> honest 200 — got 200
+
+  translate:
+  PASS  French "good morning" -> Bonjour — got Bonjour, 416ms
+  PASS  missing text -> honest 200 — got 200
+
+  papers:
+  PASS  bare topic -> real papers — 5 papers in prose, 1223ms
+  PASS  missing topic -> honest 200 — got 200
+
+  latency: median 564ms, p95 7701ms, max 7701ms
+  !! p95 above 5s — validators spot-check every ~20s; this will cost score.
+
+1 CHECK(S) FAILED — fix before registering.
+
+5/7 gates passed — re-run the failing gate alone before believing it.

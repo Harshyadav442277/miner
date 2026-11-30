@@ -1,5 +1,21 @@
 # GAPS.md — honesty ledger
 
+## 2026-11-30 ~02:00 UTC (07:30 IST) — `9b44bed` live; epochs 80–83; G385–G388 new
+
+Record: `track1-miner/docs/evidence/release-2026-11-30-registry-bare-name/`.
+
+- **G385 — A company asked by its bare name was not found. `FIXED` (`9b44bed`), live.** "Siemens" in DE. Score effect
+  not observed. Still true by design: a company asked in a jurisdiction it has left ("Coinbase Global" in Delaware)
+  answers not_found.
+- **G386 — Company registry trails its new family judge: 0.406 vs 0.933 (e83). `OPEN`, cause `NOT ESTABLISHED`.** With
+  the foundation tokenizer, keys sorted, our Coinbase answer is 1229 tokens: `reason` ends near 431, `receipt` takes
+  431–928, `registered_address` and `registration_id` sit near 950–980. The address and LEI are inside 512 through
+  `reason`. Running the adapter locally needs its 3.2 MB package downloaded (owner's yes).
+- **G387 — Smart contract audit has no row in e82–e83 under its new judge. `OPEN`.** No audit request was logged in the
+  window before e83's scoring, so nothing shows the node called us.
+- **G388 — Same contract, different audit verdict. `OPEN`.** Input `sha=227edcee` answered High at 19:22 and Low at
+  21:54 UTC on 2026-11-29: the model verdict is not stable across calls.
+
 ## 2026-11-29 ~14:00 UTC (19:30 IST) — new judge and ranking; `be96bac` live; G381–G384 new
 
 Records: `release-2026-11-27-scoreboards/`, `release-2026-11-29-compact-licensing/`.

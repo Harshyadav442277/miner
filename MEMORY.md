@@ -1,5 +1,14 @@
 # MEMORY.md — session continuity
 
+## 2026-11-30 ~02:00 UTC (07:30 IST): CURRENT — `9b44bed` LIVE (`miner-osw9lf64o`); epochs 80–83 read
+
+- Production `dpl_EUHAYJdcehv5FSWQmHPYQmwq6yRj`. Unit 1125/1125. Preflight 5/7; both failures passed alone. Watch 6126
+  active, 44/44 online. Rollback: `miner-k5xycueco` (`be96bac`). Evidence: `track1-miner/docs/evidence/release-2026-11-30-registry-bare-name/`.
+- Fixed: a company asked by its bare name ("Siemens", DE) answered not_found (G385).
+- New family adapters: SMART_CONTRACT_AUDIT (e82) and CORPORATE_REGISTRY_LOOKUP (e83), the only judged intents with
+  a wide score spread (G386, G387). No YAML change.
+- Deadline Dec 1 23:59 UTC (Dec 2 05:29 IST). The owner submits.
+
 ## 2026-11-29 ~14:00 UTC (19:30 IST): CURRENT — `be96bac` LIVE (`miner-k5xycueco`); submission pack refreshed
 
 - Production `dpl_FofoP2hTLoSeZwnHaYrcsPPtux38`. Unit 1124/1124; preflight 6/7 (two live paperfraud tests: OpenAlex

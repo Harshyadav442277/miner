@@ -5,6 +5,12 @@ Season II (H2): Nov 1 00:00 UTC – **Dec 1 23:59 UTC** 2026, every track (`RULE
 items were cut on 2026-10-17 and 2026-10-29; they are in `git log -p -- TASKS.md`. One task = one change = one
 commit.
 
+## 2026-11-30 — `9b44bed` live
+
+- [x] Read epochs 80–83; keep `be96bac`; fix the bare-name registry miss (G385); release; refresh the submission pack.
+- [ ] Owner: allow downloading the two family adapter packages to test registry and audit answers locally (G386, G387).
+- [ ] Release freeze: no deploy after 2026-12-01 08:00 UTC (13:30 IST) except a rollback.
+
 ## 2026-11-29 — `be96bac` live; final days
 
 - [x] Merge the live-but-unmerged `0fb2186` (#69); compact licensing in answers (`be96bac`); SUBMISSION_PACK refreshed.
