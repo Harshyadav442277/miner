@@ -1,5 +1,16 @@
 # MEMORY.md — session continuity
 
+## 2026-11-30 ~13:20 UTC (18:50 IST): CURRENT — `d47c308` LIVE (`miner-lhkfeonmh`); registry spellings fixed
+
+- Production `dpl_7kcYSmYv8dWFWSkZeRFQobPy6Qwm`. Rollback: `miner-po8prpqot` (`d37b711`). Unit 1135/1135; preflight
+  not 7/7 (upstream flakes, G394 block); watch 6126 active. Record: `track1-miner/docs/evidence/release-2026-11-30-registry-altnames/`.
+- Production was `d37b711` from 09:26 UTC, not `d9e3f35` (G393). `d47c308` contains it.
+- The generic judge runs locally: `C:\Users\hyada\tg-eval\mc\train\generic\adapter-GENERIC-2d70a84881dd.safetensors`
+  with `score.py`'s Scorer; the Daemon feed gives every miner's answers to the same intents. Trimming does not help
+  it (G392). Only registry and audit have a real score spread.
+- e86 scored the trimmed audit 0.14 (G389). G390 waits for the owner. Build tree: `C:\Users\hyada\tg-deploy\wt-perf`.
+- No deploy after 2026-12-01 08:00 UTC except a rollback. Deadline Dec 1 23:59 UTC (Dec 2 05:29 IST).
+
 ## 2026-11-30 ~09:25 UTC (14:55 IST): CURRENT — `d9e3f35` LIVE (`miner-jn7gb0vyn`); audit answers rewritten
 
 - Production `dpl_A6uzbxJdDJSKbMRT95a626HaRE58`. Preflight 7/7. Rollback: `miner-osw9lf64o` (`9b44bed`).

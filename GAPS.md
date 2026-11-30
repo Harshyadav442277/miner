@@ -1,5 +1,27 @@
 # GAPS.md — honesty ledger
 
+## 2026-11-30 ~13:20 UTC (18:50 IST) — `d47c308` live; G391–G394 new
+
+Record: `track1-miner/docs/evidence/release-2026-11-30-registry-altnames/`.
+
+- **G391 — Registry answered not_found for names the network asks in other spellings. `FIXED` (`d47c308`), live.**
+  Bracketed legal names, dotted forms, A/S-type forms and other-script legal names (Kraken, NEXT P.L.C., Maersk,
+  Huawei). Local family judge rose on those; score effect on the network `NOT OBSERVED`.
+- **G389 — update.** e86 (scored ~10:11 UTC, build `d37b711`, same audit shape as `d9e3f35`) gave audit 0.14,
+  rank 7, top 0.94. The local 0.73 did not carry on its first reading. One noisy epoch; not proof either way.
+- **G390 — update.** Still the owner's decision. After G389's first reading, the local 0.76 is weaker evidence.
+- **G392 — Trimming metadata does not raise the generic judge. `MEASURED` locally, 2026-11-30.** Generic adapter
+  `2d70a848` run with the node's render template on 740 of our feed answers: as-is mean 0.132, without
+  receipt/licensing/checked_at/confidence 0.126, answer text alone 0.099–0.102. Feed questions are user text, not the
+  epoch prompts, and n ≤ 10 per intent. Do not reshape answers for the generic judge on this evidence.
+- **G393 — MEMORY named the wrong production build. `RESOLVED`.** From 09:26 UTC production was `d37b711`
+  (`miner-po8prpqot`, another session, branch `PR/audit-checked-at-2026-11-30`, unpushed then). `d47c308` contains it.
+- **G394 — Not losses we can fix. `FACT`, read 2026-11-30 ~13:00 UTC.** WEATHER_CHECK e86 0.25 was shared by four
+  miners on one source and e87 gave us 1.0, rank 2 (truth timing). STOCK_PRICE has no epoch for anyone since e67,
+  CURRENCY_EXCHANGE none since e84. CRYPTO_PRICE e87 0.993 vs top 0.998.
+- **Release gates were not a clean 7/7.** verify-deploy (badssl timeouts) and intent answers (a different upstream
+  each run) failed twice; the paperfraud live test fails on this machine's OpenAlex 429. None is on the changed route.
+
 ## 2026-11-30 ~09:25 UTC (14:55 IST) — `d9e3f35` live; G389–G390 new
 
 Record: `track1-miner/docs/evidence/release-2026-11-30-audit-judge/`.
