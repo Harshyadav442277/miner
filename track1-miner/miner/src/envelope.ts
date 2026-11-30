@@ -55,7 +55,16 @@ const LEAN: Record<string, (b: Record<string, unknown>) => Record<string, unknow
   "/company-registry": (b) => b.error || b.verdict === "unknown" ? b
     : Object.fromEntries(REGISTRY_LEAN.filter((k) => b[k] !== undefined && b[k] !== null && !(Array.isArray(b[k]) && !(b[k] as unknown[]).length))
       .map((k) => [k, b[k]])),
+  // Generic judge 2d70a848, run locally 2026-11-30 on answers not used to choose the shape (the licensing block is
+  // left off too, see LEAN_WITHOUT_LICENSING). CHAT_COMPLETION: 0.174 → 0.211, higher on 158 of 182. WEB_SEARCH:
+  // 0.149 → 0.178, higher on 22 of 30. The mapped `brief` stays; `detail=full` returns every field.
+  "/chat": (b) => b.error ? b : omit(b, ["source", "confidence"]),
+  "/web-search": (b) => b.error ? b : omit(b, ["receipt", "confidence", "direct_answer", "brief_basis", "articles"]),
 };
+/** Lean routes whose default answer also leaves the per-answer licensing block to `detail=full`. */
+export const LEAN_WITHOUT_LICENSING = new Set(["/chat", "/web-search"]);
+const omit = (b: Record<string, unknown>, keys: string[]): Record<string, unknown> =>
+  Object.fromEntries(Object.entries(b).filter(([k]) => !keys.includes(k)));
 const REGISTRY_LEAN = ["answer", "verdict", "subject", "active", "legal_name", "lei", "entity_status", "jurisdiction", "legal_form",
   "company_number", "registration_id", "register", "registered_address", "registered_agent", "headquarters_address", "incorporated",
   "other_names", "direct_parent", "ultimate_parent", "sources", "checked_at"];
