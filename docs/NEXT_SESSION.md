@@ -15,9 +15,9 @@ Start by reading, in order:
 5. track1-miner/docs/evidence/release-2026-11-30-registry-bare-name/README.md, then track1-miner/docs/SUBMISSION_PACK.md
 
 State as of 2026-11-30 09:25 UTC:
-- NOW (2026-11-30 13:20 UTC): d47c308 (miner-lhkfeonmh) is production, rollback miner-po8prpqot (d37b711).
-  Read e87+ for CORPORATE_REGISTRY_LOOKUP (G391) and SMART_CONTRACT_AUDIT (G389) first.
-  G390 (registry trim) waits for the owner. Do not reshape answers for the generic judge (G392).
+- NOW (2026-11-30 13:45 UTC): 07f3f6d (miner-cjwu8g73z) is production, rollback miner-lhkfeonmh (d47c308).
+  Read e88+ for CORPORATE_REGISTRY_LOOKUP (G390, G391) and SMART_CONTRACT_AUDIT (G389) first; the rollback rule is
+  in MEMORY's top block. Do not reshape answers for the generic judge (G392).
   Older lines below are superseded where they differ.
 - Production: 9b44bed (miner-osw9lf64o, dpl_EUHAYJdcehv5FSWQmHPYQmwq6yRj). Main matches production after PR merge.
 - Rollback: miner-k5xycueco (be96bac). No deploy after 2026-12-01 08:00 UTC except a rollback.

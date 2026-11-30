@@ -1152,7 +1152,10 @@ const CHECKS = {
     if (r.body.verdict !== "found") bad.push(`Barclays -> ${r.body.verdict}, want found`);
     if (r.body.company_number !== "01026167") bad.push(`company number ${r.body.company_number}, want 01026167`);
     if (r.body.entity_status !== "ACTIVE") bad.push(`status ${r.body.entity_status}, want ACTIVE`);
-    if (!/Directors and beneficial owners are not in these sources/.test(String(r.body.reason))) bad.push("the answer does not say directors are not covered");
+    // Since 07f3f6d the default reply is lean (GAPS G390, G395); the coverage sentence is in the detail=full reply.
+    if (r.body.reason !== undefined) bad.push("the default reply carries reason; it should be lean");
+    const full = await get("/company-registry", { query: "Is Barclays Bank PLC still registered?", detail: "full" });
+    if (!/Directors and beneficial owners are not in these sources/.test(String(full.body.reason))) bad.push("the detail=full answer does not say directors are not covered");
     const none = await get("/company-registry", { company: "Zzyzx Quillfeather Widgets Ltd" });
     if (none.body.verdict !== "not_found") bad.push(`an invented company -> ${none.body.verdict}, want not_found`);
     return bad;

@@ -1,5 +1,14 @@
 # MEMORY.md — session continuity
 
+## 2026-11-30 ~13:45 UTC (19:15 IST): CURRENT — `07f3f6d` LIVE (`miner-cjwu8g73z`); registry answers lean
+
+- Production `dpl_J7bVbHsCGLeUA35jceW5cypJura9`. Rollback: `miner-lhkfeonmh` (`d47c308`). Unit 1138/1138.
+  Record: `track1-miner/docs/evidence/release-2026-11-30-registry-lean/`.
+- Owner said "do whatever required" to the G390 question; the trim shipped. Audit lean shape read 0.872 in e87.
+- Next: read e88+ for CORPORATE_REGISTRY_LOOKUP and SMART_CONTRACT_AUDIT. The old shape read 0.00–0.66 (median
+  ~0.27, e80–87); if the lean one reads below 0.3 on two epochs in a row, promote `miner-lhkfeonmh`. Before Dec 1
+  08:00 UTC only. G395 (manifest wording) is the owner's.
+
 ## 2026-11-30 ~13:20 UTC (18:50 IST): CURRENT — `d47c308` LIVE (`miner-lhkfeonmh`); registry spellings fixed
 
 - Production `dpl_7kcYSmYv8dWFWSkZeRFQobPy6Qwm`. Rollback: `miner-po8prpqot` (`d37b711`). Unit 1135/1135; preflight
