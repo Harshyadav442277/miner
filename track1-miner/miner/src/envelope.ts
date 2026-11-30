@@ -42,12 +42,12 @@ export function leadSentence(text: string): string {
 
 /**
  * Routes whose default answer leaves out the metadata its family judge reads as noise: on the champion
- * SMART_CONTRACT_AUDIT adapter (7a6eb73d, run locally 2026-11-30) the full envelope scored 0.36 and this 0.78.
- * Nothing is lost: `detail=full` returns every field, receipt included.
+ * SMART_CONTRACT_AUDIT adapter (7a6eb73d, run locally 2026-11-30) trimming measured higher on six contracts.
+ * `checked_at` and `source` stay, as the signed manifest says every answer carries them; `detail=full` returns the rest.
  */
 const LEAN: Record<string, (b: Record<string, unknown>) => Record<string, unknown>> = {
-  "/contract-audit": ({ checked_at: _c, receipt: _r, confidence: _n, ...rest }) =>
-    rest.error ? { ...rest, confidence: _n, checked_at: _c, receipt: _r } : { ...rest, source: "language model (Groq)" },
+  "/contract-audit": ({ receipt: _r, confidence: _n, ...rest }) =>
+    rest.error ? { ...rest, confidence: _n, receipt: _r } : { ...rest, source: "language model (Groq)" },
 };
 
 /** The enveloped answer as served on `path`; `full` keeps every field. Pure. */
