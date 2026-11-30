@@ -15,7 +15,7 @@ Start by reading, in order:
 5. track1-miner/docs/evidence/release-2026-11-30-registry-bare-name/README.md, then track1-miner/docs/SUBMISSION_PACK.md
 
 State as of 2026-11-30 09:25 UTC:
-- NOW (2026-11-30 13:45 UTC): 07f3f6d (miner-cjwu8g73z) is production, rollback miner-lhkfeonmh (d47c308).
+- NOW (2026-11-30 18:40 UTC): e7674d3 (miner-or0ouds3b) is production, rollback miner-ab8y57rz8 (05ad74a).
   Read e88+ for CORPORATE_REGISTRY_LOOKUP (G390, G391) and SMART_CONTRACT_AUDIT (G389) first; the rollback rule is
   in MEMORY's top block. Do not reshape answers for the generic judge (G392).
   Older lines below are superseded where they differ.

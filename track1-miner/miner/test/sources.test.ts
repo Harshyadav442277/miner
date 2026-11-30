@@ -7,8 +7,8 @@ import { ENDPOINT_SOURCES, NOT_UPSTREAM, SOURCES, weakest } from "../src/sources
 
 // CommonJS build (see tsconfig), so `__dirname` rather than `import.meta`.
 const SRC = join(__dirname, "..", "..", "src");
-// sources.ts itself is excluded: its URLs are the terms pages, not upstreams.
-const files = readdirSync(SRC).filter((f) => f.endsWith(".ts") && f !== "sources.ts");
+// sources.ts is excluded: its URLs are the terms pages, not upstreams. openapi-spec.ts is generated documentation.
+const files = readdirSync(SRC).filter((f) => f.endsWith(".ts") && f !== "sources.ts" && f !== "openapi-spec.ts");
 const text = new Map(files.map((f) => [f.slice(0, -3), readFileSync(join(SRC, f), "utf8")]));
 
 /**

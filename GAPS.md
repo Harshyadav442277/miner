@@ -1,5 +1,14 @@
 # GAPS.md — honesty ledger
 
+## 2026-11-30 ~18:50 UTC (2026-12-01 00:20 IST) — /openapi.json served; quick start; G400–G401 new
+
+- **G400 — Fact check can cite the wrong article. `OPEN`, not fixed before the freeze.** "The capital of Nigeria is Lagos"
+  answered False (right) citing Wikipedia "Capital punishment in Nigeria" (2026-11-30 18:36 UTC). The verdict rests on
+  general knowledge, and the answer says the reference does not state it. Changing retrieval now risks more than it fixes.
+- **G401 — /openapi.json answered 404. `FIXED` (`see MEMORY`).** Generated from miner.yaml by `tools/openapi.py` into
+  `src/openapi-spec.ts`. `docs/openapi.json` had said 42 intents since 2026-11-14. The spec lists the registered output
+  fields and `detail=full`; it does not add the observed per-route fields (that needs a samples run).
+
 ## 2026-11-30 ~18:15 UTC (23:45 IST) — `05ad74a` live; G398–G399 new
 
 Record: `track1-miner/docs/evidence/release-2026-11-30-chat-web-lean/`.
