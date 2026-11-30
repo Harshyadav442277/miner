@@ -1,5 +1,24 @@
 # GAPS.md — honesty ledger
 
+## 2026-11-30 ~13:45 UTC (19:15 IST) — `07f3f6d` live; G390 acted on; G395–G397 new
+
+Record: `track1-miner/docs/evidence/release-2026-11-30-registry-lean/`.
+
+- **G389 — update.** e87 (13:19 UTC) scored the lean audit 0.872, rank 3 (top 0.950). Readings under the lean shape:
+  0.141, 0.872.
+- **G390 — Registry reply trimmed. `LIVE` (`07f3f6d`), owner's "do whatever required".** Local held-out: found
+  0.39 → 0.57, not_found 0.42 → 0.94. Score effect on the network `NOT OBSERVED`.
+- **G395 — The signed manifest overstates the default registry reply. `OPEN`, owner (wallet).** It lists `us_filer`
+  and `other_candidates` and says every answer names the directors/owners gap; those are now only in `detail=full`.
+  Saying the gap in `answer` measured 0.65 → 0.27, so it is left out. SUBMISSION_PACK says so.
+- **G397 — Release gates spend the Groq quota production needs. `OPEN`.** From ~13:45 UTC every model route answered
+  `unknown` on Groq 429 `rate_limit_exceeded` (gpt-oss-120b, qwen3.8-27b), after two preflights and re-runs within an
+  hour. Free plan per `src/llm.ts`: 8K TPM and 200K TPD per model. Whether this was the minute or the day limit is
+  `NOT ESTABLISHED`. Rule until known: one preflight per release, re-run single gates only, and no gates in the hour
+  before an expected epoch. A paid Groq plan would remove it; that is the owner's spend.
+- **G396 — Licensing notices are per endpoint, not per answer. `KNOWN`, not changed.** A registry answer carries the
+  EU sanctions list notice and a web-search answer the ECB notice, because the route may call those sources.
+
 ## 2026-11-30 ~13:20 UTC (18:50 IST) — `d47c308` live; G391–G394 new
 
 Record: `track1-miner/docs/evidence/release-2026-11-30-registry-altnames/`.
