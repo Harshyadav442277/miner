@@ -21,7 +21,7 @@ if (!outPath || !intents.length) {
 }
 
 // curl -4: Node's fetch can hang on IPv6 from the owner's machine.
-const get = (path) => JSON.parse(execFileSync("curl", ["-4", "-s", "--max-time", "40", "-A", "Mozilla/5.0", `${NODE}${path}`],
+const get = (path) => JSON.parse(execFileSync("curl", ["-4", "-s", "--max-time", "40", "--retry", "4", "--retry-all-errors", "-A", "Mozilla/5.0", `${NODE}${path}`],
   { encoding: "utf8", maxBuffer: 64 << 20 }));
 
 const out = { fetched_at_utc: new Date().toISOString(), source: `${NODE}/scores?intent=<id>&limit=100&offset=<n>`, slug: SLUG, intents: {} };
