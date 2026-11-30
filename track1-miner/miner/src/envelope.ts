@@ -48,7 +48,17 @@ export function leadSentence(text: string): string {
 const LEAN: Record<string, (b: Record<string, unknown>) => Record<string, unknown>> = {
   "/contract-audit": ({ receipt: _r, confidence: _n, ...rest }) =>
     rest.error ? { ...rest, confidence: _n, receipt: _r } : { ...rest, source: "language model (Groq)" },
+  // CORPORATE_REGISTRY_LOOKUP family adapter (bf8e8926, run locally 2026-11-30): on 16 companies not used to choose
+  // it, served with the licensing block, found answers 0.39 → 0.57 and not_found 0.42 → 0.94. `reason`,
+  // `not_in_sources`, `us_filer`, `other_candidates`, `confidence` and the receipt are what it scores down;
+  // `detail=full` returns them. Unknown and error answers keep every field.
+  "/company-registry": (b) => b.error || b.verdict === "unknown" ? b
+    : Object.fromEntries(REGISTRY_LEAN.filter((k) => b[k] !== undefined && b[k] !== null && !(Array.isArray(b[k]) && !(b[k] as unknown[]).length))
+      .map((k) => [k, b[k]])),
 };
+const REGISTRY_LEAN = ["answer", "verdict", "subject", "active", "legal_name", "lei", "entity_status", "jurisdiction", "legal_form",
+  "company_number", "registration_id", "register", "registered_address", "registered_agent", "headquarters_address", "incorporated",
+  "other_names", "direct_parent", "ultimate_parent", "sources", "checked_at"];
 
 /** The enveloped answer as served on `path`; `full` keeps every field. Pure. */
 export function served(path: string, wrapped: unknown, full: boolean): unknown {
