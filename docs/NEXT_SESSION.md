@@ -25,6 +25,8 @@ State as of 2026-11-30 02:00 UTC:
 - The main checkout is on Codex's branch codex/rank1-14-intents and holds Codex's uncommitted edits. Work in a worktree branched from origin/main, and don't touch Codex's files.
 
 Next, in order:
+0. First: any failure_reason or non-2xx on our rows after 9b44bed means promote miner-k5xycueco. Check the archive for
+   rows from dpl_EUHAYJ… and whether `/company-registry` still logs not_found with empty=sources.
 1. Check /miner-status?miner=livecert (all 44 online), then recent epochs with `node track1-miner/tools/recent-scores.mjs <sinceISO>` (epoch-history.mjs now takes >15 min). A new 512-token judge since epoch ~68 (G381); rank is not the epoch score (G382).
 2. Run `node track1-miner/tools/schema-sweep.mjs https://miner-wine.vercel.app` — it found G370; re-check every SCORED null.
 3. CODE_REVIEW (G364): join `sha=` repeats with `via=` and scores; a fix that turns `Comment` into another verdict needs the owner (G244).
@@ -56,7 +58,7 @@ Rules:
   - Write regex-heavy code with the Edit or Write tools; sed and Python heredocs have eaten \b, \s and \n here.
   - The no-control-bytes test catches eaten escapes.
   - Use MSYS_NO_PATHCONV=1 with gh.
-- GAPS numbers: take the next free number above the highest in GAPS.md (G384 on 2026-11-29); two sessions have collided before.
+- GAPS numbers: take the next free number above the highest in GAPS.md (G388 on 2026-11-30); two sessions have collided before.
 
 Owner-only items to remind them of:
 - one app partner for a Stablecoin pre-payment screening workflow, with an independent reproduction (the biggest scoring gap: no verified app usage);

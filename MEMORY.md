@@ -2,7 +2,7 @@
 
 ## 2026-11-30 ~02:00 UTC (07:30 IST): CURRENT — `9b44bed` LIVE (`miner-osw9lf64o`); epochs 80–83 read
 
-- Production `dpl_EUHAYJdcehv5FSWQmHPYQmwq6yRj`. Unit 1125/1125. Preflight 5/7; both failures passed alone. Watch 6126
+- Production `dpl_EUHAYJdcehv5FSWQmHPYQmwq6yRj`. Unit 1125/1125. Preflight 5/7; the news test passed alone, verify-deploy failed again alone and passed on the third run. Watch 6126
   active, 44/44 online. Rollback: `miner-k5xycueco` (`be96bac`). Evidence: `track1-miner/docs/evidence/release-2026-11-30-registry-bare-name/`.
 - Fixed: a company asked by its bare name ("Siemens", DE) answered not_found (G385).
 - New family adapters: SMART_CONTRACT_AUDIT (e82) and CORPORATE_REGISTRY_LOOKUP (e83), the only judged intents with

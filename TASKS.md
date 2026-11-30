@@ -7,6 +7,7 @@ commit.
 
 ## 2026-11-30 — `9b44bed` live
 
+- [ ] **Rollback trigger:** any `failure_reason` or non-2xx on our rows after `9b44bed` → promote `miner-k5xycueco`.
 - [x] Read epochs 80–83; keep `be96bac`; fix the bare-name registry miss (G385); release; refresh the submission pack.
 - [ ] Owner: allow downloading the two family adapter packages to test registry and audit answers locally (G386, G387).
 - [ ] Release freeze: no deploy after 2026-12-01 08:00 UTC (13:30 IST) except a rollback.
