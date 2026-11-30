@@ -198,7 +198,7 @@ test("audit: a planted reentrancy is graded by its finding, and the summary open
     assert.equal(a.finding_count, 2);
     const f = a.findings as AuditFinding[];
     assert.deepEqual([f[0]!.class, f[0]!.function, f[0]!.severity], ["reentrancy", "withdraw", "critical"]);
-    assert.match(String(a.summary), /^Overall risk: Critical\. withdraw sends ETH/);
+    assert.match(String(a.summary), /^Overall risk: Critical\. Reentrancy in withdraw\(\) \(critical\): The external call runs before .* Fix: Set the balance to 0/);
     assert.match(String((calls[0]!.messages as Array<{ content: string }>)[0]!.content), /^You are a smart-contract security auditor\./);
     assert.equal(calls[0]!.model, "openai/gpt-oss-120b");
   });
