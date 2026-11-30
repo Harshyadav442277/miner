@@ -7,6 +7,7 @@ import { alertAnswer, asksAlert, officialAlertAnswer, type AlertCheckResult } fr
 import { translate, type TranslationResult } from "./translate";
 import { academicAnswer, findPapers, type PaperResult } from "./papers";
 import { envelope, LEAN_WITHOUT_LICENSING, leadSentence, served } from "./envelope";
+import { OPENAPI } from "./openapi-spec";
 import { fitPairs, scoredFields } from "./intent-fields";
 import { currentReceipt, installRecorder, readsSoFar, replayFromCache, withReceipt, type UpstreamRead } from "./receipt";
 import { MISSION_ROUTES, type MissionAnswer } from "./mission-routes";
@@ -590,6 +591,11 @@ function route(req: IncomingMessage, res: ServerResponse): void {
   // weakest upstream. Static, so like /health it makes no outbound call.
   if (path === "/sources") {
     send(res, 200, ledger());
+    return;
+  }
+  // The OpenAPI description, generated from miner.yaml. The manifest and README pointed here and it answered 404.
+  if (path === "/openapi.json") {
+    send(res, 200, OPENAPI);
     return;
   }
 

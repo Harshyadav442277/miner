@@ -1,0 +1,5386 @@
+{
+ "source": "https://devnode.telegraphprotocol.com/daemon/api/questions",
+ "read_at": "2026-11-30T18:34:34.734Z",
+ "rows": [
+  {
+   "created_at": "2026-11-30T18:30:22.960537Z",
+   "intent": "GAS_PRICE_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x254393fb19bf88d992d8e15199d4179e7b4cc84689ee2d5da0f2d40b833fa2b1"
+  },
+  {
+   "created_at": "2026-11-30T18:28:54.502406Z",
+   "intent": "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x445a67fff64e6a31c9395d5f53046dae694c95d800889590da48d2a0e317fd8a"
+  },
+  {
+   "created_at": "2026-11-30T18:28:27.771515Z",
+   "intent": "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x10e9d6bdb7e56d80ae69155f30817890d1e0f3c30491de1afcc12d0e59c56c0a"
+  },
+  {
+   "created_at": "2026-11-30T17:49:08.344102Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x85a72b7780b5248858373bd02c35803c8878dac8f03737f2e0b6f0b7a4ce687d"
+  },
+  {
+   "created_at": "2026-11-30T17:48:55.251107Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-clinicaltrials:industry_trial_update",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x4dc80e7d752b5715ff3b06c7c0bb5543a3d4fa56e964ce8bd1e476382b47d57a"
+  },
+  {
+   "created_at": "2026-11-30T16:49:47.085799Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x0825420527c7a5f3807f86026e8c3c0ee7944d510f7c05b8b57aaf6ff23aa2fa"
+  },
+  {
+   "created_at": "2026-11-30T16:49:34.974853Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x68b8126a1a55fd2161af1a796d7c12f89d5d6e76cb3ab7ad87bde08829d71212"
+  },
+  {
+   "created_at": "2026-11-30T16:49:21.788257Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x09cebcef470851ca34eac6ddc73763c8a600b6637de0f23b22c6e6f1ae6bd684"
+  },
+  {
+   "created_at": "2026-11-30T16:49:15.823185Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x324322322595c40304689234b46b3f644104e5f55164dd5bf0b2f1bda628e055"
+  },
+  {
+   "created_at": "2026-11-30T15:50:32.809814Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xf0bcffd28b119ef3eea1e758c0dea60ba2645f06abd3f0670845aea3cba61aa5"
+  },
+  {
+   "created_at": "2026-11-30T15:50:28.352629Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x33263e8d2e57cb84be27b28b5a37a0981425029956dd46f8e029c65d323bb199"
+  },
+  {
+   "created_at": "2026-11-30T15:50:27.130003Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x6e6c705b66c0760d2244a15adfeee389b0aff6f3fe8c66044e7eaf8f606ccc93"
+  },
+  {
+   "created_at": "2026-11-30T15:50:24.838796Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x1b769f719826e38ccebbfa5ce373440d34ec4c7844bd68c6f3854cd0b833c1e4"
+  },
+  {
+   "created_at": "2026-11-30T15:50:15.781812Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-clinicaltrials:industry_trial_update",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xde5ba923398f608c0d47731459cfeda855008b54f57d24060b115249c6304c60"
+  },
+  {
+   "created_at": "2026-11-30T15:50:12.774744Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-clinicaltrials:industry_trial_update",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x8aff8f025558aae340b0cff63361ab516a360f130bfd55f258b187e48314d8f3"
+  },
+  {
+   "created_at": "2026-11-30T15:50:08.269991Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xb7bdc336ca8c0c11d5c28aad4c5040d5a3251060e57263da2aedfda63cfee215"
+  },
+  {
+   "created_at": "2026-11-30T15:49:59.999071Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-clinicaltrials:industry_trial_update",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x0b6a22e31e9f71aa205ca2d8968b8c4038c4af52016a63c0a877e93420124659"
+  },
+  {
+   "created_at": "2026-11-30T15:46:58.624477Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xaff4264db81c1791bdf16b4f200fcc43c4bccd35f95cf36bf63d3bc0af2ca246"
+  },
+  {
+   "created_at": "2026-11-30T15:46:57.258953Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x908551be5517e884c294843bc98e6eb22e4abaef0fb3b621856046bd4bc35a4e"
+  },
+  {
+   "created_at": "2026-11-30T15:46:39.325477Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-clinicaltrials:industry_trial_update",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x29e4eb9e4bb15e930df129a75dcbb6295e6e8267994b9ea6f41d430749d64e6b"
+  },
+  {
+   "created_at": "2026-11-30T15:45:55.926849Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-clinicaltrials:industry_trial_update",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xf494b1acee6f63a87130b22a10a16888bd5951e04f61dca45be6f6bc87a05c9f"
+  },
+  {
+   "created_at": "2026-11-30T15:45:39.076984Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-clinicaltrials:industry_trial_update",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x49a4e4770eab660d8cf8c0a6a82678aa4493d9d8a803bbe693a019cebc9b2fc1"
+  },
+  {
+   "created_at": "2026-11-30T15:45:11.348865Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-clinicaltrials:industry_trial_update",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xd64c8ddadf7b27a72fca7c5a2309e86f7c77802074e2542651e748e120de6f08"
+  },
+  {
+   "created_at": "2026-11-30T14:46:52.01395Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x0e222833eb3cedb459527ef621e1f592b2f586cc3a1dd56f1f36cfdca752f09b"
+  },
+  {
+   "created_at": "2026-11-30T14:46:46.604017Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x7cf40ed91da1894ff5de72769562ffd33eda808727215cd2d23e0b6f3e304361"
+  },
+  {
+   "created_at": "2026-11-30T14:46:44.211009Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x0000cef86aa1ed16877fa7c917a8c53cfb60463f094c0355484ddeb05fc2d246"
+  },
+  {
+   "created_at": "2026-11-30T14:46:38.519111Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x68c3a46de891a9154b15039e6f2e9f42caf9b533e53aa2e8da9cb5e6ca6e574b"
+  },
+  {
+   "created_at": "2026-11-30T14:46:31.559671Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xb91a000a6af348c0f348d8c4b9f215b9483b34ef4a86b61651da25266da40769"
+  },
+  {
+   "created_at": "2026-11-30T14:46:03.883125Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-clinicaltrials:industry_trial_update",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xb301b90e19da31cf2f1bb3b32d0b21b40c2bd0db9603aa82d26796f9ec350074"
+  },
+  {
+   "created_at": "2026-11-30T14:45:27.226803Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-clinicaltrials:industry_trial_update",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x1fbadc44550ea455fa0cc6e69272a281975b28d953c89cf5ef88250c90d4790a"
+  },
+  {
+   "created_at": "2026-11-30T14:44:59.230248Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-clinicaltrials:industry_trial_update",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xc22f927f9c163ad6975c26231181e6a144212f434fa54d1b1897dfe0f0d2096e"
+  },
+  {
+   "created_at": "2026-11-30T13:55:53.144785Z",
+   "intent": "GAS_PRICE_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x59314e094fed7803d9eae612419078026d371a270772872a0eef09b6f685f7ac"
+  },
+  {
+   "created_at": "2026-11-30T13:54:38.114954Z",
+   "intent": "GAS_PRICE_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x7ac32b8efe77e10433fd062fec86a4a02423128a70e7b3a52d678be6c98b66d4"
+  },
+  {
+   "created_at": "2026-11-30T13:47:47.522385Z",
+   "intent": "SECURITY_REVIEW_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xd2528fb8e46a106c5f14560eeda7eb35295fe70d73ee683ff8df41dda14ea198"
+  },
+  {
+   "created_at": "2026-11-30T13:47:03.504835Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xd57ba4d1021c2ddf3fd6c4fb6b0642666015cf8af3969c3d17da908ac39f0d75"
+  },
+  {
+   "created_at": "2026-11-30T13:46:50.137632Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xa0a2a29f2a1b8e54c1fbdc21cd24bc564d41669ccf8ba2678a957f25208ea34a"
+  },
+  {
+   "created_at": "2026-11-30T13:46:48.607594Z",
+   "intent": "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x9eb04fb05dd19fea51419a7caff0214f29ad63ea0bdee28d436673eeb4ad3200"
+  },
+  {
+   "created_at": "2026-11-30T13:46:31.129974Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-clinicaltrials:industry_trial_update",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xfc747a1b88d5dd16be52ed9d28efdef327af72d7099348b0c44e7eb354379b03"
+  },
+  {
+   "created_at": "2026-11-30T13:46:05.213321Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-clinicaltrials:industry_trial_update",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xad9c728016cea44b9dc305fb0713ce5c0469defe6d9d670f35c270f1bbc924c9"
+  },
+  {
+   "created_at": "2026-11-30T13:45:27.874602Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-clinicaltrials:industry_trial_update",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xbabe35bf045b4b04a66654d3284be5513aa8353010eeec0f0b61dc8d96241aa2"
+  },
+  {
+   "created_at": "2026-11-30T13:45:23.905485Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-clinicaltrials:industry_trial_update",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xa3862cbac7e6d40ccececd01e33f35f5b1bcfd97e367a2636674b303aa2b32f8"
+  },
+  {
+   "created_at": "2026-11-30T13:45:19.650986Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-clinicaltrials:industry_trial_update",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x2086d0ff918856f38ce82af2a6b712c908445c4af8d4d66b1803dd2297138880"
+  },
+  {
+   "created_at": "2026-11-30T13:23:41.722175Z",
+   "intent": "STORM_ALERT_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "direct",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x9ba5b0618d4d982d3ce49b3dedd17ac3811f0b8fcb8d1eccddd9992db0fdd9e2"
+  },
+  {
+   "created_at": "2026-11-30T13:23:23.885349Z",
+   "intent": "STOCK_PRICE_US_EQUITY",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "direct",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x10316809220cc8a1d71f70544473cadfeb9ef07da7fb0e4cc9622527ded6da50"
+  },
+  {
+   "created_at": "2026-11-30T13:23:21.212918Z",
+   "intent": "URL_SCAN_VERDICT",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "direct",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x38fb66b89a523fc22f9f63b757e0df118f6065e9c02b9390c61c3fc3283d13d5"
+  },
+  {
+   "created_at": "2026-11-30T13:22:41.146928Z",
+   "intent": "STORM_ALERT_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "direct",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xdbc1c95e95b84763ed6e0e7ea9f7968b71da08abe3dad8238947104159bd41c5"
+  },
+  {
+   "created_at": "2026-11-30T13:22:39.051986Z",
+   "intent": "TOKEN_HOLDER_COUNT_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "direct",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x91160379ddf4217ae90371566c71107a30fc5053da7904b0c429158dfbf985ce"
+  },
+  {
+   "created_at": "2026-11-30T13:22:38.098169Z",
+   "intent": "TOKEN_HOLDER_COUNT_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "direct",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x68f07b7c02588ce38d7f1fd4b03a7b66a52e0d058e4ba0d0e095fb06c67a3bfd"
+  },
+  {
+   "created_at": "2026-11-30T13:21:02.648219Z",
+   "intent": "IP_GEOLOCATION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "direct",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xef3e03a6fd01d95fa4ee24b74ac9a2e623bc77ef5e03e845477cc5698782d630"
+  },
+  {
+   "created_at": "2026-11-30T13:20:32.717144Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x32e22d48be4fc842c7498b27e3a5b93b1e5b3ab9373bbbf73bead5a737e20a38"
+  },
+  {
+   "created_at": "2026-11-30T13:10:51.367545Z",
+   "intent": "IP_GEOLOCATION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "direct",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x36191193bee1efb7e6ae1ee55b40f2a4744f74a4070bfc3f488557b1df844581"
+  },
+  {
+   "created_at": "2026-11-30T13:10:21.012082Z",
+   "intent": "GAS_PRICE_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "direct",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x08116474dab95775729132fc306cc58afe35d8f97bc8e97ff71ef262517dbffb"
+  },
+  {
+   "created_at": "2026-11-30T12:57:33.422307Z",
+   "intent": "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xb06c4454f46a8e569f7e5445c1fa33dc6684af7b471c950c0d3678f0853269b7"
+  },
+  {
+   "created_at": "2026-11-30T12:46:02.759573Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x2b3aced6cfdda2e84991a798581dc9298837e6e5045df40e6010a72ef46c9e31"
+  },
+  {
+   "created_at": "2026-11-30T12:45:48.59659Z",
+   "intent": "WEB_SEARCH_GENERAL",
+   "source": "collector-openfda-approvals:fda_drug_approval",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x619248e21ed8694579e3edeb802ac3316566094592322635895e975c5c0ebfd1"
+  },
+  {
+   "created_at": "2026-11-30T12:45:41.900745Z",
+   "intent": "WEB_SEARCH_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xb722fdb397f9d4fde7dc34ab1c3ed771ee798f572d58f6ce7b279f05dfbc8d10"
+  },
+  {
+   "created_at": "2026-11-30T12:45:40.934866Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xd91463a442cd56f3d3af7db8b89ebb797ea8d822a010bc1cbcfcfc1b4f98ffa7"
+  },
+  {
+   "created_at": "2026-11-30T12:45:40.858748Z",
+   "intent": "WEB_SEARCH_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xe6887d49555a89752dcb3ef7ec07c21e0d7d501ed216f9de81a53f06a22f6fc0"
+  },
+  {
+   "created_at": "2026-11-30T11:45:12.312346Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xf0211df13e97c4022f14da55ce2b8cc11d32798af981365475ba18c83d008f6f"
+  },
+  {
+   "created_at": "2026-11-30T11:45:07.340821Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x1f8c9ceb99bc7da4614bdfe23594e1eae6607c19c23f3a613fd27a6e8d3f17ba"
+  },
+  {
+   "created_at": "2026-11-30T11:45:07.155936Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xf06b9ecf5545bb78f1b05f1196ca039464de6423c0a045b103a14f86f427e42b"
+  },
+  {
+   "created_at": "2026-11-30T11:45:06.152632Z",
+   "intent": "WEB_SEARCH_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x388c3fc8f919e323a4750924bb369d91feac15452c0b2d1f98c91c4c738ae772"
+  },
+  {
+   "created_at": "2026-11-30T11:45:04.781641Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x4cdea6ed9c4a94e6888d4ff6f14b515b8d32c24e9288b7ab9bba163fe1a5c080"
+  },
+  {
+   "created_at": "2026-11-30T11:44:58.421794Z",
+   "intent": "WEB_SEARCH_GENERAL",
+   "source": "collector-clinicaltrials:industry_trial_update",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x8abc4859f6622585790410d17420c81f014784ad19a49d4ec8e036b50aea7bb6"
+  },
+  {
+   "created_at": "2026-11-30T11:44:56.676711Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x36ae85e80df55f5308247c1541974d2fe5704b3b768a5fb9f95acc3de92de2a0"
+  },
+  {
+   "created_at": "2026-11-30T11:44:56.258822Z",
+   "intent": "WEB_SEARCH_GENERAL",
+   "source": "collector-clinicaltrials:industry_trial_update",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x958b409177b0d2c8d621d8eee763b3fe3e7126611488bd42191ef0a6aa625324"
+  },
+  {
+   "created_at": "2026-11-30T11:39:51.682957Z",
+   "intent": "WEB_SEARCH_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x41040e1e8f3d2765eaf85a8d65ac8957a9c3857eba39ba93f37c908f64c79467"
+  },
+  {
+   "created_at": "2026-11-30T11:35:26.729148Z",
+   "intent": "WEB_SEARCH_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x13f9425d45dd5dd13f1ba2a57790e727fb97eb7b5317a5039159f6941f8c4044"
+  },
+  {
+   "created_at": "2026-11-30T11:19:40.043689Z",
+   "intent": "WEB_SEARCH_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x5d0ed6915f27050e119af7155e628e05d74a5fa0900ca645b43ef59cdcd281bd"
+  },
+  {
+   "created_at": "2026-11-30T10:46:00.269507Z",
+   "intent": "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x9cdf0e745370ff4f09ebf68783a233895841ca678695c1badb98674f4d70791c"
+  },
+  {
+   "created_at": "2026-11-30T10:45:14.121118Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x811af8cbfdb5cc8ce762626001e8d199bde391cf3e44f0fe83ac35afbb0eebaf"
+  },
+  {
+   "created_at": "2026-11-30T10:45:09.959341Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xa0802e688e1a6d218253076a248bcda38292dfbb3022db03902be44ad2f9f6c6"
+  },
+  {
+   "created_at": "2026-11-30T10:45:07.864039Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x0869e7592ab653b6a7715d72911c6cf3f42730a8d6675462ccea63e69dfdbbea"
+  },
+  {
+   "created_at": "2026-11-30T10:45:06.78547Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xa90b1db47ff4a487584745ae7bd439cabb37d98dabe02f02983cdca214934b26"
+  },
+  {
+   "created_at": "2026-11-30T10:45:03.562849Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x24aa124c3dc7ca02b94b4875110075e6410892bf9f3ff8ecd45d94d85303dbd1"
+  },
+  {
+   "created_at": "2026-11-30T10:45:02.11965Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-clinicaltrials:industry_trial_update",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x0872a4f93f2091494ee0c5d08aa720ac80e576b79ad0613469fa49135dbf186d"
+  },
+  {
+   "created_at": "2026-11-30T10:44:58.616941Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-clinicaltrials:industry_trial_update",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xdeb379c816ea85fd7e886d09b93a6cd36f8059cea467f8c7a3578bf41f8a8fff"
+  },
+  {
+   "created_at": "2026-11-30T10:44:58.227137Z",
+   "intent": "WEB_SEARCH_GENERAL",
+   "source": "collector-clinicaltrials:industry_trial_update",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xbc2a6f167ba97a44a77883d14e10e318e92236e5b1580acedadbd986641af2cc"
+  },
+  {
+   "created_at": "2026-11-30T08:44:05.905434Z",
+   "intent": "CURRENCY_EXCHANGE_CONVERT",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xc13165372a15475d8e6591b770bd43aaba947cb4bda7deafc00cf3f226bb539b"
+  },
+  {
+   "created_at": "2026-11-30T08:43:20.776729Z",
+   "intent": "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x0a570bc1a1f32ac49bfe3883d5650b2f67c8e808879924281fb5af3f5ddfdea1"
+  },
+  {
+   "created_at": "2026-11-30T07:05:16.356784Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xc44bf2a3a82895299fbb153d0d7121b50638d2dc2ef9e6baddc840cf17c53f35"
+  },
+  {
+   "created_at": "2026-11-30T04:45:24.728648Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-openfda-approvals:fda_drug_approval",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xedb7e28a9edfc534cb32adc3cffcf034ce7ffa504fde9368ad3d4e74c207ef7e"
+  },
+  {
+   "created_at": "2026-11-30T03:44:59.313086Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x97c0d9df66910fb0942eaca7f7903a380be54c3ce110fa05c5833a8386af2f95"
+  },
+  {
+   "created_at": "2026-11-30T03:44:58.814435Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x90081747f349d7199ed013981495e403e436827669cae03ae5ce651a4d7dd9f6"
+  },
+  {
+   "created_at": "2026-11-30T03:42:43.73915Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x21e614f24dcd6883c70d332b76b8c23ec0dbe5434f9c1fdc0a2c9a76cff52777"
+  },
+  {
+   "created_at": "2026-11-30T03:42:43.698498Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x843b266a9be01737c73830d60cebff4a20e46a05b4a643f68e683728adb04a26"
+  },
+  {
+   "created_at": "2026-11-30T03:40:29.536557Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x9c89e2612aed16d21ea5ae55b6735ae7b466b2578f4342ef31923232dc7d4554"
+  },
+  {
+   "created_at": "2026-11-30T03:40:29.056862Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x5c262cbfd85bd5f1f4b43b1479af08def27f8e98c3a096dc9f563e17eec3e9b8"
+  },
+  {
+   "created_at": "2026-11-30T03:38:14.095957Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x560b01f4fae62baa4ac3f7d90e5aff2fd7811a9022af43b0ac6ded241328b1a9"
+  },
+  {
+   "created_at": "2026-11-30T03:38:13.936882Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xb1bf3d9e4d0ba6b41635d90153e0415d175be80bfbe37ca00fc194e936871e9f"
+  },
+  {
+   "created_at": "2026-11-30T03:35:59.873905Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x452289e822d467bc4e4740bf229f290446217d1dc8fcc77a07b3116b2e085037"
+  },
+  {
+   "created_at": "2026-11-30T03:35:59.359847Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x1e962d48f24e6bb2a819c456c46c043aaadab8c1d814e66f85e947e52a7292e2"
+  },
+  {
+   "created_at": "2026-11-30T03:33:44.11532Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x98b4011f3a5062f1c1c7c5fb8657b23f1b0d4a1debf7fc528c75a82db9dd8a03"
+  },
+  {
+   "created_at": "2026-11-30T03:33:43.75562Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x18a81a774df9824dcd094d83b5fe3e76ef3a54bf67a7f98756f76cc1f13eff7f"
+  },
+  {
+   "created_at": "2026-11-30T03:31:28.907179Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x5f3c40f53a2f95415d1835402443b357acec39dcc133cc6a7ec1cdcc7746ac01"
+  },
+  {
+   "created_at": "2026-11-30T03:31:28.706034Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x53529176f4570c5c17e99605a2ac46f85abc8b05b7bf45f7f72c6d82545e411f"
+  },
+  {
+   "created_at": "2026-11-30T03:29:13.480438Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xfd3b4585802be04cef34e3f973b1ed0862014bcfd44b0fca073d14fa15c77337"
+  },
+  {
+   "created_at": "2026-11-30T03:29:13.406922Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xd42698b053c9e922ff2299ee233ac7c88155f2d697229464a546d7ed5f6dd80c"
+  },
+  {
+   "created_at": "2026-11-30T03:26:58.424198Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xadace855d1126e6830bf20acb315b4909925ec4c3e79e5549e40423aef85e1a9"
+  },
+  {
+   "created_at": "2026-11-30T03:26:58.105579Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xe90432f9cdff75dbcd8870d3921133d11796ff4a4c5327372ef49f2d6028557d"
+  },
+  {
+   "created_at": "2026-11-30T03:24:43.77876Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x6effe1a29718a2bfbcf9124a846f0170706d97665af5722996911d093909f081"
+  },
+  {
+   "created_at": "2026-11-30T03:24:43.53877Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x41bc496491e994665ecc885d4cb920842630bb33cc6beedab1a2a937330caf05"
+  },
+  {
+   "created_at": "2026-11-30T03:22:28.934602Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xc3d6f32c2d355e0e1003f06887007abe1b11402761aed4cb408223f62a416332"
+  },
+  {
+   "created_at": "2026-11-30T03:22:28.711578Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xcec27435e328ed6d01f207fd1b6d0942432f159f82ecedd50efff33dffe5514e"
+  },
+  {
+   "created_at": "2026-11-30T03:20:13.961879Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x8e4aea28947936e6d1f14b54ab90463eedd76be6d6fd2649e740eb37cb38c120"
+  },
+  {
+   "created_at": "2026-11-30T03:20:13.51247Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x0e8f6667df49cc6ad67179048dea588f5be600bd35a5b61a0ebce578bcf4811a"
+  },
+  {
+   "created_at": "2026-11-30T03:17:58.524188Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x2753faef5c26ecb78f7a9cffb6230a1f47905618a112ac135502121194a55dd3"
+  },
+  {
+   "created_at": "2026-11-30T03:17:58.460084Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xcb574c7bf9492eb9e1d2ec5d029ee589502a74f401c62e948ef821bafacd6160"
+  },
+  {
+   "created_at": "2026-11-30T03:15:43.851062Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x4f1918db19093d2d38676d8602f92fb7002261889bb032c0546866c20c1168ab"
+  },
+  {
+   "created_at": "2026-11-30T03:15:43.615197Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x4124ed74440ef8a9beec852d1b5588efb9216e05748407a888f8746015524aff"
+  },
+  {
+   "created_at": "2026-11-30T03:13:28.627978Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x8172817e3c346de3940f99110e65b46d63f176450f7c81e92c6aeaf6c8766aac"
+  },
+  {
+   "created_at": "2026-11-30T03:13:28.573128Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x6aa17a12ce95e0025d59d9ac3c76fb8362a57a9f10af250a58b6ed40b7c8926f"
+  },
+  {
+   "created_at": "2026-11-30T03:11:13.94999Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x441012564ed3935df7de46c2484cc7dcf5f23a0768316948e5f0a408c7eb10c7"
+  },
+  {
+   "created_at": "2026-11-30T03:11:13.566113Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x32e0aab2b9fdfdc96910b554e2ac7274736929debae7387bdcd0d08f1af9ceef"
+  },
+  {
+   "created_at": "2026-11-30T03:08:58.90225Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xfbb51d0223e6cd41143daaa4e624b5086d88a2c968aaecabfbd9127d6635e8de"
+  },
+  {
+   "created_at": "2026-11-30T03:08:58.415249Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xf2c1242ab6b0b7168a53ab1f8ab403cacdaa757940e21972d1db5a95eeac9cda"
+  },
+  {
+   "created_at": "2026-11-30T03:06:43.605207Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x77b9f9e0ff47f20142cee5b10b0267919e0674da9d334a66cdedfb398443a6da"
+  },
+  {
+   "created_at": "2026-11-30T03:06:43.328695Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xb4d7945039cbfee0a22331eec810742c50a43362049ebc82652cb43f7e6f71f1"
+  },
+  {
+   "created_at": "2026-11-30T03:04:28.80471Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x1866b9ce43c5aa771606bc4a5b98e91e6c2899dbd61f2d658316752f142e8b4a"
+  },
+  {
+   "created_at": "2026-11-30T03:04:28.709786Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x3eba6670087916950667b05cfde691797f160f608e4b6938b4ca1f382dfb9808"
+  },
+  {
+   "created_at": "2026-11-30T03:02:13.34184Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x895256a2dd013cb3648f4ef89d9b4134a5f31b202a80fb622afcc144ccd73068"
+  },
+  {
+   "created_at": "2026-11-30T03:02:13.190266Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x004ba944068767f957e19b99629250d6f15fe4681feadb674c4eb45d870993c4"
+  },
+  {
+   "created_at": "2026-11-30T02:59:58.817124Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x90df8fcbfd18238bb4685addb581fc6911e5a633f5cf1d97c6daa7ad41462e00"
+  },
+  {
+   "created_at": "2026-11-30T02:59:58.644786Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xd677eb4c24f40dca7a4095ee91e955628dbea8806e7416c71496d98409a44857"
+  },
+  {
+   "created_at": "2026-11-30T02:57:59.642248Z",
+   "intent": "GAS_PRICE_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x090764c36bcefa5e1e06d30c017581de81870539aba85166ebb84a2f2d48a78e"
+  },
+  {
+   "created_at": "2026-11-30T02:57:43.614221Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x0b1dcc4d88e44913826ab3ef758ccbfea209f5ae7931150c7337178661d4c3b0"
+  },
+  {
+   "created_at": "2026-11-30T02:57:43.118033Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x8878574df752072e84d8e5296b6d7a84291a5f2b04fa7a783dcc6fd19113e2bd"
+  },
+  {
+   "created_at": "2026-11-30T02:55:28.77822Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xe3eb5c6296c5ab5fa87b6e1c301c0ef2e592300e159672d124744eedb964956d"
+  },
+  {
+   "created_at": "2026-11-30T02:55:28.667532Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x5b2961c6034d67358d2dc53b3e869b9bcd7e07a8db55ec791ea55b3ce11b1beb"
+  },
+  {
+   "created_at": "2026-11-30T02:53:13.66159Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x4800d3c8a3b299056d813f4da33251558419f4d0b906a24a2b6fdbe44079e2fe"
+  },
+  {
+   "created_at": "2026-11-30T02:53:13.520782Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x3197e6aef3df840bfd2505d10fee941e503aba0933c6322b26cf9169e8d735a5"
+  },
+  {
+   "created_at": "2026-11-30T02:50:58.369308Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xe78c240bc0bdb0d3dd2f04d0619bf9fbe076333b33509e5278b9100670e4355a"
+  },
+  {
+   "created_at": "2026-11-30T02:50:58.307762Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xd7e3bbbe78f7405dcd407d6e03bc3ce10dd9b77bd2778ebd7a7cc1907d2d098a"
+  },
+  {
+   "created_at": "2026-11-30T02:48:43.69913Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xcf5256ec7bac2406f89f9d830980bd07073440875f2a943273d9902e6e5be84d"
+  },
+  {
+   "created_at": "2026-11-30T02:48:43.674745Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x2b6dfea08cc3135f6a02024ce91aa777782e38b2ea5ba961dac758e6640b641d"
+  },
+  {
+   "created_at": "2026-11-30T02:45:43.7347Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x9551a99318fbd3b1c104ef3e677025e669c8754feb475f5ca6ce6cb65505e940"
+  },
+  {
+   "created_at": "2026-11-30T02:45:43.164443Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x408787826e4204c1b3bd53c952dea771506fc62e3f7b06138f2dfa2db75a8a08"
+  },
+  {
+   "created_at": "2026-11-30T02:43:28.806263Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x3eb3cd6fb5604beb9eb6e55e5ed4eeb8ab2ea8f2da7e22d739c6aff35b27b60a"
+  },
+  {
+   "created_at": "2026-11-30T02:43:28.305039Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x98d04e7c3158da6d57cad09e11661126326e35214c7a1200b2b5b2de4032c002"
+  },
+  {
+   "created_at": "2026-11-30T02:41:13.654541Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x33ba29ddfbd02eb9e0312e494945fa9289f29440b5d8bfdfd11c86fe1ec54a7a"
+  },
+  {
+   "created_at": "2026-11-30T02:41:13.451393Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xbb9164e72d6ee8cb8b6197f176e9fd7902ac50b89fc924301d08a552651db987"
+  },
+  {
+   "created_at": "2026-11-30T02:38:58.634964Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x31f192eeb031c2452dbd9a06d78a9797ad3d7e0fab444288e30d4542c67bcc33"
+  },
+  {
+   "created_at": "2026-11-30T02:38:58.234116Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x5f5b64ebec1fcf26184c4e7fdffe35557dba2620292242678ad763fda3f74e3f"
+  },
+  {
+   "created_at": "2026-11-30T02:36:43.671508Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x70786a5a7b61bb6bf846723a1ad55b149e2fc2451ef0881ababf10fa6df87c1b"
+  },
+  {
+   "created_at": "2026-11-30T02:36:43.142067Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x6a3ab6aa05e18cd9832c9dbca69696abba0350ad1620fa0f6ad50babbbc048fb"
+  },
+  {
+   "created_at": "2026-11-30T02:34:28.889633Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x78e015b7c4d78cbbaa4154bf98f24b6eca8f271aaad15d2bf709afabe0dd139c"
+  },
+  {
+   "created_at": "2026-11-30T02:34:28.50987Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xca2724197ed005208244f1e686320f57b65ec5f4d46792d6d834773f341e0286"
+  },
+  {
+   "created_at": "2026-11-30T02:32:12.924537Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x77266fc4a6970a325316ee91931383a68c9a8fdf2139bf47bd0632309702752f"
+  },
+  {
+   "created_at": "2026-11-30T02:32:12.86085Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x8d1776c3b6634ff901ffccf667334e3dc063b0e68b7fdd292055318685fc75f2"
+  },
+  {
+   "created_at": "2026-11-30T02:29:58.607862Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xa8cd5d9eeee1bd6c068552a5ba01048ab3ebec69b35cd02de51b5a0263e915c7"
+  },
+  {
+   "created_at": "2026-11-30T02:29:58.111717Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xe3bc8b1b5d2070761d62852a551e7732f6bdda8d3d7274850d6b28ada1aaf828"
+  },
+  {
+   "created_at": "2026-11-30T02:27:43.36096Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xadb9e32d894335e7b05f5739032ab501be8c1a43721ffd01896495d0c499df1d"
+  },
+  {
+   "created_at": "2026-11-30T02:27:43.349711Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x9e2390aeca7f4551edef1a205acc16dab81c219e69c60568bab35ec717327f55"
+  },
+  {
+   "created_at": "2026-11-30T02:25:28.720572Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x4c64666fef818c15cd4fd15d33edefca1d6530291bcb92d5d11157a5f10f8131"
+  },
+  {
+   "created_at": "2026-11-30T02:25:28.389468Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x9b00c907a742c525a571671e0f42489d82e1bd7479c87d2e6fb9f9d9e0a207b0"
+  },
+  {
+   "created_at": "2026-11-30T02:23:13.294052Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x59166dda03fbc5b22541d90f38bf895e1c8f1a65f5faf49275ec7fd3b06a2cac"
+  },
+  {
+   "created_at": "2026-11-30T02:23:13.014538Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xe9ed3e445696db3a3ef1591d3b6414d112783ebdeb4028d4cc0111609d6df642"
+  },
+  {
+   "created_at": "2026-11-30T02:20:58.750472Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x8cfde975b7fe05abcda5d667bcf251d39dc7415c69f2efad494800dc8b9bc76e"
+  },
+  {
+   "created_at": "2026-11-30T02:20:58.373783Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x54fde8139d4aa123836fce036baec001ac39c71cbe52cc39faafe52cf326b862"
+  },
+  {
+   "created_at": "2026-11-30T02:18:43.599338Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xee5b2accf9659e5aba1971bc36d790276d9be1ba7af64e85b6e075bc957be2f7"
+  },
+  {
+   "created_at": "2026-11-30T02:18:43.589141Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x8592b725a0c8be2ead057e4a83bd5bf40d74bb7b7183573df03a39e78c0854df"
+  },
+  {
+   "created_at": "2026-11-30T02:16:28.495321Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xc6f75ae68552b5984071f229c2c788e6114a8ef67fba23ffa5f8233421dc2525"
+  },
+  {
+   "created_at": "2026-11-30T02:16:28.327121Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x6a0eda11b5cfec433e4cb6aa81920183347c0e39233998492a39d098fc98b079"
+  },
+  {
+   "created_at": "2026-11-30T02:14:13.231558Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x9e525f081e47d5b96f0404ce196fefb59755a52a8c3bf96c925b5e8ce068dc3a"
+  },
+  {
+   "created_at": "2026-11-30T02:14:13.201319Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xbaa8bad14bae6ab753b5e8f797a2d30b0279e001050766c0940644b5de3a206a"
+  },
+  {
+   "created_at": "2026-11-30T02:11:57.900492Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x1c577623906e7293344733374643b20f10c756b84f490e16bc43011daf70be47"
+  },
+  {
+   "created_at": "2026-11-30T02:11:57.334529Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x59ddbaed1b5ee6883537c4e606a9969643d57d133a2cf5048a9541f795b938c5"
+  },
+  {
+   "created_at": "2026-11-30T02:09:43.655838Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xa90c8d2e84a8d2b0c1698378b616bb200f12b6e465a2442fb6a074be350e0bc4"
+  },
+  {
+   "created_at": "2026-11-30T02:09:43.309046Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xf68e361388f082f3e3ef853035e0cbd95a3941a6fec64c2ff75934765a486ebc"
+  },
+  {
+   "created_at": "2026-11-30T02:07:28.541135Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x3be613e56461fc5559b781413c46bf696b85cffd2a3058e94ad1a1134eacc213"
+  },
+  {
+   "created_at": "2026-11-30T02:07:28.154321Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x72b7c086ff14a9db4678134ba3a5a2247a52378519fab636b964825e8dd3a0a2"
+  },
+  {
+   "created_at": "2026-11-30T02:02:57.868215Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x958e5e8b76a2811032b0d7bb9f08187f3c5980546f5fafa082ca02b5da68ced5"
+  },
+  {
+   "created_at": "2026-11-30T02:02:57.824272Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x9d156f98bd03d04913c3bd6a48e7e9fdefb4ae288df6fb81eaba204538bc6b17"
+  },
+  {
+   "created_at": "2026-11-30T02:00:43.303652Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xe4bd12dc8faa7fe954d3af80f7a01d6e98fb07c14525b05507c4cdc33b701650"
+  },
+  {
+   "created_at": "2026-11-30T02:00:43.240654Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x9bd1c9f3a50345bcdce3c05b0ffb56bc062c2b70362f68a4810bbf6177544095"
+  },
+  {
+   "created_at": "2026-11-30T01:58:28.571723Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x609c54c1199a887aee5b6c664e8ff535b2d97d1f947c2d3c33f95c5d808d792b"
+  },
+  {
+   "created_at": "2026-11-30T01:58:28.060515Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x7da582d93505f86e4958869bfe1e24f60003fbaa6b62c70e03f7cade709193e4"
+  },
+  {
+   "created_at": "2026-11-30T01:56:13.424152Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x44d9b28352be1783d5c5006ce6fe0e37a3f315aa71536042dcebc7245c9ea55f"
+  },
+  {
+   "created_at": "2026-11-30T01:56:13.1404Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xab4eced11a6c306677b8f1563b31b5a30da3e9d03f89c5a19cbc580933d49e13"
+  },
+  {
+   "created_at": "2026-11-30T01:53:58.329623Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x7767bf70e154b561358467406aad11f2bc84fde37680a730e1bbdf4008a4139f"
+  },
+  {
+   "created_at": "2026-11-30T01:53:58.121932Z",
+   "intent": "CRYPTO_PRICE_USD",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xe0ef2a6f5c4bda5077c07b3ed434f7e0d196f8f586b8016be2715d3719b07577"
+  },
+  {
+   "created_at": "2026-11-30T01:44:54.423668Z",
+   "intent": "NEWS_SEARCH_GENERAL",
+   "source": "collector-clinicaltrials:industry_trial_update",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x29927061275c8c55c0bf1dc12cac1006dd76fc979b2015dd47ae324a45612cd1"
+  },
+  {
+   "created_at": "2026-11-30T00:52:25.657156Z",
+   "intent": "SANCTIONS_SCREENING_MATCH_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x919b1a8b0a468e6c3d250168c0d6850957ef827ee0a3300a6cdd3f511a339dc6"
+  },
+  {
+   "created_at": "2026-11-30T00:52:25.226847Z",
+   "intent": "SANCTIONS_SCREENING_MATCH_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xf491f2e59a0df0565a3df66a9ff3722cddf1907f58aa2a637c2630514bfec46b"
+  },
+  {
+   "created_at": "2026-11-30T00:52:25.013813Z",
+   "intent": "SANCTIONS_SCREENING_MATCH_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x6aed29e181effc196745274e8a8441861cb6d3a30e5ad75a5e3aba6b820cf4f8"
+  },
+  {
+   "created_at": "2026-11-30T00:52:24.968473Z",
+   "intent": "SANCTIONS_SCREENING_MATCH_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x85f714380cbb33a13258f25f955ea4a825e376e2a62ae69657c26f326c205891"
+  },
+  {
+   "created_at": "2026-11-30T00:52:24.967451Z",
+   "intent": "SANCTIONS_SCREENING_MATCH_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xc49940a1a3ae5b581129aa08349828284c0c6ff00f1abdd2d05d121663228179"
+  },
+  {
+   "created_at": "2026-11-30T00:52:24.930833Z",
+   "intent": "SANCTIONS_SCREENING_MATCH_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xf7078cb4ca5edc192f8509a59962fcc136c8447eea06a2408850e7ab45349420"
+  },
+  {
+   "created_at": "2026-11-30T00:46:23.559959Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xc53006b6e4a5db33c01f3422d1540e741a07646ba08b6de6234580f536718773"
+  },
+  {
+   "created_at": "2026-11-30T00:46:23.316611Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xf473f0ce54f309a76fc50e67974e42cb5f093f2c06529de49148c46bbb10af1e"
+  },
+  {
+   "created_at": "2026-11-29T23:45:18.404293Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x9da41a4477557244cd73dab3bd968875656c3b19840d90ec058f4316e404709f"
+  },
+  {
+   "created_at": "2026-11-29T23:45:12.43046Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x1b692ef8b6e6a64a64c20f20bc6cec462f253c99ccbacc3af382f0bf3d24975f"
+  },
+  {
+   "created_at": "2026-11-29T23:45:06.617897Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xd8483fc2fb41b6039aad749914150097a3ab2e8203c5fd76bb8bf3c0c0d27b6c"
+  },
+  {
+   "created_at": "2026-11-29T23:45:06.426898Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x7e2a63deeb7049c7786bd9a6d80479dce79d0f3648990f0e25ca98d8d92b8341"
+  },
+  {
+   "created_at": "2026-11-29T23:45:00.416412Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xa9f9d13ad95f87264a2d1fc66bf3bc2bddcd4f9d524d567d51a5347f0d18a3c9"
+  },
+  {
+   "created_at": "2026-11-29T23:44:58.965408Z",
+   "intent": "NEWS_SEARCH_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x37cc2cbca594278720307795c80dadb8c02851bfc6447a2f9d2db591c50bbae7"
+  },
+  {
+   "created_at": "2026-11-29T23:28:02.476505Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xfae10c400b56415bb09e369c9613785e25ac8068f3c512423396ac52dd3b241d"
+  },
+  {
+   "created_at": "2026-11-29T23:22:38.920022Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x7b71a379771a99ab21a473a006583653a6f017263cb24e5b73d9e51c00ac04c9"
+  },
+  {
+   "created_at": "2026-11-29T23:20:07.311355Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x4424e114e80073c3372b181056dc0780dc7fa1a7d12e64f2bccd6bc7ee4aeef3"
+  },
+  {
+   "created_at": "2026-11-29T23:15:27.0245Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x9c2567be941a6261d9fc44723104846b4c5db8e3196d1739f8ad754b6b21a0c0"
+  },
+  {
+   "created_at": "2026-11-29T23:14:03.487723Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x1d12281057bab11c447c5a4144fd0465da4115823b9d6637cc216fc34c5aa3ec"
+  },
+  {
+   "created_at": "2026-11-29T23:05:05.849314Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x77dcefbf09ad7792bc250a268420af854d8160b3b4382a5fa10ea9369580527b"
+  },
+  {
+   "created_at": "2026-11-29T23:01:09.191685Z",
+   "intent": "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xd1bf3c96192e92464fd8361ac3c14d2b4d15c05cfd6c711d9e2fb63571a94a01"
+  },
+  {
+   "created_at": "2026-11-29T22:45:09.909186Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-openfda-adverse-events:serious_adverse_event",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xba5af70cd5fd91677684146b64d258d700d336fd2647ecb060485f8f8b822b4c"
+  },
+  {
+   "created_at": "2026-11-29T22:45:04.283116Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xf131a4c2fad4cd8655afb9b5ca5d5e72ed9ad4c3eeaf5d11a068ee40da8e5d09"
+  },
+  {
+   "created_at": "2026-11-29T22:45:04.081586Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-openfda-approvals:fda_drug_approval",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x787d9f838346590d828233992dc5ffd9caffd80edc84854dff60694ffd6f31af"
+  },
+  {
+   "created_at": "2026-11-29T22:45:03.722164Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x26c5c640d220842f4a83a479b149d5f6175d6bd58e71e08bb17964dd4b21e355"
+  },
+  {
+   "created_at": "2026-11-29T22:44:56.516154Z",
+   "intent": "NEWS_SEARCH_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x4505d7ec44ea1e338bbdfc7d1d5a6e670f324b539ea464ffeb7e901a626144be"
+  },
+  {
+   "created_at": "2026-11-29T22:44:56.355351Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x40fb51406942026dd36525686bb20690cca303f9469a87c55d794a37d521ec41"
+  },
+  {
+   "created_at": "2026-11-29T22:39:10.527886Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x1acbbbace640f8fc8fa331711efde9c731dd07cdc9fd227a546f3b00bda1a8a3"
+  },
+  {
+   "created_at": "2026-11-29T21:46:26.392263Z",
+   "intent": "RESEARCH_QUERY_GENERAL",
+   "source": "collector-clinicaltrials:industry_trial_update",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x2ad0c63845e82f717e066fd22e328aca13fe2b2f6bb0630317892345573b76e8"
+  },
+  {
+   "created_at": "2026-11-29T17:11:36.574971Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xe6b30092d3f9f9492e85fa66fd7c73fe801ff7725942838e36386a1f83103809"
+  },
+  {
+   "created_at": "2026-11-29T15:35:01.870373Z",
+   "intent": "FACT_CHECK_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x57937ee64f56d83b4d9889bcb7785a911cd87b1f85f3f7abc8953bc487aff2b2"
+  },
+  {
+   "created_at": "2026-11-29T15:22:06.846782Z",
+   "intent": "FACT_CHECK_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x895e4431a9a9a84157e88e108f34ed06327c793ac7af908c5e70678b088a743d"
+  },
+  {
+   "created_at": "2026-11-29T15:22:00.120784Z",
+   "intent": "FACT_CHECK_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x76e0fed0320d5e1b246e649db21da8c785b17a455238de619787eb8a2b928c1e"
+  },
+  {
+   "created_at": "2026-11-29T15:21:52.463719Z",
+   "intent": "FACT_CHECK_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x8b6a868096fa717b3775781d83c9d764499725e79bf0bd8fb09beb7a50ac7d75"
+  },
+  {
+   "created_at": "2026-11-29T15:21:46.62138Z",
+   "intent": "FACT_CHECK_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x9dc7b6b102ed673b8af9a5905e98bf2550691ddf9f430146d983d5593cad1c89"
+  },
+  {
+   "created_at": "2026-11-29T15:21:39.692547Z",
+   "intent": "FACT_CHECK_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xa083a1255cad927bdbce60ac3f173230ebb87c2c398f282e8b316bd0316662d4"
+  },
+  {
+   "created_at": "2026-11-29T15:21:35.326788Z",
+   "intent": "FACT_CHECK_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x82506babf9fc25235693068c6229fa5d5675b7dda18d62005a05cd8119b1a6fa"
+  },
+  {
+   "created_at": "2026-11-29T14:33:03.515418Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x028b23c5d91506e76d33f0cada9ca70e32d242b71b291db757e9c532faebdc6b"
+  },
+  {
+   "created_at": "2026-11-29T14:29:25.714519Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x281953e2fc552634cc34821c34e1bf1dea15a5003d43a41964f81baaf12cfa29"
+  },
+  {
+   "created_at": "2026-11-29T14:29:25.642116Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-clinicaltrials:industry_trial_update",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xbb196615f3aef1408587d4a2aa3441f8c2d7e1fb4763501c0ff5698a316f2e8e"
+  },
+  {
+   "created_at": "2026-11-29T13:31:55.647649Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x845e95e9ac19e00f2a3259c412c413d42143f31cf9977eb0f3a17d907c8e9414"
+  },
+  {
+   "created_at": "2026-11-29T13:31:38.162774Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x5e3123878953d452c74eeea4c38973867b3c6a12d51597b965e6e75b460db2d3"
+  },
+  {
+   "created_at": "2026-11-29T13:31:35.132075Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x4a455b77ebf5f73bd8bcacaa8cf16e5671733ec96c0c21ccf9dfeccc99ab9132"
+  },
+  {
+   "created_at": "2026-11-29T13:31:21.012907Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xf4fccf348c37be9585ad7d7888c6cb39a2ef985484ec0385378cf47ded47aedb"
+  },
+  {
+   "created_at": "2026-11-29T13:31:03.381565Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x171e0df413b6dfbcc04aecb034b1bafaf8b80041a666f8b63699410cfe431fb2"
+  },
+  {
+   "created_at": "2026-11-29T13:30:58.269642Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xa08b2ee6e536c3e327e7b6310f0b19ad6ba75f75501476c37034859159c90c65"
+  },
+  {
+   "created_at": "2026-11-29T13:30:53.988926Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x971ad46ae2c74c0b209d2bc7cc02a39318e5f79d0f1e4ed9dcd313e6ff117508"
+  },
+  {
+   "created_at": "2026-11-29T13:30:43.754675Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-clinicaltrials:industry_trial_update",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x7e1d351e2327435237ef0f14804a0604ce61aff5cb5217b91fd7847b1062ebf9"
+  },
+  {
+   "created_at": "2026-11-29T12:29:35.800838Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x162d42a363ab458a126377810e27a694fc2a8370e54ffc40e757aaeb4bb604f9"
+  },
+  {
+   "created_at": "2026-11-29T12:29:31.043132Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-clinicaltrials:industry_trial_update",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xac4099af883f7f9ff847b1513767289076faf6c30d2db8281c0552f4fedbfd6a"
+  },
+  {
+   "created_at": "2026-11-29T12:29:30.634452Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x231c3a028ab25aa0d3be3c929c7b5dff21e0870cba4de7de08bfc3f8b169b71a"
+  },
+  {
+   "created_at": "2026-11-29T11:29:29.014843Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-clinicaltrials:industry_trial_update",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x5d1e4382798741db52a26430cdabcc17b015dd5080bc179f0bd10e8ab696be84"
+  },
+  {
+   "created_at": "2026-11-29T11:29:29.010072Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x91ba9672e9c8efdc787bc328ad0c04bcdade1ed06e6370da637949780a0436a7"
+  },
+  {
+   "created_at": "2026-11-29T10:30:51.340908Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-openfda-approvals:fda_drug_approval",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x7810defc56a6626acd79933dad6df1f41738a309e9b6ede0854f28f6419af855"
+  },
+  {
+   "created_at": "2026-11-29T10:24:44.249221Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xf0392d8dba57bef09f038f1fd1db2f552e7954d009336079c117c86c91c5ea85"
+  },
+  {
+   "created_at": "2026-11-29T10:23:55.112855Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x66fa9737686d11a63cd64ea4d85cd5407cb3aa0d0050a3c8936275e49404fc1a"
+  },
+  {
+   "created_at": "2026-11-29T10:19:48.996562Z",
+   "intent": "DNS_RECORD_LOOKUP_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x56d923a7ec21c8f7905c8e15a2d287393c8a177797eee5d277c2fdbd06178f29"
+  },
+  {
+   "created_at": "2026-11-29T10:19:45.787258Z",
+   "intent": "DNS_RECORD_LOOKUP_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x67b0c8bb37bf0cec26c37e2e35b23f0f31789e213b9fa8b65f42b316ba3a3ea0"
+  },
+  {
+   "created_at": "2026-11-29T10:19:42.702951Z",
+   "intent": "DNS_RECORD_LOOKUP_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x4910a402f0c3add3573c0a5aa88343b0de7c1d77a7df4d4695b824decfe5a4b2"
+  },
+  {
+   "created_at": "2026-11-29T10:19:40.1032Z",
+   "intent": "DNS_RECORD_LOOKUP_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x6d5595eadb9bb32aa465ed0f28547b9bc3eb0d70a822eae01164c6daa1f270bb"
+  },
+  {
+   "created_at": "2026-11-29T10:19:37.657427Z",
+   "intent": "DNS_RECORD_LOOKUP_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x6cb528fa801dd096a48932fb30accaa5228b0256be3311af64d9d8cd38bc16a8"
+  },
+  {
+   "created_at": "2026-11-29T10:19:35.100438Z",
+   "intent": "DNS_RECORD_LOOKUP_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x1ced9f8b88b9d96212fce4bc37b64525cfbe6afbae33c1248ea0c2d712572802"
+  },
+  {
+   "created_at": "2026-11-29T10:08:27.422779Z",
+   "intent": "FACT_CHECK_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x7b3beac6ccd0d79b3e648f9a4f4c16523b1037bc14833483cf1584ec1462d2ca"
+  },
+  {
+   "created_at": "2026-11-29T10:08:23.523482Z",
+   "intent": "FACT_CHECK_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x581790dc978717ec1f086604d301e395a81f4a5be57e8601f504aa7ec678116a"
+  },
+  {
+   "created_at": "2026-11-29T10:08:19.760494Z",
+   "intent": "FACT_CHECK_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xd23704921fb86d23116ece32cf6162a0bb41cf43fa6920358a1ea59ee6b37d6f"
+  },
+  {
+   "created_at": "2026-11-29T10:08:14.058359Z",
+   "intent": "FACT_CHECK_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xf6ebf4f7b904d4d593d112e622ca9c4160d108502b0f8c7aff72a831b864275d"
+  },
+  {
+   "created_at": "2026-11-29T10:08:09.08971Z",
+   "intent": "FACT_CHECK_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x9d8a9f5ab70e92f56aca10abcf53bbbcafe9a9c580dfc3b62fe3d96b2ea4d395"
+  },
+  {
+   "created_at": "2026-11-29T10:08:04.781005Z",
+   "intent": "FACT_CHECK_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xa3321f52533c315d1da168cc66ebeecb8649b430743d4abc33009c40b659150b"
+  },
+  {
+   "created_at": "2026-11-29T09:30:54.381707Z",
+   "intent": "FACT_CHECK_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xcae9fc06972caec433f61654e4c531130738d0a71add678e5d2d74c64dfb7925"
+  },
+  {
+   "created_at": "2026-11-29T09:30:50.477131Z",
+   "intent": "FACT_CHECK_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x2d3c61ce88326de5c7c011cfd18740a3085e1696496af972d6540bead18f5b96"
+  },
+  {
+   "created_at": "2026-11-29T09:22:15.449141Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-clinicaltrials:industry_trial_update",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x4a06ed937c9536baa420e4c4c5894b926145dd3b308c022a1255ac4a2b126bff"
+  },
+  {
+   "created_at": "2026-11-29T09:22:15.295448Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x9098a085527a33657b122b79b0597f8bcce84fda42eab21a58cf8aea6c1d670e"
+  },
+  {
+   "created_at": "2026-11-29T09:22:15.177737Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xa0df72730547c1bb798c96ee4faea1ff51b48ecc04efdb1aca0aa7da398b88bc"
+  },
+  {
+   "created_at": "2026-11-29T09:22:15.055128Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x7f5fa311e39263e92fe2103b8704177fccd91b0c61d64e2c38a84dade25ad894"
+  },
+  {
+   "created_at": "2026-11-29T08:22:32.028959Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-openfda-approvals:fda_drug_approval",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x1fd279b0c6ac9b4c30e7563bd82098d611eb73f35eee6c8937c3f0c7d6a71755"
+  },
+  {
+   "created_at": "2026-11-29T08:22:29.553444Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xbc1fae04aa89b122772e6da3da74c98996ecea00ac9293779d0e1e793c93e0db"
+  },
+  {
+   "created_at": "2026-11-29T08:22:20.613725Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-clinicaltrials:industry_trial_update",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x5e4dc74cfa0ed262fc8fab57a86e9ce377e514148ff7ba70fe850443d625aa1f"
+  },
+  {
+   "created_at": "2026-11-29T07:23:52.51665Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x5ce6f7bd7b00ccefb2d41ca0803054ab9500d22b05d2c05b8bf4fbc5e3191b84"
+  },
+  {
+   "created_at": "2026-11-29T07:23:49.135659Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x0f26615042e7949e7b61a6f0cf73f8fc0d0680e9dc8ee1240421ddc0c5adec0f"
+  },
+  {
+   "created_at": "2026-11-29T07:23:44.977345Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x286e1fced100aa76084c43e85370a2e3af3e1c561fbc9a5fe4a78c1443d02e77"
+  },
+  {
+   "created_at": "2026-11-29T07:23:44.324518Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-clinicaltrials:industry_trial_update",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x6b7deadc49615799f63427bbd15f36675ac7b15690a2ecdd2c81b8f98e8b8b41"
+  },
+  {
+   "created_at": "2026-11-29T06:48:32.437471Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x79f0345bf4c5556c628ef5a2ec9da47a8dc950f6f7f6756bd695995fb89c403f"
+  },
+  {
+   "created_at": "2026-11-29T06:48:25.883976Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x60f5f053a21fd91cd969012fe01cd061d4d5ac6a88c62a49f87d2e8ccf93a4d8"
+  },
+  {
+   "created_at": "2026-11-29T06:17:53.031726Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x9fdbcacb71d7768056a64f64d0b03e453f188ed06b786b45888baa96b3c2d794"
+  },
+  {
+   "created_at": "2026-11-29T06:17:47.082166Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x2217655e46b0d46355554ff3a1991b4ffb39109b998561b0e458d1e0cd6eacff"
+  },
+  {
+   "created_at": "2026-11-29T06:17:43.364264Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xbdf1550570283a7cdbf4b26f3e126a12faf99292b639173033a6677cd8c8c66d"
+  },
+  {
+   "created_at": "2026-11-29T05:50:53.434535Z",
+   "intent": "WEATHER_CHECK_TEMPERATURE",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x79eb8746cfd2847ebeb635d14b6b7dbd82877976f30184f4f780ad95f3aa76f0"
+  },
+  {
+   "created_at": "2026-11-29T05:28:58.833113Z",
+   "intent": "WEATHER_CHECK_TEMPERATURE",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x1c3cc9f500f5a54805c57544654fec5df0459c592b203a69b0656ebb923a0778"
+  },
+  {
+   "created_at": "2026-11-29T05:23:31.954188Z",
+   "intent": "WEATHER_CHECK_TEMPERATURE",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xbd91d7f3f0fe3abc8ab9b92c5d622bc0e244ab7f137530f38994d99e2359a3a7"
+  },
+  {
+   "created_at": "2026-11-29T05:19:39.160923Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-openfda-approvals:fda_drug_approval",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xb14bd598093ceedf12bfadc6913a0c637c72992d1f35f102231e7f546af977f0"
+  },
+  {
+   "created_at": "2026-11-29T05:19:36.820467Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xdffde9457bec5fc878e363305a6cd3912c49dbafe7386b1fa45c1e099210b340"
+  },
+  {
+   "created_at": "2026-11-29T05:19:30.671827Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x68b5eeb7c3b1244ba54286cec4d5aefa15476eff55e2785472aee1f8f7a3b37a"
+  },
+  {
+   "created_at": "2026-11-29T05:19:09.578979Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xdde6e2b29a93ef83d04abd34a5f44afb8a5e56e710851140350f688d605c36c3"
+  },
+  {
+   "created_at": "2026-11-29T05:19:08.692691Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-clinicaltrials:industry_trial_update",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x3228a1ff66ca21f2ae19408e786a6b4ef82f1a2a280a6a77d0e864c44768de0c"
+  },
+  {
+   "created_at": "2026-11-29T05:18:54.9492Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-clinicaltrials:industry_trial_update",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x907d9bb8e8e79c6bc0d708e6166524111123fbe2a97d94c02817f4b50002461c"
+  },
+  {
+   "created_at": "2026-11-29T05:00:16.53788Z",
+   "intent": "WEB_SEARCH_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x03dbf522d45ff42dfa248546ccdfa83da4f78c1f70c22bd76ed0c9be87deb7af"
+  },
+  {
+   "created_at": "2026-11-29T04:17:41.576993Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xef098000cedffd1a0ab6f89b066a5db495c7480ccf3c25f81be3eba770b14d08"
+  },
+  {
+   "created_at": "2026-11-29T04:17:41.370576Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xcb066096ad88b6321c7a23dec2942b1feae7ed04c33732a71920efc6f37860c6"
+  },
+  {
+   "created_at": "2026-11-29T04:15:14.62277Z",
+   "intent": "TOKEN_HOLDER_COUNT_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x36156ba4c1766ebc4d1e458239d8bf24360e855541c6207d718a569391b692af"
+  },
+  {
+   "created_at": "2026-11-29T04:08:37.290431Z",
+   "intent": "TOKEN_HOLDER_COUNT_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x35667003cb838dd90afb38c606e3f747a4c28028d1cfbae3b011eb11490f2d72"
+  },
+  {
+   "created_at": "2026-11-29T03:17:49.564331Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x998e43878f5d1656a4c2c4ffc636b312a110ad2a8f7c14abeff021a63fef5616"
+  },
+  {
+   "created_at": "2026-11-29T03:17:48.86638Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x5ce1a44a06fe329aa0ceb9018fa6b4d25678ad9841da1bbfe9add49d44ad2887"
+  },
+  {
+   "created_at": "2026-11-29T03:17:38.518573Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-clinicaltrials:industry_trial_update",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x9f81b98884ddb157cf742f200ac1bdaef177404f17dc4a6ecf087a1f5cb5e599"
+  },
+  {
+   "created_at": "2026-11-29T02:21:44.621659Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x1aaf857f098c6f8d14fc97b24e58de019e3f9d6bebc13d61f8218b8e4de33557"
+  },
+  {
+   "created_at": "2026-11-29T02:19:50.304883Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x9b22e818491c9627c834021e74769fa76e2783b33aacfbc3dbeff3297af5b0af"
+  },
+  {
+   "created_at": "2026-11-29T02:19:49.291636Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x9855593ddde1e6b8b5b3922418c71af939aea6da6502da105ee932cf1ebce6e6"
+  },
+  {
+   "created_at": "2026-11-29T02:19:34.378664Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xd0d6ed82197facec3ecc6709c617ef311321747a5675fb653b5a091ccc07499e"
+  },
+  {
+   "created_at": "2026-11-29T02:19:31.75711Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xd20799ea9d18b82c711f31568ef7bc87b8d9fb937579db1f04c8d1b53eaf98ee"
+  },
+  {
+   "created_at": "2026-11-29T01:17:56.920299Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xcdc2d58dcab28172fbc6fc3f07fc930a81b287c037724bfb83c2c5aa58a571de"
+  },
+  {
+   "created_at": "2026-11-29T01:17:48.659857Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x1f87c372273d43ba4feae6a6908dc0649b5c1ca5a3016f770a41eb3ae63aa26f"
+  },
+  {
+   "created_at": "2026-11-29T01:17:47.470189Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x74a9e559c3dfc7e26da678e7232199dc5854c06a5f55b566525e553930e5a1f9"
+  },
+  {
+   "created_at": "2026-11-29T01:17:46.5017Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x4181043d67839172289a45d3425bf51d4cb705d16410cdca4422170ce6f19a8c"
+  },
+  {
+   "created_at": "2026-11-29T00:52:27.774723Z",
+   "intent": "SANCTIONS_SCREENING_MATCH_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xea7cc117c5d28d5cf61f8936ab598cffb553a3411a2b410c94f665232ed907a4"
+  },
+  {
+   "created_at": "2026-11-29T00:52:27.774367Z",
+   "intent": "SANCTIONS_SCREENING_MATCH_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x0d7c663f8c5a4372998ef9893898a2c28f81cc914e59d7198c08299fd2d0b081"
+  },
+  {
+   "created_at": "2026-11-29T00:52:27.091144Z",
+   "intent": "SANCTIONS_SCREENING_MATCH_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x422bc41d69cfb96902c27c6e4a8a83373cfcfbc01ffc34db815243e8f4d7a164"
+  },
+  {
+   "created_at": "2026-11-29T00:52:27.011865Z",
+   "intent": "SANCTIONS_SCREENING_MATCH_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x8c108f0d82f1513770d6ea342089ba09447270d10a26cf73a9f8dcda37b11566"
+  },
+  {
+   "created_at": "2026-11-29T00:52:27.011654Z",
+   "intent": "SANCTIONS_SCREENING_MATCH_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x56b7e0e96b081dd376a0b0bbaca869ffda1d3a62a531141ffc1859e7046d2e53"
+  },
+  {
+   "created_at": "2026-11-29T00:52:27.011456Z",
+   "intent": "SANCTIONS_SCREENING_MATCH_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x29391411e7456297b388b8e405f58db2a09a10afb91a11e838bd7a6429be5179"
+  },
+  {
+   "created_at": "2026-11-29T00:18:09.021265Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x59ffc8e52be93821e31f932dc9fd6c9e28925266e1e730a7426fcc3ba4f0a129"
+  },
+  {
+   "created_at": "2026-11-29T00:18:07.962033Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-openfda-approvals:fda_drug_approval",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xb76efe8e8166bd7d9164c3ec8677814a29b2311abd7aa9abe0fbc1ff4fc272b3"
+  },
+  {
+   "created_at": "2026-11-29T00:17:52.647488Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x1f4be6397b6f661c55c7403396b049936fbc273f7dc47cd3f2f96e05d6ef997b"
+  },
+  {
+   "created_at": "2026-11-29T00:17:47.200613Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-clinicaltrials:industry_trial_update",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xd60b06c4dd5b07ddc174d9b242c3b3b87fda70f1bdba2e06aef6ddd87508f0ec"
+  },
+  {
+   "created_at": "2026-11-29T00:17:40.674127Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-clinicaltrials:industry_trial_update",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xf80c5b7c59d7e04728bb9d00ee7b62400b1bf57b5dbedeab366d7a7f1262f940"
+  },
+  {
+   "created_at": "2026-11-29T00:17:38.20135Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-clinicaltrials:industry_trial_update",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x4a1824ccdf0bbcc77258673dacac7c925973dfd5e6222abfecb725cd1c754bf2"
+  },
+  {
+   "created_at": "2026-11-28T23:36:58.993876Z",
+   "intent": "ONCHAIN_METRIC_VERIFY_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x40884b509d4659d452d72b0fbe78ed48a3d53dc94cc3a883616042ae686219ea"
+  },
+  {
+   "created_at": "2026-11-28T23:36:56.505729Z",
+   "intent": "ONCHAIN_METRIC_VERIFY_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x0cf0ab198db057d22a34ba14d43b06b6c5c37f8896c81591a1ad01f0ab27fdd4"
+  },
+  {
+   "created_at": "2026-11-28T23:36:53.724754Z",
+   "intent": "ONCHAIN_METRIC_VERIFY_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x31d1e8c3d4b552b6cc988bd4b735564bdabed02427c355340180c530d9213481"
+  },
+  {
+   "created_at": "2026-11-28T23:36:51.327337Z",
+   "intent": "ONCHAIN_METRIC_VERIFY_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x89de79d710d684cc084aa45704a8d2c1b89f4fd2a123933e01e097bf1cc4fbd2"
+  },
+  {
+   "created_at": "2026-11-28T23:36:49.283302Z",
+   "intent": "ONCHAIN_METRIC_VERIFY_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x49675e4151baa4cccd8ee08b6bafb00be8e16ba4518ebdae666c5536403245d9"
+  },
+  {
+   "created_at": "2026-11-28T23:36:46.361311Z",
+   "intent": "ONCHAIN_METRIC_VERIFY_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x6633626ae7ee2ecc6cece1c6990ce15019bb7379f0087a3efcfa3bc4d0d56989"
+  },
+  {
+   "created_at": "2026-11-28T23:36:43.458678Z",
+   "intent": "ONCHAIN_METRIC_VERIFY_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x9c0fef857f01ee8fbfcc0622ce4a906c64334dc8c04e10a168214b77216017eb"
+  },
+  {
+   "created_at": "2026-11-28T23:36:41.702063Z",
+   "intent": "ONCHAIN_METRIC_VERIFY_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xe6b210193628b975fcfaa5ea2ec6a7252406a7b384572fb4c0972e702ee587cf"
+  },
+  {
+   "created_at": "2026-11-28T23:36:39.094851Z",
+   "intent": "ONCHAIN_METRIC_VERIFY_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xb15138d73577611b25486db8ce91fd39686c42ea127b58dcd4736ed681f49848"
+  },
+  {
+   "created_at": "2026-11-28T23:36:36.972617Z",
+   "intent": "ONCHAIN_METRIC_VERIFY_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xfbf8c65611680991166d5762d67db58d3c1bf819f2ce2d620c57b83ac774cb23"
+  },
+  {
+   "created_at": "2026-11-28T23:36:34.607857Z",
+   "intent": "ONCHAIN_METRIC_VERIFY_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x61bbe9746e20d93aa28f31a214465f79c3725c97dd2ebb813b9599fe075453c9"
+  },
+  {
+   "created_at": "2026-11-28T23:36:31.773705Z",
+   "intent": "ONCHAIN_METRIC_VERIFY_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x0d43558c70da44a66af837822083db6631974ead2064b9c02b256c987187ded1"
+  },
+  {
+   "created_at": "2026-11-28T23:21:22.14905Z",
+   "intent": "ONCHAIN_TX_LOOKUP_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x85deeb5045169e4ae0c6cd54dd50b5cee866633f3cbf34a72d3b851126f26862"
+  },
+  {
+   "created_at": "2026-11-28T23:21:19.293114Z",
+   "intent": "ONCHAIN_TX_LOOKUP_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x5db9b2996a30c73a39111221a0ed2e3db94df441419cfabf1a700b0429573d6b"
+  },
+  {
+   "created_at": "2026-11-28T23:21:16.554263Z",
+   "intent": "ONCHAIN_TX_LOOKUP_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x70961d05d63d42a558aa42ef1a09776eb7067bf79dc37633638b6ea50e3c462f"
+  },
+  {
+   "created_at": "2026-11-28T23:21:14.201958Z",
+   "intent": "ONCHAIN_TX_LOOKUP_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x46c57819a9ff5d268cf3f081086386bfdcc7dae1ba6d7adae26052824e6d6bd0"
+  },
+  {
+   "created_at": "2026-11-28T23:21:11.063335Z",
+   "intent": "ONCHAIN_TX_LOOKUP_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x44db86dcf3883a0ca5ba0af44a505f8fef1acc66f82269d5aa2c2d81e7351f4b"
+  },
+  {
+   "created_at": "2026-11-28T23:21:08.119863Z",
+   "intent": "ONCHAIN_TX_LOOKUP_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x46afc10d0e494568755ed9b8aad3c07fa442acf2dbd26b6b8ac7532e3c0f4480"
+  },
+  {
+   "created_at": "2026-11-28T23:21:05.126256Z",
+   "intent": "ONCHAIN_TX_LOOKUP_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x7dda4d4b5f9b3f5bbb5e8ea2a2540e9f62dfd8ab9f7c4a5820c982ea979ca3f3"
+  },
+  {
+   "created_at": "2026-11-28T23:21:02.17631Z",
+   "intent": "ONCHAIN_TX_LOOKUP_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xe022b7f9909ed7942ef1d9fb93474e7042ee1b50e27998f48a03145cbd199b72"
+  },
+  {
+   "created_at": "2026-11-28T23:20:59.17966Z",
+   "intent": "ONCHAIN_TX_LOOKUP_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x9419857f6e9bd890927a37903a5284a80a20170166edc3aa7ddc03310eecdf5c"
+  },
+  {
+   "created_at": "2026-11-28T23:20:55.713773Z",
+   "intent": "ONCHAIN_TX_LOOKUP_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x9f5648cf8d5952a72ac4e602d573a0e1586e0cd64a27ffbc8d4c3070d3354872"
+  },
+  {
+   "created_at": "2026-11-28T23:20:52.406064Z",
+   "intent": "ONCHAIN_TX_LOOKUP_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xb9964308bd8e67ad38426369cb60b2dc31e59736e01416198c07b573f7f9f449"
+  },
+  {
+   "created_at": "2026-11-28T23:20:49.866814Z",
+   "intent": "ONCHAIN_TX_LOOKUP_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xe35c1cfeaf4348b27380ff90f482d28adcd52c1faf524e213efecf273d663b05"
+  },
+  {
+   "created_at": "2026-11-28T17:35:55.421845Z",
+   "intent": "SANCTIONS_SCREENING_MATCH_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "direct",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xf82fec65336563882018b940c3dd64a9f521e1b76dfa496e6f58fe49cb3e50b6"
+  },
+  {
+   "created_at": "2026-11-28T17:35:53.693872Z",
+   "intent": "SANCTIONS_SCREENING_MATCH_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "direct",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x4f0547ade664ee721db12ebca6b31784869620180ab8e3d8c520c510d6b15dfe"
+  },
+  {
+   "created_at": "2026-11-28T17:34:27.079767Z",
+   "intent": "SANCTIONS_SCREENING_MATCH_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "direct",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xf0a214365c8d83614e2d67e8977dc569c4da475f8e0e56e96cb856b088a75e38"
+  },
+  {
+   "created_at": "2026-11-28T17:34:25.273432Z",
+   "intent": "SANCTIONS_SCREENING_MATCH_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "direct",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xcefa7dd3fb5a03ea32f5125c09c4ec2d4e625b70c5a8828b10ea6a3829d6628b"
+  },
+  {
+   "created_at": "2026-11-28T17:28:06.299441Z",
+   "intent": "SANCTIONS_SCREENING_MATCH_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "direct",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x8e44e97414539b5bf43a59feeffa74a8a1acace5aa4843b930d80bbeb2b733df"
+  },
+  {
+   "created_at": "2026-11-28T17:28:04.644319Z",
+   "intent": "SANCTIONS_SCREENING_MATCH_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "direct",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x8187910063fd8dcd7047eaba9bf40b75e91e05ca4705b794bc7fd50e145737eb"
+  },
+  {
+   "created_at": "2026-11-28T17:25:53.578464Z",
+   "intent": "SANCTIONS_SCREENING_MATCH_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "direct",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xb7acdc2b3fad3e5815c256f187ce24969b5ca1eaa0761ab8d3796d5772fe98fb"
+  },
+  {
+   "created_at": "2026-11-28T17:25:51.819799Z",
+   "intent": "SANCTIONS_SCREENING_MATCH_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "direct",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xbafe57c7347847b1e096e9bb595984ac2f70c318b6bed2cd28d03dceb75bb5c9"
+  },
+  {
+   "created_at": "2026-11-28T17:22:17.569297Z",
+   "intent": "SANCTIONS_SCREENING_MATCH_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "direct",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x0c0bef3d07e685ad69194fab41428dd9c8e8ecc4cb6d24858e6d501315da8ffe"
+  },
+  {
+   "created_at": "2026-11-28T17:22:15.923047Z",
+   "intent": "SANCTIONS_SCREENING_MATCH_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "direct",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xb601afbe85eb692077a8ae9afd85f072554c8853932a50ff5226a37d23d4f748"
+  },
+  {
+   "created_at": "2026-11-28T17:20:03.134367Z",
+   "intent": "SANCTIONS_SCREENING_MATCH_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "direct",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xbff899002f81787db8e1a77f5f0f2e58d4f72306c5f8e9b9d40b0c82fc85f2bd"
+  },
+  {
+   "created_at": "2026-11-28T17:20:01.424304Z",
+   "intent": "SANCTIONS_SCREENING_MATCH_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "direct",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xb73ac1e72107a02dd5cc70f81265b05505f4369503e844615ad489d8be9e87e5"
+  },
+  {
+   "created_at": "2026-11-28T17:18:58.749112Z",
+   "intent": "SANCTIONS_SCREENING_MATCH_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "direct",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x21411b5365fdecb4894a72ac1a68beb5cf81eb734e097277e526b8d01b359d44"
+  },
+  {
+   "created_at": "2026-11-28T17:18:58.053378Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x743c38bfdad6c25861802508ec63b3957ac51a26356ba61ca58768d5d8bfa5b1"
+  },
+  {
+   "created_at": "2026-11-28T17:18:56.995677Z",
+   "intent": "SANCTIONS_SCREENING_MATCH_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "direct",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xeb03a3f2264e9ac74f8812a707cc947aed7f8550ad629d4d3dde2cc05a8c7ae6"
+  },
+  {
+   "created_at": "2026-11-28T17:18:48.874483Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-clinicaltrials:industry_trial_update",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x6974112de65c12e7500ee7e71ba7a40e9888283456cb0a5b6d30d9f9810b04da"
+  },
+  {
+   "created_at": "2026-11-28T17:18:45.173355Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-clinicaltrials:industry_trial_update",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x219c5a4561f6ab9cec52a23ef0290db5bfd7aac8ff203bef5a12d660158372b7"
+  },
+  {
+   "created_at": "2026-11-28T17:17:33.934584Z",
+   "intent": "URL_SAFE_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xf993e3d6c82186d30c503fcbd3c701b0e1171054b6172a88902e60e8169221ee"
+  },
+  {
+   "created_at": "2026-11-28T16:21:58.486131Z",
+   "intent": "TOKEN_HOLDER_COUNT_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xfb6c583efd678d8496ff2cd572a24541daef9e39ce835a8d6d4f12715a10d9b4"
+  },
+  {
+   "created_at": "2026-11-28T16:18:07.585487Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-openfda-approvals:fda_drug_approval",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x928dbe2eb158f3d89f66b008142e5e8106ca2ca8a2522cc160e714f0c84d8aac"
+  },
+  {
+   "created_at": "2026-11-28T16:18:00.520559Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x389fa45fb15f4e1fc2dc5300bdd943a0c2221a58ae83fbece3d0e2e7fe3b003b"
+  },
+  {
+   "created_at": "2026-11-28T16:17:56.64319Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xc674007e9decc2e7d0274b5c9798ed1038884ab907f4b2bec1481cc9d59b6d94"
+  },
+  {
+   "created_at": "2026-11-28T16:17:55.659971Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x681bc081d52db76e08b937d6d8ce8d8c588747ec1fcf3f1a3cf7a4fcb3f0ca9b"
+  },
+  {
+   "created_at": "2026-11-28T16:17:44.960117Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-clinicaltrials:industry_trial_update",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x93d8d6e2d4bcb435f9800362b77bb27c99bf5e4503ee1d9b0704041d27c85d89"
+  },
+  {
+   "created_at": "2026-11-28T16:17:44.567384Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-clinicaltrials:industry_trial_update",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xe65883b2e91baa535347a95e2c564c47a1e71e5b0833d1d1d6f1f6a06b4ced80"
+  },
+  {
+   "created_at": "2026-11-28T15:18:12.977397Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xf1ef721360f2883b041a1601a6d818584f21878364e8e1fc5a17df7a12c16ae6"
+  },
+  {
+   "created_at": "2026-11-28T15:18:01.454436Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xacebaca249e73093f59110a567269e35741a383834c8ebe609313b3693247a64"
+  },
+  {
+   "created_at": "2026-11-28T15:17:56.665198Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xfc61f15491a6c5797c52b622ba46bfcd560a490b77c39eb277056c289cf1305a"
+  },
+  {
+   "created_at": "2026-11-28T15:17:46.712088Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-clinicaltrials:industry_trial_update",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xc0b37256986fd5d416153cd9353b0dc468f5cc01da6301290d37c7f9b2d6d51e"
+  },
+  {
+   "created_at": "2026-11-28T15:10:38.915568Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x53593fdb3fe24960fc3dbe585834afee8b5aae641f27c5782bd42bdb0272d49e"
+  },
+  {
+   "created_at": "2026-11-28T14:54:56.157877Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xc1326afa878251eb160e64e536f1412fde094e22f21cf85302ff3e6176459d47"
+  },
+  {
+   "created_at": "2026-11-28T14:09:35.011503Z",
+   "intent": "GAS_PRICE_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x868abf5e2fc26bea252eabd33c08ebb92454df95f3bccf1e9f82903876767822"
+  },
+  {
+   "created_at": "2026-11-28T14:09:14.706453Z",
+   "intent": "TOKEN_HOLDER_COUNT_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xa8e3699678e9a71a59bafc2f23b2f836142de0fa98e0b7bc7cd1ae45d3826cce"
+  },
+  {
+   "created_at": "2026-11-28T14:09:04.627048Z",
+   "intent": "STORM_ALERT_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "direct",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x6bac4cb684028480d87ac6e78045e35e7636e8244eccf4a19ab7ff9cc0cbd7ca"
+  },
+  {
+   "created_at": "2026-11-28T14:08:57.914361Z",
+   "intent": "STOCK_PRICE_US_EQUITY",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "direct",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xce0b73729be158a63efbb676b4c2f8559eded76265a547483c8e9e06c87a4afd"
+  },
+  {
+   "created_at": "2026-11-28T14:08:35.72552Z",
+   "intent": "STOCK_PRICE_US_EQUITY",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "direct",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xe778e6a7dc8937ed3ca6a0a10890ee5f6e06aa3d1fa6e8d937d285f843e22a4f"
+  },
+  {
+   "created_at": "2026-11-28T14:08:34.072508Z",
+   "intent": "URL_SCAN_VERDICT",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "direct",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x6a01a5071a2122ae4d3da61a0c72e9bd969ec5bacb4cb1dc89d4b94e993c3c77"
+  },
+  {
+   "created_at": "2026-11-28T14:08:08.445969Z",
+   "intent": "TOKEN_HOLDER_COUNT_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x64c36b26f406b9111151dddcc38a91220c0c05698556a93ee178ff692f347f2c"
+  },
+  {
+   "created_at": "2026-11-28T14:08:06.553331Z",
+   "intent": "WALLET_BALANCE_CHECK_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x3e097a79f6e39b0e4b05800d9e40360c2fbcffd4ccfc75f22885a22bc6c71e1d"
+  },
+  {
+   "created_at": "2026-11-28T14:08:00.081028Z",
+   "intent": "STORM_ALERT_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "direct",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xac7c939703e10d3a833c06b85a190880c81e3a4cd347fde613e380ae15244088"
+  },
+  {
+   "created_at": "2026-11-28T14:07:58.857018Z",
+   "intent": "GAS_PRICE_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x9e097405291426b098e78aa43234411e3624a3b76f62d44ffd7509e182f365e6"
+  },
+  {
+   "created_at": "2026-11-28T14:07:32.749021Z",
+   "intent": "WALLET_BALANCE_CHECK_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xe604b24174cf868aad334dc327e7bbe480bb17302b7d4e3f648abce0c5ab848d"
+  },
+  {
+   "created_at": "2026-11-28T14:07:24.66513Z",
+   "intent": "URL_SCAN_VERDICT",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "direct",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x0e1fe6d01eafde25acf7cb1c30bf464a2ad8a1eb87a01b6f49e0ef634e6070ec"
+  },
+  {
+   "created_at": "2026-11-28T14:05:54.738231Z",
+   "intent": "WALLET_BALANCE_CHECK_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x4db7041f6ebae12fda67e21fba9d7824f0eb4283885c74c4aba7a228fd95000f"
+  },
+  {
+   "created_at": "2026-11-28T14:05:54.218353Z",
+   "intent": "IP_GEOLOCATION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "direct",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xc5b91885221fa50711dab5217275c97a87cc0e7e030449bb139a59f0d10c4240"
+  },
+  {
+   "created_at": "2026-11-28T14:05:21.309269Z",
+   "intent": "IP_GEOLOCATION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "direct",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x209e72fcf1e5e8080fc0dd328910952c21406037126f970f392fb3d4a7ca8722"
+  },
+  {
+   "created_at": "2026-11-28T14:05:21.065162Z",
+   "intent": "WALLET_BALANCE_CHECK_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x309496756655cf6dbd789c7b1a910fbac6eb1724d0d9400a89b35d92e50dcdcc"
+  },
+  {
+   "created_at": "2026-11-28T14:05:19.992545Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x402cb9c7744edc393c1a4ea88b7c4707da0e23a806b5f098ed13ba34b11adee6"
+  },
+  {
+   "created_at": "2026-11-28T14:04:56.094504Z",
+   "intent": "GAS_PRICE_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x631d60cea3f6a6f7ef51be6cbb1eab298f752858e901baab449c68f648b77f66"
+  },
+  {
+   "created_at": "2026-11-28T14:04:52.536403Z",
+   "intent": "WALLET_BALANCE_CHECK_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xd2d8c45ababf18ada413fe24a9b2465a565ba7ed5763f32fcf6f79899d9d729c"
+  },
+  {
+   "created_at": "2026-11-28T14:04:30.837491Z",
+   "intent": "GAS_PRICE_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x6587d0155cc943ad01b9765b7531b4311695cfc4e900627cf0a4363b086307c6"
+  },
+  {
+   "created_at": "2026-11-28T14:04:25.817077Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x9c52e6b5dedc19376415bd23cf0d487c2e6dab90670301e78cdd31e1f67df4c7"
+  },
+  {
+   "created_at": "2026-11-28T14:03:47.19419Z",
+   "intent": "WALLET_BALANCE_CHECK_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x97359bf07e3d3c12ec12343351c818c8d3930730c9bdfb413409d39a3dfa5d2e"
+  },
+  {
+   "created_at": "2026-11-28T14:03:44.496557Z",
+   "intent": "WALLET_BALANCE_CHECK_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xe03837967362f5b011f975b84310465b15d790ffaba1f121dea90dfdc2285371"
+  },
+  {
+   "created_at": "2026-11-28T14:03:09.701558Z",
+   "intent": "WALLET_BALANCE_CHECK_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x589736d1612286bdd46c41eb2f9b2e8cc61a7dca00d5fcb6e6d5f708ad77af59"
+  },
+  {
+   "created_at": "2026-11-28T14:02:35.671988Z",
+   "intent": "URL_SCAN_VERDICT",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "direct",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xb8056900bdaa3af7e5cb6c0220d223d144bc04603f4137ca15ee976aad8e99e8"
+  },
+  {
+   "created_at": "2026-11-28T13:59:32.249138Z",
+   "intent": "GAS_PRICE_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x387d2c959042848148c8098951c3dee5e8f98f98982f1c3e30ec83945cd88579"
+  },
+  {
+   "created_at": "2026-11-28T13:59:08.331167Z",
+   "intent": "GAS_PRICE_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xe00a353f02daf173e44dc3e5b2606cf4a721028a682db2c36be19879869e9043"
+  },
+  {
+   "created_at": "2026-11-28T13:54:31.441787Z",
+   "intent": "IP_GEOLOCATION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "direct",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xf545cce19023b15c75ceb83f0c558080e36241fc0aed6fc40687afc3221806aa"
+  },
+  {
+   "created_at": "2026-11-28T13:18:13.777388Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xc65ddf17a5e31b580bd3e35db9abf4cc29dfaf585b47d6fe6b48c3b1d76bb5a3"
+  },
+  {
+   "created_at": "2026-11-28T13:18:11.06585Z",
+   "intent": "CHAT_COMPLETION_GENERAL",
+   "source": "collector-hackernews:popular_tech_story",
+   "type": "daemon",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x50e7cedb9eec1646aa092a4569223ce784673504b625a2a333ce3c14ad74157b"
+  },
+  {
+   "created_at": "2026-11-28T11:07:37.561116Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x6442a252bf105a85b5517ffff1094392e98e54255f3b92a7114f8d8ef1fccf63"
+  },
+  {
+   "created_at": "2026-11-28T11:07:27.469469Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x5f31120a9c425b661ac30330f2fced2537ae4d7a321324c05fc5607576e11068"
+  },
+  {
+   "created_at": "2026-11-28T11:06:37.04356Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x52c5085e139c28e831b7d047b0ee793573044983545649e51afeafe30081f24b"
+  },
+  {
+   "created_at": "2026-11-28T11:06:26.340391Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x7727ac3f28689a2ee36b1ff2da5c42b6f02fda5fcdf1bcda6eb2caf46a1957dd"
+  },
+  {
+   "created_at": "2026-11-28T11:05:33.968805Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xf1c4d2fb0a52b6108255938cded02fa577af51d883687766781cfa4788f463d6"
+  },
+  {
+   "created_at": "2026-11-28T11:05:18.513671Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x40bd7093839c2fd82410ba4813ff7bec4ea13bdd8dff7930007509eeac844bcb"
+  },
+  {
+   "created_at": "2026-11-28T11:04:35.98296Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x22a377293b98b57e8d8e180463a5a12a50b01996d3c8a166f0a4e158b732bf6f"
+  },
+  {
+   "created_at": "2026-11-28T11:04:21.861659Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xda511fe0a5ba6a646ca5dd72bf5b646486bf137ac788c7b8b7bfc452698dc572"
+  },
+  {
+   "created_at": "2026-11-28T11:03:35.37987Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x1054829220ab9061d119cdb185548555779f29ec266467362bfc9240f1ab8094"
+  },
+  {
+   "created_at": "2026-11-28T11:03:23.795572Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x155fc81c858b754b4f826f917d95407ab56fe315af9d48962c04cbe72f6b5337"
+  },
+  {
+   "created_at": "2026-11-28T11:02:36.000198Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x3f45b534c319cd9ced8d8e79cb8e0fe91ca76cd38fba53e7b8a2f2230b877f51"
+  },
+  {
+   "created_at": "2026-11-28T11:02:27.111202Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xfa16db21f8407f5eb9d444359646a28581113fab842a0d67196e39537c2a2829"
+  },
+  {
+   "created_at": "2026-11-28T11:01:34.017447Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xe5a7c27d581853490b43e20252861f8d03818e4081d8646eeda67f2bcb4b4501"
+  },
+  {
+   "created_at": "2026-11-28T11:01:08.110419Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x85e192bffd63b1df7ccb27b9f1d70c322f97ea3bbe30d1c22389629100749dfd"
+  },
+  {
+   "created_at": "2026-11-28T11:00:43.93233Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xc4cde30cad951a9ad9d36e0154f88ea002fbdf02d6a5b7347efde7e20ddb6a68"
+  },
+  {
+   "created_at": "2026-11-28T11:00:16.873392Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x126994d3fa75d4f3fe2175dc6619718ecea481963d964264ee9210dabfc22209"
+  },
+  {
+   "created_at": "2026-11-28T10:59:19.901317Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xb0792570e774fa96e10fa64e6c9bc187688d5024849b2563cbf88ee839a8befe"
+  },
+  {
+   "created_at": "2026-11-28T10:58:20.725507Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x8c3bf396b0572e454fcd5d118cf5640cb6f9ec73677ecf700668cc8e8d888898"
+  },
+  {
+   "created_at": "2026-11-28T10:57:23.594208Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x26ef47f402fb10e89880acd6a15701a67586bafcf6315d2dff68eb800ee4cd2d"
+  },
+  {
+   "created_at": "2026-11-28T10:57:07.600058Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x0e01ffd178d61a440fe1077199d40eb58094e3816758a208974784c1e9e62fee"
+  },
+  {
+   "created_at": "2026-11-28T10:56:23.193411Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x973883469e6cc83a9d6672cfb8bb7e339816ca42c2b978d9ffbe766a9804f8e3"
+  },
+  {
+   "created_at": "2026-11-28T10:55:58.487924Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x3777a603c994e40c1208b54e643686b89191704c044a3594a0e8616f6460b2a0"
+  },
+  {
+   "created_at": "2026-11-28T10:55:24.335491Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x161b6ef1c08384b754f3eb74c6df4a6cce02250c26982c24b5183e0c3d278188"
+  },
+  {
+   "created_at": "2026-11-28T10:54:59.544016Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x1bd02919c9f61d46a46ac21b89f4b8d8775afd318f1d876ef6a5e044b99c5478"
+  },
+  {
+   "created_at": "2026-11-28T10:54:26.097758Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xc0f49eaba4f1d8535aa01661ffda2344e90557815e1e2ea9a024d9dda4d29a31"
+  },
+  {
+   "created_at": "2026-11-28T10:54:10.071183Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x44c69b1adcf74629e0adb5b496006275b341f83d6d56290dfc75d31d104b6425"
+  },
+  {
+   "created_at": "2026-11-28T10:53:32.559902Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x56f75a87c2bf5f748b6acda0ce66b67bfd5e33f3c65da433b5d23df871f90286"
+  },
+  {
+   "created_at": "2026-11-28T10:53:19.178522Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xea37fd82042be9a6f7f0057a664b7319dd56ae039c57707c6b18821f2ac35993"
+  },
+  {
+   "created_at": "2026-11-28T10:52:33.07878Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x62b431d8602f9b9031ad372ee2f45146058a88ac6a681e51f7dc979de6c7b597"
+  },
+  {
+   "created_at": "2026-11-28T10:52:18.725932Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x5a05ebe50627cd1b503ca33bec79c02437e4ce20451019278ffc2b339a93e7ef"
+  },
+  {
+   "created_at": "2026-11-28T10:51:17.577865Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xb4e4f67dddc46fc71d1494211b85e6fb51539d1607d1fbe5dbd169026ad43ae5"
+  },
+  {
+   "created_at": "2026-11-28T10:49:08.260954Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x57308bdfaf6c61c91f03b9beaba85d4513dadc539b8d824ef6dafe86c584ac57"
+  },
+  {
+   "created_at": "2026-11-28T10:48:57.943904Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x0d7621b0d9847851f7f9b40f54280b4a9ffcf6c501aa178b09fe6c03d70db341"
+  },
+  {
+   "created_at": "2026-11-28T10:47:55.77469Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x5d45a820f9f03cff09c5e50c1603859ae04be244cd5e285e3d74fd363f296759"
+  },
+  {
+   "created_at": "2026-11-28T10:47:38.592942Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x75627e1f40c50a2f6a8bc2b27838dfa0086a332c5b0df676ea6151a235ad32bb"
+  },
+  {
+   "created_at": "2026-11-28T10:45:53.667695Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x5227c92f89ff0a969214cce817160344696843b3da5fbfae5b98f9b7211b3a49"
+  },
+  {
+   "created_at": "2026-11-28T10:43:48.690921Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x47484411c290e349d658b083e1ccab2e834c04b7dd298c57786a3ad92fda3247"
+  },
+  {
+   "created_at": "2026-11-28T10:42:47.915996Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x221c396a7aa55d4133b3781c85d86049af84822151f2228ff1ab315e5283afd9"
+  },
+  {
+   "created_at": "2026-11-28T10:42:21.163272Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xb52739a5dac2bd82b42f9b9db9aba7c7de2bd4212fc5affdf27e1db1537eb312"
+  },
+  {
+   "created_at": "2026-11-28T10:42:03.855111Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x961932732e1a84ae2f430c73375ba6e22b0915500950302e3ffdf93e5283267b"
+  },
+  {
+   "created_at": "2026-11-28T10:40:13.214317Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xba1a4062cc66e8517d870d2d8530a75f70f9f9497af9f537a3b0326bb5c3f324"
+  },
+  {
+   "created_at": "2026-11-28T10:39:58.751522Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x567ff5951224d871aa5ddde1080adac46128fcbd7cc9da0313f7e7d9c1100e0d"
+  },
+  {
+   "created_at": "2026-11-28T10:39:14.672883Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x84b01ca020800a31cdef2cfe1a7947da98823f9cccbe22a103970096d3f5023f"
+  },
+  {
+   "created_at": "2026-11-28T10:38:56.105604Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xcd1d07d2f1e6569ab02f08a042275559de7abfba4983223935a1abdb7b1fc9df"
+  },
+  {
+   "created_at": "2026-11-28T10:35:56.451725Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x8b1495744e091de0940ffd8f581e5d6b3c538715ee710acda4823b25d4565927"
+  },
+  {
+   "created_at": "2026-11-28T10:15:40.11901Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x04daec91c09e8cc64ee6f8221833065a50a41b29161a60ac834a08fdae6d1762"
+  },
+  {
+   "created_at": "2026-11-28T10:15:11.63334Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x75a5f4964fff8ab7303e667f63680c17a25e97b70bde95f434f9960bf71480df"
+  },
+  {
+   "created_at": "2026-11-28T10:14:45.483493Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x87d0e34dab7101ae195d3068693425faa20acff79c503b8e43e39858c3ab327f"
+  },
+  {
+   "created_at": "2026-11-28T10:14:22.444658Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xb1b999d7b9eed989454b9a1f8c15973fc6abcc231854b23fd425220642aea9fe"
+  },
+  {
+   "created_at": "2026-11-28T10:13:56.387134Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x56acab584a4d876479b2d2e57a979e8b601181ea6f0a52d30a8a08105ae3ee7b"
+  },
+  {
+   "created_at": "2026-11-28T10:13:25.244674Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xc77eccc045024a1a9828a9e7e4ead7cf89a443e85139249735f69a4feb47fc5f"
+  },
+  {
+   "created_at": "2026-11-28T10:12:50.498445Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xdb86c862114d1b96c2477d22b54cf5037b9881aa5f79f31b7c16cbde433d32a5"
+  },
+  {
+   "created_at": "2026-11-28T10:11:57.503967Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x157556f9fe0e4a1cee865588e90c360a2b9825b553b53943dfb262c7fca277d5"
+  },
+  {
+   "created_at": "2026-11-28T10:11:31.538054Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x265a368facff07f6b52499bb02949fe13c91a2d4164a39b88c5d0eae840375ca"
+  },
+  {
+   "created_at": "2026-11-28T10:11:05.234295Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xbc53c0399234f6847a45986944b3b22be04496da6f483f7200f74e96c797524b"
+  },
+  {
+   "created_at": "2026-11-28T10:10:39.785411Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x402f9690e3fb701200fb81b24bd5ddf0c450870ae655cbe2b5f7df9892ffcc8c"
+  },
+  {
+   "created_at": "2026-11-28T10:10:18.028187Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xe7baffbdacaef4d3f90f83e1ee48a559729da2772899142de6fa9530c6565229"
+  },
+  {
+   "created_at": "2026-11-28T10:09:54.512948Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x9d5d7be608ac7ae0aa37ec48581c3fe6a04bcdf1aabb92aabb694e9df34cb27a"
+  },
+  {
+   "created_at": "2026-11-28T10:09:28.041334Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x0647203aae740f61cd170d326f33b484acca1940dc9445e9d9257ed83215b186"
+  },
+  {
+   "created_at": "2026-11-28T10:09:02.855123Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x8f14e1b268b51e810002fcac1392f24bc03720a56c373d2fa663a87bb7967fbf"
+  },
+  {
+   "created_at": "2026-11-28T10:08:43.454425Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xc396b3bb3b9dc1f467b65a828724fcae18603b881161e0efa2f89e497b225f65"
+  },
+  {
+   "created_at": "2026-11-28T10:08:24.598684Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xad570303b895bc4c479b602c2b931dd15b7185aa701129eb61bd44882e22abfb"
+  },
+  {
+   "created_at": "2026-11-28T10:08:01.521858Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x29d0d759ef5b7752456d1cffa31c56c57ebb8905de76c9a0d0d3ea6d295c368a"
+  },
+  {
+   "created_at": "2026-11-28T10:07:42.039424Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xbefcd0164e064c98f9bd7c9a39c48ba36f972306d62105ae08ecb5291e51829f"
+  },
+  {
+   "created_at": "2026-11-28T10:07:26.501619Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x0e334cea3fba6438e1f0ac219b9525b6b6a35aaa045d7b86c6367fb62babb407"
+  },
+  {
+   "created_at": "2026-11-28T10:07:15.173456Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x7694384fb53f8e46b3639804b8604e5b72ef58f7b3d9cdd04265bfe020821912"
+  },
+  {
+   "created_at": "2026-11-28T10:07:01.635774Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xa0df0ab0837eeb1c5b803726602a16adee6bbec893ffa692f7f58b847e5cac41"
+  },
+  {
+   "created_at": "2026-11-28T10:06:47.280735Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xd94f597263d473af32aed6d778d94635396d2738af864fb96d86d6a43f36f286"
+  },
+  {
+   "created_at": "2026-11-28T10:06:32.637244Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x11824c58a97aca794825cd154530ca51dc127c7e8d9790fc6345424c288fba22"
+  },
+  {
+   "created_at": "2026-11-28T10:06:19.163111Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xd7ec6a07683b180ca1c690a1dbc82bfb272e7a8025d1571880dacbf677eca16a"
+  },
+  {
+   "created_at": "2026-11-28T10:06:04.72769Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x7de7e14edfc679f9db8e9fb3b0e48cc30761b7cec65a03d32f65ca515795ca9d"
+  },
+  {
+   "created_at": "2026-11-28T10:05:52.641142Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x1691caa635c1a92840a8ecdb392e3ecabf6176e05cb9ccf2e986fc8f390bb6b8"
+  },
+  {
+   "created_at": "2026-11-28T10:05:40.668598Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xdbd61abda7237da2b38101bed474fa8cf42d99fb47a68abc748552ae398367d6"
+  },
+  {
+   "created_at": "2026-11-28T10:05:28.986563Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x4dce958066725393bb677fe71a1cf6a7004b9aea505be4ab9e8743ac190fe042"
+  },
+  {
+   "created_at": "2026-11-28T10:05:17.22659Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xe3802d025f472c5c61906486bf40af53b84f17199849517a5404fa86f626804a"
+  },
+  {
+   "created_at": "2026-11-28T10:05:01.747312Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x17a1bd8fe001612d657fc72062ce4e122e04434593485b7cf14f56bfb244c8e3"
+  },
+  {
+   "created_at": "2026-11-28T10:04:50.709353Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x2b5028fff75e98402e59dd4ea7bade9c7c75e6fc85c5f98e6c4593f08f3028a5"
+  },
+  {
+   "created_at": "2026-11-28T10:04:34.743628Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x08c1cbe739dddbb57355c24685f1e67fa5c056d8419600f7fa9f2aae66fe5da7"
+  },
+  {
+   "created_at": "2026-11-28T10:04:23.944801Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x9266bac68a5da230ecadc2cd9f37acf34d71efce69322bb0555548104bea682e"
+  },
+  {
+   "created_at": "2026-11-28T10:04:14.449488Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xb84f72bb4f6a5921dc19502364a17c61a9a7cf0b48879e70326087854e393348"
+  },
+  {
+   "created_at": "2026-11-28T10:04:04.271588Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x5001aa7852437c76a79e8acf1630d65b5dd5804fe3256c735bb930c7dd595e7e"
+  },
+  {
+   "created_at": "2026-11-28T10:03:51.760991Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xc0850d8cbc0f510da377b593c1f63a091dd81033cd3765653d712a4fb87a61a5"
+  },
+  {
+   "created_at": "2026-11-28T10:03:37.263059Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xa730340c3524907905239af93fe2953b81495afea15a52abef5c60b0621f095f"
+  },
+  {
+   "created_at": "2026-11-28T10:03:23.315365Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x3df2232bf7e7345d8a0f63eaabb3f66dd4c33878bb61290839e941d6c538f7a5"
+  },
+  {
+   "created_at": "2026-11-28T10:03:08.847112Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x6135ee183571ae337c3bd2425c05c97ba1d0ff9b63e6d0bf668da51eab91063b"
+  },
+  {
+   "created_at": "2026-11-28T10:02:55.13891Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xcf0f608ff4a3aef05ad43b4ea64910f34c4c338c2bf672a20c2c2a94ff23612f"
+  },
+  {
+   "created_at": "2026-11-28T10:02:40.366622Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x4a65425d1885ffc630080b944440028116cf6b09e591c8e574bdf9de17f69851"
+  },
+  {
+   "created_at": "2026-11-28T10:02:25.959162Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xcd89eab2ebb684a56be44d19b494d829b11d84bedad2e38c8d88c82c6efdd782"
+  },
+  {
+   "created_at": "2026-11-28T09:27:18.430981Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x3abb21eb233e365f9c84cdadc8566e5985415dfd55b7029b1f86ada72abb5104"
+  },
+  {
+   "created_at": "2026-11-28T09:26:50.29252Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x52985e070e31bd367d935912f52eea0ea8f8a048a1c8ee9bf11f12369664df16"
+  },
+  {
+   "created_at": "2026-11-28T09:26:20.979623Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x19fc36003f4dc498be8101385d7af38558e4e09d2041fccdc181784aadb3665e"
+  },
+  {
+   "created_at": "2026-11-28T09:25:38.105964Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xbf960753c8726b3c816bdb52cc0b9d21bfc231b33429ac657b32c884b0142f7a"
+  },
+  {
+   "created_at": "2026-11-28T09:24:48.500864Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x385b6e656381151492f4a18c22a7108bef46dfe52e1b7e284b5abeed98ba1c84"
+  },
+  {
+   "created_at": "2026-11-28T09:24:09.637936Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xb4c1f35379093cd038afa616bfa3f97149abb392f4e225491823c864ce3a347a"
+  },
+  {
+   "created_at": "2026-11-28T09:23:49.347966Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x3ec56ebdadedeeef2e873b4eec4ce93b570c320cb662eb2abcb67b605887cbc3"
+  },
+  {
+   "created_at": "2026-11-28T09:23:30.800364Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x30fb4997efd864bfecb249a3c46f8ea51fe9851c9733089e6657a4ce1136ebab"
+  },
+  {
+   "created_at": "2026-11-28T09:23:02.616091Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x1f14b65227d7a7093356c2739ef00cd4487c0cc1a4f547a6bc94b373881d69c6"
+  },
+  {
+   "created_at": "2026-11-28T09:22:35.027046Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x23659076fdb4a0e2e7dd1d098dd921b2299a878834cbc8d22bf72637217dad26"
+  },
+  {
+   "created_at": "2026-11-28T09:22:10.194151Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x7b18954ae8c5621d987113e7aaa8ac13ea0144ac061ed1b8e1533abfe367cf51"
+  },
+  {
+   "created_at": "2026-11-28T09:21:41.409066Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x989c8467132551fcd68cb2494ca08ceb1e0d17aae798686d60cc279d796cd249"
+  },
+  {
+   "created_at": "2026-11-28T09:21:12.310506Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x170ee86190bbaa0f34d02270a0788d5da73c86fc12d4fc9dadbe2c187e88ccfd"
+  },
+  {
+   "created_at": "2026-11-28T09:20:47.394532Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x2cc726409eca707f4792cc43d89085bfcf651538c6a70a8e9e99825e76dc5e07"
+  },
+  {
+   "created_at": "2026-11-28T09:20:22.860477Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xe0566cf322e368a9410e4fdea2f97ecb6cf1100dcdc136e8a906ccbc65aa5722"
+  },
+  {
+   "created_at": "2026-11-28T09:20:07.510565Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xf91ea04bb97c3cd3082213d1875d507868c74a12e58f74951a07f0a0a3001478"
+  },
+  {
+   "created_at": "2026-11-28T09:19:54.62415Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x065f68b4e10030905922706e22b18170467fccc21986b4e756f4439c9ba0328c"
+  },
+  {
+   "created_at": "2026-11-28T09:19:40.601549Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x5dafcfa32e6a6966d4ddde60a1c5526a97a7c5afa262a66c88fb327f9d944754"
+  },
+  {
+   "created_at": "2026-11-28T09:19:25.119596Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xfec8711ff06a6a8e7e9013416dc6f545d2efac91707157acce7bbeeda971380b"
+  },
+  {
+   "created_at": "2026-11-28T09:19:11.962921Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x6e9fac5e96ab15c32b682dad4e7fdafbffb296c109a699a27470845246b8191c"
+  },
+  {
+   "created_at": "2026-11-28T09:18:58.227327Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x590d0110624bee24f6efc98634e5c33ef0748cb26a3364f502c7c94839710a5a"
+  },
+  {
+   "created_at": "2026-11-28T09:18:47.272779Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xd69a2c5302a70bc1652b8c08e5e42e059f67834fdffefb0ca43f8c13c3c6678a"
+  },
+  {
+   "created_at": "2026-11-28T09:18:34.590028Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x27a362f777580fc31ce3037250d1243c631122bc85c9d3bcb5cf8b25aa0c8de2"
+  },
+  {
+   "created_at": "2026-11-28T09:18:22.688171Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xbf963bf25770c762843b48a9da9420857fa5072148e29de44df511c0ad563d0d"
+  },
+  {
+   "created_at": "2026-11-28T09:18:12.342809Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xd985b861e49a2cd5931d219cde52d8e40f2bbb2e92d2250d01083b75c157bbe9"
+  },
+  {
+   "created_at": "2026-11-28T09:18:02.401013Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x49bdf8e7c45e841fdf89fe91a441cd7d713862a4b8b95592c3e6ceb813570ac4"
+  },
+  {
+   "created_at": "2026-11-28T09:17:59.896733Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x564956267bfb636af4f7e13a734cd0246e8a88f96e9e2c5ca596ceb11ab99e5b"
+  },
+  {
+   "created_at": "2026-11-28T09:17:50.036271Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x73233dcbac6322003a9f3f5cb8bc2efd3fd7e8fb8456d6d018040cbc668d99e9"
+  },
+  {
+   "created_at": "2026-11-28T09:17:37.123433Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x085fe2fb938132f926a2441b3967bdc4a34a9234f83930b7213061d5ac2e16f4"
+  },
+  {
+   "created_at": "2026-11-28T09:17:26.200546Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x7c2de50197d5b33ea69ea1d50a5901b0d1f857f52b67aa0d2c06ead70f5e1f46"
+  },
+  {
+   "created_at": "2026-11-28T09:17:13.492219Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x83045a1a9f15077be2b84bba6dafcad26043324be65982ecbfb9a67c49356bae"
+  },
+  {
+   "created_at": "2026-11-28T09:16:53.687388Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x9d7c98bee4112e74a6870a3afce6cef2dcbe9891f3aedfdc5b7cc4a1af4d7b49"
+  },
+  {
+   "created_at": "2026-11-28T09:16:34.947499Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x768c3bbd543326dbe3334be281dcb0fb20485e17b0add9f8cef280a9a25eedd0"
+  },
+  {
+   "created_at": "2026-11-28T09:16:16.609605Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xb97e7c661f8077e5c26816d2f50232567c452274ae80f26c5dffce9659fa7325"
+  },
+  {
+   "created_at": "2026-11-28T09:16:00.277961Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x68fc043f185d4995ce6bd17c674331ad34080102f0b85f635e3d184fd733567f"
+  },
+  {
+   "created_at": "2026-11-28T09:15:44.676027Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x60f6195dcdd3766a39193b94257a84190a9c670298cb0146ad2dcc222d456897"
+  },
+  {
+   "created_at": "2026-11-28T09:15:28.131987Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x470f3afc63d6d38b7e0cd02098c15a925e50f81730268c8f2d248f6c349959dd"
+  },
+  {
+   "created_at": "2026-11-28T09:15:13.653957Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x5f5e437dc62e75a621c3c8619603d4a071925c9205af01e5fbcd06bb6c450c6c"
+  },
+  {
+   "created_at": "2026-11-28T09:14:59.188197Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x8d82e46f1f434f29a69910027b326385d5ad419d88d3a6943a3df96c8729bc88"
+  },
+  {
+   "created_at": "2026-11-28T09:11:52.517114Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xc3d7b41fa9418599ce082f66f6346c9904e76e824be9bb0b602807ee15664387"
+  },
+  {
+   "created_at": "2026-11-28T08:22:15.154716Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xbec0e9468bdc0a8f27ddf245ade2682a4d3592d19379cb352d1f571420ff4d25"
+  },
+  {
+   "created_at": "2026-11-28T05:35:01.062542Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x742cccc8974332349267d9fcf2526629ac164cf7c0175d49593fc93b714beb2f"
+  },
+  {
+   "created_at": "2026-11-28T05:25:32.463648Z",
+   "intent": "WEATHER_CHECK_TEMPERATURE",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xdc1021cc845a8655430c73fd67d9cb14a3dd188a4afa6710ad412fe86c7f146c"
+  },
+  {
+   "created_at": "2026-11-28T05:22:21.709259Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x96c2d5cb2eff7ff1bc3850ea8348c777c1c972353c8cff3400e2c0c677a2050e"
+  },
+  {
+   "created_at": "2026-11-28T02:45:42.476676Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x9e0704aa0f60e65723d4a4a4c392cf52310b1c658f9da2d90a7f431283d7ee7b"
+  },
+  {
+   "created_at": "2026-11-28T02:42:27.253526Z",
+   "intent": "MACRO_ECONOMIC_INDICATOR_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x38559f3b512853bbedc55ff46e4d4cd15abc160a6b1e0fdad06f20c9a81370e5"
+  },
+  {
+   "created_at": "2026-11-28T02:38:52.538718Z",
+   "intent": "MACRO_ECONOMIC_INDICATOR_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x8f696afd22e70186d2d976a780ead6b994c1f431e5da93ebb8e27844ba81899c"
+  },
+  {
+   "created_at": "2026-11-28T02:38:39.443875Z",
+   "intent": "MACRO_ECONOMIC_INDICATOR_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x36e4b4a26c6843f75214e1a45df90b8da70f7d7f06c373343d7a8e825132abf4"
+  },
+  {
+   "created_at": "2026-11-28T02:38:31.437781Z",
+   "intent": "MACRO_ECONOMIC_INDICATOR_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x71a375df14901d906280baa44cb161d107d3d09c97546a807611b99d8cda3f75"
+  },
+  {
+   "created_at": "2026-11-28T02:28:46.073997Z",
+   "intent": "MACRO_ECONOMIC_INDICATOR_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xf461ea1aaf7949b725ccd7aefdd387dee5b78739badd2f4aa0b8831ebcb6d316"
+  },
+  {
+   "created_at": "2026-11-28T02:27:26.567258Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x8a3ecac54d20df1d3a287743c18d50bb3a175d1d567e2a08d412ecc4743304e6"
+  },
+  {
+   "created_at": "2026-11-28T01:12:03.59757Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xf3737ccf31a799bf2fabb2a9f0825bba3b817abb529d7377788ec40f466e3002"
+  },
+  {
+   "created_at": "2026-11-28T01:11:29.702525Z",
+   "intent": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x1ea025702d64431a16b905ba3b57d94db5d736f4a755bcacced56483a8619abe"
+  },
+  {
+   "created_at": "2026-11-28T00:52:24.61883Z",
+   "intent": "SANCTIONS_SCREENING_MATCH_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x55efe67624d64590482aff13a07dc14d16522a3b6391649c7dc6abd3b5185407"
+  },
+  {
+   "created_at": "2026-11-28T00:52:24.290979Z",
+   "intent": "SANCTIONS_SCREENING_MATCH_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x424f4ae4029fb518617737015544230eac9bc64b99863af2bfefd0570d330f25"
+  },
+  {
+   "created_at": "2026-11-28T00:52:24.09956Z",
+   "intent": "SANCTIONS_SCREENING_MATCH_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0xcb8eef0fee97fb559c086af6c1b3fc951cbf822c2531a5b672d32e41de1c02bc"
+  },
+  {
+   "created_at": "2026-11-28T00:52:23.826307Z",
+   "intent": "SANCTIONS_SCREENING_MATCH_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x39ed73b8d6da4983603caea9f29a7101b4ddef87fb6c0ac3f7dd491b252f5831"
+  },
+  {
+   "created_at": "2026-11-28T00:52:23.67333Z",
+   "intent": "SANCTIONS_SCREENING_MATCH_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x33c749623221ff7f7f06ecaa93cacc2f6e1b906616954f96b53fce8c17611662"
+  },
+  {
+   "created_at": "2026-11-28T00:52:23.559227Z",
+   "intent": "SANCTIONS_SCREENING_MATCH_GENERAL",
+   "source": "user",
+   "type": "direct",
+   "routing_mode": "auto",
+   "status": "success",
+   "cost_usd": 0.01,
+   "signal_hash": "0x738820add7e19137b63f20a5862b72aae02ade2f894ead3e320d5c70e86271af"
+  }
+ ]
+}
