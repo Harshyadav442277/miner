@@ -16,8 +16,14 @@
   in `miner/src/envelope.ts` and G402 record it; the disclosure cites it.
 - **Epochs after `82ec665` (07:38 UTC): none at 07:58 UTC.** e93 finished ~07:33; spacing ~2.5–3 h, so e94 ~10:00 and
   e95 ~13:00 UTC. Rollback bars: registry < 0.3 twice → `miner-lhkfeonmh` (the only one before the registry trim). Fact check already reads ~0, so only a `failure_reason` or missing rows on two epochs counts, and
-  its target is `miner-or0ouds3b`. Chat/web below their e89–92 floors (0.16 / 0.11) twice → `miner-cjwu8g73z`. Audit
-  lean predates the chain: no rollback on audit. After any promote: one `/health` curl, no preflight (G397).
+  its target is `miner-or0ouds3b`. Chat and web: their pre- and post-lean reads overlap (0.16–0.22 / 0.11–0.17), so a low
+  score is noise; only a `failure_reason` or missing rows twice counts → `miner-cjwu8g73z`. These bars are Claude's
+  reading of the owner's "two bad epochs" rule, not the owner's words. Any target past `miner-or0ouds3b` loses
+  `/openapi.json` (added in `e7674d3`, G401), which the pack and QUICKSTART cite. Audit lean predates the chain: no
+  rollback on audit. After any promote: one `/health` curl, no preflight (G397).
+- **G402 — update: SENTIMENT_ANALYSIS is also judged by our own adapter (346, same wallet, live since 2026-11-30 15:48
+  UTC).** Sweep of all 44 intents: `track1-miner/docs/evidence/submission-2026-12-01/judges.json`. No sentiment code changed
+  since 2026-11-28; we read 0.01–0.13 under it. The disclosure names both. Generic judge `2d70a848`: author not checked.
 
 ## 2026-12-01 ~07:40 UTC (13:10 IST) — `82ec665` live; epochs 89–93 read; G402–G403 new
 
