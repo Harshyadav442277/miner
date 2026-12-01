@@ -8,8 +8,8 @@ between the rules is one form field, in the form's order. Figures and their file
 1. The form lists every `livecert` registration we ever made (5292, 5352, 5358, 5419, 5421, 5422, 5424, 5427, 6013,
    6070, …). Tick **only Registration 6126**, the active one (44 intents). The others are superseded; ticking them
    would submit dead registrations as separate entries (G406).
-2. Upload `C:\Users\hyada\tg-video\out\livecert-demo.mp4` (2:43) as unlisted, put the music credit (end of this file)
-   in its description, and paste the link.
+2. Video: uploaded by the owner as https://youtu.be/7v-nfpkrHyY ("livecert demo: Telegraph H2", checked with YouTube
+   oEmbed 2026-12-01 ~18:30 UTC). Source: `C:\Users\hyada\tg-video\out\livecert-demo.mp4`; music credit at the end.
 3. Paste your X post links into the last field.
 
 ---
@@ -41,7 +41,7 @@ https://miner-wine.vercel.app/openapi.json
 **Demo video link (optional)**
 
 ```
-<your upload link>
+https://youtu.be/7v-nfpkrHyY
 ```
 
 ---
@@ -159,7 +159,7 @@ LiveCert is a Telegraph miner that sells checkable answers across 44 intents: sa
 **Links to your H2 updates, demos, tutorials or evidence of independent testing (optional)** (one per line, https only)
 
 ```
-<demo video link>
+https://youtu.be/7v-nfpkrHyY
 <X post 2026-11-26: the October 2025 CPI "NaN%" fix, miner lesson>
 <X post 2026-11-24: CONTRACT_OBLIGATION_AUDIT evaluator>
 <X post ~2026-11-29: switch to MiniCheck, two evaluators registered>

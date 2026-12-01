@@ -1,0 +1,155 @@
+# Evaluators (form "Track 2: WASM"): submission form text, 2026-12-01
+
+Deadline Dec 1, 2026, 23:59 UTC (Dec 2, 05:29 IST). Form: `https://anjoman.ai/dashboard/submit` → Track 2: WASM.
+The form lists all 40 of our evaluator registrations. **Tick only 315 and 348**: the only two that are active and
+canonical (champion) on the node. Status of all 40 read from `GET https://devnode.telegraphprotocol.com/api/wasm`,
+2026-12-01 ~18:45 UTC:
+
+| Reg | Family | Status | Node eval_score |
+|---|---|---|---|
+| **315** | TEXT_SUMMARIZATION | active, canonical champion (intent state `registered`) | 0.9565 |
+| **348** | FACT_CHECK | active, canonical champion since epoch 90 | 0.7667 |
+| 346 | SENTIMENT_ANALYSIS | superseded 2026-12-01 08:20 UTC by 409 (wallet 0x8b2247…) | 0.8667 |
+| 210 | CONTRACT_OBLIGATION_AUDIT | superseded when the foundation changed (`foundation_updated`) | 0.8276 |
+| 527, 528 | QUESTION_ANSWERING, INVOICE_LEDGER_RECONCILE | pending, `awaiting_compatible_material` | 0 |
+| other 33 | — | rejected, deregistered or superseded | — |
+
+**Known problems:** both registered runnable URLs (`*.trycloudflare.com` quick tunnels from the owner's PC) did not
+answer at 18:45 UTC; they are fixed in the registrations. The public repo's `main` README still describes the Season I
+WASM module (registration 1725); the adapters are on branch `hosting/minicheck-v1` at the pinned commits.
+
+Held-out numbers: `C:\Users\hyada\tg-eval\mc\train\logs\score_<FAMILY>_{base,generic,trained_r1}.log` and
+`runs\FACT_CHECK\v2\log.jsonl`. The registered TEXT_SUMMARIZATION file is byte-identical to `runs\TEXT_SUMMARIZATION\r1\pkg`
+(sha256 `b2741f59…`). FACT_CHECK v2b = v2 weights repackaged with max_tokens 511; v2b itself was not re-measured.
+
+---
+
+## Registration 315: TEXT_SUMMARIZATION
+
+Missions: **Stablecoin, Legal, Conflict Intelligence, Personal Agent** (the missions whose site examples use the
+intent, `track1-miner/docs/evidence/track1-diagnosis-2026-11-17/missions/matrix.json`). Video: leave empty.
+
+**Project name**
+```
+LiveCert Evaluators: TEXT_SUMMARIZATION adapter
+```
+**GitHub repository**
+```
+https://github.com/Harshyadav442277/telegraph-factscore
+```
+**Working or reviewer-access link**
+```
+https://raw.githubusercontent.com/Harshyadav442277/telegraph-factscore/605332925335259ff22d4f5bf41c4e2456af6162/season2/minicheck/TEXT_SUMMARIZATION/v1/TEXT_SUMMARIZATION.safetensors
+```
+**Intent**
+```
+TEXT_SUMMARIZATION (TEXT_SUMMARIZATION_GENERAL)
+```
+**Adapter or material version**
+```
+Adapter v1, registration 315. LoRA delta on the network's MiniCheck-DeBERTa-v3-Large foundation, 512 tokens. File: season2/minicheck/TEXT_SUMMARIZATION/v1/TEXT_SUMMARIZATION.safetensors at commit 605332925335259ff22d4f5bf41c4e2456af6162. Registered hash f4ba6e692c35c30bcda37c2c54fa40ef8dbc3d4e0b9a95d9c3039de1728fd284.
+```
+**Results and baseline**
+```
+Node: active, canonical champion for TEXT_SUMMARIZATION, eval_score 0.9565 (win rate on the node's hidden pairs; the floor is 70% and it had to beat the incumbent).
+
+Our held-out pairs (never used in training; a win = the faithful summary scores above a faulty one). Same pairs for each judge:
+- heldout_ts_v2_test, 400 pairs: this adapter 96.0% | generic network adapter 82.5% | bare foundation 81.25%
+- heldout_ts_v2_bills_test, 400 pairs: 91.75% | 88.5% | 87.0%
+- heldout_ts_v2_probe, 200 pairs: 100% | 84.5% | 84.0%
+Largest gain: summaries that miss the main point. 52/52 vs 12/52 (generic) on the test set, 37/37 vs 7/37 on the probe set. Other fault types covered: added facts, flipped direction, wrong entity, wrong figure, wrong bill number or name.
+```
+**How to run it**
+```
+Prerequisites: Python 3.12, PyTorch, the network's MiniCheck-DeBERTa-v3-Large foundation model, and Telegraph's reference executor for LoRA adapters. A GPU is optional (about 0.9 GB VRAM).
+1. Download the adapter: https://raw.githubusercontent.com/Harshyadav442277/telegraph-factscore/605332925335259ff22d4f5bf41c4e2456af6162/season2/minicheck/TEXT_SUMMARIZATION/v1/TEXT_SUMMARIZATION.safetensors and check its Keccak-256 equals f4ba6e69…28fd284.
+2. Load it on the foundation with the reference executor and score a (source, summary) pair. Input is rendered as "### Task:\n{source}\n\n### Answer:\n{summary}", truncated to 512 tokens.
+3. Expected: a faithful summary scores higher than the same summary with a changed figure, entity or direction.
+Network: Telegraph devnode (testnet). Cost: no fee to run locally.
+Known limitations: the runnable URL in the registration was a temporary Cloudflare tunnel and no longer answers; the node had already evaluated and activated the adapter. Inputs over 512 tokens are cut, so faults late in a long source can be missed. The held-out pairs are not public; they can be shared privately with judges.
+```
+**Evidence**
+```
+GET https://devnode.telegraphprotocol.com/api/wasm -> intents.TEXT_SUMMARIZATION.champion.registration_id = 315, activation_status active, eval_score 0.95652175. Registered 2026-11-29 19:00 UTC, activated 23:58 UTC.
+Author wallet 0xdAd201ef02f5C1FBB8f9e931AE9B7c1bF493A39e (the same wallet operates Track 1 miner LiveCert; it does not serve TEXT_SUMMARIZATION).
+The registered file is byte-identical to the package the held-out results above were measured on (sha256 b2741f59897f13fd…).
+```
+**Short public summary**
+```
+A TEXT_SUMMARIZATION evaluator for Telegraph: a LoRA adapter on the network's MiniCheck foundation that ranks a faithful summary above one that adds facts, flips a direction, swaps an entity or figure, or misses the main point. It is the active canonical judge for TEXT_SUMMARIZATION on the devnode (registration 315, node score 0.9565). On our held-out pairs it is right 96% of the time vs 82.5% for the generic adapter, and it catches missed main points 52/52 vs 12/52. The adapter file is public and pinned: https://github.com/Harshyadav442277/telegraph-factscore
+```
+**Links:** the 2026-11-30 X post (TEXT_SUMMARIZATION canonical) and the evaluator post below once published.
+
+---
+
+## Registration 348: FACT_CHECK
+
+Missions: **Legal, Conflict Intelligence, Consumer Platform, Model Economy, Asset Management**.
+
+**Project name**
+```
+LiveCert Evaluators: FACT_CHECK adapter
+```
+**GitHub repository**
+```
+https://github.com/Harshyadav442277/telegraph-factscore
+```
+**Working or reviewer-access link**
+```
+https://raw.githubusercontent.com/Harshyadav442277/telegraph-factscore/d57e9189721a6e09e2b68a4d88a1b3a83aba11dc/season2/minicheck/FACT_CHECK/v2b/FACT_CHECK.safetensors
+```
+**Intent**
+```
+FACT_CHECK (FACT_CHECK_GENERAL)
+```
+**Adapter or material version**
+```
+Adapter v2b, registration 348: v2 weights repackaged with max_tokens 511. LoRA delta on the MiniCheck-DeBERTa-v3-Large foundation. File: season2/minicheck/FACT_CHECK/v2b/FACT_CHECK.safetensors at commit d57e9189721a6e09e2b68a4d88a1b3a83aba11dc. Registered hash 2bc9942359bf835e0efdb8ad9596f65afb259da808f6fb9849290d7c0f13d3d4.
+```
+**Results and baseline**
+```
+Node: active, canonical champion for FACT_CHECK since epoch 90, eval_score 0.7667 (win rate on the node's hidden pairs, above the 70% floor).
+
+Our held-out pairs (heldout_fact_check_v1_test, 800 pairs never used in training; a win = the correct verdict scores above a wrong one). Same pairs for each judge:
+- this adapter (v2 weights) 89.5% (716/800) | generic network adapter 57.0% (456/800) | bare foundation 54.5% (436/800)
+The v2b repackage (max_tokens 511) was not re-measured separately.
+```
+**How to run it**
+```
+Prerequisites: Python 3.12, PyTorch, the network's MiniCheck-DeBERTa-v3-Large foundation model, and Telegraph's reference executor for LoRA adapters. A GPU is optional (about 0.9 GB VRAM).
+1. Download the adapter: https://raw.githubusercontent.com/Harshyadav442277/telegraph-factscore/d57e9189721a6e09e2b68a4d88a1b3a83aba11dc/season2/minicheck/FACT_CHECK/v2b/FACT_CHECK.safetensors and check its Keccak-256 equals 2bc99423…7f13d3d4.
+2. Load it on the foundation with the reference executor and score a (claim, answer) pair rendered as "### Task:\n{claim}\n\n### Answer:\n{answer JSON, keys sorted}", truncated to 512 tokens.
+3. Expected: "The capital of Nigeria is Lagos" answered False scores higher than the same answer saying True.
+Network: Telegraph devnode (testnet). Cost: no fee to run locally.
+Known limitations: the runnable URL in the registration was a temporary Cloudflare tunnel and no longer answers; the node had already evaluated and activated the adapter. Answers over 512 tokens are cut. Long metadata fields lower scores, so a verdict buried after them can be scored down. The held-out pairs are not public; they can be shared privately with judges.
+```
+Step 3's example was not run through the adapter; delete it if only run examples are wanted.
+
+**Evidence**
+```
+GET https://devnode.telegraphprotocol.com/api/wasm -> intents.FACT_CHECK.champion.registration_id = 348, activation_status active, eval_score 0.76666665. Registered 2026-11-30 18:09 UTC, activated 20:28 UTC. GET /engine/v1/intents/FACT_CHECK_GENERAL -> evaluation.adapter.registration_id 348.
+
+Disclosure: the author wallet 0xdAd201ef02f5C1FBB8f9e931AE9B7c1bF493A39e also operates Track 1 miner LiveCert (registration 6126), which this adapter judges for FACT_CHECK. The adapter has no miner slug, wallet or field-name special case. On 2026-12-01 we changed LiveCert's default fact-check reply after running this adapter locally; that is disclosed in the LiveCert miner submission.
+
+Earlier canonical adapters from the same wallet: SENTIMENT_ANALYSIS 346 (node score 0.8667, canonical from epoch 90 until superseded by another author's 409 on 2026-12-01 08:20 UTC) and CONTRACT_OBLIGATION_AUDIT 210 (node score 0.8276, canonical until the foundation model changed).
+```
+**Short public summary**
+```
+A FACT_CHECK evaluator for Telegraph: a LoRA adapter on the network's MiniCheck foundation that ranks a correct fact-check verdict above a wrong one. It is the active canonical judge for FACT_CHECK on the devnode (registration 348, node score 0.7667). On 800 held-out pairs it is right 89.5% of the time vs 57% for the generic adapter and 54.5% for the bare foundation. The same team runs a Track 1 miner that this judge scores; that overlap is disclosed in full. The adapter file is public and pinned: https://github.com/Harshyadav442277/telegraph-factscore
+```
+**Links:** the 2026-11-24 and ~2026-11-29 X posts, and the evaluator post below once published.
+
+---
+
+## Evaluator X post (draft; the owner posts)
+
+```
+Two of my evaluator adapters are now the live canonical judges on @Telegraphprotoc devnode:
+
+TEXT_SUMMARIZATION (reg 315): node score 0.957, 96% on held-out pairs vs 82.5% generic
+FACT_CHECK (reg 348): 0.767, 89.5% vs 57%
+
+Files: github.com/Harshyadav442277/telegraph-factscore
+```
+A six-post thread version was given in the 2026-12-01 session; the facts are the ones above plus the disclosure and
+the 512-token limit.

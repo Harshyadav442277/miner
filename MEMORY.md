@@ -1,5 +1,26 @@
 # MEMORY.md — session continuity
 
+## 2026-12-01 ~18:50 UTC (2026-12-02 00:20 IST): CURRENT — `82ec665` LIVE, frozen; submission in the owner's hands
+
+Next sessions run on Sonnet. Read this block, then `track1-miner/docs/SUBMISSION_PACK.md` and `track2/SUBMISSION_PACK.md`.
+
+- **Production** `82ec665` (`miner-ofy1mxx0x`), registration **6126** active, 44 intents. Epochs 94–95: no failure,
+  no rollback (GAPS top). Freeze holds: rollback only, per the bars in GAPS (2026-12-01 ~08:05 block).
+- **Miner form (Track 1):** paste-ready in `track1-miner/docs/SUBMISSION_PACK.md`. The owner was filling it at ~18:30 UTC:
+  6126 ticked, 7 missions, video `https://youtu.be/7v-nfpkrHyY`. Not confirmed submitted. X post links not supplied.
+- **Evaluator form ("Track 2: WASM"):** paste-ready in `track2/SUBMISSION_PACK.md`. Tick only 315 (TEXT_SUMMARIZATION)
+  and 348 (FACT_CHECK), the two active champions per `/api/wasm`. An X post draft is at its end (owner posts).
+- **PR #84** (`PR/telegraph-miner-s2-submit-857a64` → main): open, mergeable, not merged. The form text cites
+  `track1-miner/docs/evidence/submission-2026-12-01/` and `track2/SUBMISSION_PACK.md`, which exist only on that branch.
+  Merging needs the owner's yes (asked, not answered).
+- **Video build:** `C:\Users\hyada\tg-video` (outside OneDrive): `capture.sh` → `scenes.mjs` → `record.mjs` (Edge, not
+  the bundled Chromium, which is blocked here) → `finish.sh` (music "Machina", Scott Buckley, CC BY 4.0, from archive.org's
+  copy of his SoundCloud; the artist's site returned 406/429).
+- **Open, owner:** confirm both forms submitted before Dec 1 23:59 UTC (Dec 2 05:29 IST); merge PR #84; post the
+  evaluator X post; G395 manifest wording (wallet). Optional: replace the Season I README on
+  `telegraph-factscore` main (asked, not answered).
+- **After the deadline:** judging Dec 2–8, provisional results from Dec 9; 72 h appeal window after the notice.
+
 ## 2026-12-01 ~08:05 UTC (13:35 IST): CURRENT — `82ec665` LIVE, frozen; submission prep (branch `PR/telegraph-miner-s2-submit-857a64`)
 
 - No epoch scored after 07:38 UTC as of 07:58; e94 expected ~10:00 UTC, e95 ~13:00. Rollback bars per intent in GAPS

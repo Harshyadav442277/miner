@@ -1,5 +1,18 @@
 # GAPS.md — honesty ledger
 
+## 2026-12-01 ~18:50 UTC (2026-12-02 00:20 IST) — evaluator submission; G408–G410 new
+
+- **G408 — Evaluator runnable URLs are dead. `OPEN`, cannot fix before the deadline.** 315 and 348 point at
+  `*.trycloudflare.com` quick tunnels from the owner's PC; both returned nothing at 18:45 UTC. The URL is fixed in the
+  registration. The node had already evaluated and activated both. Whether the node needs the runnable again (re-check,
+  judging) is `UNKNOWN`. The form text says so.
+- **G409 — `telegraph-factscore` main README describes the Season I WASM module (reg 1725, "active registration 389").
+  `OPEN`, owner.** Judges reach it from both evaluator entries. Adapters are on branch `hosting/minicheck-v1`.
+- **G410 — SENTIMENT_ANALYSIS judge changed. `FACT`.** 346 (ours) superseded 2026-12-01 08:20 UTC by 409
+  (0x8b2247…). G402's "two judges are ours" holds for epochs 90–95 only; from 08:20 UTC only FACT_CHECK is ours.
+  The miner form text says "active since 2026-11-30 15:48 UTC" for both and was not changed.
+- **G402 — update.** FACT_CHECK v2b = v2 weights, max_tokens 511; held-out 89.5% is measured on v2, not v2b.
+
 ## 2026-12-01 ~18:20 UTC (23:50 IST) — form text final; G406–G407 new
 
 - **G374 — `RESOLVED`.** The owner opened the form: Track 1 Miners lists each registration with project name, GitHub repo,

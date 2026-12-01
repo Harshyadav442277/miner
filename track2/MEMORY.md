@@ -8,7 +8,17 @@ and files were deleted on 2026-10-18/23 and its links no longer resolved: `git l
 
 ---
 
-## CURRENT — 2026-10-31 18:45 UTC · COMPARATOR REGISTRATION WITHDRAWN; ADAPTER FORMAT CHANGED
+## CURRENT — 2026-12-01 ~18:50 UTC · TWO CANONICAL ADAPTERS; SUBMISSION TEXT READY
+
+- Season II adapter work lives outside this folder: `C:\Users\hyada\tg-eval` (training `mc\train`, hosting repo
+  `hosting-minicheck` = github.com/Harshyadav442277/telegraph-factscore, branch `hosting/minicheck-v1`).
+- `/api/wasm` (2026-12-01 ~18:45 UTC): 40 registrations from our wallet. Active champions: **315 TEXT_SUMMARIZATION
+  (0.9565)** and **348 FACT_CHECK (0.7667)**. 346 SENTIMENT superseded by 409 at 08:20 UTC; 210 COA superseded by the
+  foundation change; 527/528 pending material; the rest rejected or deregistered.
+- Form text: [SUBMISSION_PACK.md](SUBMISSION_PACK.md). Runnable tunnels down (root GAPS G408); repo README stale (G409).
+- The blocks below are history (pre-MiniCheck).
+
+## 2026-10-31 18:45 UTC · COMPARATOR REGISTRATION WITHDRAWN; ADAPTER FORMAT CHANGED
 
 - **Withdrawn:** the CRYPTO_PRICE comparator registration. FX_NOW is scored with no registered comparator; CRYPTO_PRICE_USD
   is blocked by its intent definition ("price_usd has no decimals"). Root GAPS G237 killed, G235 revised.
