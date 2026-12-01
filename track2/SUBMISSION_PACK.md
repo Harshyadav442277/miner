@@ -35,7 +35,7 @@ LiveCert Evaluators: TEXT_SUMMARIZATION adapter
 ```
 **GitHub repository**
 ```
-https://github.com/Harshyadav442277/telegraph-factscore/tree/hosting/minicheck-v1
+https://github.com/Harshyadav442277/telegraph-factscore
 ```
 **Working or reviewer-access link**
 ```
@@ -100,7 +100,7 @@ LiveCert Evaluators: FACT_CHECK adapter
 ```
 **GitHub repository**
 ```
-https://github.com/Harshyadav442277/telegraph-factscore/tree/hosting/minicheck-v1
+https://github.com/Harshyadav442277/telegraph-factscore
 ```
 **Working or reviewer-access link**
 ```
