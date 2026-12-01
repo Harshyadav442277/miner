@@ -30,7 +30,18 @@ metadata (`receipt`, `confidence`, licensing, by route) unless called with `deta
 `reason`, `not_in_sources`, `us_filer`, `other_candidates` and `confidence` to `detail=full`, which the signed manifest's
 field list does not yet say (G395). All five keep `checked_at` (fact check re-checked 2026-12-01 07:57 UTC).
 
-## 02 Demo script (2–5 min, screen recording)
+## 02 Demo video
+
+Built 2026-12-01 from live answers captured 17:27–17:35 UTC: `C:\Users\hyada\tg-video\out\livecert-demo.mp4` (2:43,
+1080p). Scenes: the job and the routing path; gas price checked against `eth_gasPrice`; DNS checked against Cloudflare
+DNS-over-HTTPS; Barclays checked against GLEIF; a refusal (Solana gas); 538 requests answered through Telegraph on 28–30 Nov
+(Daemon feed, testnet); e93–e95 scores with the top score beside ours; how to try it. It does not show a paid request
+from the owner's wallet. The owner uploads it (YouTube unlisted or similar) and pastes the link in the form.
+
+Music credit, required in the video description by the licence: "Machina" by Scott Buckley,
+https://www.scottbuckley.com.au/library/machina/, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+
+### Original demo script (2–5 min, screen recording)
 
 1. **0:00–0:30, the problem.** An app needs an answer it can act on and check: is this wallet sanctioned, has this
    issuer filed, what does a transfer cost now. Telegraph routes the request to the best-ranked miner for that intent.

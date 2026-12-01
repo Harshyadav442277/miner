@@ -1,5 +1,15 @@
 # GAPS.md — honesty ledger
 
+## 2026-12-01 ~17:45 UTC (23:15 IST) — epochs 94–95 on `82ec665`: no rollback; demo video built
+
+- **G403 — update: e94–e95 (read 17:27 UTC).** Registry 0.956/r1 (e94), 0.661/r6 (e95). Fact check 0.273/r1, 0.002/r12.
+  Chat 0.621/r5, 0.923/r3 (chat now reads on a 0–1 spread; its judge was not re-checked). Web 0.172/r2, 0.166/r4. Audit
+  0.878/r2 (e94), no row in e95. No `failure_reason` anywhere. No rollback; none possible on two bad epochs before the deadline.
+- **G404 — update: a 2:43 demo video is built from live answers captured 2026-12-01 17:27–17:35 UTC** (gas vs
+  eth_gasPrice, DNS vs Cloudflare DoH, Barclays vs GLEIF, a refusal, the 28–30 Nov routed counts, e93–e95 scores). Build
+  files: `C:\Users\hyada\tg-video` (outside OneDrive). Silent; it does not show a request through Telegraph by the
+  owner's wallet. Music needs the owner's yes to download (Scott Buckley "Machina", CC BY 4.0, credit required).
+
 ## 2026-12-01 ~08:05 UTC (13:35 IST) — submission prep; G374 answered; G404–G405 new
 
 - **G374 — update: the place is `https://anjoman.ai/dashboard/submit`. `FACT` for the place, form fields `UNSEEN`.** Read
