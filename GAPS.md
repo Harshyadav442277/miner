@@ -1,5 +1,24 @@
 # GAPS.md — honesty ledger
 
+## 2026-12-01 ~08:05 UTC (13:35 IST) — submission prep; G374 answered; G404–G405 new
+
+- **G374 — update: the place is `https://anjoman.ai/dashboard/submit`. `FACT` for the place, form fields `UNSEEN`.** Read
+  2026-12-01 07:56 UTC (Anjoman sidebar Hackathon → Submit): "Pick the miners and WASM modules you registered, add the apps
+  you built, and send them in with their public GitHub repositories." Signed out, it shows only "Sign in to see the
+  submission form". Claude did not sign in. Rules §08 still says "the official H2 website"; growth links go in the
+  public summary or evidence field.
+- **G402 — update.** Re-verified live 2026-12-01 ~07:56 UTC: `GET /engine/v1/intents/FACT_CHECK_GENERAL` →
+  `evaluation.adapter` registration 348, author `0xdad201ef…a39e`, URL in `Harshyadav442277/telegraph-factscore`.
+  Rules §10.03: disclose related wallets; no clause bars it. Disclosure text is in SUBMISSION_PACK §04.
+- **G404 — The 2–5 minute demo video (§08.02, required) is not recorded. `OPEN`, blocks submission.** TASKS.md "Record
+  the 2–5 minute video" unchecked; no video file or link in the repo. Script: SUBMISSION_PACK §02.
+- **G405 — The fact-check local measurement (0.010 → 0.188, 23/23) has no evidence folder. `OPEN`.** Only the comment
+  in `miner/src/envelope.ts` and G402 record it; the disclosure cites it.
+- **Epochs after `82ec665` (07:38 UTC): none at 07:58 UTC.** e93 finished ~07:33; spacing ~2.5–3 h, so e94 ~10:00 and
+  e95 ~13:00 UTC. Rollback bars: registry < 0.3 twice → `miner-lhkfeonmh` (the only one before the registry trim). Fact check already reads ~0, so only a `failure_reason` or missing rows on two epochs counts, and
+  its target is `miner-or0ouds3b`. Chat/web below their e89–92 floors (0.16 / 0.11) twice → `miner-cjwu8g73z`. Audit
+  lean predates the chain: no rollback on audit. After any promote: one `/health` curl, no preflight (G397).
+
 ## 2026-12-01 ~07:40 UTC (13:10 IST) — `82ec665` live; epochs 89–93 read; G402–G403 new
 
 - **G402 — FACT_CHECK moved to a family judge at epoch 90, and it is our own evaluator. `FACT`.** Adapter registration 348,

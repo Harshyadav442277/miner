@@ -1,5 +1,14 @@
 # MEMORY.md — session continuity
 
+## 2026-12-01 ~08:05 UTC (13:35 IST): CURRENT — `82ec665` LIVE, frozen; submission prep (branch `PR/telegraph-miner-s2-submit-857a64`)
+
+- No epoch scored after 07:38 UTC as of 07:58; e94 expected ~10:00 UTC, e95 ~13:00. Rollback bars per intent in GAPS
+  (top block). Registration 6126 active, 44 intents, `/health` ok (07:55 UTC).
+- Submit at `https://anjoman.ai/dashboard/submit` (sign-in; fields unseen, G374). SUBMISSION_PACK refreshed: place,
+  e87–93 standings (`docs/evidence/submission-2026-12-01/`), G402 disclosure text, X `LINK NEEDED` slots.
+- Owner, before 23:59 UTC: record the demo video (G404, required), paste X links, re-sign the manifest if wanted
+  (G395), merge this branch so `main` matches the pack, submit. Next Claude action: read e94/e95, apply the bars.
+
 ## 2026-12-01 ~07:40 UTC (13:10 IST): CURRENT — `82ec665` LIVE (`miner-ofy1mxx0x`); LAST DEPLOY before the freeze
 
 - Production `dpl_4355fCs1DbR1TDS1diDqXif6K7Qk`. Rollback `miner-or0ouds3b` (`e7674d3`). Unit 1143/1143. No deploys after 08:00 UTC
