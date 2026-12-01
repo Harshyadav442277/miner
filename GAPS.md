@@ -1,5 +1,16 @@
 # GAPS.md — honesty ledger
 
+## 2026-12-01 ~07:40 UTC (13:10 IST) — `82ec665` live; epochs 89–93 read; G402–G403 new
+
+- **G402 — FACT_CHECK moved to a family judge at epoch 90, and it is our own evaluator. `FACT`.** Adapter registration 348,
+  hash `2bc99423…`, author `0xdad2…a39e` (our wallet), `telegraph-factscore` v2b. We read 0.000–0.0015, rank 10–12, e90–93,
+  no failure_reason. Locally under it our answers went 0.010 → 0.188 (23/23) with metadata left to detail=full; shipped
+  `82ec665` 07:38 UTC. Tuning our miner to our own judge is a conflict to disclose: the change is the same lean shape used
+  on other routes, not a judge-specific trick, and the adapter is public. Score effect `NOT OBSERVED`.
+- **G403 — Epochs 89–93 (read 07:32 UTC).** Registry 0.41/r5, 0.68/r4, 0.94/r1, 0.19/r16, 0.88/r3 (old shape median ~0.27):
+  keep. Chat 0.22/r1, 0.17/r2, 0.16/r2, 0.16/r5. Web 0.11/r17, 0.17/r4, 0.13/r13, 0.16/r3. Audit 0.00, -, 0.74, 0.19 (r2–3).
+  No rollback. Weather fell to 0.47–0.63 in e92–93 (deterministic; not investigated).
+
 ## 2026-11-30 ~18:50 UTC (2026-12-01 00:20 IST) — /openapi.json served; quick start; G400–G401 new
 
 - **G400 — Fact check can cite the wrong article. `OPEN`, not fixed before the freeze.** "The capital of Nigeria is Lagos"
