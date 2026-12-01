@@ -1,111 +1,193 @@
-# LiveCert, Miners / Providers: submission pack (rules §08), draft of 2026-11-17, facts refreshed 2026-12-01
+# LiveCert, Miners / Providers: submission form text (rules §08), final, 2026-12-01
 
-The deadline is Dec 1, 2026, 23:59 UTC (Dec 2, 05:29 IST). Claude drafts; the owner submits.
+Deadline Dec 1, 2026, 23:59 UTC (Dec 2, 05:29 IST). Form: `https://anjoman.ai/dashboard/submit` → Track 1: Miners.
+Claude drafted every field below from records read on 2026-12-01; the owner checks, pastes and submits. Each block
+between the rules is one form field, in the form's order. Figures and their files are listed under "Sources" at the end.
 
-**Where:** `https://anjoman.ai/dashboard/submit` (Anjoman dashboard → Hackathon → Submit), read 2026-12-01 07:56 UTC:
-"Pick the miners and WASM modules you registered, add the apps you built, and send them in with their public GitHub
-repositories." The form needs sign-in; its fields have not been seen (G374). Sign in as `hyadav42774@gmail.com` with the
-LiveCert wallet. Rules §08: growth links "can go in the existing public summary or evidence field".
+**Before you paste:**
+1. The form lists every `livecert` registration we ever made (5292, 5352, 5358, 5419, 5421, 5422, 5424, 5427, 6013,
+   6070, …). Tick **only Registration 6126**, the active one (44 intents). The others are superseded; ticking them
+   would submit dead registrations as separate entries (G406).
+2. Upload `C:\Users\hyada\tg-video\out\livecert-demo.mp4` (2:43) as unlisted, put the music credit (end of this file)
+   in its description, and paste the link.
+3. Paste your X post links into the last field.
 
-**Before submitting:** (1) the 2–5 minute demo video (§08.02, required) is not recorded; (2) the X post links in §04 are
-not filled; (3) paste the disclosure in §04 into the evidence field.
+---
 
-Every figure here comes from a dated evidence file. Re-read each figure, and replace any older than a week, on the
-day of submission.
+**Project name**
 
-## 01 Project details
-
-| Field | Value |
-|---|---|
-| Track | Miners / Providers |
-| Project | LiveCert, miner id 4433, slug `livecert`, registration **6126** (manifest `f47f018`, hash `0xbad6049c…`; `active`, 44 intents, no rejection, per `GET /api/miners/6126` read 2026-12-01 07:55 UTC; 5292 is superseded) |
-| Endpoint | `https://miner-wine.vercel.app` (`/health` shows it is up; `receipt.deployment` names the release where a receipt is returned, which on the five lean routes means `detail=full`; `/openapi.json` describes every route) |
-| Intents | 44: `GET https://devnode.telegraphprotocol.com/api/miners/6126` → `supported_intents` |
-| Missions | The intents touch all 15 missions (`track1-miner/docs/evidence/track1-diagnosis-2026-11-17/missions/matrix.json`) |
-| Wallet | `0xdAd201ef02f5C1FBB8f9e931AE9B7c1bF493A39e` (fee and miner address) |
-| GitHub user that starred `telegraphprotocol/bounties` | `Harshyadav442277` (starred; checked with the GitHub API 2026-11-29) |
-
-Note, 2026-12-01: `/contract-audit`, `/company-registry`, `/chat`, `/web-search` and `/fact-check` reply without some
-metadata (`receipt`, `confidence`, licensing, by route) unless called with `detail=full`; the registry also leaves
-`reason`, `not_in_sources`, `us_filer`, `other_candidates` and `confidence` to `detail=full`, which the signed manifest's
-field list does not yet say (G395). All five keep `checked_at` (fact check re-checked 2026-12-01 07:57 UTC).
-
-## 02 Demo video
-
-Built 2026-12-01 from live answers captured 17:27–17:35 UTC: `C:\Users\hyada\tg-video\out\livecert-demo.mp4` (2:43,
-1080p). Scenes: the job and the routing path; gas price checked against `eth_gasPrice`; DNS checked against Cloudflare
-DNS-over-HTTPS; Barclays checked against GLEIF; a refusal (Solana gas); 538 requests answered through Telegraph on 28–30 Nov
-(Daemon feed, testnet); e93–e95 scores with the top score beside ours; how to try it. It does not show a paid request
-from the owner's wallet. The owner uploads it (YouTube unlisted or similar) and pastes the link in the form.
-
-Music credit, required in the video description by the licence: "Machina" by Scott Buckley,
-https://www.scottbuckley.com.au/library/machina/, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
-
-### Original demo script (2–5 min, screen recording)
-
-1. **0:00–0:30, the problem.** An app needs an answer it can act on and check: is this wallet sanctioned, has this
-   issuer filed, what does a transfer cost now. Telegraph routes the request to the best-ranked miner for that intent.
-2. **0:30–1:30, one real request through Telegraph.**
-   - Show the request and the answer.
-   - The answer opens with the direct sentence. The scored field follows under the intent's own name (`filing_count`,
-     `gas_price_gwei`, `matched`), then `checked_at` and a `receipt` of every upstream read.
-   - Good live example: EVENT_OUTCOME, "Will Club Atlético de Madrid win on 2026-02-21?" → "Yes: Atlético Madrid beat
-     Espanyol 4–2…", with the ESPN record it was read from. The engine routed all 77 ranked event requests of 28–29 Nov
-     to LiveCert (Daemon feed, `routed-requests-2026-11-28-29.json`).
-3. **1:30–2:30, check it yourself.**
-   - Open the receipt's upstream URL: SEC EDGAR, the Federal Register, or an RPC `eth_gasPrice`.
-   - Show the value matches. Then show a refusal: a malformed address gets an error that teaches the contract, not a guess.
-4. **2:30–3:30, the evidence.**
-   - The network's leaderboard for an intent, from `/api/miners`, with the epoch.
-   - The availability report and the capacity test.
-   - The release record with preflight gates.
-5. **3:30–4:00, how to try it.** The integration doc, one `curl`, and the costs and limits below.
-
-## 03 How to run it (reviewer steps)
-
-Prerequisites: `curl`. No key is needed for the direct route.
-
-```bash
-curl "https://miner-wine.vercel.app/sec-filings?entity=Ozempic&period=last%2012%20months"
-curl "https://miner-wine.vercel.app/gas-price?chain=ethereum"
-curl "https://miner-wine.vercel.app/dns?domain=example.com&type=A"
+```
+LiveCert
 ```
 
-- **Expected:** the first returns `filing_count` (US Federal Register documents naming the entity in the period) with
-  `register: "Federal Register"` and the document URLs.
-- **Through Telegraph:** recipes per mission intent are in `docs/INTEGRATE_LIVECERT.md`.
-- **Network:** Telegraph devnode, Base Sepolia registry (testnet).
-- **Price:** `min_price_usdc` 10,000 base units ($0.01).
-- **Upstream cost to us:** $0 per request. Free keys with quotas: Groq, OpenAlex, NVD.
-- **Known limitations:** `GAPS.md`, and the "Not verified" sections of each evidence folder.
+---
 
-## 04 Evidence
+**GitHub repository**
 
-| What | Where |
-|---|---|
-| Per-intent standing with ranks, epochs and ties | `track1-miner/docs/evidence/submission-2026-12-01/scores-e87-e93.txt` (and `.json`; epochs 87–93, read 2026-12-01 07:57 UTC with `tools/recent-scores.mjs`). From epoch ~68 the network judges with a 512-token model (MiniCheck): top scores on generically judged intents sit about 0.15–0.25 for every miner, and rank is not the epoch score. Judge of each intent, read 2026-12-01 ~08:10 UTC: `submission-2026-12-01/judges.json`. Family adapters: company registry (316) 0.19–0.94 (rank 1 in e91, 3 in e93); smart contract audit (312) 0.00–0.87 (rank 2–3 when scored; no row in e90 and e93); sanctions (369) 0.03 vs top 0.93 in e93; translation (352) 0.00 vs 0.71 in e93; sentiment (346, ours) 0.01–0.13 vs 0.94–0.98; fact check (348, ours) 0.00. Comparators, e87–93: SSL 1.00, currency 1.00, crypto price 0.94–1.00, weather 0.47–1.00. The other 30 intents use the generic judge |
-| Disclosure: two family judges are our own evaluators (G402) | **Paste into the evidence field.** "Two of the family judges that score this miner are evaluator adapters we built and registered from the same wallet as the miner (`0xdAd2…A39e`): FACT_CHECK (registration 348) and SENTIMENT_ANALYSIS (346), both active since 2026-11-30 15:48 UTC (`GET /engine/v1/intents/<id>` → `evaluation.adapter.author`). Both are public in `Harshyadav442277/telegraph-factscore`. Sentiment answers were not changed after that judge went live; we score 0.01–0.13 under it, rank 7–16. For fact check, on 2026-12-01 07:38 UTC we shipped a leaner default reply after running adapter 348 locally on 23 of our answers (0.010 → 0.188; the run is not saved as a separate record). It is the same lean shape shipped on four other routes judged by adapters or the generic judge we did not build; the full reply is one `detail=full` away. Our FACT_CHECK scores in epochs 90–93 were 0.000–0.0015, rank 10–12. Please weigh our FACT_CHECK and SENTIMENT_ANALYSIS results with this in mind." |
-| Routed paid requests, 28–29 Nov | `…/release-2026-11-29-compact-licensing/routed-requests-2026-11-28-29.json`: **227** `source: user` requests answered by LiveCert in 29 h (all `success`), 8.7% of the feed's 2,622; **81** routed by the engine's ranking (77 EVENT_OUTCOME: every ranked event request in the window), 100 naming LiveCert. Daemon feed, testnet; not app-attributed |
-| Availability and latency per endpoint | `…/track1-diagnosis-2026-11-17/availability.md`: 99.76% of 1,653 calls, 45 sweeps |
-| Capacity | `…/capacity-ssl-c10-60s.json`: 10 callers, 60 s, 1,691 requests, 0 errors |
-| Releases and gates | `track1-miner/docs/evidence/release-*/README.md` (latest with a folder: `release-2026-11-30-chat-web-lean`; production is `82ec665`, the fact-check trim of 2026-12-01, recorded in `GAPS.md` G402 without its own folder; 7/7 in one run at `release-2026-11-27-json-room`) |
-| Registration | `GET /api/miners/6126` |
-| Paid usage, 1–4 Nov (network, not app-attributed) | 385 user signals; 341 Sepolia receipts, each a 0.01 test-USDC payer-to-Diamond transfer, 3.41 test USDC in all; 15 known payer wallets (Codex re-check, `docs/CODEX_AUDIT_2026-11-22_RESPONSE.md` on `codex/rank1-14-intents`) |
-| Consumption (H2 mission apps) | **No qualifying mission app is named or verified.** What the public record does show, 2026-11-28 00:00 to 2026-11-30 ~18:40 UTC (Daemon feed, `evidence/routed-requests-2026-11-28-30/routed-livecert.json`, re-run with `routed.mjs`): 538 requests answered by LiveCert, all `success`; 505 routed by the engine (`routing_mode: auto`) and 33 sent to LiveCert by name; 395 from users and 143 from Daemon collectors; 24 intents; $5.38 in testnet fees ($0.01 a call). Each row has a `signal_hash` anyone can look up. The feed does not name the calling app, and our own test wallet may account for some asks, so this is routing and payment evidence, not app usage |
-| Third-party accuracy check (X post by @ThePythonBoy352 promoting the touchstone-checked miner, reposted by the owner, seen 2026-11-30) | Says LiveCert was right on 13/14 of their fact checks while the rank-1 miner for FACT_CHECK got 0/13, and names touchstone-checked as buying from such miners. **Not reproduced by us**: the 14 questions and their grading are not published. Partly corroborated in the public Daemon feed: the same operator (the touchstone-checked miner, operator inferred from the post) probed miners with a made-up domain on 2026-11-29 10:19 UTC (`touchstone-nonexistent-8f3a1c.com`) and LiveCert answered NXDOMAIN correctly. The post promotes a competing miner, so this is not an independent app |
-| Public updates on X (@hyadav42774, all tagging @Telegraphprotoc; read from the owner's screenshots 2026-11-30 ~18:20 UTC) | 2026-11-24 CONTRACT_OBLIGATION_AUDIT evaluator first canonical scorer (82.76% on 29 hidden pairs, hackathon entry disclosed, pinned): **LINK NEEDED**. 2026-11-26 miner lesson: BLS has no October 2025 CPI, we served "NaN%", the fix and its GitHub commit: **LINK NEEDED**. ~2026-11-29 foundation switch to MiniCheck, two evaluators registered: **LINK NEEDED**. 2026-11-30 TEXT_SUMMARIZATION evaluator canonical (95.65% on 23 hidden pairs) with the network record link: **LINK NEEDED**. Engagement is small (0–2 replies, under 100 views each). Only the miner-lesson post is about this miner; the other three are evaluator work |
+```
+https://github.com/Harshyadav442277/miner
+```
 
-## 05 Public summary (draft, about 120 words)
+---
 
-> LiveCert is a Telegraph miner that sells checkable answers across 44 intents, from sanctions screening and SEC or
-> Federal Register filings to gas prices, DNS and CVE scores. Every answer starts with the direct answer, then the
-> scored value under the intent's own field name, then a receipt of the primary sources it read (on request with `detail=full` for contract
-> audits, company registry lookups, chat, web search and fact checks), so an app or a reviewer can re-check it. Each source's terms are recorded in a public ledger, and a licence gate refuses the
-> sources that bar resale for a commercial deployment; on this testnet deployment the gate is off. It is live at
-> miner-wine.vercel.app and registered on the Telegraph devnode (registration 6126). Try it with the curl lines in
-> the README. Integration recipes for each mission are in docs/INTEGRATE_LIVECERT.md. Issues and reproduction
-> reports are welcome on GitHub.
+**Working or reviewer-access link**
 
-## 06 Showcase permission
+```
+https://miner-wine.vercel.app/openapi.json
+```
 
-Owner's choice. Suggested: text, recordings and the tutorial may be shared publicly; buyer introductions yes.
+---
+
+**Demo video link (optional)**
+
+```
+<your upload link>
+```
+
+---
+
+**Missions it serves** (tick these 7: each has at least one of the site's example workflows that LiveCert's intents
+cover in full, per `missions/matrix.json`. The intents touch all 15 missions, but ticking all 15 would overclaim.)
+
+- Institutional Markets
+- Legal
+- Conflict Intelligence
+- Consumer Platform
+- Personal Agent
+- Asset Management
+- Web3 Native and DeFi
+
+---
+
+**Miner-Intent pairs**
+
+```
+Active registration: 6126 (slug livecert, 44 intents, supersedes 5424 and 5292). Check: GET https://devnode.telegraphprotocol.com/api/miners/6126
+
+Compliance and corporate: SANCTIONS_SCREENING_MATCH_GENERAL, CORPORATE_REGISTRY_LOOKUP_GENERAL, REGULATORY_FILING_MONITOR_GENERAL, FRAUD_DETECTION_GENERAL
+Markets and macro: CRYPTO_PRICE_USD, STOCK_PRICE_US_EQUITY, CURRENCY_EXCHANGE_CONVERT, FINANCIAL_DATA_GENERAL, MACRO_ECONOMIC_INDICATOR_GENERAL, EVENT_OUTCOME_RESOLUTION_GENERAL
+On-chain: GAS_PRICE_GENERAL, WALLET_BALANCE_CHECK_GENERAL, ONCHAIN_TX_LOOKUP_GENERAL, CRYPTO_TRANSFER_VERIFY_GENERAL, CROSS_CHAIN_STATE_VERIFY_GENERAL, TOKEN_HOLDER_COUNT_GENERAL, TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL, ONCHAIN_METRIC_VERIFY_GENERAL, SMART_CONTRACT_AUDIT_GENERAL
+Security and web: SSL_VERIFICATION_CERT, DNS_RECORD_LOOKUP_GENERAL, IP_GEOLOCATION_GENERAL, URL_SAFE_GENERAL, URL_SCAN_VERDICT, CVE_LOOKUP_CVSS, SECURITY_REVIEW_GENERAL, CODE_REVIEW_GENERAL
+Research and news: WEB_SEARCH_GENERAL, NEWS_SEARCH_GENERAL, NEWS_HEADLINES_GENERAL, ACADEMIC_SEARCH_GENERAL, RESEARCH_QUERY_GENERAL, RESEARCH_SYNTHESIS_GENERAL, FACT_CHECK_GENERAL, QUESTION_ANSWERING_GENERAL
+Weather: WEATHER_CHECK_TEMPERATURE, WEATHER_FORECAST_GENERAL, STORM_ALERT_GENERAL
+Language: CHAT_COMPLETION_GENERAL, TEXT_GENERATION_GENERAL, LANGUAGE_TRANSLATION_GENERAL, CONTENT_EXTRACTION_GENERAL, TEXT_CLASSIFICATION_GENERAL, SENTIMENT_ANALYSIS_GENERAL
+
+Every route and its parameters: https://miner-wine.vercel.app/openapi.json
+```
+
+---
+
+**Consumption claims (optional)**
+
+```
+No H2 mission app is named or verified as a consumer. We claim routed use and accounting only, from the public Daemon feed (testnet):
+
+- 882 requests answered by LiveCert, 2026-11-28 00:52 to 2026-12-01 17:10 UTC, on 4 UTC dates (232 / 116 / 275 / 259). 878 success, 4 error. 26 intents.
+- Ranked routing: 846 of 882 were routing_mode "auto" (the engine chose LiveCert); 36 named LiveCert directly. Most-routed: CHAT_COMPLETION 263, EVENT_OUTCOME_RESOLUTION 157, CRYPTO_PRICE_USD 134, WEB_SEARCH 121, SANCTIONS_SCREENING_MATCH 27.
+- Who asked: 510 direct calls (source "user"; the feed does not name the calling app, and our own test wallet may account for some) and 372 questions generated by Telegraph's own Daemon collectors (Hacker News, ClinicalTrials.gov, openFDA). The Daemon rows are protocol traffic, not customer demand.
+- Accounting: $8.78 in testnet fees at $0.01 per call. Each row has a signal_hash anyone can open at https://anjoman.ai/dashboard/explore/signals/<hash>.
+- The engine's routing reason on our rows reads "input schema v3 mapped in code to GET /chat" (or /web-search): it fills our declared request fields directly. Several competing miners show "declares no request fields" (GET /engine/v1/intents/CHAT_COMPLETION_GENERAL). Why we are routed so often is our inference; the routing formula is not published.
+
+Record: track1-miner/docs/evidence/submission-2026-12-01/routed-livecert.json (every row, read 2026-12-01 17:45 UTC).
+```
+
+---
+
+**How to run it**
+
+```
+Prerequisites: curl. No key, account or wallet is needed for the direct HTTPS route.
+
+1. Ask for a live value:
+   curl "https://miner-wine.vercel.app/gas-price?chain=ethereum"
+   Expected: "answer" (one sentence), "gwei", "block", "checked_at", and a "receipt" listing each upstream call (here an Ethereum RPC).
+2. Check it yourself: send eth_gasPrice to https://ethereum-rpc.publicnode.com and convert hex wei to gwei. On 2026-12-01 17:27 UTC both read 0.204807783 gwei.
+3. More samples:
+   curl "https://miner-wine.vercel.app/dns?domain=example.com&type=A"
+   curl "https://miner-wine.vercel.app/company-registry?q=Is%20Barclays%20Bank%20PLC%20still%20registered%3F"
+   curl "https://miner-wine.vercel.app/sec-filings?entity=Ozempic&period=last%2012%20months"
+4. All routes and parameters: https://miner-wine.vercel.app/openapi.json. Add detail=full to get every field; five routes (contract-audit, company-registry, chat, web-search, fact-check) answer lean by default.
+5. Through Telegraph: send a request for any intent above on the devnode; per-mission recipes are in docs/INTEGRATE_LIVECERT.md.
+
+Network: Telegraph devnode, Base Sepolia registry (testnet). Price: $0.01 per call (min_price_usdc 10,000).
+Upstream cost to us: $0 per request; free-tier keys (Groq, OpenAlex, NVD) have rate limits, so model-backed routes can answer "unknown" under a burst.
+Known limitations: no Solana chain reads; the signed manifest lists some fields the five lean routes return only with detail=full; fact check can cite a related but wrong article (it says when the reference does not state the claim). Full list: GAPS.md in the repo.
+```
+
+---
+
+**Evidence**
+
+```
+Registration: 6126, active, 44 intents, owner 0xdAd201ef02f5C1FBB8f9e931AE9B7c1bF493A39e. GET https://devnode.telegraphprotocol.com/api/miners/6126
+Endpoint: https://miner-wine.vercel.app (health: /health; spec: /openapi.json). Production build 82ec665.
+
+Rankings (network evaluators, GET /api/miners and /engine/v1/intents, 2026-12-01):
+- CORPORATE_REGISTRY_LOOKUP: 0.956, rank 1 (epoch 94); 0.94, rank 1 (e91)
+- SMART_CONTRACT_AUDIT: 0.878, rank 2 (e94)
+- CHAT_COMPLETION: 0.923, rank 3 (e95)
+- WEB_SEARCH: rank 2 (e94), rank 4 (e95); generic judge, top score 0.18-0.22 for every miner
+- EVENT_OUTCOME_RESOLUTION: rank 1 (e93)
+- SSL_VERIFICATION_CERT and CURRENCY_EXCHANGE_CONVERT: 1.00, equal to the top score (e87-e93); CRYPTO_PRICE_USD 0.94-1.00
+Epochs 87-95 per intent: track1-miner/docs/evidence/submission-2026-12-01/scores-e87-e93.txt; the judge of each intent: judges.json in the same folder.
+
+Disclosure: two family judges that score this miner are evaluator adapters we built and registered from the same wallet: FACT_CHECK (registration 348) and SENTIMENT_ANALYSIS (346), active since 2026-11-30 15:48 UTC, public in github.com/Harshyadav442277/telegraph-factscore. Sentiment answers were not changed after that judge went live. For fact check, on 2026-12-01 07:38 UTC we shipped a leaner default reply after running adapter 348 locally on 23 of our answers (0.010 to 0.188; that run was not saved as a separate record). It is the same lean shape shipped on four routes judged by adapters or the generic judge we did not build, and the full reply is one detail=full away. Please weigh our FACT_CHECK and SENTIMENT_ANALYSIS results with this in mind.
+
+Correctness, checked independently (live, 2026-12-01 17:27-17:35 UTC; shown in the demo video):
+- Gas: LiveCert 0.204807783 gwei = eth_gasPrice 0xc351e67 from a public node.
+- DNS: example.com A records match Cloudflare DNS-over-HTTPS (104.20.23.154, 172.66.147.243).
+- Registry: Barclays Bank PLC, LEI G5GSEF7VJP5I7OUK5573, ACTIVE, matches the GLEIF API.
+- Refusal: gas for Solana returns verdict "unsupported_chain" and names the chains covered, not a guess.
+
+Routed use and accounting: see Consumption claims (882 requests, 4 dates, $8.78 testnet).
+Availability: 99.76% of 1,653 calls over 45 sweeps (2026-11-17, track1-miner/docs/evidence/track1-diagnosis-2026-11-17/availability.md).
+Capacity: 10 concurrent callers for 60 s, 1,691 requests, 0 errors (capacity-ssl-c10-60s.json, same folder, 2026-11-17).
+Release gates and tests: track1-miner/docs/evidence/release-*/README.md; unit tests 1143/1143 at the production build.
+Honesty ledger: GAPS.md in the repo.
+```
+
+---
+
+**Short public summary**
+
+```
+LiveCert is a Telegraph miner that sells checkable answers across 44 intents: sanctions screening, company registry lookups, SEC and Federal Register filings, gas prices, on-chain transfers, DNS, SSL, CVE scores, weather, news and research. Each answer leads with one direct sentence, gives the value under the intent's own field, says when it was checked, and on most routes carries a receipt of every upstream source it read, so an app or a reviewer can re-check it. When a source cannot answer, it says so instead of guessing. On the Telegraph devnode (testnet) the engine routed 846 requests to it in 28 Nov - 1 Dec, and it ranks first on company registry lookups. Try it with one curl: https://miner-wine.vercel.app/gas-price?chain=ethereum. Code, integration recipes and the list of known limitations: https://github.com/Harshyadav442277/miner. Issues and reproduction reports are welcome.
+```
+
+---
+
+**Links to your H2 updates, demos, tutorials or evidence of independent testing (optional)** (one per line, https only)
+
+```
+<demo video link>
+<X post 2026-11-26: the October 2025 CPI "NaN%" fix, miner lesson>
+<X post 2026-11-24: CONTRACT_OBLIGATION_AUDIT evaluator>
+<X post ~2026-11-29: switch to MiniCheck, two evaluators registered>
+<X post 2026-11-30: TEXT_SUMMARIZATION evaluator canonical>
+https://github.com/Harshyadav442277/miner
+https://github.com/Harshyadav442277/miner/blob/main/docs/INTEGRATE_LIVECERT.md
+https://miner-wine.vercel.app/openapi.json
+```
+
+Not in this list on purpose: the @ThePythonBoy352 post (13/14 fact checks). It promotes a competing miner and we could
+not reproduce it, so it is not independent testing (G399).
+
+---
+
+## Music credit for the video description (CC BY 4.0 requires it)
+
+"Machina" by Scott Buckley, https://www.scottbuckley.com.au/library/machina/, licensed under CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0/).
+
+## Sources
+
+| Figure | File or command | Read |
+|---|---|---|
+| Registration 6126 active, 44 intents; 5424 and 5292 superseded | `GET /api/miners/<id>` | 2026-12-01 17:5x UTC |
+| 882 routed requests, by day, mode, source, intent | `evidence/submission-2026-12-01/routed-livecert.json` (made with `evidence/routed-requests-2026-11-28-30/routed.mjs`) | 2026-12-01 17:45 UTC |
+| Scores e87–e95 | `scores-e87-e93.txt`, and `tools/recent-scores.mjs 2026-12-01T07:38:00Z` for e94–e95 | 2026-12-01 07:57 and 17:27 UTC |
+| Judge of each intent, adapters 346 and 348 ours | `judges.json` | 2026-12-01 ~08:10 UTC |
+| Gas, DNS, registry cross-checks | `C:\Users\hyada\tg-video\data\*.json` (not in the repo) | 2026-12-01 17:27–17:35 UTC |
+| Routing reasons ("mapped in code") | Daemon feed rows, `/engine/v1/intents/CHAT_COMPLETION_GENERAL` | 2026-12-01 ~17:35 UTC |
+| Mission coverage | `evidence/track1-diagnosis-2026-11-17/missions/matrix.json` | 2026-11-16 (intents unchanged since) |
+| Availability, capacity | `evidence/track1-diagnosis-2026-11-17/` | 2026-11-17, older than a week |

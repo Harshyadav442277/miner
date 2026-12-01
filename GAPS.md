@@ -1,5 +1,19 @@
 # GAPS.md — honesty ledger
 
+## 2026-12-01 ~18:20 UTC (23:50 IST) — form text final; G406–G407 new
+
+- **G374 — `RESOLVED`.** The owner opened the form: Track 1 Miners lists each registration with project name, GitHub repo,
+  reviewer link, video (optional), 15 mission boxes, Miner-Intent pairs, consumption claims, how to run, evidence,
+  summary, growth links. SUBMISSION_PACK now holds paste-ready text in that order.
+- **G406 — The form lists every livecert registration (5292 … 6070, 6126). `OPEN`, owner.** Only 6126 is active
+  (5424: superseded, 36 intents; 5292: superseded). Tick 6126 only.
+- **G407 — Why the engine routes so much to us is inferred, not known.** 882 rows 28 Nov–1 Dec (846 `auto`), and our
+  rows' `routing.reasoning` reads "input schema v3 mapped in code"; several chat competitors show "declares no request
+  fields". The routing formula is unpublished (G382). Daemon rows (372) are protocol traffic, not demand.
+- **G404 — update.** Video rebuilt: end card had the wrong doc path (`track1-miner/docs/…`; it is `docs/INTEGRATE_LIVECERT.md`)
+  and a layout bug that hid the music credit. Fixed. Music: the artist's site returned 406/429 to download, so the
+  archive.org copy of his own SoundCloud upload is used (128 kbps).
+
 ## 2026-12-01 ~17:45 UTC (23:15 IST) — epochs 94–95 on `82ec665`: no rollback; demo video built
 
 - **G403 — update: e94–e95 (read 17:27 UTC).** Registry 0.956/r1 (e94), 0.661/r6 (e95). Fact check 0.273/r1, 0.002/r12.
