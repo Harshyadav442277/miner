@@ -81,7 +81,12 @@ The registered file is byte-identical to the package the held-out results above 
 ```
 A TEXT_SUMMARIZATION evaluator for Telegraph: a LoRA adapter on the network's MiniCheck foundation that ranks a faithful summary above one that adds facts, flips a direction, swaps an entity or figure, or misses the main point. It is the active canonical judge for TEXT_SUMMARIZATION on the devnode (registration 315, node score 0.9565). On our held-out pairs it is right 96% of the time vs 82.5% for the generic adapter, and it catches missed main points 52/52 vs 12/52. The adapter file is public and pinned: https://github.com/Harshyadav442277/telegraph-factscore
 ```
-**Links:** the 2026-11-30 X post (TEXT_SUMMARIZATION canonical) and the evaluator post below once published.
+**Growth links (public X posts, all tagging @Telegraphprotoc; dates from the posts, read 2026-12-01 ~19:15 UTC)**
+```
+2026-11-29: https://x.com/hyadav42774/status/2127119816305844703 (foundation switch, two new evaluators registered)
+2026-11-30: https://x.com/hyadav42774/status/2127466157489918022 (TEXT_SUMMARIZATION canonical, 95.65% on 23 hidden pairs)
+2026-12-01: https://x.com/hyadav42774/status/2127835971966362076 (315 and 348 live canonical, held-out results and repo)
+```
 
 ---
 
@@ -139,11 +144,16 @@ Earlier canonical adapters from the same wallet: SENTIMENT_ANALYSIS 346 (node sc
 ```
 A FACT_CHECK evaluator for Telegraph: a LoRA adapter on the network's MiniCheck foundation that ranks a correct fact-check verdict above a wrong one. It is the active canonical judge for FACT_CHECK on the devnode (registration 348, node score 0.7667). On 800 held-out pairs it is right 89.5% of the time vs 57% for the generic adapter and 54.5% for the bare foundation. The same team runs a Track 1 miner that this judge scores; that overlap is disclosed in full. The adapter file is public and pinned: https://github.com/Harshyadav442277/telegraph-factscore
 ```
-**Links:** the 2026-11-24 and ~2026-11-29 X posts, and the evaluator post below once published.
+**Growth links (public X posts, all tagging @Telegraphprotoc; dates from the posts, read 2026-12-01 ~19:15 UTC)**
+```
+2026-11-29: https://x.com/hyadav42774/status/2127119816305844703 (foundation switch, two new evaluators registered)
+2026-11-30: https://x.com/hyadav42774/status/2127466157489918022 (TEXT_SUMMARIZATION canonical, 95.65% on 23 hidden pairs)
+2026-12-01: https://x.com/hyadav42774/status/2127835971966362076 (315 and 348 live canonical, held-out results and repo)
+```
 
 ---
 
-## Evaluator X post (draft; the owner posts)
+## Evaluator X post (posted 2026-12-01 18:43 UTC, link above; text kept for reference)
 
 ```
 Two of my evaluator adapters are now the live canonical judges on @Telegraphprotoc devnode:
