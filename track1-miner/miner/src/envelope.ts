@@ -60,9 +60,12 @@ const LEAN: Record<string, (b: Record<string, unknown>) => Record<string, unknow
   // 0.149 → 0.178, higher on 22 of 30. The mapped `brief` stays; `detail=full` returns every field.
   "/chat": (b) => b.error ? b : omit(b, ["source", "confidence"]),
   "/web-search": (b) => b.error ? b : omit(b, ["receipt", "confidence", "direct_answer", "brief_basis", "articles"]),
+  // FACT_CHECK family adapter 2bc99423 (live from epoch 90), run locally 2026-12-01 on 23 of our answers: 0.010 to 0.188,
+  // higher on all 23. The mapped verdict, answer, rating, evidence, reason and sources stay.
+  "/fact-check": (b) => b.error ? b : omit(b, ["confidence", "receipt", "reasoning", "source", "rating_basis", "verdict_detail"]),
 };
 /** Lean routes whose default answer also leaves the per-answer licensing block to `detail=full`. */
-export const LEAN_WITHOUT_LICENSING = new Set(["/chat", "/web-search"]);
+export const LEAN_WITHOUT_LICENSING = new Set(["/chat", "/web-search", "/fact-check"]);
 const omit = (b: Record<string, unknown>, keys: string[]): Record<string, unknown> =>
   Object.fromEntries(Object.entries(b).filter(([k]) => !keys.includes(k)));
 const REGISTRY_LEAN = ["answer", "verdict", "subject", "active", "legal_name", "lei", "entity_status", "jurisdiction", "legal_form",

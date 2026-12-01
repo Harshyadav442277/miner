@@ -17,6 +17,14 @@ test("a web answer leaves the receipt, articles and duplicate briefs to detail=f
   assert.deepEqual(served("/web-search", b, true), b);
 });
 
-test("only chat and web leave the licensing block out of the default answer", () => {
-  assert.deepEqual([...LEAN_WITHOUT_LICENSING].sort(), ["/chat", "/web-search"]);
+test("only chat, web and fact check leave the licensing block out of the default answer", () => {
+  assert.deepEqual([...LEAN_WITHOUT_LICENSING].sort(), ["/chat", "/fact-check", "/web-search"]);
+});
+
+test("a fact check keeps its verdict, evidence and sources and leaves the metadata to detail=full", () => {
+  const b = { answer: "False.", claim: "c", verdict: "False", rating: "False", evidence: "e", reason: "r", sources: ["u"], source_url: "u",
+    source: "Wikipedia", reasoning: "False.", rating_basis: "evidence", verdict_detail: "refuted", confidence: 0.85, checked_at: "t", receipt: { id: "x" } };
+  assert.deepEqual(served("/fact-check", b, false),
+    { answer: "False.", claim: "c", verdict: "False", rating: "False", evidence: "e", reason: "r", sources: ["u"], source_url: "u", checked_at: "t" });
+  assert.deepEqual(served("/fact-check", b, true), b);
 });
