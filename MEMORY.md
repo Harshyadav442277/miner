@@ -1,5 +1,10 @@
 # MEMORY.md — session continuity
 
+## 2026-12-01 ~07:40 UTC (13:10 IST): CURRENT — `82ec665` LIVE (`miner-ofy1mxx0x`); LAST DEPLOY before the freeze
+
+- Production `dpl_4355fCs1DbR1TDS1diDqXif6K7Qk`. Rollback `miner-or0ouds3b` (`e7674d3`). Unit 1143/1143. No deploys after 08:00 UTC
+  except a rollback. Fact check lean (G402: the judge is our own evaluator, disclose it). Epochs 89–93 in G403.
+
 ## 2026-11-30 ~18:40 UTC (2026-12-01 00:10 IST): CURRENT — `e7674d3` LIVE (`miner-or0ouds3b`); docs and /openapi.json
 
 - Production `dpl_JDuzANz2ad3ymLfZna4nuXs6b7MY`. Rollback `miner-ab8y57rz8` (`05ad74a`); before the chat/web trim: `miner-cjwu8g73z`.
