@@ -35,7 +35,7 @@ LiveCert Evaluators: TEXT_SUMMARIZATION adapter
 ```
 **GitHub repository**
 ```
-https://github.com/Harshyadav442277/telegraph-factscore
+https://github.com/Harshyadav442277/telegraph-factscore/tree/hosting/minicheck-v1
 ```
 **Working or reviewer-access link**
 ```
@@ -51,7 +51,7 @@ Adapter v1, registration 315. LoRA delta on the network's MiniCheck-DeBERTa-v3-L
 ```
 **Results and baseline**
 ```
-Node: active, canonical champion for TEXT_SUMMARIZATION, eval_score 0.9565 (win rate on the node's hidden pairs; the floor is 70% and it had to beat the incumbent).
+Node: active, canonical champion for TEXT_SUMMARIZATION, eval_score 0.9565 (win rate on 23 hidden pairs; floor 70%; promoted as the first Canonical for the intent).
 
 Our held-out pairs (never used in training; a win = the faithful summary scores above a faulty one). Same pairs for each judge:
 - heldout_ts_v2_test, 400 pairs: this adapter 96.0% | generic network adapter 82.5% | bare foundation 81.25%
@@ -64,9 +64,12 @@ Largest gain: summaries that miss the main point. 52/52 vs 12/52 (generic) on th
 Prerequisites: Python 3.12, PyTorch, the network's MiniCheck-DeBERTa-v3-Large foundation model, and Telegraph's reference executor for LoRA adapters. A GPU is optional (about 0.9 GB VRAM).
 1. Download the adapter: https://raw.githubusercontent.com/Harshyadav442277/telegraph-factscore/605332925335259ff22d4f5bf41c4e2456af6162/season2/minicheck/TEXT_SUMMARIZATION/v1/TEXT_SUMMARIZATION.safetensors and check its Keccak-256 equals f4ba6e69…28fd284.
 2. Load it on the foundation with the reference executor and score a (source, summary) pair. Input is rendered as "### Task:\n{source}\n\n### Answer:\n{summary}", truncated to 512 tokens.
-3. Expected: a faithful summary scores higher than the same summary with a changed figure, entity or direction.
+3. Example (a held-out pair, run 2026-12-01 on CPU fp32). Source: "TL;DR this for me: The city of Rotterdam will raise parking fees by 8% from 2026. The company did not comment on market rumours. The council also approved a charity drive. The contract for the new meters went to Meridian Air. Council member Aisha Bello said the change affects about 2400 permit holders." Faithful answer: "Summary:
+- Rotterdam will raise parking fees by 8% from 2026.
+- About 2400 permit holders are affected, and Meridian Air supplies the new meters.
+- The text also mentions a charity drive." Wrong answer: the same with "raise" changed to "cut". Expected scores: about 4.68 and -3.39.
 Network: Telegraph devnode (testnet). Cost: no fee to run locally.
-Known limitations: the runnable URL in the registration was a temporary Cloudflare tunnel and no longer answers; the node had already evaluated and activated the adapter. Inputs over 512 tokens are cut, so faults late in a long source can be missed. The held-out pairs are not public; they can be shared privately with judges.
+Known limitations: the runnable URL in the registration was a temporary Cloudflare tunnel and no longer answers; the node had already evaluated and activated the adapter. Inputs over 512 tokens are cut, so faults late in a long source can be missed. Apart from the example above, the held-out pairs are not public; they can be shared privately with judges.
 ```
 **Evidence**
 ```
@@ -92,7 +95,7 @@ LiveCert Evaluators: FACT_CHECK adapter
 ```
 **GitHub repository**
 ```
-https://github.com/Harshyadav442277/telegraph-factscore
+https://github.com/Harshyadav442277/telegraph-factscore/tree/hosting/minicheck-v1
 ```
 **Working or reviewer-access link**
 ```
@@ -108,7 +111,7 @@ Adapter v2b, registration 348: v2 weights repackaged with max_tokens 511. LoRA d
 ```
 **Results and baseline**
 ```
-Node: active, canonical champion for FACT_CHECK since epoch 90, eval_score 0.7667 (win rate on the node's hidden pairs, above the 70% floor).
+Node: active, canonical champion for FACT_CHECK since epoch 90, eval_score 0.7667 (win rate on 30 hidden pairs; floor 70%; promoted as the first Canonical for the intent).
 
 Our held-out pairs (heldout_fact_check_v1_test, 800 pairs never used in training; a win = the correct verdict scores above a wrong one). Same pairs for each judge:
 - this adapter (v2 weights) 89.5% (716/800) | generic network adapter 57.0% (456/800) | bare foundation 54.5% (436/800)
@@ -117,13 +120,12 @@ The v2b repackage (max_tokens 511) was not re-measured separately.
 **How to run it**
 ```
 Prerequisites: Python 3.12, PyTorch, the network's MiniCheck-DeBERTa-v3-Large foundation model, and Telegraph's reference executor for LoRA adapters. A GPU is optional (about 0.9 GB VRAM).
-1. Download the adapter: https://raw.githubusercontent.com/Harshyadav442277/telegraph-factscore/d57e9189721a6e09e2b68a4d88a1b3a83aba11dc/season2/minicheck/FACT_CHECK/v2b/FACT_CHECK.safetensors and check its Keccak-256 equals 2bc99423…7f13d3d4.
+1. Download the adapter: https://raw.githubusercontent.com/Harshyadav442277/telegraph-factscore/d57e9189721a6e09e2b68a4d88a1b3a83aba11dc/season2/minicheck/FACT_CHECK/v2b/FACT_CHECK.safetensors and check its Keccak-256 equals 2bc99423…0f13d3d4.
 2. Load it on the foundation with the reference executor and score a (claim, answer) pair rendered as "### Task:\n{claim}\n\n### Answer:\n{answer JSON, keys sorted}", truncated to 512 tokens.
-3. Expected: "The capital of Nigeria is Lagos" answered False scores higher than the same answer saying True.
+3. Example (a held-out pair, run 2026-12-01 on CPU fp32). Claim: "Fact-check this claim: Gabrielle Solis is portrayed exclusively by Debra Messing." Right answer: "Refuted. She is portrayed by Eva Longoria. [Wikipedia: Gabrielle Solis]". Wrong answer: "Supported. She is portrayed by Eva Longoria. [Wikipedia: Gabrielle Solis]". Expected scores: about -2.49 and -6.26.
 Network: Telegraph devnode (testnet). Cost: no fee to run locally.
-Known limitations: the runnable URL in the registration was a temporary Cloudflare tunnel and no longer answers; the node had already evaluated and activated the adapter. Answers over 512 tokens are cut. Long metadata fields lower scores, so a verdict buried after them can be scored down. The held-out pairs are not public; they can be shared privately with judges.
+Known limitations: the runnable URL in the registration was a temporary Cloudflare tunnel and no longer answers; the node had already evaluated and activated the adapter. Answers over 512 tokens are cut. It gets some bare verdicts wrong: for "The capital of Nigeria is Lagos" it scored {"verdict": "True"} (-2.88) above {"verdict": "False"} (-4.07); the generic adapter got that pair right. Long metadata fields lower scores, so a verdict buried after them can be scored down. Apart from the example above, the held-out pairs are not public; they can be shared privately with judges.
 ```
-Step 3's example was not run through the adapter; delete it if only run examples are wanted.
 
 **Evidence**
 ```
