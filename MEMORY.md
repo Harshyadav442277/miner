@@ -1,6 +1,14 @@
 # MEMORY.md — session continuity
 
-## 2026-12-03 ~15:40 UTC (21:10 IST): CURRENT — `82ec665` LIVE; `433d513` in PREVIEW `miner-cmyihykwq`, awaiting owner's yes
+## 2026-12-03 ~15:30 UTC (21:00 IST): CURRENT — `433d513` LIVE (`miner-qyfsb1caa`)
+
+- Production `dpl_ACcyGgXQPgWeJ6eenC8kLbrAH1SS`, owner's "promote" ~15:12 UTC. Rollback `miner-ofy1mxx0x` (`82ec665`).
+  Preflight 5/7, both failures explained (record: `track1-miner/docs/evidence/release-2026-12-03-quality-audit/`).
+  Watch 6126 active. No YAML change, no `updateMiner` needed.
+- Next: read the Daemon feed for chat and fact-check replies from production (the model paths only unit-tested);
+  then research (FDA/NCT) and extraction (G407). Deadline Dec 3 23:59 UTC (G404).
+
+## 2026-12-03 ~15:10 UTC: `82ec665` LIVE; `433d513` in PREVIEW `miner-cmyihykwq` (superseded)
 
 - `433d513` = fact-check fix + audit fixes (G407). Unit 1150/1150 in wt-perf (detached at `433d513`). Probes on the preview
   passed for CIK, hex block, aapl, Solana, google.com safe, FX, BTC, sanctions, weather METAR (Tokyo/Karachi/London).
