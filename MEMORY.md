@@ -11,6 +11,14 @@
 - Every other remote branch except `sanctions-data` (live feed, force-pushed by `sanctions-index.yml`) and `thesis-app`
   (public copy of the Thesis app) was deleted. The deleted unmerged ones were dead experiments with no GAPS entry of their
   own; local copies of those branches remain in this clone.
+- `telegraph-factscore` (evaluators): `main` now holds the Season II adapter files (PR #2, merged from the unrelated
+  `hosting/minicheck-v1`), so the SHA-pinned form URLs (`605332…`, `d57e91…`) are reachable from main and return 200. README
+  is Season II; the Season I one is `SEASON1.md`. Only `main` remains. The deleted `hosting/ts-v1d`, `season2-adapters-v2`
+  and `season2-adapters-v3` are bundled at `C:\Users\hyada\tg-deploy\factscore-deleted-branches-2026-12-04.bundle` (135 MB).
+- Thesis app: new public repo https://github.com/Harshyadav442277/thesis (main only, 215/215 tests from its root). Built from
+  `thesis-app` at `6b2106ea` without PHASES, SUBMISSION, CONTEXT, the 3 sound files (licence unknown, G22; the app is now
+  silent) and the second-entry host/Vercel account names. The `thesis-app` branch here stays: the submission draft links to it.
+  Not done: a LICENSE file in `thesis`; key rotation after the chat paste (G23) is still unconfirmed.
 
 ## 2026-12-03 ~16:50 UTC (22:20 IST): CURRENT — `433d513` LIVE; `dd0e643` in PREVIEW `miner-adscdp5zt` (session hit usage limit)
 
