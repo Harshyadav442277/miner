@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  asksPrediction, bestMatch, coverage, directionConflict, foldCountries, keywords, manifoldCandidates, namedWinner, names, namesEvent, numbers, polymarketCandidates, resolveEvent, stripVenueNote,
+  asksPrediction, bestMatch, coverage, directionConflict, foldCountries, keywords, manifoldCandidates, namedWinner, names, namesEvent, numbers, polymarketCandidates, resolveEvent, stripVenueNote, titledEvent,
 } from "../src/eventoutcome";
 
 /** Trimmed from Gamma /public-search on 2026-09-12 ("Fed decision in September?"). */
@@ -173,4 +173,11 @@ test("the venue note on a routed question is not searched as part of the event, 
   assert.equal(stripVenueNote(event), event);
   assert.equal(stripVenueNote("Did the Fed (FOMC) cut rates?"), "Did the Fed (FOMC) cut rates?");
 });
-
+
+test("titledEvent: a titled competition goes to its record, a match to the scoreboards (2026-12-03 audit)", () => {
+  assert.equal(titledEvent("Did the Kansas City Chiefs win Super Bowl LX?"), true);
+  assert.equal(titledEvent("Did Argentina win the 2022 FIFA World Cup final?"), true);
+  assert.equal(titledEvent("Did Arsenal win their Premier League match yesterday?"), false);
+  assert.equal(titledEvent("Did the Lakers win the game against the Celtics?"), false);
+  assert.equal(titledEvent("Will the Chiefs win the Super Bowl?"), false, "a forecast is not a did-win question");
+});

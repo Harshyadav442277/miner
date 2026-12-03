@@ -1,6 +1,6 @@
 import { test, describe, beforeEach } from "node:test";
 import assert from "node:assert/strict";
-import { coord, conditionOfSymbols, isThunder, metForecast, parseMet, resetMetCache, stepAt, stepsFrom } from "../src/metno";
+import { coord, conditionOfSymbols, isThunder, metForecast, parseMet, resetMetCache, stepAt, stepsFrom, tempAt } from "../src/metno";
 
 /**
  * Steps of the live London forecast, api.met.no/weatherapi/locationforecast/2.0/complete,
@@ -110,4 +110,14 @@ describe("conditions", () => {
     assert.equal(isThunder("heavyrain"), false);
     assert.equal(isThunder(null), false);
   });
+});
+
+test("tempAt reads the model temperature between hourly steps, not the start of the hour (2026-12-03 audit)", () => {
+  const step = (time: string, temp_c: number | null) => ({ time, hours: 1, temp_c, precip_mm: 0, wind_kmh: 5, symbol: "clearsky_day" });
+  const steps = [step("2026-12-03T14:00:00", 13.7), step("2026-12-03T15:00:00", 15.7)];
+  assert.equal(tempAt(steps as never, Date.parse("2026-12-03T14:39:00Z"))!.toFixed(1), "15.0");
+  assert.equal(tempAt(steps as never, Date.parse("2026-12-03T14:00:00Z")), 13.7);
+  assert.equal(tempAt([step("2026-12-03T14:00:00", 13.7)] as never, Date.parse("2026-12-03T14:39:00Z")), 13.7, "no next step: the step's own value");
+  assert.equal(tempAt([steps[0]!, step("2026-12-03T15:00:00", null)] as never, Date.parse("2026-12-03T14:39:00Z")), 13.7);
+  assert.equal(tempAt(steps as never, Date.parse("2026-12-03T18:00:00Z")), null, "outside the series");
 });

@@ -40,7 +40,7 @@ function request(params: Record<string, string>): Promise<Record<string, any>> {
  * pins it offline, through the route, against the step MET Norway gives for the present hour.
  */
 test("weather hours zero is answered from the current reading, not a forecast slot", async () => {
-  await withWeather(series(48, start, (i) => (i === 0 ? { temp: 27.4, symbol: "cloudy", windKmh: 9.2 } : {})), async () => {
+  await withWeather(series(48, start, (i) => (i === 0 ? { temp: 27.4, symbol: "cloudy", windKmh: 9.2 } : i === 1 ? { temp: 27.4 } : {})), async () => {
     const body = await new Promise<Record<string, any>>(resolve => {
       const req = { method: "GET", url: `/weather-forecast?${new URLSearchParams({ location: "13,80", hours: "0" })}` } as IncomingMessage;
       const res = { writeHead() {}, end(b: string) { resolve(JSON.parse(b)); } } as unknown as ServerResponse;

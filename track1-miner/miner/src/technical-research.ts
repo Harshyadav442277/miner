@@ -5,7 +5,7 @@ export function isTechnicalQuestion(q:string): boolean {
   return /\b(?:algorithm|distributed systems?|computer science|programming|blockchain|cryptograph\w*|consensus|database|software|proof[- ]of[- ](?:work|stake))\b/i.test(q)
     && !/\b(?:clinical|patients?|drug|disease|therapy|treatment|trial|diagnos\w*)\b/i.test(q);
 }
-const STOP = new Set("explain how why what which does achieve achieves work works the this that with sources source citations cite research latest recent findings about current main differences between and for into from are can evidence supported please".split(" "));
+const STOP = new Set("explain how why what which does achieve achieves work works the this that with sources source citations cite research latest recent findings about current main differences between and for into from are can evidence supported please ready widespread wide use used will should adopted adoption yet".split(" "));
 const tokens = (s:string):string[] => [...new Set(s.toLowerCase().match(/[a-z0-9]{3,}/g) ?? [])].filter(w=>!STOP.has(w));
 
 export interface TechnicalFinding { title: string; url: string; excerpt: string }

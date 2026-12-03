@@ -133,6 +133,21 @@ export function stepAt(steps: MetStep[], ms: number): number {
 }
 
 /**
+ * The model temperature at `ms`, read between the step containing it and the next one, or null when either is
+ * missing. The step's own value is the start of its hour: at 14:39 it served 14:00's 13.7 °C for Tokyo while the
+ * day warmed (2026-12-03 audit), so the estimate follows the line to the next step instead. Pure.
+ */
+export function tempAt(steps: MetStep[], ms: number): number | null {
+  const i = stepAt(steps, ms);
+  const c = steps[i], n = steps[i + 1];
+  if (!c || c.temp_c === null) return null;
+  const start = Date.parse(`${c.time}Z`);
+  if (!n || n.temp_c === null || Date.parse(`${n.time}Z`) !== start + c.hours * 3_600_000) return c.temp_c;
+  const f = (ms - start) / (c.hours * 3_600_000);
+  return c.temp_c + (n.temp_c - c.temp_c) * f;
+}
+
+/**
  * The steps an answer is built from: from the step containing `startMs`, until they cover `hours`,
  * stopping early at the first step missing a value the answer needs. Empty when the series does
  * not reach `startMs`, or its first step is incomplete: a missing value is never read as zero.

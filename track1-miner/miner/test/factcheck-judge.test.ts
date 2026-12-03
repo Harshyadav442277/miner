@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { checkFact, coarse, parseJudged } from "../src/factcheck";
+import { checkFact, coarse, parseJudged, withRating, type FactCheckResult } from "../src/factcheck";
 import { scoredFields } from "../src/intent-fields";
 import { resetPhraseState } from "../src/llm";
 
@@ -91,6 +91,37 @@ test("checkFact: a knowledge-based rating says so, at lower confidence", async (
     assert.match(r.reason, /does not state it; this rating rests on well-established knowledge\./);
     // The stub's only article does not match this claim, so no article is consulted and the model is the source.
     assert.deepEqual(scoredFields("/fact-check", r).sources, ["Groq-hosted language model (general knowledge)"]);
+  });
+});
+
+// Seen on the network 2026-11-30 and 2026-12-02 (G400): a passage on another subject served as the evidence.
+const WORDS: FactCheckResult = {
+  claim: "China Fires Rockets Near Taiwan: Military Drills Escalate Tensions", verdict: "unverified", confidence: 0.3,
+  source: "Wikipedia", source_url: "https://en.wikipedia.org/wiki/China%E2%80%93United_States_relations",
+  evidence: "The relationship between the People's Republic of China (PRC) and the United States (US) has been complex.",
+  reason: "", checked_at: "2026-12-03T00:00:00.000Z",
+};
+const TITLE = "China–United States relations";
+
+test("withRating: a passage that did not decide the rating is never served as evidence (G400)", () => {
+  const knowledge = withRating(WORDS, { rating: "False", basis: "knowledge", quote: null, reasoning: "The capital is Abuja." }, TITLE);
+  assert.equal(knowledge.evidence, null);
+  assert.match(knowledge.reason, /does not state it; this rating rests on well-established knowledge\.$/);
+  const unverified = withRating(WORDS, { rating: "Unverified", basis: "knowledge", quote: null, reasoning: "No source addresses the drills." }, TITLE);
+  assert.equal(unverified.evidence, null);
+  assert.equal(unverified.reason, `Unverified. No source addresses the drills. The reference consulted (Wikipedia's article "${TITLE}") does not settle it.`);
+  assert.doesNotMatch(unverified.reason, /well-established knowledge/, "an Unverified rating rests on nothing");
+  const quoted = withRating(WORDS, { rating: "Mostly True", basis: "evidence", quote: WORDS.evidence!, reasoning: "The source says so." }, TITLE);
+  assert.equal(quoted.evidence, WORDS.evidence, "a deciding sentence stays the evidence");
+  assert.equal(withRating(WORDS, null, TITLE), WORDS, "no rating: the word-rule answer unchanged");
+});
+
+test("checkFact: the judge is asked at temperature 0, with headlines and recent events held to the evidence", async () => {
+  await withStubs(judged({ rating: "Unverified", basis: "knowledge", quote: "", reasoning: "The evidence does not cover it." }), async (groq) => {
+    await checkFact("Vaccines cause autism.");
+    const body = groq[0] as unknown as { temperature: number; messages: Array<{ content: string }> };
+    assert.equal(body.temperature, 0);
+    assert.match(body.messages[0]!.content, /news headline or a claim about a recent or ongoing event is never a settled fact/);
   });
 });
 

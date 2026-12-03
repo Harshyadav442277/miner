@@ -165,6 +165,10 @@ export function currentHolder(claims: unknown, now = Date.now()): Holder | null 
   pool.sort((a, b) => (b.start?.ms ?? -Infinity) - (a.start?.ms ?? -Infinity));
   const [top, next] = pool;
   if (!top || (next && !top.preferred && (!top.start || !next.start || next.start.ms >= top.start.ms))) return null;
+  // An undated claim beside a dated succession is not known to be in force: Intel's interim co-CEO, entered with no
+  // dates after Gelsinger's ended one, was served as the current CEO (2026-12-03 audit). Unknown, not a guess.
+  const ended = claims.some((c: { qualifiers?: Record<string, unknown> }) => wdTime(c?.qualifiers?.P582));
+  if (!top.preferred && !top.start && ended) return null;
   return { id: top.id, start: top.start, end: top.end };
 }
 

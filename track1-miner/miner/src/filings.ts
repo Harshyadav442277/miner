@@ -64,6 +64,9 @@ export function namedPeriod(text: string, bare: boolean): { since: string; until
 }
 
 const FORM = /\b(10-K|10-Q|8-K|20-F|6-K|40-F|S-1|S-3|S-4|F-1|DEF\s?14A|13F-HR|11-K|10-KT)(\/A)?\b/i;
+const FORM_D = /\bform\s+D(\/A)?(?![\w-])/i;
+/** A filing of the form asked. Form D counts its amendments: a fund files one D, then a D/A each year. Pure. */
+export const isForm = (filed: string, asked: string): boolean => filed === asked || (asked === "D" && filed === "D/A");
 
 const COUNT: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
   eleven: 11, twelve: 12, eighteen: 18, "twenty-four": 24 };
@@ -112,7 +115,9 @@ export function filingAsk(question: string, companyParam = "", formParam = "", n
   const q = String(question ?? "").slice(0, 600);
   const fm = (formParam.match(FORM) ?? q.match(FORM));
   const named = fm ? `${fm[1]!.toUpperCase().replace(/^DEF\s?14A$/, "DEF 14A")}${fm[2] ? "/A" : ""}` : null;
-  const form = named ?? (/\bannual report\b/i.test(q) ? "10-K" : /\bquarterly report\b/i.test(q) ? "10-Q"
+  // Form D (exempt offerings) is a single letter, so it is read only as "form D" or a bare "D" parameter.
+  const dm = fm ? null : formParam.match(/^\s*D(\/A)?\s*$/i) ?? `${companyParam} ${q}`.match(FORM_D);
+  const form = named ?? (dm ? `D${dm[1] ? "/A" : ""}` : null) ?? (/\bannual report\b/i.test(q) ? "10-K" : /\bquarterly report\b/i.test(q) ? "10-Q"
     : /\bcurrent report\b/i.test(q) ? "8-K" : /\bproxy\b/i.test(q) ? "DEF 14A" : null);
   const period = periodParam.trim().slice(0, 200);
   const periodRel = period ? windowStart(`in the ${period.replace(/^(?:(?:in|over|during|within|for)\s+)?(?:the\s+)?/i, "")}`, now) : null;
@@ -127,7 +132,8 @@ export function filingAsk(question: string, companyParam = "", formParam = "", n
   const fy = span && "fiscal_year" in span ? span.fiscal_year : undefined;
   let m: RegExpMatchArray | null = null;
   for (const re of ISSUER) if ((m = q.match(re))) break;
-  const company = (companyParam.trim() || (m?.[1] ?? "")).replace(/^(?:the|a)\s+/i, "").replace(/(?:'s|’s)$/, "")
+  const company = (companyParam.trim() || (m?.[1] ?? "")).replace(/\s*\bform\s+(?:D|10-K|10-Q|8-K|20-F|6-K|40-F|S-[134]|F-1|DEF\s?14A|13F-HR|11-K|10-KT)(?:\/A)?(?![\w-])/i, "")
+    .replace(/^(?:the|a)\s+/i, "").replace(/(?:'s|’s)$/, "")
     .replace(/[?!]+$/, "").replace(/\s*\([^)]*\)$/, "").trim();
   return { company, form, since, ...(until ? { until } : {}), latest: !since, ...(fy ? { fiscal_year: fy } : {}) };
 }
@@ -294,7 +300,7 @@ export async function monitorFilings(question: string, companyParam = "", formPa
   // that year for every issuer (Apple's FY2026 ends in September 2026, NVIDIA's
   // in January 2026). Apple's FY2025 10-K was answered "Yes" to "Has Apple
   // filed its 10-K for fiscal 2026?" on 2026-10-21.
-  const ofForm = (f: Filing): boolean => ask.form ? f.form === ask.form : MATERIAL.has(f.form);
+  const ofForm = (f: Filing): boolean => ask.form ? isForm(f.form, ask.form) : MATERIAL.has(f.form);
   const inYear = (f: Filing): boolean => !ask.fiscal_year || (f.period ?? "").startsWith(String(ask.fiscal_year));
   const all = co.filings.filter((f) => ofForm(f) && inYear(f));
   const fiscal = ask.fiscal_year ? ` for fiscal ${ask.fiscal_year}` : "";
@@ -304,7 +310,7 @@ export async function monitorFilings(question: string, companyParam = "", formPa
   // `filing_count` counts every form in the window unless a form was asked, as zk-filing does ("defaults to all
   // forms"). Counting material forms only, we scored 0.8145 and 0.8749 against zk-filing's 0.9975 (epochs 2019,
   // 2021; GAPS G263). The answer's own filing is still the latest material one.
-  const counted = co.filings.filter((f) => (ask.form ? f.form === ask.form : true) && inYear(f) && within(f));
+  const counted = co.filings.filter((f) => (ask.form ? isForm(f.form, ask.form) : true) && inYear(f) && within(f));
   const ident = {
     company: co.name, cik: co.cik, tickers: co.tickers, source_url: co.source_url, recent_filings: inWindow.slice(0, 5),
     ...(ask.until ? { counted_until: ask.until } : {}),

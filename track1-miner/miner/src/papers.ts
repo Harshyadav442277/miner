@@ -401,7 +401,9 @@ export async function findPapers(query: string, limit?: number, timeoutMs = DEFA
   // it records, so a question that asks for peer-reviewed work is filtered to
   // journal articles and the answer says exactly that (rank-loss report F6).
   const peerReviewed = /\bpeer[-\s]?reviewed\b/i.test(query);
-  if (peerReviewed) filters.push("type:article", "primary_location.source.type:journal");
+  // Otherwise referee reports and decision letters (Publons records) are left out: they are not papers, and filled
+  // four of five results for a GLP-1 question (2026-12-03 audit; the filter checked live that day).
+  filters.push(...(peerReviewed ? ["type:article", "primary_location.source.type:journal"] : ["type:!peer-review"]));
   // The noun the question used, which is also what its ground truth repeats.
   const kind = peerReviewed ? "peer-reviewed journal articles" : /\barticles?\b/i.test(query) ? "articles" : "papers";
   // Over-fetch so off-topic hits can be ranked out: "transformer language models"

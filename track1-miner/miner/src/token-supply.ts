@@ -209,6 +209,12 @@ export async function verifyTokenSupply(question: string, tokenParam = "", chain
     const supplyOf = question.match(/\bsupply\s+of\s+(?:the\s+)?([a-z][a-z0-9]{1,9})\b/i)?.[1];
     const asked = tokenParam.trim() && !/\s/.test(tokenParam.trim()) ? tokenParam.trim().toUpperCase()
       : phrase.symbol ?? tokenSymbol(question) ?? (supplyOf && !/^tokens?$/i.test(supplyOf) ? supplyOf.toUpperCase() : null);
+    // A Solana mint (base58, 32–44 characters) was refused as "no address supplied": 3 of 8 paid supply questions on
+    // 2026-12-03 were Solana. Only EVM chains are read, and the answer now says so.
+    const mint = `${tokenParam} ${question}`.match(/(?<![1-9A-HJ-NP-Za-km-z])[1-9A-HJ-NP-Za-km-z]{32,44}(?![1-9A-HJ-NP-Za-km-z])/)?.[0];
+    if (mint && !/^0x/i.test(mint)) {
+      return empty("unknown", `${mint} looks like a Solana token mint. Only EVM chains (Ethereum, Base, Arbitrum, Polygon and the like) are read here, so no Solana supply is given.`, { error: "unsupported_chain" });
+    }
     if (!asked) {
       return empty("insufficient_input", "No token contract address or symbol was supplied, so no supply could be read. Supply a contract address (0x…) or a symbol, and the chain.", { error: "no_token" });
     }

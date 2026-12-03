@@ -1707,6 +1707,14 @@ function route(req: IncomingMessage, res: ServerResponse): void {
       // With a model value in it, the answer is the named fields themselves: the patterns' summary may say
       // "No structured values could be extracted" about a text whose sentiment and rating were just read.
       const named = pairs.map(([n, v]) => `${n.charAt(0).toUpperCase()}${n.slice(1)}: ${v}.`).join(" ");
+      // Not one named field is in the text: say so, with each field empty, rather than serve a reworded sentence of
+      // the text as its "values" at confidence 1 (email, phone and total asked of "Please call Maria…", 2026-12-03 audit).
+      if (names.length && !pairs.length) {
+        const none = `None of the requested fields (${names.join(", ")}) appear in the supplied text.`;
+        sendAnswer(res, q, { answer: none, verdict: "not_found", fields_requested: fieldList, confidence: 0.6, reason: none, method: "patterns",
+          extracted: Object.fromEntries(names.map((n) => [n.toLowerCase().replace(/\s+/g, "_"), []])) });
+        return;
+      }
       const summary = modelled && named ? named : e.summary;
       sendAnswer(res, q, {
         // The whole extraction is the answer. Its lead sentence alone dropped the dates and amounts that came
