@@ -221,7 +221,9 @@ function declaredTicker(symbolParam: string): string | null {
  * told it is not about a stock, not that share prices are unlicensed.
  */
 function offTopic(question: string, symbolParam: string): boolean {
-  if (declaredTicker(symbolParam) || writtenTicker(question)) return false;
+  // A filled ticker field is itself the stock question: "aapl" and "Apple" were refused as off-topic (2026-12-03
+  // audit). The name or lowercase symbol goes to the resolver.
+  if (symbolParam.trim() || declaredTicker(symbolParam) || writtenTicker(question)) return false;
   return Boolean(String(question ?? "").trim()) && !asksAboutStock(question);
 }
 

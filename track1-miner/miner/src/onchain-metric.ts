@@ -89,6 +89,8 @@ export function statedBlock(question: string, param = ""): number | "latest" | n
   const p = String(param ?? "").trim().toLowerCase();
   if (p === "latest") return "latest";
   if (/^\d[\d,_]*$/.test(p)) return Number(p.replace(/[,_]/g, ""));
+  // Hex is the RPC's own block format: 0x1406f40 read latest and answered 5.8 ETH for 1,146.64 (2026-12-03 audit).
+  if (/^0x[\da-f]{1,12}$/.test(p)) return parseInt(p, 16);
   const m = String(question).match(/\b(?:block(?:\s+(?:height|number))?|height)\s*(?:#|no\.?\s*)?(\d[\d,_]{0,14})\b/i);
   if (m) return Number(m[1]!.replace(/[,_]/g, ""));
   return /\blatest\b|\bcurrent(?:ly)?\b|\bright now\b|\bnow\b/i.test(question) ? "latest" : null;
