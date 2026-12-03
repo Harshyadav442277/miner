@@ -62,15 +62,25 @@ export function approvalFact(apps: Application[], words: string[]): string | nul
 /** The register fact for an approval question, or null when the question is not one or nothing matches. */
 export async function fdaApprovalFact(message: string): Promise<string | null> {
   const ask = approvalAsk(message);
-  if (!ask) return null;
-  const q = ask.words.flatMap((w) => [`products.brand_name:"${w}"`, `products.active_ingredients.name:"${w}"`]).join("+");
+  return ask ? fdaFactFor(ask.words) : null;
+}
+
+/**
+ * The register fact for any of these names that is an approved product, or null. Research reads it for the drugs a
+ * question names: "Will GSK's belantamab trial show efficacy?" was answered "no decision has been recorded" while
+ * Drugs@FDA lists BLENREP, approved 2025-10-23 (2026-12-03 audit).
+ */
+export async function fdaFactFor(names: string[]): Promise<string | null> {
+  const words = [...new Set(names.flatMap((n) => n.toLowerCase().match(/[a-z][a-z0-9-]{3,}/g) ?? []))].filter((w) => !STOP.has(w)).slice(0, 4);
+  if (!words.length) return null;
+  const q = words.flatMap((w) => [`products.brand_name:"${w}"`, `products.active_ingredients.name:"${w}"`]).join("+");
   try {
     const r = await fetch(`${API}?search=${encodeURIComponent(q).replace(/%2B/g, "+")}&limit=50`, {
       headers: { accept: "application/json" }, signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     if (!r.ok) return null;
     const j = (await r.json()) as { results?: Application[] };
-    return approvalFact(j.results ?? [], ask.words);
+    return approvalFact(j.results ?? [], words);
   } catch {
     return null;
   }
