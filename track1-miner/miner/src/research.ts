@@ -651,10 +651,15 @@ export async function answerResearch(question: string): Promise<ResearchResult> 
   const aspect = aspectOf(subject);
   const topic = aspect ? aspect.phrase : topicOf(subject);
   const names = searchNames(question);
-  const terms = [...names, ...(topic ? [topic] : [subject])];
+  // A registry id names the trial outright: "Will Exelixis trial NCT07750158 succeed?" listed no trial and cited
+  // Wikipedia's page on the sponsor (2026-12-03 audit). It is looked up first, and only that study answers for it.
+  const nct = question.match(/\bNCT\d{8}\b/i)?.[0].toUpperCase() ?? null;
+  const terms = [...(nct ? [nct] : []), ...names, ...(topic ? [topic] : [subject])];
   const qualifier = qualifierOf(aspect ? aspect.phrase : subject, names);
+  const onlyThatStudy = (t: Trial[]): Trial[] => t.filter((x) => x.id.toUpperCase() === nct);
   // A candidate is searched together with what the question asks about it (G200).
   const withQualifier = (candidate: string): string => {
+    if (candidate === nct) return candidate;
     const extra = qualifier.filter((w) => !candidate.toLowerCase().includes(w));
     return extra.length ? `${candidate} ${extra.join(" ")}` : candidate;
   };
@@ -693,7 +698,8 @@ export async function answerResearch(question: string): Promise<ResearchResult> 
     // whose title names the candidate: retinopathy trials never say "eye", and without the title check an
     // unrelated biosimilar trial answered "Will FDA fine Fresenius Kabi?" (G200, 2026-10-26).
     let onTopic = t;
-    if (t !== "unavailable" && qualifier.length) {
+    if (t !== "unavailable" && candidate === nct) onTopic = onlyThatStudy(t);
+    else if (t !== "unavailable" && qualifier.length) {
       const explicit = t.filter((x) => namesAll(`${x.title} ${x.conditions.join(" ")}`, qualifier));
       onTopic = explicit.length ? explicit : t.filter((x) => mentions(x.title, candidate));
     }
@@ -710,7 +716,7 @@ export async function answerResearch(question: string): Promise<ResearchResult> 
   for (const { candidate, t, l } of probes) {
     // Found with both terms and naming the qualifier, a trial is kept even when its title uses a code
     // ("ACE-536" for luspatercept); without a qualifier, the title must name the candidate as before.
-    const relevantTrials = t === "unavailable" ? [] : qualifier.length ? t : t.filter((x) => mentions(x.title, candidate));
+    const relevantTrials = t === "unavailable" ? [] : candidate === nct || qualifier.length ? t : t.filter((x) => mentions(x.title, candidate));
     const relevantLit = l === "unavailable" ? [] : l.filter((x) => mentions(x.title, candidate));
     if (relevantTrials.length || relevantLit.length) {
       term = candidate;

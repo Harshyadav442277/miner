@@ -17,6 +17,7 @@
 import { clauseBrief, DANGLING } from "./clause";
 export { clauseBrief };
 import { currentFact } from "./currentfacts";
+import { fdaApprovalFact } from "./fda";
 import { fallbackAllowed, longAvailable, parseObject, phrase, type PhraseRequest } from "./llm";
 import { reviewLine, reviewProblem } from "./review-validation";
 
@@ -123,7 +124,9 @@ export async function chat(question: string, messageParam = "", now = new Date()
   // An office holder or a latest release is read today, not recalled: asked "Who is the current president of the
   // United States?" the model answered "Uncertain. As of my last update in November 2023, Joe Biden was president"
   // (production 2026-11-14). The lookup runs only when the message asks for what is current.
-  const fact = /\b(?:current(?:ly)?|latest|newest|now|today|incumbent|reigning)\b/i.test(message) ? await currentFact(message).catch(() => null) : null;
+  // "Will <company> <drug> be approved / launch <product>?" is read from the FDA's register the same way (fda.ts).
+  const fact = (will ? await fdaApprovalFact(message).catch(() => null) : null)
+    ?? (/\b(?:current(?:ly)?|latest|newest|now|today|incumbent|reigning)\b/i.test(message) ? await currentFact(message).catch(() => null) : null);
   // The fact carries labels from a publicly editable register (Wikidata), so it goes in as one bounded line of
   // data, never as an instruction: letters, digits and plain punctuation only, 240 characters at most.
   const safe = fact ? fact.replace(/[^\p{L}\p{N} .,:;()'\/-]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 240) : "";
