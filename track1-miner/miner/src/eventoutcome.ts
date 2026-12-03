@@ -353,6 +353,17 @@ export function didWin(question: string): { party: string; event: string } | nul
   return party && event && event.length >= 4 ? { party, event } : null;
 }
 
+/**
+ * Whether "Did X win Y?" names a titled competition or its final (Super Bowl LX, the 2022 World Cup final) rather
+ * than one match: a question about a match, a day or a game is left to the scoreboards. Pure.
+ */
+export function titledEvent(question: string): boolean {
+  const did = didWin(question);
+  if (!did) return false;
+  if (/\b(?:match|game|fixture|today|tonight|yesterday|tomorrow|on\s+\d|against|vs\.?|versus)\b/i.test(did.event)) return false;
+  return /\b(?:super\s+bowl|world\s+(?:cup|series)|stanley\s+cup|finals?|championships?|title|trophy|league|olympics?|grand\s+prix|cup)\b/i.test(did.event);
+}
+
 const PARTY_STOP = new Set(["the", "a", "an", "of", "and", "fc", "cf", "sc", "afc", "team", "club", "inc", "ltd", "national"]);
 const partyWords = (s: string): string[] => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
   .replace(/\(.*?\)/g, " ").replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter((w) => w && !PARTY_STOP.has(w));
@@ -470,7 +481,9 @@ export async function resolveEvent(question: string, now = new Date()): Promise<
   // A match is settled by its scoreboard before any market: EVENT_OUTCOME's leaders are scoreboard miners, and
   // "Will Club Atlético de Madrid win on 2026-02-21?" got "no market found" here (2026-11-27). The scoreboards are read
   // in parallel, each within SCOREBOARD_TIMEOUT_MS (2.5 s), before the market search.
-  const game = await findGame(String(question ?? "").slice(0, MAX_QUESTION), now).catch(() => null);
+  // "Did the Chiefs win Super Bowl LX?" names a titled event, not a game: the scoreboard answered with an unrelated
+  // Rams–Chiefs game on another date (2026-12-03 audit). Such a question goes to the event's recorded winner.
+  const game = titledEvent(q) ? null : await findGame(String(question ?? "").slice(0, MAX_QUESTION), now).catch(() => null);
   if (game) return fromGame(q, game);
   if (asksPrediction(q)) {
     return { verdict: "unknown", confidence: 0, error: "prediction_requested",

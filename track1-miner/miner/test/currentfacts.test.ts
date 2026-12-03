@@ -179,3 +179,10 @@ test("the UN Secretary-General (live)", async () => {
   const r = await currentFact("Who is the current Secretary-General of the United Nations?");
   assert.match(r ?? "", /^The current Secretary-General of the United Nations is \S/);
 });
+
+test("currentHolder: an undated claim beside an ended one is unknown, not current (Intel CEO, 2026-12-03 audit)", () => {
+  const now = Date.UTC(2026, 11, 3);
+  assert.equal(currentHolder([claim("Q_gelsinger", "normal", "2021-02-15", "2024-12-01"), claim("Q_holthaus", "normal")], now), null);
+  assert.equal(currentHolder([claim("Q1", "normal")], now)?.id, "Q1", "a lone undated claim is still read");
+  assert.equal(currentHolder([claim("Q1", "normal", "2010-01-01", "2017-01-01"), claim("Q2", "preferred")], now)?.id, "Q2", "preferred rank decides");
+});
