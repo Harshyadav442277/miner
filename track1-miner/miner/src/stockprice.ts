@@ -257,7 +257,7 @@ export async function lookupStockPrice(question: string, symbolParam = "", now =
   const [meta, nq] = await Promise.all([yahooQuote(ticker), nasdaqQuote(ticker)]);
   const nowSec = Math.floor(now.getTime() / 1000);
   const listed = meta?.longName ?? meta?.shortName ?? nq?.name ?? "";
-  if (named && named !== ticker && listed && !companyMatches(named, listed)) {
+  if (named && named.toUpperCase() !== ticker && listed && !companyMatches(named, listed)) {
     return { ticker: null, name: named, verdict: "not_found", confidence: 0.5,
       reason: `No listed equity matching ${named} was found: the nearest listing, ${listed} (${ticker}), is a different company name, so its price is not reported as ${named}'s.${forecast}` };
   }
