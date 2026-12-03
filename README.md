@@ -3,14 +3,15 @@
 A Telegraph miner and its evaluators, from wallet `0xdAd201ef02f5C1FBB8f9e931AE9B7c1bF493A39e`.
 Required account: `hyadav42774@gmail.com`. Only this account and the LiveCert wallet above may
 be used for this repo; see [AGENTS.md](AGENTS.md).
-Season II (H2) runs Nov 1 00:00 UTC – Dec 1 23:59 UTC 2026, on the Ethereum Sepolia testnet (V2). Rules, read
+Season II (H2) runs from Nov 1 00:00 UTC on the Ethereum Sepolia testnet (V2). The rules page says Dec 1 23:59 UTC;
+the organisers extended the deadline to Dec 3 23:59 UTC on Discord (reported by the owner, not on the rules page). Rules, read
 2026-10-29: [RULES_SEASON2.md](RULES_SEASON2.md). Protocol docs: <https://anjoman.ai/docs>.
 
 | Track | What | Start here |
 |---|---|---|
 | **Miner** | LiveCert: 44 intents on 43 endpoints, registration **6126**, <https://miner-wine.vercel.app> | [Quick start](track1-miner/docs/QUICKSTART.md), then [`track1-miner/README.md`](track1-miner/README.md) |
-| **Evaluators** | Season II evaluators: 31 comparators that reproduce the network's reference rule for deterministic intents, and a reward-model adapter for LLM_OUTPUT_EVALUATION | [`track2/README.md`](track2/README.md) |
-| **Apps & Agents** | Morse, a Telegram front end to the network (Season I), in its own repository | [`telegraph-morse`](https://github.com/Harshyadav442277/telegraph-morse) |
+| **Evaluators** | Two MiniCheck LoRA adapters, active and canonical on the devnode: **315** `TEXT_SUMMARIZATION` (node score 0.9565) and **348** `FACT_CHECK` (0.7667). Files, results and limits: [`telegraph-factscore`](https://github.com/Harshyadav442277/telegraph-factscore). This folder also holds 31 comparators for deterministic intents and the training recipes | [`track2/SUBMISSION_PACK.md`](track2/SUBMISSION_PACK.md), [`track2/README.md`](track2/README.md) |
+| **Apps & Agents** | Season II: Thesis, a tripwire for an investment thesis that buys evidence through Telegraph (testnet). Season I: Morse, a Telegram front end to the network | [`thesis`](https://github.com/Harshyadav442277/thesis), [`telegraph-morse`](https://github.com/Harshyadav442277/telegraph-morse) |
 
 X: [`@hyadav42774`](https://x.com/hyadav42774)
 
