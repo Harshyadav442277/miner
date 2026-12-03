@@ -1,6 +1,17 @@
 # MEMORY.md — session continuity
 
-## 2026-12-03 ~15:40 UTC (21:10 IST): CURRENT — `433d513` LIVE; `2c89349` in PREVIEW `miner-okpl6gxf5`, awaiting yes
+## 2026-12-03 ~16:50 UTC (22:20 IST): CURRENT — `433d513` LIVE; `dd0e643` in PREVIEW `miner-adscdp5zt` (session hit usage limit)
+
+- `dd0e643` = `2c89349` + origin/main merged (#84, #72 event-outcome) + weather model value read between hourly steps
+  + research names an FDA-approved drug and no longer asserts "no decision recorded". Unit 1154/1154 (wt-perf detached
+  at `dd0e643`). Preview probes: `C:/Users/hyada/tg-deploy/preview-probes-dd0e643.txt` (all routes answered).
+- NOT DONE: belantamab research probe did not show the FDA line in the lead (check `reason`); release `dd0e643` with
+  `release-miner` (owner said "fix everything… make everything ready"); open a PR from `PR/livecert-status-95b932` to
+  main and merge; refresh SUBMISSION_PACK + README limitations; confirm the owner submitted. No open PRs existed;
+  other unmerged branches (evaluator-*, sanctions-data, thesis-app) were not reviewed.
+- My new GAPS entries are G411–G415 (main already used G404–G410).
+
+## 2026-12-03 ~15:40 UTC (21:10 IST): `433d513` LIVE; `2c89349` in PREVIEW `miner-okpl6gxf5` (superseded)
 
 - `2c89349` = openFDA approval facts for chat, NCT lookup, extraction honest nulls, technical-research filler words
   (G415). Unit 1152/1152 in wt-perf (detached at `2c89349`). Probes: `C:/Users/hyada/tg-deploy/preview-probes-2c89349.txt`.
