@@ -62,3 +62,10 @@ and `checked_at` removal add nothing measurable (0.997 → 0.998), so they are n
 - `detail=full` still returns the receipt; answers with `error` keep it. The README and the submission pack say "most routes
   carry a receipt": chat's default answer no longer does (web search, fact check and contract audit already did not).
 - Other judged intents may carry the same penalty under their own adapters; not measured here.
+
+## Release (owner: "Deploy", 2026-12-03 ~22:08 UTC)
+
+Build `ab1fbf67`. Preview `miner-k7eopfhsb-wukong4.vercel.app` (`preview-probes-ab1fbf67.txt`; chat answers `upstream_unavailable` there, no Groq key).
+Production `miner-d74hnz2tc-wukong4.vercel.app`, aliased `miner-wine.vercel.app` ~22:11 UTC. Rollback `miner-qfsdod2ek` (`d2edea2`).
+Checked on production: `/chat` default keys `answer,brief,checked_at,reason,reply[,verdict]` (no receipt); `detail=full` adds
+`confidence,licensing,receipt,source`; watch 6126 `activation=active`. Full preflight was not run.

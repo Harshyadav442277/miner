@@ -1,6 +1,8 @@
 # MEMORY.md — session continuity
 
-## 2026-12-03 ~22:00 UTC (03:30 IST Dec 4): chat completion — receipt dropped from the default answer (branch `PR/chat-completion-improvements-c714ab`, NOT deployed)
+## 2026-12-03 ~22:15 UTC (03:45 IST Dec 4): chat receipt change LIVE — `ab1fbf67` = production `miner-d74hnz2tc` (aliased miner-wine); rollback `miner-qfsdod2ek` (`d2edea2`)
+
+- Owner said "Deploy" ~22:08 UTC. Preview `miner-k7eopfhsb` probed (`C:/Users/hyada/tg-deploy/preview-probes-ab1fbf67.txt`). Production /chat verified live: default answer keys `answer,brief,checked_at,reason,reply[,verdict]`, no receipt; `detail=full` has it; watch 6126 active. **Full preflight NOT run** (skipped; chat-only change, unit 1157/1157). Branch `PR/chat-completion-improvements-c714ab` unpushed, not merged to main. **Next:** read the next 2–3 chat epochs (e111+). The "Next action" line below about the release is done.
 
 - Finding (G419): the chat judge since epoch 94 is adapter 411; our scores 0.04–0.92 vs top ~0.97. Local run of that adapter
   (downloaded with the owner's yes, keccak256 = registered hash, kept at `C:\Users\hyada\tg-eval\adapter-411\`): our answers

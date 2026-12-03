@@ -1,0 +1,25 @@
+== /chat?message=What%20is%20the%20capital%20of%20Australia%3F
+<claude-code-hint v="1" type="plugin" value="vercel@claude-plugins-official" />
+  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                 Dload  Upload  Total   Spent   Left   Speed
+  0      0   0      0   0      0      0      0                              0100   1005 100   1005   0      0    642      0   00:01   00:01              0100   1005 100   1005   0      0    642      0   00:01   00:01              0100   1005 100   1005   0      0    642      0   00:01   00:01              0
+{"answer":"Unknown: the language model did not return a reply in time, so nothing was generated.","reply":null,"brief":null,"verdict":"unknown","confidence
+== /gas-price?chain=ethereum
+<claude-code-hint v="1" type="plugin" value="vercel@claude-plugins-official" />
+  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                 Dload  Upload  Total   Spent   Left   Speed
+  0      0   0      0   0      0      0      0                              0100   1139 100   1139   0      0    733      0   00:01   00:01              0100   1139 100   1139   0      0    733      0   00:01   00:01              0100   1139 100   1139   0      0    733      0   00:01   00:01              0
+{"answer":"The current gas price on ethereum is 0.440092 Gwei, or about 0.44 Gwei, as of block 26,552,517.","chain":"ethereum","gwei":0.440091822,"base_fee
+== /ssl-check?query=github.com
+<claude-code-hint v="1" type="plugin" value="vercel@claude-plugins-official" />
+  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                 Dload  Upload  Total   Spent   Left   Speed
+  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0           00:01              0100   1079 100   1079   0      0    832      0   00:01   00:01            912100   1079 100   1079   0      0    832      0   00:01   00:01            912100   1079 100   1079   0      0    832      0   00:01   00:01            912
+{"answer":"The TLS/SSL certificate configuration for github.com is valid.",
+== /health
+<claude-code-hint v="1" type="plugin" value="vercel@claude-plugins-official" />
+  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                 Dload  Upload  Total   Spent   Left   Speed
+  0      0   0      0   0      0      0      0                              0100     50 100     50   0      0     57      0                              0100     50 100     50   0      0     57      0                              0100     50 100     50   0      0     57      0                              0
+{"status":"ok","service":"livecert","uptime_s":24}
+
