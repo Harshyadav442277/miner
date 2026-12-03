@@ -1,5 +1,17 @@
 # MEMORY.md — session continuity
 
+## 2026-12-04: DEADLINE CORRECTED — form opens Fri Dec 4 08:00 UTC, entries close Tue Dec 8 08:00 UTC (13:30 IST)
+
+- Source: the organisers' final announcement (Ahmed Ali, Discord, 01:15 IST Dec 4; screenshot from the owner). The form is on the
+  Anjoman dashboard, link and instructions by email and Discord. You need not submit at once: time is given for repos, docs,
+  walkthrough videos, results, receipts and evidence.
+- This supersedes every "Dec 3 23:59 UTC" line below (including "Owner, before Dec 3 23:59 UTC" in the 2026-12-03 ~20:00 block)
+  and G411. Nothing is submitted yet; the form was not open. Pack headers still say "Deadline Dec 1".
+- State on GitHub (checked 2026-12-04): `miner`, `telegraph-factscore`, `telegraph-morse` and the new `thesis` are public; each has
+  only `main` (miner also keeps `sanctions-data`, `thesis-app`). `thesis` was built without PHASES/SUBMISSION/CONTEXT and the 3 sound
+  files; evaluator `main` carries the Season II adapters (PR #2) and `SEASON1.md`. Deleted evaluator branches are bundled at
+  `C:/Users/hyada/tg-deploy/factscore-deleted-branches-2026-12-04.bundle`.
+
 ## 2026-12-03 ~20:00 UTC (01:30 IST Dec 4): CURRENT — `d2edea2` LIVE (`miner-qfsdod2ek`); docs refreshed; PR to main
 
 - Releases today: `433d513` ~15:20, `dd0e643` ~19:35, `d2edea2` ~19:50 UTC (records under
