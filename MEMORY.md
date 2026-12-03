@@ -1,6 +1,12 @@
 # MEMORY.md — session continuity
 
-## 2026-12-03 ~15:30 UTC (21:00 IST): CURRENT — `433d513` LIVE (`miner-qyfsb1caa`)
+## 2026-12-03 ~15:40 UTC (21:10 IST): CURRENT — `433d513` LIVE; `2c89349` in PREVIEW `miner-okpl6gxf5`, awaiting yes
+
+- `2c89349` = openFDA approval facts for chat, NCT lookup, extraction honest nulls, technical-research filler words
+  (G408). Unit 1152/1152 in wt-perf (detached at `2c89349`). Probes: `C:/Users/hyada/tg-deploy/preview-probes-2c89349.txt`.
+- On yes: `release-miner` for `2c89349`; rollback then `miner-qyfsb1caa` (`433d513`).
+
+## 2026-12-03 ~15:30 UTC (21:00 IST): `433d513` LIVE (`miner-qyfsb1caa`)
 
 - Production `dpl_ACcyGgXQPgWeJ6eenC8kLbrAH1SS`, owner's "promote" ~15:12 UTC. Rollback `miner-ofy1mxx0x` (`82ec665`).
   Preflight 5/7, both failures explained (record: `track1-miner/docs/evidence/release-2026-12-03-quality-audit/`).

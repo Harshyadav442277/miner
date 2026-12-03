@@ -27,6 +27,13 @@
   gets FDA/trial outcomes wrong and has no NCT path; weather falls back to the model when NOAA AWC is slow (a hedged read
   regressed on Vercel and was reverted — cause unknown); holder counts on Base; SSL has no revocation check; wallet
   `token` param ignored (G371a); extraction returns a sentence when the fields are absent; news answer cut mid-title.
+- **G408 — Second batch, `2c89349` (preview `miner-okpl6gxf5`, probed ~16:0x UTC, not yet promoted).** Chat approval and
+  launch questions read openFDA Drugs@FDA (CC0) first: Alembic lurasidone ANDA213248 2021-05-13, MYDRIACYL 1974,
+  SCANDONEST PLAIN 1984, BLENREP 2025-10-23, checked live against the API; the chat reply itself is model output, not
+  seen on preview (no Groq key). Research looks up an NCT id first (NCT07750158: Phase 3, recruiting); technical research
+  drops filler words (post-quantum now cites the Wikipedia article). Extraction answers absent fields as absent, verdict
+  not_found; the invoice path is unchanged. Closes the extraction item of G407; weather, Base holders, SSL revocation
+  and research outcome wording (belantamab efficacy) stay open.
 
 ## 2026-12-01 ~07:40 UTC (13:10 IST) — `82ec665` live; epochs 89–93 read; G402–G403 new
 
