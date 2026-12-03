@@ -34,6 +34,14 @@
   drops filler words (post-quantum now cites the Wikipedia article). Extraction answers absent fields as absent, verdict
   not_found; the invoice path is unchanged. Closes the extraction item of G414; weather, Base holders, SSL revocation
   and research outcome wording (belantamab efficacy) stay open.
+## 2026-12-01 ~19:10 UTC (2026-12-02 00:40 IST) — evaluator pack checked; G416–G417 new
+
+- **G416 — FACT_CHECK 348 gets the bare Lagos claim backwards. `FACT`.** Local CPU fp32: `{"verdict":"True"}` -2.88
+  above `{"verdict":"False"}` -4.07; the generic adapter has it right (-2.52 over -2.63). The pack had offered this as the
+  expected result, never run. Replaced with a held-out pair that was run, and the failure is listed as a limitation.
+- **G417 — Evaluator demo video. `OPEN`, owner.** Rules §08 item 2 lists a 2–5 minute video; the form field is
+  optional (G374) and the pack leaves it empty.
+
 ## 2026-12-01 ~18:50 UTC (2026-12-02 00:20 IST) — evaluator submission; G408–G410 new
 
 - **G408 — Evaluator runnable URLs are dead. `OPEN`, cannot fix before the deadline.** 315 and 348 point at
