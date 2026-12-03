@@ -1,5 +1,15 @@
 # MEMORY.md — session continuity
 
+## 2026-12-03 ~14:30 UTC (20:00 IST): CURRENT — `82ec665` LIVE; fix `6bd10d3` in PREVIEW, awaiting owner's yes
+
+- Deadline is **Dec 3 23:59 UTC (Dec 4 05:29 IST)** per the owner (organisers on Discord); the rules page still says Dec 1 (G404).
+- `6bd10d3` (branch `PR/livecert-status-95b932`): fact check serves only a deciding sentence as evidence, Unverified wording
+  fixed, judge temperature 0 (G400). Unit 1145/1145 in `C:\Users\hyada\tg-deploy\wt-perf` (detached at `6bd10d3`). Preview
+  `https://miner-rdde1ri3t-wukong4.vercel.app` (`dpl_5rEH2eo9zhPzUmZnujBhcpVWLTrT`): SSL and fact check answer; model path
+  not exercised there (no Groq key). Rollback if promoted: `miner-ofy1mxx0x` (`82ec665`).
+- Next: owner's yes → `release-miner` for `6bd10d3`; then read the feed's first fact-check replies. Rank analysis: G405.
+- Submission: the repo does not record whether the owner submitted.
+
 ## 2026-12-01 ~07:40 UTC (13:10 IST): CURRENT — `82ec665` LIVE (`miner-ofy1mxx0x`); LAST DEPLOY before the freeze
 
 - Production `dpl_4355fCs1DbR1TDS1diDqXif6K7Qk`. Rollback `miner-or0ouds3b` (`e7674d3`). Unit 1143/1143. No deploys after 08:00 UTC

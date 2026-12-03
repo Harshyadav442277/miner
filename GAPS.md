@@ -1,5 +1,22 @@
 # GAPS.md — honesty ledger
 
+## 2026-12-03 ~14:30 UTC (20:00 IST) — deadline per owner Dec 3; fact-check fix `6bd10d3` in preview; G404–G406 new
+
+- **G404 — Deadline is Dec 3 23:59 UTC per the owner (organisers, Discord). `OWNER-REPORTED`.** The live rules page read
+  2026-12-03 14:08 UTC still says Dec 1 23:59 UTC. Every doc keyed to Dec 1 (the 08:00 UTC deploy freeze) stopped work early.
+- **G400 — `PARTLY FIXED` in `6bd10d3` (preview `miner-rdde1ri3t`, not promoted).** With a model rating, `evidence` now holds
+  only a sentence that decided it, else null; Unverified no longer says it "rests on well-established knowledge"; the judge
+  runs at temperature 0 and is told headlines and recent events are Unverified unless the evidence decides them. Seen on
+  the Daemon feed 2026-12-02: "China Fires Rockets Near Taiwan…" answered Unverified four times and False once (11:59 UTC),
+  evidence a PRC–US relations paragraph. **Still open:** the word-rule fallback (no Groq key, or 429) still serves the
+  unrelated passage as evidence under an Unverified verdict (preview probe, 2026-12-03). Model path verified by unit
+  tests only (preview has no GROQ_API_KEY); first production replies are the live check. Local factscore judge not run.
+- **G405 — Why ranks fell from ~e100, read 2026-12-03 (e84–e108, `/scores`). `FACT` for the numbers, cause partly inferred.**
+  Registry 0.89–0.98 in e104–106 yet rank 5–10: the top reached 1.00. Audit 0.95–1.00, rank 1–2 in e103–106, then 0.00 (e107)
+  and no row (e108). Security review and fraud flat ~0.1 while the top rose to 0.5–0.9 in some epochs from e100. Paid
+  registry demand in the feed (2026-12-02 08:20 → 12-03 14:20): praman-compliance-miner 82, us 0.
+- **G406 — Audit 0.00 in e107 (scored 05:53 UTC). `NOT ESTABLISHED`.** Vercel runtime logs refused (MCP 403, CLI 400).
+
 ## 2026-12-01 ~07:40 UTC (13:10 IST) — `82ec665` live; epochs 89–93 read; G402–G403 new
 
 - **G402 — FACT_CHECK moved to a family judge at epoch 90, and it is our own evaluator. `FACT`.** Adapter registration 348,
