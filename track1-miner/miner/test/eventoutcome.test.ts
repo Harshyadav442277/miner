@@ -181,3 +181,10 @@ test("titledEvent: a titled competition goes to its record, a match to the score
   assert.equal(titledEvent("Did the Lakers win the game against the Celtics?"), false);
   assert.equal(titledEvent("Will the Chiefs win the Super Bowl?"), false, "a forecast is not a did-win question");
 });
+
+test("titledEvent: a dated question is one game on that day, left to the scoreboards (review, 2026-12-03)", () => {
+  assert.equal(titledEvent("Did Manchester City win in the Premier League on 2026-11-29?"), false);
+  assert.equal(titledEvent("Did Liverpool win the Premier League on December 1?"), false);
+  assert.equal(titledEvent("Did the Lakers win last night in the NBA Cup?"), false);
+  assert.equal(titledEvent("Did the Kansas City Chiefs win Super Bowl LX?"), true);
+});
