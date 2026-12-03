@@ -1,5 +1,19 @@
 # GAPS.md — honesty ledger
 
+## 2026-12-03 ~22:00 UTC (03:30 IST Dec 4) — chat under the live judge; G419 new
+
+- **G419 — CHAT_COMPLETION's receipt costs the live judge ~0.3. `MEASURED` locally; fix in code, `NOT DEPLOYED`, live effect unmeasured.**
+  The chat judge is adapter 411 (`c27d5b15…`, from epoch 94); our epochs 94–110 read 0.04–0.92, rank 3–11, top ~0.97. Run
+  locally (keccak256 matches the registration; owner approved the download): our 97 feed answers as served 0.680, without
+  `receipt` 0.997, higher on 97 of 97; the local judge reproduces the live ranking (a1-preflight 0.974 vs 0.970 live).
+  Not truncation. `reason` must stay (0.403 without it). `src/envelope.ts` `/chat` lean now omits `receipt`; `detail=full`
+  and error answers keep it. Unit 1157/1157 in a replica outside OneDrive. Record:
+  `track1-miner/docs/evidence/release-2026-12-04-chat-no-receipt/`. **Open:** release needs the owner's yes (`release-miner`;
+  rollback is the current production `miner-qfsdod2ek`, `d2edea2`); no live epoch has scored it; only forecast-style
+  questions were tested (the local Groq key returned 401, so no fresh long answers); other judged intents with receipts
+  (TEXT_GENERATION, CODE_REVIEW, and others) were not checked under their own adapters.
+  The pack's "most routes carry a receipt" gains chat as one more default-lean exception once released.
+
 ## 2026-12-03 ~20:00 UTC (01:30 IST Dec 4) — `dd0e643` and `d2edea2` live; G418 new
 
 - **G418 — Code review of the day's changes (`82ec665..dd0e643`, read-only agent, ~19:40 UTC): 5 bugs, `FIXED` in `d2edea2`.**

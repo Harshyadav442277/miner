@@ -1,5 +1,17 @@
 # MEMORY.md — session continuity
 
+## 2026-12-03 ~22:00 UTC (03:30 IST Dec 4): chat completion — receipt dropped from the default answer (branch `PR/chat-completion-improvements-c714ab`, NOT deployed)
+
+- Finding (G419): the chat judge since epoch 94 is adapter 411; our scores 0.04–0.92 vs top ~0.97. Local run of that adapter
+  (downloaded with the owner's yes, keccak256 = registered hash, kept at `C:\Users\hyada\tg-eval\adapter-411\`): our answers
+  0.680 as served, 0.997 without `receipt`, 97/97. Change: `/chat` lean in `src/envelope.ts` omits `receipt`; unit 1157/1157
+  (replica `C:\Users\hyada\tg-deploy\wt-chat411`, outside OneDrive). Evidence: `track1-miner/docs/evidence/release-2026-12-04-chat-no-receipt/`.
+- Production is still `d2edea2` (`miner-qfsdod2ek`). **Next action:** owner's yes → `release-miner` for this branch's commit
+  (preview probe `/chat?message=…` must show no `receipt`; `detail=full` must); then read the next 2–3 chat epochs. Entries close
+  Dec 8 08:00 UTC, so a release is useful only if an epoch scores before then (epochs ~every 3 h).
+- Not verified: live effect; long non-forecast replies (local Groq key gave 401 at ~21:51 UTC: rotation unconfirmed, G23);
+  other intents' receipts under their own adapters. Same render-and-score method applies: `score411.py` in the evidence folder.
+
 ## 2026-12-04: DEADLINE CORRECTED — form opens Fri Dec 4 08:00 UTC, entries close Tue Dec 8 08:00 UTC (13:30 IST)
 
 - Source: the organisers' final announcement (Ahmed Ali, Discord, 01:15 IST Dec 4; screenshot from the owner). The form is on the

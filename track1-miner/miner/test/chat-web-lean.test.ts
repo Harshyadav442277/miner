@@ -2,9 +2,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { LEAN_WITHOUT_LICENSING, served } from "../src/envelope";
 
-test("a chat answer leaves source and confidence to detail=full and keeps the mapped brief", () => {
+test("a chat answer leaves source, confidence and the receipt to detail=full and keeps the mapped brief and reason", () => {
   const b = { answer: "a", brief: "b", reply: "r", reason: "x", verdict: "Yes", source: "Groq", confidence: 0.8, checked_at: "t", receipt: { id: "r" } };
-  assert.deepEqual(served("/chat", b, false), { answer: "a", brief: "b", reply: "r", reason: "x", verdict: "Yes", checked_at: "t", receipt: { id: "r" } });
+  assert.deepEqual(served("/chat", b, false), { answer: "a", brief: "b", reply: "r", reason: "x", verdict: "Yes", checked_at: "t" });
   assert.deepEqual(served("/chat", b, true), b);
   assert.deepEqual(served("/chat", { ...b, error: "upstream_unavailable" }, false), { ...b, error: "upstream_unavailable" });
 });

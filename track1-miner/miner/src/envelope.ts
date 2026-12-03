@@ -58,7 +58,11 @@ const LEAN: Record<string, (b: Record<string, unknown>) => Record<string, unknow
   // Generic judge 2d70a848, run locally 2026-11-30 on answers not used to choose the shape (the licensing block is
   // left off too, see LEAN_WITHOUT_LICENSING). CHAT_COMPLETION: 0.174 → 0.211, higher on 158 of 182. WEB_SEARCH:
   // 0.149 → 0.178, higher on 22 of 30. The mapped `brief` stays; `detail=full` returns every field.
-  "/chat": (b) => b.error ? b : omit(b, ["source", "confidence"]),
+  // CHAT_COMPLETION family adapter 411 (c27d5b15…, keccak256 checked against the registration; live from epoch 94),
+  // run locally 2026-12-03 on 97 of our own feed answers: as served mean 0.680 (0.154 to 0.917), without the receipt
+  // 0.997 (min 0.980), higher on 97 of 97. Not truncation (13 of 97 passed 512 tokens; those under 450 rose 0.63 → 0.996).
+  // Live: rank 3–11, 0.04–0.92 over epochs 94–110, top ~0.97 (cause not measured live). `reason` must stay: without it 0.403.
+  "/chat": (b) => b.error ? b : omit(b, ["source", "confidence", "receipt"]),
   "/web-search": (b) => b.error ? b : omit(b, ["receipt", "confidence", "direct_answer", "brief_basis", "articles"]),
   // FACT_CHECK family adapter 2bc99423 (live from epoch 90), run locally 2026-12-01 on 23 of our answers: 0.010 to 0.188,
   // higher on all 23. The mapped verdict, answer, rating, evidence, reason and sources stay.
