@@ -19,6 +19,8 @@ const STOP = new Set(["will", "the", "inc", "labs", "llc", "ltd", "limited", "co
 /** The words of the product phrase in "Will X be approved / launch Y / release Y?", or null. Pure. */
 export function approvalAsk(message: string): { words: string[]; phrase: string } | null {
   const s = String(message ?? "").slice(0, 300);
+  // A new use or form of an approved drug ("…be approved for Alzheimer's") is not its first approval: no fact.
+  if (/\bapprov\w*\s+(?:for|in|as)\s+\w/i.test(s)) return null;
   const passive = s.match(/\bwill\s+(.{3,120}?)\s+(?:be\s+(?:fda[-\s])?approved|get\s+(?:fda\s+)?approv\w*|receive\s+(?:fda\s+)?approv\w*|win\s+(?:fda\s+)?approv\w*|be\s+launched|be\s+released)\b/i);
   const active = passive ? null : s.match(/\bwill\s+(.{2,80}?)\s+(?:launch|release|market|introduce)\s+(.{2,80}?)\s*\??$/i);
   if (!passive && !active) return null;
@@ -47,16 +49,16 @@ export function approvalFact(apps: Application[], words: string[]): string | nul
     const score = named + (words.some((w) => sponsor.includes(w)) ? 2 : 0);
     return [{ a, names, sponsor, orig: orig.map((x) => x.submission_status_date!).sort()[0]!, score }];
   });
-  const best = scored.sort((x, y) => y.score - x.score)[0];
+  // Ties: a brand named exactly, then the first approval (KEYTRUDA, not KEYTRUDA QLEX, for "Keytruda").
+  const exact = (a: Application): number => (a.products ?? []).some((p) => words.includes((p.brand_name ?? "").toLowerCase())) ? 1 : 0;
+  const best = scored.sort((x, y) => y.score - x.score || exact(y.a) - exact(x.a) || x.orig.localeCompare(y.orig))[0];
   if (!best) return null;
   const p = best.a.products?.[0];
   const brand = p?.brand_name ?? "the product";
   const status = p?.marketing_status ? `; marketing status ${p.marketing_status}` : "";
-  // A word the product does not carry is most likely the company asked about ("Will Teva generic Ozempic be
-  // approved?"): when the approved application is not that company's, the fact says so, not just that it exists.
-  const other = words.filter((w) => !best.names.includes(w) && !best.sponsor.includes(w));
-  const whose = other.length ? `No approved application by ${other.join(" ")} was found; ` : "";
-  return `FDA Drugs@FDA (openFDA): ${whose}${brand} by ${best.a.sponsor_name ?? "an unnamed sponsor"}, application ${best.a.application_number}, was approved on ${day(best.orig)}${status}.`;
+  // A sponsor's absence is never claimed: the search does not read sponsors, and "Alembic's generic Latuda" was told
+  // Alembic had none while its lurasidone ANDA213248 exists (review, 2026-12-03). The fact names whose product it is.
+  return `FDA Drugs@FDA (openFDA): ${brand} by ${best.a.sponsor_name ?? "an unnamed sponsor"}, application ${best.a.application_number}, was approved on ${day(best.orig)}${status}.`;
 }
 
 /** The register fact for an approval question, or null when the question is not one or nothing matches. */

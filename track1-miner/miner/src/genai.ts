@@ -131,7 +131,8 @@ export async function chat(question: string, messageParam = "", now = new Date()
   // data, never as an instruction: letters, digits and plain punctuation only, 240 characters at most.
   const safe = fact ? fact.replace(/[^\p{L}\p{N} .,:;()'\/-]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 240) : "";
   const user = safe ? `${message}\n\n${JSON.stringify({ register_fact: safe })}` : message;
-  const req: PhraseRequest = { system: chatSystem(now), user, maxTokens: 700, long: true, json: true, clean: (r) => (parseObject(r) ? r : null) };
+  const req: PhraseRequest = { system: chatSystem(now), user, maxTokens: 700, long: true, json: true, deadlineMs: Math.max(10_500 - (Date.now() - started), 1_000),
+    clean: (r) => (parseObject(r) ? r : null) };
   // When the long budget or its cooldown would refuse the call, the phrasing path answers instead (its own model
   // rotation and quota), with a shorter cap, rather than serving no reply.
   const via = longAvailable(req) ? req : fallbackAllowed() ? { ...req, long: false, maxTokens: 500, deadlineMs: 4_500 } : null;

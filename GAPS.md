@@ -1,5 +1,14 @@
 # GAPS.md — honesty ledger
 
+## 2026-12-03 ~20:00 UTC (01:30 IST Dec 4) — `dd0e643` and `d2edea2` live; G418 new
+
+- **G418 — Code review of the day's changes (`82ec665..dd0e643`, read-only agent, ~19:40 UTC): 5 bugs, `FIXED` in `d2edea2`.**
+  Dated league questions skipped the scoreboard; extraction claimed absence without a model reply; FDA ties went to API
+  order; an unsearched "no approved application by <company>" claim; a first-approval fact for a new-use question. Minor,
+  also fixed: chat model call bounded inside the watchdog, Tron address wording. `OPEN`: hex block only in the `block`
+  parameter, not in question text; "Form D Holdings" as a company name loses "Form D". Not verified: how the model
+  phrases replies with the FDA fact on real traffic (preview has no Groq key).
+
 ## 2026-12-03 ~14:30 UTC (20:00 IST) — deadline per owner Dec 3; fact-check fix `6bd10d3` in preview; G411–G413 new
 
 - **G411 — Deadline is Dec 3 23:59 UTC per the owner (organisers, Discord). `OWNER-REPORTED`.** The live rules page read

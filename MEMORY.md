@@ -1,6 +1,17 @@
 # MEMORY.md — session continuity
 
-## 2026-12-04: branches collapsed to main (miner repo); production is `433d513`, main is ahead of it
+## 2026-12-03 ~20:00 UTC (01:30 IST Dec 4): CURRENT — `d2edea2` LIVE (`miner-qfsdod2ek`); docs refreshed; PR to main
+
+- Releases today: `433d513` ~15:20, `dd0e643` ~19:35, `d2edea2` ~19:50 UTC (records under
+  `track1-miner/docs/evidence/release-2026-12-03-*`). Rollback `miner-b55rbxzk7` (`dd0e643`). Unit 1157/1157. Watch 6126
+  active. Gate failures all known: live classify test, stale FACT_CHECK `source` check, a pruned-RPC receipt flake.
+- A review agent found 5 bugs in the day's changes; all fixed in `d2edea2`. A docs agent refreshed SUBMISSION_PACK.md
+  (audit table, live wording, X post draft at the end), the Track 1 and root README "Assumptions & Limitations".
+- Owner, before Dec 3 23:59 UTC: confirm the miner form is submitted (only 6126 ticked) and, if editable, re-paste the
+  fields the pack lists; post the X post draft and paste its link. Nothing in the repo shows the form submitted.
+
+## 2026-12-03 ~16:50 UTC (22:20 IST): `433d513` LIVE; `dd0e643` in PREVIEW `miner-adscdp5zt` (superseded)
+## 2026-12-04 (another session, before 19:35 UTC Dec 3 releases were known): branches collapsed to main; its production line is superseded
 
 - Production is still `433d513` (`miner-qyfsb1caa`, released 2026-12-03). `main` now also holds the Dec 3 preview work
   (`dd0e643`: openFDA approval facts, NCT lookup, weather model-value read, G411-G415). That part is NOT deployed:
@@ -20,7 +31,6 @@
   silent) and the second-entry host/Vercel account names. The `thesis-app` branch here stays: the submission draft links to it.
   Not done: a LICENSE file in `thesis`; key rotation after the chat paste (G23) is still unconfirmed.
 
-## 2026-12-03 ~16:50 UTC (22:20 IST): CURRENT — `433d513` LIVE; `dd0e643` in PREVIEW `miner-adscdp5zt` (session hit usage limit)
 
 - `dd0e643` = `2c89349` + origin/main merged (#84, #72 event-outcome) + weather model value read between hourly steps
   + research names an FDA-approved drug and no longer asserts "no decision recorded". Unit 1154/1154 (wt-perf detached

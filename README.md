@@ -24,6 +24,13 @@ limit as one instead of guessing. Each source's terms were read for commercial u
 open are listed in the [Track 1 README](track1-miner/README.md#sources-and-licences) and in
 [GAPS.md](GAPS.md).
 
+## Assumptions & Limitations
+
+On 2026-12-03 all 44 intents were tested against primary sources; 17 had a fault, and each is fixed, partly fixed or
+listed in the Track 1 README. Still open: weather's model fallback, Base holder counts, SSL revocation, the wallet
+`token` parameter, resale-barred sources for stocks and IP lookups, and two intents judged by evaluators we built.
+Details: [Track 1 README](track1-miner/README.md#assumptions--limitations).
+
 ## Where things are
 
 | | |

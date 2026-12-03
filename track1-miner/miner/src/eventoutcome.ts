@@ -360,7 +360,9 @@ export function didWin(question: string): { party: string; event: string } | nul
 export function titledEvent(question: string): boolean {
   const did = didWin(question);
   if (!did) return false;
-  if (/\b(?:match|game|fixture|today|tonight|yesterday|tomorrow|on\s+\d|against|vs\.?|versus)\b/i.test(did.event)) return false;
+  if (/\b(?:match|game|fixture|today|tonight|yesterday|tomorrow|against|vs\.?|versus|last\s+night|this\s+week(?:end)?)\b/i.test(did.event)) return false;
+  // A date makes it one game on that day: "on 2026-11-29" lost a finished league match to "no market found" (review).
+  if (/\bon\s+\d|\d{4}-\d\d-\d\d|\b(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+\d|\b(?:mon|tues|wednes|thurs|fri|satur|sun)day\b/i.test(did.event)) return false;
   return /\b(?:super\s+bowl|world\s+(?:cup|series)|stanley\s+cup|finals?|championships?|title|trophy|league|olympics?|grand\s+prix|cup)\b/i.test(did.event);
 }
 

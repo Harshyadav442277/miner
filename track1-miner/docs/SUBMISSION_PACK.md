@@ -1,8 +1,14 @@
-# LiveCert, Miners / Providers: submission form text (rules §08), final, 2026-12-01
+# LiveCert, Miners / Providers: submission form text (rules §08), refreshed 2026-12-03
 
-Deadline Dec 1, 2026, 23:59 UTC (Dec 2, 05:29 IST). Form: `https://anjoman.ai/dashboard/submit` → Track 1: Miners.
-Claude drafted every field below from records read on 2026-12-01; the owner checks, pastes and submits. Each block
-between the rules is one form field, in the form's order. Figures and their files are listed under "Sources" at the end.
+Deadline Dec 3, 2026, 23:59 UTC (Dec 4, 05:29 IST): owner-reported from the organisers on Discord; the rules page read
+2026-12-03 14:08 UTC still says Dec 1 (GAPS G411). Form: `https://anjoman.ai/dashboard/submit` → Track 1: Miners.
+Claude drafted every field below; the owner checks, pastes and submits. Each block between the rules is one form field,
+in the form's order. Figures and their files are listed under "Sources" at the end. The repo does not record whether
+the Dec 1 text was already submitted.
+
+**Changed since the Dec 1 text (re-paste only these):** How to run (known limitations), Evidence (production build,
+unit tests, later epochs, 2026-12-03 audit, disclosure), Short public summary (registry rank now dated), Links (one
+X post slot). Unchanged: name, repository, reviewer link, video, missions, Miner-Intent pairs, Consumption claims (still the Dec 1 read).
 
 **Before you paste:**
 1. The form lists every `livecert` registration we ever made (5292, 5352, 5358, 5419, 5421, 5422, 5424, 5427, 6013,
@@ -11,6 +17,8 @@ between the rules is one form field, in the form's order. Figures and their file
 2. Video: uploaded by the owner as https://youtu.be/7v-nfpkrHyY ("livecert demo: Telegraph H2", checked with YouTube
    oEmbed 2026-12-01 ~18:30 UTC). Source: `C:\Users\hyada\tg-video\out\livecert-demo.mp4`; music credit at the end.
 3. Paste your X post links into the last field.
+4. The fields and X post 1 point at the README "Assumptions & Limitations" section, this file's audit table and
+   `evidence/release-2026-12-03-quality-audit/`. Judges read `main`: commit and merge these before submitting or posting.
 
 ---
 
@@ -111,7 +119,7 @@ Prerequisites: curl. No key, account or wallet is needed for the direct HTTPS ro
 
 Network: Telegraph devnode, Base Sepolia registry (testnet). Price: $0.01 per call (min_price_usdc 10,000).
 Upstream cost to us: $0 per request; free-tier keys (Groq, OpenAlex, NVD) have rate limits, so model-backed routes can answer "unknown" under a burst.
-Known limitations: no Solana chain reads; the signed manifest lists some fields the five lean routes return only with detail=full; fact check can cite a related but wrong article (it says when the reference does not state the claim). Full list: GAPS.md in the repo.
+Known limitations: current temperature falls back to the MET Norway model value when the NOAA station feed (AWC) is slow, and that value can differ from the station reading; TOKEN_HOLDER_COUNT on Base fails (Blockscout answers 403); the SSL check does not check revocation; /wallet-balance ignores a token parameter (serving it needs an on-chain manifest update); stock prices (Yahoo) and IP geolocation come from sources whose terms bar resale, called because payments are testnet; no Solana chain reads; the signed manifest lists some fields the five lean routes return only with detail=full; when the fact-check model is unavailable, the word-rule fallback can show an unrelated passage as evidence under an Unverified verdict. Full list: README "Assumptions & Limitations" and GAPS.md in the repo.
 ```
 
 ---
@@ -120,7 +128,7 @@ Known limitations: no Solana chain reads; the signed manifest lists some fields 
 
 ```
 Registration: 6126, active, 44 intents, owner 0xdAd201ef02f5C1FBB8f9e931AE9B7c1bF493A39e. GET https://devnode.telegraphprotocol.com/api/miners/6126
-Endpoint: https://miner-wine.vercel.app (health: /health; spec: /openapi.json). Production build 82ec665.
+Endpoint: https://miner-wine.vercel.app (health: /health; spec: /openapi.json). Production build 433d513, released 2026-12-03 ~15:20 UTC (was 82ec665 on Dec 1). Then dd0e643 (~19:35 UTC) and d2edea2 (~19:50 UTC, fixes from a code review of the day's changes); production is d2edea2, unit tests 1157/1157 (track1-miner/docs/evidence/release-2026-12-03-review-fixes/).
 
 Rankings (network evaluators, GET /api/miners and /engine/v1/intents, 2026-12-01):
 - CORPORATE_REGISTRY_LOOKUP: 0.956, rank 1 (epoch 94); 0.94, rank 1 (e91)
@@ -130,8 +138,11 @@ Rankings (network evaluators, GET /api/miners and /engine/v1/intents, 2026-12-01
 - EVENT_OUTCOME_RESOLUTION: rank 1 (e93)
 - SSL_VERIFICATION_CERT and CURRENCY_EXCHANGE_CONVERT: 1.00, equal to the top score (e87-e93); CRYPTO_PRICE_USD 0.94-1.00
 Epochs 87-95 per intent: track1-miner/docs/evidence/submission-2026-12-01/scores-e87-e93.txt; the judge of each intent: judges.json in the same folder.
+Later epochs (e103-e108, read 2026-12-03, GAPS G412): CORPORATE_REGISTRY_LOOKUP 0.89-0.98 but rank 5-10 in e104-e106, because the top score reached 1.00; SMART_CONTRACT_AUDIT 0.95-1.00, rank 1-2 in e103-e106, then 0.00 in e107 (cause not established, G413).
 
-Disclosure: two family judges that score this miner are evaluator adapters we built and registered from the same wallet: FACT_CHECK (registration 348) and SENTIMENT_ANALYSIS (346), active since 2026-11-30 15:48 UTC, public in github.com/Harshyadav442277/telegraph-factscore. Sentiment answers were not changed after that judge went live. For fact check, on 2026-12-01 07:38 UTC we shipped a leaner default reply after running adapter 348 locally on 23 of our answers (0.010 to 0.188; that run was not saved as a separate record). It is the same lean shape shipped on four routes judged by adapters or the generic judge we did not build, and the full reply is one detail=full away. Please weigh our FACT_CHECK and SENTIMENT_ANALYSIS results with this in mind.
+Disclosure: two family judges that score this miner are evaluator adapters we built and registered from the same wallet: FACT_CHECK (registration 348) and SENTIMENT_ANALYSIS (346), active since 2026-11-30 15:48 UTC, public in github.com/Harshyadav442277/telegraph-factscore. Sentiment answers were not changed after that judge went live. For fact check, on 2026-12-01 07:38 UTC we shipped a leaner default reply after running adapter 348 locally on 23 of our answers (0.010 to 0.188; that run was not saved as a separate record). It is the same lean shape shipped on four routes judged by adapters or the generic judge we did not build, and the full reply is one detail=full away. On 2026-12-03 (433d513) fact check changed again, to fix cited evidence that did not decide the claim (GAPS G400); adapter 348 was not run on the new replies before release. Please weigh our FACT_CHECK and SENTIMENT_ANALYSIS results with this in mind.
+
+Quality audit, 2026-12-03 14:34-14:57 UTC: all 44 intents tested against primary sources (SEC EDGAR, GLEIF, openFDA, ClinicalTrials.gov, NVD, public RPCs, NOAA METARs, the certificate's own CRL); 17 intents had a reviewer-visible fault. Fixed and live in 433d513: SEC filings by CIK and Form D, hex block numbers, lowercase or named tickers, titled events, referee reports listed as papers, QA citations; partly fixed: chat, web search, macro, url-scan, Solana supply. Still open and listed under known limitations: weather fallback, Base holders, SSL revocation, wallet token. Also live (dd0e643, d2edea2): chat and research read FDA approvals from openFDA Drugs@FDA, research looks up NCT ids, extraction answers absent fields as absent, and five bugs found by a code review of the day's changes are fixed. Record: track1-miner/docs/evidence/release-2026-12-03-quality-audit/README.md; per-intent table: track1-miner/docs/SUBMISSION_PACK.md.
 
 Correctness, checked independently (live, 2026-12-01 17:27-17:35 UTC; shown in the demo video):
 - Gas: LiveCert 0.204807783 gwei = eth_gasPrice 0xc351e67 from a public node.
@@ -142,7 +153,7 @@ Correctness, checked independently (live, 2026-12-01 17:27-17:35 UTC; shown in t
 Routed use and accounting: see Consumption claims (882 requests, 4 dates, $8.78 testnet).
 Availability: 99.76% of 1,653 calls over 45 sweeps (2026-11-17, track1-miner/docs/evidence/track1-diagnosis-2026-11-17/availability.md).
 Capacity: 10 concurrent callers for 60 s, 1,691 requests, 0 errors (capacity-ssl-c10-60s.json, same folder, 2026-11-17).
-Release gates and tests: track1-miner/docs/evidence/release-*/README.md; unit tests 1143/1143 at the production build.
+Release gates and tests: track1-miner/docs/evidence/release-*/README.md; unit tests 1150/1150 at 433d513. Its live suite failed one test (a classifier case that depends on Datamuse's live index; classify.ts unchanged) and two intent-answer checks, both explained in the release record.
 Honesty ledger: GAPS.md in the repo.
 ```
 
@@ -151,7 +162,7 @@ Honesty ledger: GAPS.md in the repo.
 **Short public summary**
 
 ```
-LiveCert is a Telegraph miner that sells checkable answers across 44 intents: sanctions screening, company registry lookups, SEC and Federal Register filings, gas prices, on-chain transfers, DNS, SSL, CVE scores, weather, news and research. Each answer leads with one direct sentence, gives the value under the intent's own field, says when it was checked, and on most routes carries a receipt of every upstream source it read, so an app or a reviewer can re-check it. When a source cannot answer, it says so instead of guessing. On the Telegraph devnode (testnet) the engine routed 846 requests to it in 28 Nov - 1 Dec, and it ranks first on company registry lookups. Try it with one curl: https://miner-wine.vercel.app/gas-price?chain=ethereum. Code, integration recipes and the list of known limitations: https://github.com/Harshyadav442277/miner. Issues and reproduction reports are welcome.
+LiveCert is a Telegraph miner that sells checkable answers across 44 intents: sanctions screening, company registry lookups, SEC and Federal Register filings, gas prices, on-chain transfers, DNS, SSL, CVE scores, weather, news and research. Each answer leads with one direct sentence, gives the value under the intent's own field, says when it was checked, and on most routes carries a receipt of every upstream source it read, so an app or a reviewer can re-check it. When a source cannot answer, it says so instead of guessing. On the Telegraph devnode (testnet) the engine routed 846 requests to it in 28 Nov - 1 Dec, and it ranked first on company registry lookups in epochs 91 and 94. On 3 Dec we tested all 44 intents against primary sources and shipped fixes for several of the faults it found; what is still open is listed in the README. Try it with one curl: https://miner-wine.vercel.app/gas-price?chain=ethereum. Code, integration recipes and the list of known limitations: https://github.com/Harshyadav442277/miner. Issues and reproduction reports are welcome.
 ```
 
 ---
@@ -164,6 +175,7 @@ https://youtu.be/7v-nfpkrHyY
 <X post 2026-11-24: CONTRACT_OBLIGATION_AUDIT evaluator>
 <X post ~2026-11-29: switch to MiniCheck, two evaluators registered>
 <X post 2026-11-30: TEXT_SUMMARIZATION evaluator canonical>
+<X post 2026-12-03: 44-intent quality audit (draft at the end of this file)>
 https://github.com/Harshyadav442277/miner
 https://github.com/Harshyadav442277/miner/blob/main/docs/INTEGRATE_LIVECERT.md
 https://miner-wine.vercel.app/openapi.json
@@ -173,6 +185,42 @@ Not in this list on purpose: the @ThePythonBoy352 post (13/14 fact checks). It p
 not reproduce it, so it is not independent testing (G399).
 
 ---
+
+## 2026-12-03 quality audit
+
+Two read-only agents tested all 44 intents (22 model-backed, 22 data) against production and primary sources,
+2026-12-03 14:34-14:57 UTC (GAPS G414). The reports are outside the repo because they hold request text; their verdict
+tables mark 17 intents FAULT (8 + 9). Fixes shipped in `433d513`, released ~15:20 UTC (owner's "promote" ~15:12 UTC;
+rollback `miner-ofy1mxx0x` = `82ec665`). A second batch, `dd0e643`, was released ~19:35 UTC
+(`evidence/release-2026-12-03-second-batch/`), and `d2edea2`, with five fixes from a code review of the day's
+changes, ~19:50 UTC (`evidence/release-2026-12-03-review-fixes/`). Production is `d2edea2`.
+
+| Intent | Fault found | Status |
+|---|---|---|
+| REGULATORY_FILING_MONITOR | A Form D question by CIK answered "0 Federal Register documents" | Live, `433d513`; production probe: 1 D/A |
+| ONCHAIN_METRIC_VERIFY | A hex block number read the latest block (5.8 vs 1,146.64 ETH) | Live, `433d513`; production probe: 1,146.64 ETH |
+| STOCK_PRICE_US_EQUITY | Lowercase or company-name ticker refused | Live, `433d513`; preview probe and unit tests |
+| EVENT_OUTCOME_RESOLUTION | A titled event (Super Bowl LX) resolved from an unrelated game | Live, `433d513`: now "No"; source is a play-money market whose terms bar commercial use |
+| ACADEMIC_SEARCH | Peer-review records listed as papers | Live, `433d513`; unit tests |
+| QUESTION_ANSWERING | Cited search hits it had rejected | Live, `433d513`; unit tests. A stale figure in the same answer is not recorded as fixed |
+| WEB_SEARCH | "Current CEO" read from an undated Wikidata holder | Partly, `433d513`: no longer served as current; the question falls to news (not wrong, not answered) |
+| CHAT_COMPLETION | Stated drug approvals and prices from memory | Partly, `433d513`: prompt forbids it (unit tests only; preview has no model key). openFDA lookup: live, `dd0e643` |
+| TOKEN_TOTAL_SUPPLY_VERIFY | Solana mints refused as "no address supplied" | Partly, `433d513`: named as unsupported; Solana supply still not served |
+| MACRO_ECONOMIC_INDICATOR | World Bank timeouts answered as "no figure reported" | Partly, `433d513`: says what was not reached; the timeouts remain |
+| URL_SCAN_VERDICT | An unreachable site called "appears safe" | Partly, `433d513`: says it was not reached and its content not checked; verdict still safe, confidence 0.5 |
+| RESEARCH_QUERY | FDA decision denied for an approved drug; NCT id not looked up | Live, `dd0e643`; the FDA line reaches research questions from `d2edea2` (belantamab: BLENREP, approved 2025-10-23) |
+| CONTENT_EXTRACTION | Absent fields answered with a sentence | Live, `dd0e643` (`d2edea2`: absence only after a model reply): verdict not_found |
+| WEATHER_CHECK_TEMPERATURE | Model value served when NOAA AWC is slow | Open. `dd0e643` (live) reads the model value between hourly steps; a hedged station read regressed on Vercel and was reverted |
+| SSL_VERIFICATION_CERT | A revoked certificate reported valid | Open: no revocation check |
+| TOKEN_HOLDER_COUNT | Base fails on every call (Blockscout 403) | Open (G332) |
+| WALLET_BALANCE_CHECK | `token` parameter ignored; native balance served | Open: needs `updateMiner` (G371a) |
+
+FACT_CHECK was rated minor (verdicts right, evidence passage unrelated, G400). `433d513` serves only a deciding
+sentence on the model path (unit tests only); the word-rule fallback still shows the unrelated passage.
+
+Gates at `433d513` (release README): unit 1150/1150; live suite FAIL on one Datamuse-dependent classifier case; intent
+answers FAIL on 2 (a one-off `unknown` tx lookup that re-probed `confirmed`, and a stale fact-check check). Not
+verified: model paths on real traffic; any epoch score effect.
 
 ## Music credit for the video description (CC BY 4.0 requires it)
 
@@ -191,3 +239,33 @@ not reproduce it, so it is not independent testing (G399).
 | Routing reasons ("mapped in code") | Daemon feed rows, `/engine/v1/intents/CHAT_COMPLETION_GENERAL` | 2026-12-01 ~17:35 UTC |
 | Mission coverage | `evidence/track1-diagnosis-2026-11-17/missions/matrix.json` | 2026-11-16 (intents unchanged since) |
 | Availability, capacity | `evidence/track1-diagnosis-2026-11-17/` | 2026-11-17, older than a week |
+| Deadline Dec 3 23:59 UTC | Owner, from the organisers on Discord (GAPS G411) | 2026-12-03 |
+| Later epochs e103–e108 | GAPS G412, G413 (`/scores`) | 2026-12-03 |
+| 44 intents, 17 FAULT (8 + 9), 14:34–14:57 UTC | Audit reports' verdict tables (outside the repo); GAPS G414 | 2026-12-03 |
+| `433d513` ~15:20 UTC, 1150/1150, probes (1 D/A; 1,146.64 ETH; 5.8 ETH before), gate failures | `evidence/release-2026-12-03-quality-audit/README.md`; GAPS G414 | 2026-12-03 15:20–15:28 UTC |
+| `dd0e643` contents, belantamab preview probe | `git log 82ec665..dd0e643`; MEMORY.md 2026-12-03 16:50 block; GAPS G415 | 2026-12-03 |
+| `miner-b55rbxzk7` = `dd0e643`, ~19:35 UTC | `evidence/release-2026-12-03-second-batch/README.md` (commit `7025848`) | 2026-12-03 19:45 UTC |
+| Production deployment `miner-b55rbxzk7`, openFDA under `/research`, probes still passing | receipts of `GET /gas-price?chain=ethereum` and `/onchain-metric` (the release folder's `preview-probes.txt` request); `GET /sources`; `/sec-filings` probe; `git show dd0e643 -- …/sources.ts` | 2026-12-03 19:36–19:42 UTC |
+| Barred sources still called (testnet) | `track1-miner/miner/src/sources.ts` (owner, 2026-11-07) | 2026-12-03 |
+
+## X post draft (owner posts)
+
+Post only what is live when you post. If `dd0e643` is confirmed live, add the optional fourth post.
+
+> 1/ LiveCert (@Telegraphprotoc Season II miner, testnet): on Dec 3 we tested all 44 intents against primary
+> sources; 17 had a fault a reviewer would see. Fixes for SEC filings by CIK, hex block numbers and tickers are live.
+> Open items are in the README: github.com/Harshyadav442277/miner
+
+> 2/ Examples: a Form D question by CIK answered "0 Federal Register documents" (now the filing from EDGAR); a hex
+> block number read the latest block, 5.8 ETH instead of 1,146.64; an unreachable site was called "appears safe" (now:
+> not reached, not checked).
+
+> 3/ Still open: current temperature falls back to a model value when NOAA's station feed is slow; Base holder counts
+> fail (Blockscout 403); SSL has no revocation check. For miner builders: check answers against the source, not only
+> your tests.
+
+> 4/ (only if `dd0e643` is live) Second batch: chat reads drug approvals from openFDA, research looks up trials by NCT
+> id, and extraction answers absent fields as absent.
+
+Lengths, counting the link as 23 characters as X does: 1/ 276, 2/ 256, 3/ 242, 4/ 168 with its bracketed note.
+After posting, add the link to the "Links to your H2 updates" field.

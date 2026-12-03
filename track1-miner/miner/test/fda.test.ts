@@ -25,7 +25,25 @@ test("approvalFact names the approved application that carries the product, its 
   assert.equal(approvalFact([BENAZEPRIL, LURASIDONE], ["alembic", "lurasidone"]),
     "FDA Drugs@FDA (openFDA): LURASIDONE HYDROCHLORIDE by ALEMBIC, application ANDA213248, was approved on 2021-05-13; marketing status Prescription.");
   assert.equal(approvalFact([BENAZEPRIL], ["alembic", "lurasidone"]), null, "a product the question does not name is never the answer");
-  assert.match(approvalFact([OZEMPIC], ["teva", "ozempic"])!, /^FDA Drugs@FDA \(openFDA\): No approved application by teva was found; OZEMPIC by NOVO/);
+  assert.match(approvalFact([OZEMPIC], ["teva", "ozempic"])!, /^FDA Drugs@FDA \(openFDA\): OZEMPIC by NOVO,/, "whose product it is, never a claim about another company");
   assert.equal(approvalFact([{ ...OZEMPIC, submissions: [{ submission_type: "ORIG", submission_status: "TA", submission_status_date: "20190920" }] }], ["ozempic"]), null,
     "a tentative approval is not an approval");
+});
+
+test("approvalFact matches the drug among a research question's other words", () => {
+  const blenrep = { application_number: "BLA761440", sponsor_name: "GLAXOSMITHKLINE LLC",
+    submissions: [{ submission_type: "ORIG", submission_status: "AP", submission_status_date: "20251023" }],
+    products: [{ brand_name: "BLENREP", marketing_status: "Prescription", active_ingredients: [{ name: "BELANTAMAB MAFODOTIN-BLMF" }] }] };
+  assert.equal(approvalFact([blenrep], ["belantamab", "trial", "show", "efficacy"]),
+    "FDA Drugs@FDA (openFDA): BLENREP by GLAXOSMITHKLINE LLC, application BLA761440, was approved on 2025-10-23; marketing status Prescription.");
+});
+
+test("ties go to the brand named exactly, then the first approval; a new use gets no fact (review, 2026-12-03)", () => {
+  const app = (no: string, brand: string, date: string) => ({ application_number: no, sponsor_name: "MERCK SHARP DOHME",
+    submissions: [{ submission_type: "ORIG", submission_status: "AP", submission_status_date: date }],
+    products: [{ brand_name: brand, marketing_status: "Prescription", active_ingredients: [{ name: "PEMBROLIZUMAB" }] }] });
+  assert.match(approvalFact([app("BLA761467", "KEYTRUDA QLEX", "20250919"), app("BLA125514", "KEYTRUDA", "20140904")], ["merck", "keytruda"])!,
+    /KEYTRUDA by MERCK SHARP DOHME, application BLA125514, was approved on 2014-09-04/);
+  assert.equal(approvalAsk("Will semaglutide pills be approved for Alzheimer's?"), null);
+  assert.equal(approvalAsk("Will Merck's Keytruda be approved in early-stage head and neck cancer?"), null);
 });
