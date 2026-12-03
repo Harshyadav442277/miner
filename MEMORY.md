@@ -1,5 +1,58 @@
 # MEMORY.md — session continuity
 
+## 2026-12-04: branches collapsed to main (miner repo); production is `433d513`, main is ahead of it
+
+- Production is still `433d513` (`miner-qyfsb1caa`, released 2026-12-03). `main` now also holds the Dec 3 preview work
+  (`dd0e643`: openFDA approval facts, NCT lookup, weather model-value read, G411-G415). That part is NOT deployed:
+  preview `miner-adscdp5zt`. Release it only with the owner's yes, via `release-miner`. Unit 1154/1154 on this tree
+  (run 2026-12-04 in a copy outside OneDrive).
+- Evaluator submission text with the tested examples and X links (was on `PR/evaluator-submission-552e2c`) is on main;
+  its GAPS entries were renumbered G411-G412 -> G416-G417 to avoid a clash.
+- Every other remote branch except `sanctions-data` (live feed, force-pushed by `sanctions-index.yml`) and `thesis-app`
+  (public copy of the Thesis app) was deleted. The deleted unmerged ones were dead experiments with no GAPS entry of their
+  own; local copies of those branches remain in this clone.
+
+## 2026-12-03 ~16:50 UTC (22:20 IST): CURRENT — `433d513` LIVE; `dd0e643` in PREVIEW `miner-adscdp5zt` (session hit usage limit)
+
+- `dd0e643` = `2c89349` + origin/main merged (#84, #72 event-outcome) + weather model value read between hourly steps
+  + research names an FDA-approved drug and no longer asserts "no decision recorded". Unit 1154/1154 (wt-perf detached
+  at `dd0e643`). Preview probes: `C:/Users/hyada/tg-deploy/preview-probes-dd0e643.txt` (all routes answered).
+- NOT DONE: belantamab research probe did not show the FDA line in the lead (check `reason`); release `dd0e643` with
+  `release-miner` (owner said "fix everything… make everything ready"); open a PR from `PR/livecert-status-95b932` to
+  main and merge; refresh SUBMISSION_PACK + README limitations; confirm the owner submitted. No open PRs existed;
+  other unmerged branches (evaluator-*, sanctions-data, thesis-app) were not reviewed.
+- My new GAPS entries are G411–G415 (main already used G404–G410).
+
+## 2026-12-03 ~15:40 UTC (21:10 IST): `433d513` LIVE; `2c89349` in PREVIEW `miner-okpl6gxf5` (superseded)
+
+- `2c89349` = openFDA approval facts for chat, NCT lookup, extraction honest nulls, technical-research filler words
+  (G415). Unit 1152/1152 in wt-perf (detached at `2c89349`). Probes: `C:/Users/hyada/tg-deploy/preview-probes-2c89349.txt`.
+- On yes: `release-miner` for `2c89349`; rollback then `miner-qyfsb1caa` (`433d513`).
+
+## 2026-12-03 ~15:30 UTC (21:00 IST): `433d513` LIVE (`miner-qyfsb1caa`)
+
+- Production `dpl_ACcyGgXQPgWeJ6eenC8kLbrAH1SS`, owner's "promote" ~15:12 UTC. Rollback `miner-ofy1mxx0x` (`82ec665`).
+  Preflight 5/7, both failures explained (record: `track1-miner/docs/evidence/release-2026-12-03-quality-audit/`).
+  Watch 6126 active. No YAML change, no `updateMiner` needed.
+- Next: read the Daemon feed for chat and fact-check replies from production (the model paths only unit-tested);
+  then research (FDA/NCT) and extraction (G414). Deadline Dec 3 23:59 UTC (G411).
+
+## 2026-12-03 ~15:10 UTC: `82ec665` LIVE; `433d513` in PREVIEW `miner-cmyihykwq` (superseded)
+
+- `433d513` = fact-check fix + audit fixes (G414). Unit 1150/1150 in wt-perf (detached at `433d513`). Probes on the preview
+  passed for CIK, hex block, aapl, Solana, google.com safe, FX, BTC, sanctions, weather METAR (Tokyo/Karachi/London).
+- The hedged METAR read was reverted: production code read Tokyo by METAR on preview, the hedge did not (2/2 each).
+- Next on yes: `release-miner` skill for `433d513`; rollback `miner-ofy1mxx0x` (`82ec665`).
+
+## 2026-12-03 ~14:30 UTC (20:00 IST): `82ec665` LIVE; fix `6bd10d3` in PREVIEW (superseded by the entry above)
+
+- Deadline is **Dec 3 23:59 UTC (Dec 4 05:29 IST)** per the owner (organisers on Discord); the rules page still says Dec 1 (G411).
+- `6bd10d3` (branch `PR/livecert-status-95b932`): fact check serves only a deciding sentence as evidence, Unverified wording
+  fixed, judge temperature 0 (G400). Unit 1145/1145 in `C:\Users\hyada\tg-deploy\wt-perf` (detached at `6bd10d3`). Preview
+  `https://miner-rdde1ri3t-wukong4.vercel.app` (`dpl_5rEH2eo9zhPzUmZnujBhcpVWLTrT`): SSL and fact check answer; model path
+  not exercised there (no Groq key). Rollback if promoted: `miner-ofy1mxx0x` (`82ec665`).
+- Next: owner's yes → `release-miner` for `6bd10d3`; then read the feed's first fact-check replies. Rank analysis: G412.
+- Submission: the repo does not record whether the owner submitted.
 ## 2026-12-01 ~18:50 UTC (2026-12-02 00:20 IST): CURRENT — `82ec665` LIVE, frozen; submission in the owner's hands
 
 Next sessions run on Sonnet. Read this block, then `track1-miner/docs/SUBMISSION_PACK.md` and `track2/SUBMISSION_PACK.md`.

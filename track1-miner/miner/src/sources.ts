@@ -95,6 +95,7 @@ export const SOURCES: Source[] = [
   { id: "ncbi", name: "NCBI E-utilities", hosts: ["eutils.ncbi.nlm.nih.gov"], status: "licensed", licence: "Public domain (US Government)", terms: "https://www.ncbi.nlm.nih.gov/home/about/policies/", read: R, basis: "US Government information on NLM pages may be freely distributed and copied." },
   { id: "ebi", name: "EMBL-EBI / Europe PMC", hosts: ["www.ebi.ac.uk"], status: "conditional", licence: "EMBL-EBI Terms of Use", terms: "https://www.ebi.ac.uk/about/terms-of-use/", read: R, basis: "Use permitted; attribution is expected as each resource indicates.", condition: { text: "Attribute Europe PMC", met: "yes" } },
   { id: "clinicaltrials", name: "ClinicalTrials.gov", hosts: ["clinicaltrials.gov"], status: "unclear", licence: "US public domain; international copyright", terms: "https://clinicaltrials.gov/about-site/terms-conditions", read: R, basis: "The data carry international copyright outside the US; some entries carry third-party copyright." },
+  { id: "openfda", name: "openFDA Drugs@FDA", hosts: ["api.fda.gov"], status: "licensed", licence: "CC0 1.0 (public domain)", terms: "https://open.fda.gov/terms/", read: "2026-12-03", basis: "Content and data are public domain under CC0 1.0, including commercial use; FDA gives no warranty." },
   { id: "endoflife", name: "endoflife.date", hosts: ["endoflife.date"], status: "licensed", licence: "MIT", terms: "https://github.com/endoflife-date/endoflife.date/blob/master/LICENSE", read: R, basis: "MIT licence on the project's data repository." },
   { id: "datamuse", name: "Datamuse", hosts: ["api.datamuse.com"], status: "licensed", licence: "Free use to 100,000 requests a day", terms: "https://www.datamuse.com/api/", read: R, basis: "Usable without restriction and without a key up to 100,000 requests a day, until 1 January 2027." },
   // Search, news and models
@@ -153,23 +154,23 @@ export const ENDPOINT_SOURCES: Record<string, string[]> = {
   // cve.ts reads the fkie-cad mirror of NVD records from raw.githubusercontent.com, the host registered for
   // "ofac-list", so that id is listed too; the data is the NVD's.
   "/cve": ["cve", "nvd", "ofac-list"],
-  "/news-search": ["endoflife", "google-news", "groq", "wikidata"],
+  "/news-search": ["endoflife", "google-news", "groq", "openfda", "wikidata"],
   "/convert": ["ecb", "frankfurter"],
   "/gas-price": ["chain-rpcs", "drpc", "merkle", "publicnode"],
   "/financial": ["bitstamp", "coinbase", "coingecko", "coinpaprika", "ecb", "frankfurter", "nasdaq", "sec", "yahoo"],
   "/fraud-check": ["4byte", "chain-rpcs", "dns-resolvers", "doaj", "drpc", "merkle", "ofac-list", "openalex", "openchain", "publicnode"],
   "/token-holders": ["blockscout", "coingecko"],
-  "/research": ["clinicaltrials", "ebi", "groq", "ncbi", "wikipedia"],
+  "/research": ["clinicaltrials", "ebi", "groq", "ncbi", "openfda", "wikipedia"],
   "/crypto-price": ["bitstamp", "coinbase", "ecb", "frankfurter"],
   "/stock-price": ["bitstamp", "coinbase", "coingecko", "coinpaprika", "ecb", "frankfurter", "nasdaq", "sec", "yahoo"],
   "/cross-chain": ["4byte", "chain-rpcs", "drpc", "layerzero", "merkle", "openchain", "publicnode"],
   "/event-outcome": ["espn", "groq", "manifold", "polymarket", "wikidata"],
   "/url-scan": ["dns-resolvers"],
-  "/web-search": ["bitstamp", "clinicaltrials", "coinbase", "ebi", "ecb", "endoflife", "frankfurter", "google-news", "groq", "ncbi", "tech-docs", "wikidata", "wikipedia"],
+  "/web-search": ["bitstamp", "clinicaltrials", "coinbase", "ebi", "ecb", "endoflife", "frankfurter", "google-news", "groq", "ncbi", "openfda", "tech-docs", "wikidata", "wikipedia"],
   "/sentiment": ["groq"],
   "/security-review": ["dns-resolvers", "groq", "osv"],
   "/classify": ["datamuse", "groq"],
-  "/research-synthesis": ["clinicaltrials", "doaj", "ebi", "groq", "ncbi", "openalex", "wikipedia"],
+  "/research-synthesis": ["clinicaltrials", "doaj", "ebi", "groq", "ncbi", "openalex", "openfda", "wikipedia"],
   // The sanctions index (sanctions-index.ts) is served from raw.githubusercontent.com, the host registered for
   // "ofac-list", so that id is listed too; the index's data comes from ofac, un-sanctions, uk-sanctions and eu-sanctions.
   "/sanctions-screen": ["eu-sanctions", "ofac", "ofac-list", "uk-sanctions", "un-sanctions"],
@@ -180,10 +181,10 @@ export const ENDPOINT_SOURCES: Record<string, string[]> = {
   "/answer": ["groq", "wikipedia"],
   "/dns": ["dns-resolvers"],
   "/token-supply": ["1rpc", "blockscout", "chain-rpcs", "coingecko", "drpc", "ensideas", "flashbots", "merkle", "publicnode"],
-  "/chat": ["endoflife", "groq", "wikidata"],
-  "/code-review": ["endoflife", "groq", "wikidata"],
-  "/contract-audit": ["endoflife", "groq", "wikidata"],
-  "/generate": ["endoflife", "groq", "wikidata"],
+  "/chat": ["endoflife", "groq", "openfda", "wikidata"],
+  "/code-review": ["endoflife", "groq", "openfda", "wikidata"],
+  "/contract-audit": ["endoflife", "groq", "openfda", "wikidata"],
+  "/generate": ["endoflife", "groq", "openfda", "wikidata"],
   "/onchain-metric": ["1rpc", "blockscout", "chain-rpcs", "coingecko", "drpc", "ensideas", "flashbots", "merkle", "publicnode"],
 };
 

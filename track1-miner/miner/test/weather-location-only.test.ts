@@ -16,7 +16,7 @@ async function withStub(run: () => Promise<void>): Promise<void> {
   const original = globalThis.fetch;
   globalThis.fetch = (async (url: string | URL | Request) => {
     const href = String(url);
-    if (isMet(href)) return json(metBody(48, hourStart(), (i) => (i === 0 ? { temp: 23.4 } : {})));
+    if (isMet(href)) return json(metBody(48, hourStart(), (i) => (i <= 1 ? { temp: 23.4 } : {})));
     return json(nominatimHit(new URL(href).searchParams.get("q") ?? "", 6.45, 3.39));
   }) as typeof fetch;
   try { await run(); } finally { globalThis.fetch = original; }

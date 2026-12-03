@@ -88,6 +88,13 @@ export async function resolveCik(subject: string): Promise<{ cik: number; title:
     return undefined;
   }
   const s = subject.trim();
+  // A CIK as given ("CIK 0002013810", "0002013810"): Form D filers (funds, LLCs) are not in the ticker file, and the
+  // network asks for them by CIK every hour (2026-12-03 audit). EDGAR's own index names the filer.
+  const ck = s.match(/^(?:CIK\s*:?\s*(\d{1,10})|(\d{10}))$/i);
+  if (ck) {
+    const cik = Number(ck[1] ?? ck[2]);
+    if (cik > 0) return { cik, title: rows.find((r) => r.cik === cik)?.title ?? `CIK ${String(cik).padStart(10, "0")}` };
+  }
   if (/^[A-Z]{1,5}(?:[.-][A-Z])?$/.test(s)) {
     const t = rows.find((r) => r.ticker === s.replace(".", "-"));
     if (t) return { cik: t.cik, title: t.title };

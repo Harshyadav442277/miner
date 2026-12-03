@@ -1,0 +1,31 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { approvalAsk, approvalFact } from "../src/fda";
+
+// Shapes as openFDA Drugs@FDA returned them on 2026-12-03, trimmed.
+const LURASIDONE = { application_number: "ANDA213248", sponsor_name: "ALEMBIC",
+  submissions: [{ submission_type: "SUPPL", submission_status: "AP", submission_status_date: "20261119" }, { submission_type: "ORIG", submission_status: "AP", submission_status_date: "20210513" }],
+  products: [{ brand_name: "LURASIDONE HYDROCHLORIDE", marketing_status: "Prescription", active_ingredients: [{ name: "LURASIDONE HYDROCHLORIDE" }] }] };
+const BENAZEPRIL = { application_number: "ANDA076344", sponsor_name: "SUN PHARM INDS LTD",
+  submissions: [{ submission_type: "ORIG", submission_status: "AP", submission_status_date: "20040211" }],
+  products: [{ brand_name: "BENAZEPRIL HYDROCHLORIDE", marketing_status: "Prescription", active_ingredients: [{ name: "BENAZEPRIL HYDROCHLORIDE" }] }] };
+const OZEMPIC = { application_number: "NDA213051", sponsor_name: "NOVO",
+  submissions: [{ submission_type: "ORIG", submission_status: "AP", submission_status_date: "20190920" }],
+  products: [{ brand_name: "OZEMPIC", marketing_status: "Prescription", active_ingredients: [{ name: "SEMAGLUTIDE" }] }] };
+
+test("approvalAsk reads the product words of an approval or launch question, salts and companies' forms left out", () => {
+  assert.deepEqual(approvalAsk("Will Alembic Lurasidone Hydrochloride be approved?")?.words, ["alembic", "lurasidone"]);
+  assert.deepEqual(approvalAsk("Will Alcon Labs Inc. release MYDRIACYL?")?.words, ["alcon", "mydriacyl"]);
+  assert.deepEqual(approvalAsk("Will DEPROCO launch SCANDONEST PLAIN?")?.words, ["deproco", "scandonest"]);
+  assert.equal(approvalAsk("Will Bitcoin reach $100k?"), null);
+  assert.equal(approvalAsk("Will SKB264 treat NSCLC?"), null);
+});
+
+test("approvalFact names the approved application that carries the product, its sponsor preferred (2026-12-03 audit)", () => {
+  assert.equal(approvalFact([BENAZEPRIL, LURASIDONE], ["alembic", "lurasidone"]),
+    "FDA Drugs@FDA (openFDA): LURASIDONE HYDROCHLORIDE by ALEMBIC, application ANDA213248, was approved on 2021-05-13; marketing status Prescription.");
+  assert.equal(approvalFact([BENAZEPRIL], ["alembic", "lurasidone"]), null, "a product the question does not name is never the answer");
+  assert.match(approvalFact([OZEMPIC], ["teva", "ozempic"])!, /^FDA Drugs@FDA \(openFDA\): No approved application by teva was found; OZEMPIC by NOVO/);
+  assert.equal(approvalFact([{ ...OZEMPIC, submissions: [{ submission_type: "ORIG", submission_status: "TA", submission_status_date: "20190920" }] }], ["ozempic"]), null,
+    "a tentative approval is not an approval");
+});

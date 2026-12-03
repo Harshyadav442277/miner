@@ -337,6 +337,7 @@ export async function answerQuestion(text: string, contextParam = ""): Promise<Q
   const said = await phrase({ system: KNOWLEDGE_SYSTEM, user: r.question, maxTokens: 220 }).catch(() => null);
   const answer = said?.replace(/\s+/g, " ").trim();
   if (!answer || /^the sources do not/i.test(answer) || answer.length < 12) return r;
-  return { ...r, verdict: "answered", confidence: 0.5, method: "model_general_knowledge",
+  // The search hits were rejected as not answering, so none of them is cited (Iceland's population cited "Java").
+  return { ...r, citations: [], verdict: "answered", confidence: 0.5, method: "model_general_knowledge",
     reason: `${/[.!?]$/.test(answer) ? answer : `${answer}.`} This answer is from a language model's general knowledge (Groq): no Wikipedia article answering it was found.` };
 }

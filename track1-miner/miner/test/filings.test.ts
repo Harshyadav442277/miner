@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { figuresFor, filingAsk, monitorFilings, usdFacts } from "../src/filings";
+import { figuresFor, filingAsk, isForm, monitorFilings, usdFacts } from "../src/filings";
 
 const NOW = new Date("2026-10-14T00:00:00Z");
 
@@ -145,4 +145,32 @@ test("an explicit date range or a named month is a counted window, both ends inc
   assert.deepEqual([m.since, m.until], ["2026-08-01", "2026-08-31"]);
   assert.equal(filingAsk("", "Apple Inc.", "", now, "2026-02-30 to 2026-03-31").until, undefined, "an impossible date is not a window");
   assert.deepEqual([filingAsk("", "Apple Inc.", "", now, "Q3 2026").since, filingAsk("", "Apple Inc.", "", now, "Q3 2026").until], ["2026-07-01", "2026-09-30"]);
+});
+
+test("a CIK and Form D are read as given; a D/A counts as a Form D (2026-12-03 audit, network question)", async (t) => {
+  const ask = filingAsk("", "CIK 0002013810 form D", "", NOW, "last 12 months");
+  assert.equal(ask.company, "CIK 0002013810");
+  assert.equal(ask.form, "D");
+  assert.equal(filingAsk("", "Form Energy", "", NOW).company, "Form Energy", "a name that starts with Form is kept");
+  assert.equal(filingAsk("", "Acme Fund LP", "D", NOW).form, "D");
+  assert.equal(isForm("D/A", "D"), true);
+  assert.equal(isForm("10-K/A", "10-K"), false, "other forms stay exact");
+  const original = globalThis.fetch;
+  globalThis.fetch = (async (url: string) => {
+    const u = String(url);
+    if (u.endsWith("company_tickers.json")) {
+      return Response.json(Object.fromEntries(Array.from({ length: 1_001 }, (_, i) => [String(i), { cik_str: 9_000_000 + i, ticker: `X${i}`, title: `Filler Holdings ${i}` }])));
+    }
+    if (u.includes("/submissions/CIK0002013810")) {
+      return Response.json({ name: "BlackRock USD Institutional Digital Liquidity Fund Ltd.", tickers: [], filings: { recent: {
+        form: ["D/A", "D"], filingDate: ["2026-07-27", "2024-04-01"], acceptanceDateTime: ["2026-07-27T16:00:00.000Z", "2024-04-01T16:00:00.000Z"],
+        accessionNumber: ["0002013810-26-000001", "0002013810-24-000001"], reportDate: ["", ""], items: ["", ""], primaryDocument: ["primary_doc.xml", "primary_doc.xml"],
+      } } });
+    }
+    return new Response("not found", { status: 404 });
+  }) as typeof globalThis.fetch;
+  t.after(() => { globalThis.fetch = original; });
+  const r = await monitorFilings("", "CIK 0002013810 form D", "", NOW, "last 12 months");
+  assert.equal(r.entity, "BlackRock USD Institutional Digital Liquidity Fund Ltd.");
+  assert.equal(r.filing_count, 1);
 });

@@ -304,6 +304,14 @@ function verdictOf(e: Evidence): UrlScanResult {
   const transport = e.url.protocol === "http:"
     ? " It uses plain HTTP, so anything sent to it is unencrypted."
     : e.tls?.verdict === "valid" ? " It serves a valid TLS certificate that matches the host." : "";
+  // Nothing reached: neither the page nor, over HTTPS, its certificate. Only the blocklists spoke, so the answer
+  // claims no more: expired.badssl.com was called "appears safe" when both reads timed out (2026-12-03 audit).
+  if (silent && (e.url.protocol === "http:" || !e.tls)) {
+    return {
+      url: e.url.href, verdict: "safe", confidence: 0.5,
+      reason: `${shown} is not on any blocklist checked, but it could not be reached, so its ${e.url.protocol === "https:" ? "certificate and " : ""}content were not checked. ${notListed}, and no lookalike markers were found.${silent}${transport} No blocklist can prove a site safe.`,
+    };
+  }
   return {
     url: e.url.href, verdict: "safe", confidence: 0.8,
     reason: `Yes, ${shown} appears safe to visit. ${notListed}, and no lookalike markers were found.${transport}${silent}${moved}${leftSite} No blocklist can prove a site safe.`,

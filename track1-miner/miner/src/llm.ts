@@ -166,6 +166,8 @@ export interface PhraseRequest {
    * LONG_BUDGET_MS, still inside the 11 s watchdog, and gpt-oss-120b is tried first.
    */
   long?: boolean;
+  /** Sampling temperature; 0.2 when absent. A verdict should not change between two asks of the same claim. */
+  temperature?: number;
   /** Ask for a JSON object (Groq `response_format: json_object`). */
   json?: boolean;
   /**
@@ -290,7 +292,7 @@ async function ask(model: string, r: PhraseRequest, key: string, ms: number, met
       body: JSON.stringify({
         model,
         messages: [{ role: "system", content: r.system }, { role: "user", content: r.user }],
-        temperature: 0.2,
+        temperature: r.temperature ?? 0.2,
         max_completion_tokens: r.maxTokens ?? 200,
         // The gpt-oss pair rejects "none" with a 400, so a fast fallback to one of them runs at "low".
         reasoning_effort: r.fast && !model.startsWith("openai/gpt-oss") ? "none" : "low",

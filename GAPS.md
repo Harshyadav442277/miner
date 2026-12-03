@@ -1,5 +1,47 @@
 # GAPS.md — honesty ledger
 
+## 2026-12-03 ~14:30 UTC (20:00 IST) — deadline per owner Dec 3; fact-check fix `6bd10d3` in preview; G411–G413 new
+
+- **G411 — Deadline is Dec 3 23:59 UTC per the owner (organisers, Discord). `OWNER-REPORTED`.** The live rules page read
+  2026-12-03 14:08 UTC still says Dec 1 23:59 UTC. Every doc keyed to Dec 1 (the 08:00 UTC deploy freeze) stopped work early.
+- **G400 — `PARTLY FIXED` in `6bd10d3` (preview `miner-rdde1ri3t`, not promoted).** With a model rating, `evidence` now holds
+  only a sentence that decided it, else null; Unverified no longer says it "rests on well-established knowledge"; the judge
+  runs at temperature 0 and is told headlines and recent events are Unverified unless the evidence decides them. Seen on
+  the Daemon feed 2026-12-02: "China Fires Rockets Near Taiwan…" answered Unverified four times and False once (11:59 UTC),
+  evidence a PRC–US relations paragraph. **Still open:** the word-rule fallback (no Groq key, or 429) still serves the
+  unrelated passage as evidence under an Unverified verdict (preview probe, 2026-12-03). Model path verified by unit
+  tests only (preview has no GROQ_API_KEY); first production replies are the live check. Local factscore judge not run.
+- **G412 — Why ranks fell from ~e100, read 2026-12-03 (e84–e108, `/scores`). `FACT` for the numbers, cause partly inferred.**
+  Registry 0.89–0.98 in e104–106 yet rank 5–10: the top reached 1.00. Audit 0.95–1.00, rank 1–2 in e103–106, then 0.00 (e107)
+  and no row (e108). Security review and fraud flat ~0.1 while the top rose to 0.5–0.9 in some epochs from e100. Paid
+  registry demand in the feed (2026-12-02 08:20 → 12-03 14:20): praman-compliance-miner 82, us 0.
+- **G413 — Audit 0.00 in e107 (scored 05:53 UTC). `NOT ESTABLISHED`.** Vercel runtime logs refused (MCP 403, CLI 400).
+- **G414 — Quality audit of all 44 intents, 2026-12-03 14:34–14:57 UTC (two read-only agents; reports kept outside the
+  repo, scratchpad `audit-model.md`, `audit-data.md`). Fixed in `433d513` (preview `miner-cmyihykwq`, probed 15:3x UTC):**
+  SEC filings by CIK and Form D (the hourly network question: now 1 D/A, was "0 Federal Register documents"); hex block
+  numbers (was latest block, 5.8 vs 1,146.64 ETH); lowercase or named tickers; Solana mints named, not "no address";
+  OpenAlex referee reports out of papers; QA no longer cites rejected hits; chat told not to state approvals, launches or
+  prices from memory (model path: unit tests only); undated Wikidata holder not served as current (Intel CEO now falls
+  to news, not wrong, not answered); titled events skip the scoreboard (Super Bowl LX now "No", source a play-money market);
+  macro and url-scan say what was not reached. **Still open, found by the audit:** chat has no openFDA lookup; research
+  gets FDA/trial outcomes wrong and has no NCT path; weather falls back to the model when NOAA AWC is slow (a hedged read
+  regressed on Vercel and was reverted — cause unknown); holder counts on Base; SSL has no revocation check; wallet
+  `token` param ignored (G371a); extraction returns a sentence when the fields are absent; news answer cut mid-title.
+- **G415 — Second batch, `2c89349` (preview `miner-okpl6gxf5`, probed ~16:0x UTC, not yet promoted).** Chat approval and
+  launch questions read openFDA Drugs@FDA (CC0) first: Alembic lurasidone ANDA213248 2021-05-13, MYDRIACYL 1974,
+  SCANDONEST PLAIN 1984, BLENREP 2025-10-23, checked live against the API; the chat reply itself is model output, not
+  seen on preview (no Groq key). Research looks up an NCT id first (NCT07750158: Phase 3, recruiting); technical research
+  drops filler words (post-quantum now cites the Wikipedia article). Extraction answers absent fields as absent, verdict
+  not_found; the invoice path is unchanged. Closes the extraction item of G414; weather, Base holders, SSL revocation
+  and research outcome wording (belantamab efficacy) stay open.
+## 2026-12-01 ~19:10 UTC (2026-12-02 00:40 IST) — evaluator pack checked; G416–G417 new
+
+- **G416 — FACT_CHECK 348 gets the bare Lagos claim backwards. `FACT`.** Local CPU fp32: `{"verdict":"True"}` -2.88
+  above `{"verdict":"False"}` -4.07; the generic adapter has it right (-2.52 over -2.63). The pack had offered this as the
+  expected result, never run. Replaced with a held-out pair that was run, and the failure is listed as a limitation.
+- **G417 — Evaluator demo video. `OPEN`, owner.** Rules §08 item 2 lists a 2–5 minute video; the form field is
+  optional (G374) and the pack leaves it empty.
+
 ## 2026-12-01 ~18:50 UTC (2026-12-02 00:20 IST) — evaluator submission; G408–G410 new
 
 - **G408 — Evaluator runnable URLs are dead. `OPEN`, cannot fix before the deadline.** 315 and 348 point at

@@ -162,3 +162,13 @@ test("a well-known site is judged safe with a valid certificate (live)", async (
   assert.equal(r.verdict, "safe");
   assert.match(r.reason, /valid TLS certificate/);
 });
+
+test("nothing reached: the answer claims only the blocklists, never 'appears safe' (2026-12-03 audit)", () => {
+  const r = classify(base({ url: new URL("https://expired.badssl.com/"), hops: [{ url: "https://expired.badssl.com/", status: null, note: "timeout" }], tls: null }));
+  assert.equal(r.verdict, "safe");
+  assert.equal(r.confidence, 0.5);
+  assert.match(r.reason, /^https:\/\/expired\.badssl\.com\/? is not on any blocklist checked, but it could not be reached, so its certificate and content were not checked\./);
+  assert.doesNotMatch(r.reason, /appears safe/);
+  const reached = classify(base({}));
+  assert.match(reached.reason, /^Yes, .* appears safe to visit\./, "a reached site keeps the plain answer");
+});

@@ -281,7 +281,11 @@ export async function macroIndicators(question: string, indicatorParam = "", cou
     (down.length ? ` The ${down.join(" and ")} could not be retrieved because its publisher did not answer.` : "");
   if (!readings.length) {
     return { region, year, verdict: down.length ? "unknown" : "not_covered", confidence: 0, error: down.length ? "upstream_unavailable" : "not_covered",
-      indicators: [], not_covered: notCovered, reason: `No figure is reported.${tail}` };
+      indicators: [], not_covered: notCovered,
+      // The cause leads: the bare "No figure is reported." read as a finding when the World Bank was slow (2026-12-03 audit).
+      reason: down.length && !notCovered.length
+        ? `No figure is reported because the publisher did not answer in time: the ${down.join(" and ")} could not be retrieved. This is an availability problem, not a finding that no figure exists.`
+        : `No figure is reported.${tail}` };
   }
   return { region, year, verdict: "reported", confidence: down.length ? 0.6 : 0.95, indicators: readings, not_covered: notCovered,
     reason: `${readings.map(describe).join(" ")}${tail}` };

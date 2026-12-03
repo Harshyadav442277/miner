@@ -1,0 +1,53 @@
+preflight against https://miner-wine.vercel.app
+
+  unit + live suite                      FAIL
+  verify-deploy                          PASS
+  param shapes (engine-shaped)           PASS
+  intent answers (correctness)           FAIL
+  hostile inputs                         PASS
+  upstream health                        PASS
+  no-regression (8 identical, 0 differ)  PASS
+
+--- unit + live suite ---
+...
+  AssertionError [ERR_ASSERTION]: Expected "actual" to be strictly unequal to:
+  
+  'operator error'
+      at TestContext.<anonymous> (C:\Users\hyada\tg-deploy\wt-perf\track1-miner\miner\dist-test\test\classify.test.js:224:26)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'operator error',
+    expected: 'operator error',
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+--- intent answers (correctness) ---
+  ONCHAIN_TX_LOOKUP      FAIL
+      - first mainnet tx -> unknown, want confirmed
+      - answer names no block number
+      - sub-microcoin value not reported exactly
+  FACT_CHECK             FAIL
+      - source undefined, want a named reference
+  WALLET_BALANCE_CHECK   PASS
+  TOKEN_HOLDER_COUNT     PASS
+...
+  CRYPTO_TRANSFER_VERIFY PASS
+  MACRO_ECONOMIC_INDICATOR PASS
+  URL_SAFE               PASS
+  QUESTION_ANSWERING     PASS
+  DNS_RECORD_LOOKUP      PASS
+  TOKEN_TOTAL_SUPPLY_VERIFY PASS
+  CHAT_COMPLETION        PASS
+  CODE_REVIEW            PASS
+  SECURITY_REVIEW        PASS
+  SMART_CONTRACT_AUDIT   PASS
+  TEXT_GENERATION        PASS
+  ONCHAIN_METRIC_VERIFY  PASS
+
+42/44 intents answering correctly.
+
+5/7 gates passed — re-run the failing gate alone before believing it.

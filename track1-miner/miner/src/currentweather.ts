@@ -27,7 +27,7 @@ import { resolvePlace } from "./storm";
 import { placeCredit } from "./weather-upstream";
 import { extractCoords, shortPlaceName } from "./extract";
 import type { ForecastResult } from "./forecast";
-import { MET_ATTRIBUTION, conditionOfSymbols, metForecast, stepAt } from "./metno";
+import { MET_ATTRIBUTION, conditionOfSymbols, metForecast, stepAt, tempAt } from "./metno";
 import { nearestObservation } from "./metar";
 
 const DEFAULT_TIMEOUT_MS = 8000;
@@ -79,13 +79,17 @@ export async function getCurrentConditions(query: string, timeoutMs = DEFAULT_TI
   const observing = nearestObservation(place.latitude, place.longitude, Math.min(timeoutMs, 5_000));
   const steps = await metForecast(place.latitude, place.longitude, timeoutMs);
   const obs = await observing;
-  const c = steps[stepAt(steps, Date.now())];
+  const nowMs = Date.now();
+  const c = steps[stepAt(steps, nowMs)];
   const located = { location: place.name, latitude: place.latitude, longitude: place.longitude };
   if (!c || c.temp_c === null || c.symbol === null) {
     return { ...base, ...located, confidence: 0, reason: `Current conditions are unavailable for ${place.name}.` };
   }
 
-  const temp = obs ? obs.temp_c : r1(c.temp_c);
+  // Without a station reading, the model value is read at this minute between its hourly steps (metno.tempAt).
+  const modelNow = tempAt(steps, nowMs);
+  const temp = obs ? obs.temp_c : r1(modelNow ?? c.temp_c);
+  const hhmm = new Date(nowMs).toISOString().slice(11, 16);
   const condition = conditionOfSymbols([c.symbol]);
   const coords = extractCoords(query);
   const where = coords ? `latitude ${coords.lat}, longitude ${coords.lon} near ${shortPlaceName(place.name)}` : place.name;
@@ -110,7 +114,9 @@ export async function getCurrentConditions(query: string, timeoutMs = DEFAULT_TI
   const source = obs
     ? `, observed at ${obs.name} (${obs.station}, ${obs.distance_km} km away) at ${obs.observed_at.slice(11, 16)} UTC ` +
       `in its METAR from NOAA's Aviation Weather Center; conditions are the model values for ${at} from ${MET_ATTRIBUTION}`
-    : `, as of ${at}, the model value for that hour from ${MET_ATTRIBUTION}`;
+    : modelNow !== null && modelNow !== c.temp_c
+      ? `, the model value at ${hhmm} UTC on ${c.time.slice(0, 10)}, read between its hourly steps, from ${MET_ATTRIBUTION}`
+      : `, as of ${at}, the model value for that hour from ${MET_ATTRIBUTION}`;
   return {
     ...base, ...located,
     verdict: condition,

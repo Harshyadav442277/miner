@@ -167,3 +167,9 @@ test("the metric parameter is read in any common spelling, and a block figure ne
   assert.equal(structuredKind(null, "gas_limit", [VAULT], false), null, "an address with a block metric is not guessed");
   assert.equal(blockField("x gas limit"), "gas_limit");
 });
+
+test("statedBlock reads a hex block number as the RPC writes it (2026-12-03 audit)", () => {
+  assert.equal(statedBlock("", "0x1406f40"), 21_000_000);
+  assert.equal(statedBlock("", "0X1406F40"), 21_000_000);
+  assert.equal(statedBlock("", "21000000"), 21_000_000);
+});
