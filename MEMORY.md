@@ -11,6 +11,26 @@
   fields the pack lists; post the X post draft and paste its link. Nothing in the repo shows the form submitted.
 
 ## 2026-12-03 ~16:50 UTC (22:20 IST): `433d513` LIVE; `dd0e643` in PREVIEW `miner-adscdp5zt` (superseded)
+## 2026-12-04 (another session, before 19:35 UTC Dec 3 releases were known): branches collapsed to main; its production line is superseded
+
+- Production is still `433d513` (`miner-qyfsb1caa`, released 2026-12-03). `main` now also holds the Dec 3 preview work
+  (`dd0e643`: openFDA approval facts, NCT lookup, weather model-value read, G411-G415). That part is NOT deployed:
+  preview `miner-adscdp5zt`. Release it only with the owner's yes, via `release-miner`. Unit 1154/1154 on this tree
+  (run 2026-12-04 in a copy outside OneDrive).
+- Evaluator submission text with the tested examples and X links (was on `PR/evaluator-submission-552e2c`) is on main;
+  its GAPS entries were renumbered G411-G412 -> G416-G417 to avoid a clash.
+- Every other remote branch except `sanctions-data` (live feed, force-pushed by `sanctions-index.yml`) and `thesis-app`
+  (public copy of the Thesis app) was deleted. The deleted unmerged ones were dead experiments with no GAPS entry of their
+  own; local copies of those branches remain in this clone.
+- `telegraph-factscore` (evaluators): `main` now holds the Season II adapter files (PR #2, merged from the unrelated
+  `hosting/minicheck-v1`), so the SHA-pinned form URLs (`605332…`, `d57e91…`) are reachable from main and return 200. README
+  is Season II; the Season I one is `SEASON1.md`. Only `main` remains. The deleted `hosting/ts-v1d`, `season2-adapters-v2`
+  and `season2-adapters-v3` are bundled at `C:\Users\hyada\tg-deploy\factscore-deleted-branches-2026-12-04.bundle` (135 MB).
+- Thesis app: new public repo https://github.com/Harshyadav442277/thesis (main only, 215/215 tests from its root). Built from
+  `thesis-app` at `6b2106ea` without PHASES, SUBMISSION, CONTEXT, the 3 sound files (licence unknown, G22; the app is now
+  silent) and the second-entry host/Vercel account names. The `thesis-app` branch here stays: the submission draft links to it.
+  Not done: a LICENSE file in `thesis`; key rotation after the chat paste (G23) is still unconfirmed.
+
 
 - `dd0e643` = `2c89349` + origin/main merged (#84, #72 event-outcome) + weather model value read between hourly steps
   + research names an FDA-approved drug and no longer asserts "no decision recorded". Unit 1154/1154 (wt-perf detached
