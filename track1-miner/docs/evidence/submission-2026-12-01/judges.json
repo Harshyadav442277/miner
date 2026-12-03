@@ -1,0 +1,329 @@
+{
+ "fetched_at_utc": "2026-12-01T08:01:20.039Z",
+ "intents": {
+  "SSL_VERIFICATION_CERT": {
+   "kind": "deterministic",
+   "via": "comparator",
+   "adapter": {
+    "registration_id": 145,
+    "author": "0xb3fb14fecac09efbd0c74fc07d50d7ed1eef2b53",
+    "family": "SSL_VERIFICATION",
+    "hash": "a3ee866d2b2eec17ca7b2c6f75a58472353b26524dc104894112fcfd1e373563"
+   },
+   "lifecycle_since": "2026-11-17T06:33:10.237504Z"
+  },
+  "STORM_ALERT_GENERAL": {
+   "kind": "judgment",
+   "via": "generic",
+   "adapter": null,
+   "lifecycle_since": "2026-12-01T07:41:00.451683Z"
+  },
+  "WEATHER_FORECAST_GENERAL": {
+   "kind": "judgment",
+   "via": "generic",
+   "adapter": null,
+   "lifecycle_since": "2026-11-29T10:29:37.050135Z"
+  },
+  "LANGUAGE_TRANSLATION_GENERAL": {
+   "kind": "judgment",
+   "via": "adapter",
+   "adapter": {
+    "registration_id": 352,
+    "author": "0x8b224783fe5b3c52b7db0cb9b1754f8812b75287",
+    "family": "LANGUAGE_TRANSLATION",
+    "hash": "09a8ac0be3ab94d0b478b10632101889fd5a08c33f621f2284069abb46bd6998"
+   },
+   "lifecycle_since": "2026-11-30T15:48:45.673367Z"
+  },
+  "ACADEMIC_SEARCH_GENERAL": {
+   "kind": "judgment",
+   "via": "generic",
+   "adapter": null,
+   "lifecycle_since": "2026-12-01T07:41:00.038252Z"
+  },
+  "CONTENT_EXTRACTION_GENERAL": {
+   "kind": "judgment",
+   "via": "generic",
+   "adapter": null,
+   "lifecycle_since": "2026-12-01T07:41:00.093689Z"
+  },
+  "WALLET_BALANCE_CHECK_GENERAL": {
+   "kind": "judgment",
+   "via": "generic",
+   "adapter": null,
+   "lifecycle_since": "2026-11-29T10:29:37.036044Z"
+  },
+  "WEATHER_CHECK_TEMPERATURE": {
+   "kind": "deterministic",
+   "via": "comparator",
+   "adapter": {
+    "registration_id": 150,
+    "author": "0xb3fb14fecac09efbd0c74fc07d50d7ed1eef2b53",
+    "family": "WEATHER_CHECK",
+    "hash": "55d85f29edc0636bb4d107e8904243cf6478fb0a6f2da5cdd82b808c442c996b"
+   },
+   "lifecycle_since": "2026-11-17T06:33:10.306219Z"
+  },
+  "FACT_CHECK_GENERAL": {
+   "kind": "judgment",
+   "via": "adapter",
+   "adapter": {
+    "registration_id": 348,
+    "author": "0xdad201ef02f5c1fbb8f9e931ae9b7c1bf493a39e",
+    "family": "FACT_CHECK",
+    "hash": "2bc9942359bf835e0efdb8ad9596f65afb259da808f6fb9849290d7c0f13d3d4"
+   },
+   "lifecycle_since": "2026-11-30T15:48:45.599564Z"
+  },
+  "ONCHAIN_TX_LOOKUP_GENERAL": {
+   "kind": "judgment",
+   "via": "generic",
+   "adapter": null,
+   "lifecycle_since": "2026-12-01T07:41:00.304575Z"
+  },
+  "CVE_LOOKUP_CVSS": {
+   "kind": "hybrid",
+   "via": "generic",
+   "adapter": null,
+   "lifecycle_since": "2026-12-01T07:41:00.134514Z"
+  },
+  "CURRENCY_EXCHANGE_CONVERT": {
+   "kind": "deterministic",
+   "via": "comparator",
+   "adapter": {
+    "registration_id": 147,
+    "author": "0xb3fb14fecac09efbd0c74fc07d50d7ed1eef2b53",
+    "family": "CURRENCY_EXCHANGE",
+    "hash": "fff551eb4299d108d75c978c4c781867421ed0f4c0721412f216ff0d73e75734"
+   },
+   "lifecycle_since": "2026-11-17T06:33:10.049585Z"
+  },
+  "GAS_PRICE_GENERAL": {
+   "kind": "judgment",
+   "via": "generic",
+   "adapter": null,
+   "lifecycle_since": "2026-12-01T07:41:00.198445Z"
+  },
+  "FINANCIAL_DATA_GENERAL": {
+   "kind": "judgment",
+   "via": "generic",
+   "adapter": null,
+   "lifecycle_since": "2026-12-01T07:41:00.172916Z"
+  },
+  "FRAUD_DETECTION_GENERAL": {
+   "kind": "judgment",
+   "via": "generic",
+   "adapter": null,
+   "lifecycle_since": "2026-12-01T07:41:00.178934Z"
+  },
+  "TOKEN_HOLDER_COUNT_GENERAL": {
+   "kind": "judgment",
+   "via": "generic",
+   "adapter": null,
+   "lifecycle_since": "2026-12-01T07:41:00.504483Z"
+  },
+  "RESEARCH_QUERY_GENERAL": {
+   "kind": "judgment",
+   "via": "generic",
+   "adapter": null,
+   "lifecycle_since": "2026-12-01T07:41:00.349304Z"
+  },
+  "CRYPTO_PRICE_USD": {
+   "kind": "deterministic",
+   "via": "comparator",
+   "adapter": {
+    "registration_id": 146,
+    "author": "0xb3fb14fecac09efbd0c74fc07d50d7ed1eef2b53",
+    "family": "CRYPTO_PRICE",
+    "hash": "1c30329e83bad549e4155262b44239d6fe01782cf12d5ac6c026c7c0ceeb7da9"
+   },
+   "lifecycle_since": "2026-11-17T06:32:10.008959Z"
+  },
+  "CROSS_CHAIN_STATE_VERIFY_GENERAL": {
+   "kind": "judgment",
+   "via": "generic",
+   "adapter": null,
+   "lifecycle_since": "2026-12-01T07:41:00.110674Z"
+  },
+  "EVENT_OUTCOME_RESOLUTION_GENERAL": {
+   "kind": "judgment",
+   "via": "generic",
+   "adapter": null,
+   "lifecycle_since": "2026-12-01T07:41:00.162898Z"
+  },
+  "URL_SCAN_VERDICT": {
+   "kind": "hybrid",
+   "via": "adapter",
+   "adapter": {
+    "registration_id": 353,
+    "author": "0xb3fb14fecac09efbd0c74fc07d50d7ed1eef2b53",
+    "family": "URL_SCAN",
+    "hash": "eeed400c4fb496066b326dfe0b79f809ec08241547131d4297206b1c52d2904a"
+   },
+   "lifecycle_since": "2026-11-30T15:48:45.930187Z"
+  },
+  "WEB_SEARCH_GENERAL": {
+   "kind": "judgment",
+   "via": "generic",
+   "adapter": null,
+   "lifecycle_since": "2026-11-29T10:29:37.056638Z"
+  },
+  "SENTIMENT_ANALYSIS_GENERAL": {
+   "kind": "judgment",
+   "via": "adapter",
+   "adapter": {
+    "registration_id": 346,
+    "author": "0xdad201ef02f5c1fbb8f9e931ae9b7c1bf493a39e",
+    "family": "SENTIMENT_ANALYSIS",
+    "hash": "acecc0b8ab7b802763f9a685778066c1e78e3082c693c1d79e6a63bb9e3418b8"
+   },
+   "lifecycle_since": "2026-11-30T15:48:45.819309Z"
+  },
+  "TEXT_CLASSIFICATION_GENERAL": {
+   "kind": "judgment",
+   "via": "generic",
+   "adapter": null,
+   "lifecycle_since": "2026-12-01T07:41:00.478626Z"
+  },
+  "RESEARCH_SYNTHESIS_GENERAL": {
+   "kind": "judgment",
+   "via": "generic",
+   "adapter": null,
+   "lifecycle_since": "2026-12-01T07:41:00.353637Z"
+  },
+  "SANCTIONS_SCREENING_MATCH_GENERAL": {
+   "kind": "judgment",
+   "via": "adapter",
+   "adapter": {
+    "registration_id": 369,
+    "author": "0xc82e3a196d25841eab45fff5ce2a64f5d986370d",
+    "family": "SANCTIONS_SCREENING_MATCH",
+    "hash": "7ed304520f37a0d445256ae41adcc480d0a10808e084188258c84250990e7c5e"
+   },
+   "lifecycle_since": "2026-11-30T15:48:45.798814Z"
+  },
+  "CORPORATE_REGISTRY_LOOKUP_GENERAL": {
+   "kind": "judgment",
+   "via": "adapter",
+   "adapter": {
+    "registration_id": 316,
+    "author": "0xcd0a2370f2dc12c1802707b7d9ab3fec891e3c02",
+    "family": "CORPORATE_REGISTRY_LOOKUP",
+    "hash": "bf8e8926b6696eea55e17ccdd9151620cd1180c802073a479d858a434fadf63a"
+   },
+   "lifecycle_since": "2026-11-29T18:45:08.113328Z"
+  },
+  "REGULATORY_FILING_MONITOR_GENERAL": {
+   "kind": "judgment",
+   "via": "generic",
+   "adapter": null,
+   "lifecycle_since": "2026-12-01T07:41:00.342415Z"
+  },
+  "CRYPTO_TRANSFER_VERIFY_GENERAL": {
+   "kind": "judgment",
+   "via": "generic",
+   "adapter": null,
+   "lifecycle_since": "2026-11-17T06:30:39.558321Z"
+  },
+  "MACRO_ECONOMIC_INDICATOR_GENERAL": {
+   "kind": "judgment",
+   "via": "generic",
+   "adapter": null,
+   "lifecycle_since": "2026-12-01T07:41:00.27271Z"
+  },
+  "URL_SAFE_GENERAL": {
+   "kind": "judgment",
+   "via": "generic",
+   "adapter": null,
+   "lifecycle_since": "2026-11-30T15:48:45.927188Z"
+  },
+  "QUESTION_ANSWERING_GENERAL": {
+   "kind": "judgment",
+   "via": "generic",
+   "adapter": null,
+   "lifecycle_since": "2026-11-17T06:30:39.698737Z"
+  },
+  "DNS_RECORD_LOOKUP_GENERAL": {
+   "kind": "judgment",
+   "via": "generic",
+   "adapter": null,
+   "lifecycle_since": "2026-12-01T07:41:00.147572Z"
+  },
+  "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL": {
+   "kind": "judgment",
+   "via": "generic",
+   "adapter": null,
+   "lifecycle_since": "2026-12-01T07:41:00.507488Z"
+  },
+  "ONCHAIN_METRIC_VERIFY_GENERAL": {
+   "kind": "judgment",
+   "via": "generic",
+   "adapter": null,
+   "lifecycle_since": "2026-12-01T07:41:00.298925Z"
+  },
+  "CHAT_COMPLETION_GENERAL": {
+   "kind": "judgment",
+   "via": "generic",
+   "adapter": null,
+   "lifecycle_since": "2026-12-01T07:41:00.075665Z"
+  },
+  "CODE_REVIEW_GENERAL": {
+   "kind": "judgment",
+   "via": "generic",
+   "adapter": null,
+   "lifecycle_since": "2026-12-01T07:41:00.087584Z"
+  },
+  "SECURITY_REVIEW_GENERAL": {
+   "kind": "judgment",
+   "via": "generic",
+   "adapter": null,
+   "lifecycle_since": "2026-12-01T07:41:00.388121Z"
+  },
+  "SMART_CONTRACT_AUDIT_GENERAL": {
+   "kind": "judgment",
+   "via": "adapter",
+   "adapter": {
+    "registration_id": 312,
+    "author": "0xcd0a2370f2dc12c1802707b7d9ab3fec891e3c02",
+    "family": "SMART_CONTRACT_AUDIT",
+    "hash": "7a6eb73d241b814386e77762741ad69d315b649393f5ba7cac60037f4bb20853"
+   },
+   "lifecycle_since": "2026-11-17T06:30:39.750592Z"
+  },
+  "TEXT_GENERATION_GENERAL": {
+   "kind": "judgment",
+   "via": "generic",
+   "adapter": null,
+   "lifecycle_since": "2026-12-01T07:41:00.481613Z"
+  },
+  "IP_GEOLOCATION_GENERAL": {
+   "kind": "judgment",
+   "via": "generic",
+   "adapter": null,
+   "lifecycle_since": "2026-12-01T07:41:00.222252Z"
+  },
+  "NEWS_HEADLINES_GENERAL": {
+   "kind": "judgment",
+   "via": "generic",
+   "adapter": null,
+   "lifecycle_since": "2026-12-01T07:41:00.291593Z"
+  },
+  "NEWS_SEARCH_GENERAL": {
+   "kind": "judgment",
+   "via": "generic",
+   "adapter": null,
+   "lifecycle_since": "2026-12-01T07:41:00.29532Z"
+  },
+  "STOCK_PRICE_US_EQUITY": {
+   "kind": "deterministic",
+   "via": "comparator",
+   "adapter": {
+    "registration_id": 149,
+    "author": "0xb3fb14fecac09efbd0c74fc07d50d7ed1eef2b53",
+    "family": "STOCK_PRICE",
+    "hash": "2a3ec5bb7011efad408d401a578f5373a1541cd7e965fe6ae1bf821518776048"
+   },
+   "lifecycle_since": "2026-11-17T06:34:10.203815Z"
+  }
+ }
+}

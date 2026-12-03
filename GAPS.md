@@ -1,5 +1,67 @@
 # GAPS.md — honesty ledger
 
+## 2026-12-01 ~18:50 UTC (2026-12-02 00:20 IST) — evaluator submission; G408–G410 new
+
+- **G408 — Evaluator runnable URLs are dead. `OPEN`, cannot fix before the deadline.** 315 and 348 point at
+  `*.trycloudflare.com` quick tunnels from the owner's PC; both returned nothing at 18:45 UTC. The URL is fixed in the
+  registration. The node had already evaluated and activated both. Whether the node needs the runnable again (re-check,
+  judging) is `UNKNOWN`. The form text says so.
+- **G409 — `telegraph-factscore` main README describes the Season I WASM module (reg 1725, "active registration 389").
+  `OPEN`, owner.** Judges reach it from both evaluator entries. Adapters are on branch `hosting/minicheck-v1`.
+- **G410 — SENTIMENT_ANALYSIS judge changed. `FACT`.** 346 (ours) superseded 2026-12-01 08:20 UTC by 409
+  (0x8b2247…). G402's "two judges are ours" holds for epochs 90–95 only; from 08:20 UTC only FACT_CHECK is ours.
+  The miner form text says "active since 2026-11-30 15:48 UTC" for both and was not changed.
+- **G402 — update.** FACT_CHECK v2b = v2 weights, max_tokens 511; held-out 89.5% is measured on v2, not v2b.
+
+## 2026-12-01 ~18:20 UTC (23:50 IST) — form text final; G406–G407 new
+
+- **G374 — `RESOLVED`.** The owner opened the form: Track 1 Miners lists each registration with project name, GitHub repo,
+  reviewer link, video (optional), 15 mission boxes, Miner-Intent pairs, consumption claims, how to run, evidence,
+  summary, growth links. SUBMISSION_PACK now holds paste-ready text in that order.
+- **G406 — The form lists every livecert registration (5292 … 6070, 6126). `OPEN`, owner.** Only 6126 is active
+  (5424: superseded, 36 intents; 5292: superseded). Tick 6126 only.
+- **G407 — Why the engine routes so much to us is inferred, not known.** 882 rows 28 Nov–1 Dec (846 `auto`), and our
+  rows' `routing.reasoning` reads "input schema v3 mapped in code"; several chat competitors show "declares no request
+  fields". The routing formula is unpublished (G382). Daemon rows (372) are protocol traffic, not demand.
+- **G404 — update.** Video rebuilt: end card had the wrong doc path (`track1-miner/docs/…`; it is `docs/INTEGRATE_LIVECERT.md`)
+  and a layout bug that hid the music credit. Fixed. Music: the artist's site returned 406/429 to download, so the
+  archive.org copy of his own SoundCloud upload is used (128 kbps).
+
+## 2026-12-01 ~17:45 UTC (23:15 IST) — epochs 94–95 on `82ec665`: no rollback; demo video built
+
+- **G403 — update: e94–e95 (read 17:27 UTC).** Registry 0.956/r1 (e94), 0.661/r6 (e95). Fact check 0.273/r1, 0.002/r12.
+  Chat 0.621/r5, 0.923/r3 (chat now reads on a 0–1 spread; its judge was not re-checked). Web 0.172/r2, 0.166/r4. Audit
+  0.878/r2 (e94), no row in e95. No `failure_reason` anywhere. No rollback; none possible on two bad epochs before the deadline.
+- **G404 — update: a 2:43 demo video is built from live answers captured 2026-12-01 17:27–17:35 UTC** (gas vs
+  eth_gasPrice, DNS vs Cloudflare DoH, Barclays vs GLEIF, a refusal, the 28–30 Nov routed counts, e93–e95 scores). Build
+  files: `C:\Users\hyada\tg-video` (outside OneDrive). Silent; it does not show a request through Telegraph by the
+  owner's wallet. Music needs the owner's yes to download (Scott Buckley "Machina", CC BY 4.0, credit required).
+
+## 2026-12-01 ~08:05 UTC (13:35 IST) — submission prep; G374 answered; G404–G405 new
+
+- **G374 — update: the place is `https://anjoman.ai/dashboard/submit`. `FACT` for the place, form fields `UNSEEN`.** Read
+  2026-12-01 07:56 UTC (Anjoman sidebar Hackathon → Submit): "Pick the miners and WASM modules you registered, add the apps
+  you built, and send them in with their public GitHub repositories." Signed out, it shows only "Sign in to see the
+  submission form". Claude did not sign in. Rules §08 still says "the official H2 website"; growth links go in the
+  public summary or evidence field.
+- **G402 — update.** Re-verified live 2026-12-01 ~07:56 UTC: `GET /engine/v1/intents/FACT_CHECK_GENERAL` →
+  `evaluation.adapter` registration 348, author `0xdad201ef…a39e`, URL in `Harshyadav442277/telegraph-factscore`.
+  Rules §10.03: disclose related wallets; no clause bars it. Disclosure text is in SUBMISSION_PACK §04.
+- **G404 — The 2–5 minute demo video (§08.02, required) is not recorded. `OPEN`, blocks submission.** TASKS.md "Record
+  the 2–5 minute video" unchecked; no video file or link in the repo. Script: SUBMISSION_PACK §02.
+- **G405 — The fact-check local measurement (0.010 → 0.188, 23/23) has no evidence folder. `OPEN`.** Only the comment
+  in `miner/src/envelope.ts` and G402 record it; the disclosure cites it.
+- **Epochs after `82ec665` (07:38 UTC): none at 07:58 UTC.** e93 finished ~07:33; spacing ~2.5–3 h, so e94 ~10:00 and
+  e95 ~13:00 UTC. Rollback bars: registry < 0.3 twice → `miner-lhkfeonmh` (the only one before the registry trim). Fact check already reads ~0, so only a `failure_reason` or missing rows on two epochs counts, and
+  its target is `miner-or0ouds3b`. Chat and web: their pre- and post-lean reads overlap (0.16–0.22 / 0.11–0.17), so a low
+  score is noise; only a `failure_reason` or missing rows twice counts → `miner-cjwu8g73z`. These bars are Claude's
+  reading of the owner's "two bad epochs" rule, not the owner's words. Any target past `miner-or0ouds3b` loses
+  `/openapi.json` (added in `e7674d3`, G401), which the pack and QUICKSTART cite. Audit lean predates the chain: no
+  rollback on audit. After any promote: one `/health` curl, no preflight (G397).
+- **G402 — update: SENTIMENT_ANALYSIS is also judged by our own adapter (346, same wallet, live since 2026-11-30 15:48
+  UTC).** Sweep of all 44 intents: `track1-miner/docs/evidence/submission-2026-12-01/judges.json`. No sentiment code changed
+  since 2026-11-28; we read 0.01–0.13 under it. The disclosure names both. Generic judge `2d70a848`: author not checked.
+
 ## 2026-12-01 ~07:40 UTC (13:10 IST) — `82ec665` live; epochs 89–93 read; G402–G403 new
 
 - **G402 — FACT_CHECK moved to a family judge at epoch 90, and it is our own evaluator. `FACT`.** Adapter registration 348,
