@@ -461,16 +461,26 @@ async function recall(q: string, now: Date, started: number): Promise<{ answer: 
   return parseRecall(raw);
 }
 
+/**
+ * Routed questions end "(Polymarket market; resolves per its published rules)". Searched as part of the event, the note
+ * hid the very market it names: 67 of 95 "no market found" answers in the 2026-11-28/29 feed carried it. It runs to the
+ * end of the question, and MAX_QUESTION can cut it off, so the closing bracket is not required.
+ */
+export function stripVenueNote(question: string): string {
+  return question.replace(/\s*\(\s*polymarket\s+market\b.*$/is, "");
+}
+
 export async function resolveEvent(question: string, now = new Date()): Promise<EventOutcomeResult> {
   const started = Date.now();
   // Only the part of the question the handler's cache key covers is read, so two questions that share a key
   // cannot get different answers, nor one the other's.
-  const q = foldCountries(String(question ?? "").trim().slice(0, MAX_QUESTION));
+  const asked = stripVenueNote(String(question ?? "").trim().slice(0, MAX_QUESTION));
+  const q = foldCountries(asked);
   const term = searchTerm(q);
   // A match is settled by its scoreboard before any market: EVENT_OUTCOME's leaders are scoreboard miners, and
   // "Will Club Atlético de Madrid win on 2026-02-21?" got "no market found" here (2026-11-27). The scoreboards are read
   // in parallel, each within SCOREBOARD_TIMEOUT_MS (2.5 s), before the market search.
-  const game = await findGame(String(question ?? "").slice(0, MAX_QUESTION), now).catch(() => null);
+  const game = await findGame(asked, now).catch(() => null);
   if (game) return fromGame(q, game);
   if (asksPrediction(q)) {
     return { verdict: "unknown", confidence: 0, error: "prediction_requested",

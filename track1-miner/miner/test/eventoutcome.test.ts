@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  asksPrediction, bestMatch, coverage, directionConflict, foldCountries, keywords, manifoldCandidates, namedWinner, names, namesEvent, numbers, polymarketCandidates, resolveEvent,
+  asksPrediction, bestMatch, coverage, directionConflict, foldCountries, keywords, manifoldCandidates, namedWinner, names, namesEvent, numbers, polymarketCandidates, resolveEvent, stripVenueNote,
 } from "../src/eventoutcome";
 
 /** Trimmed from Gamma /public-search on 2026-09-12 ("Fed decision in September?"). */
@@ -165,3 +165,12 @@ test("who won: the settled Yes market names the winner, the settled No market is
     .filter((x) => namedWinner(x) !== null);
   assert.equal(namedWinner(bestMatch("Who won the 2024 United States presidential election?", pool)!.c), "Donald Trump");
 });
+
+test("the venue note on a routed question is not searched as part of the event, even when cut off", () => {
+  const event = "Israel x Iran ceasefire continues through November 15?";
+  assert.equal(stripVenueNote(event + " (Polymarket market; resolves per its published rules)"), event);
+  assert.equal(stripVenueNote(event + " (Polymarket market; resolves per its publi"), event);
+  assert.equal(stripVenueNote(event), event);
+  assert.equal(stripVenueNote("Did the Fed (FOMC) cut rates?"), "Did the Fed (FOMC) cut rates?");
+});
+
