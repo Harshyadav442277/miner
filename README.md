@@ -3,8 +3,9 @@
 A Telegraph miner and its evaluators, from wallet `0xdAd201ef02f5C1FBB8f9e931AE9B7c1bF493A39e`.
 Required account: `hyadav42774@gmail.com`. Only this account and the LiveCert wallet above may
 be used for this repo; see [AGENTS.md](AGENTS.md).
-Season II (H2) runs from Nov 1 00:00 UTC on the Ethereum Sepolia testnet (V2). The rules page says Dec 1 23:59 UTC;
-the organisers extended the deadline to Dec 3 23:59 UTC on Discord (reported by the owner, not on the rules page). Rules, read
+Season II (H2) runs from Nov 1 00:00 UTC on the Ethereum Sepolia testnet (V2). The rules page says Dec 1 23:59 UTC, but
+the organisers' final announcement (Discord, 2026-12-04 01:15 IST, seen by the owner) opens the submission form on the Anjoman
+dashboard by Fri Dec 4 08:00 UTC and closes entries Tue Dec 8 08:00 UTC. Rules, read
 2026-10-29: [RULES_SEASON2.md](RULES_SEASON2.md). Protocol docs: <https://anjoman.ai/docs>.
 
 | Track | What | Start here |
