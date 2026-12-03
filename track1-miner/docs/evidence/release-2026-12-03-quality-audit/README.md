@@ -11,7 +11,7 @@
 
 ## Change
 
-Audit: two read-only agents tested all 44 intents against primary sources, 2026-12-03 14:34–14:57 UTC (GAPS G407).
+Audit: two read-only agents tested all 44 intents against primary sources, 2026-12-03 14:34–14:57 UTC (GAPS G414).
 Fixed: fact check serves only a deciding sentence as evidence and judges at temperature 0 (G400); SEC filings by CIK and
 Form D; hex block numbers; lowercase or named tickers; Solana mints named as unsupported; OpenAlex referee reports left
 out; QA no longer cites rejected hits; chat told not to state approvals, launches or prices from memory; an undated
