@@ -12,7 +12,12 @@
   rollback is the current production `miner-qfsdod2ek`, `d2edea2`); no live epoch has scored it; only forecast-style
   questions were tested (the local Groq key returned 401, so no fresh long answers); other judged intents with receipts
   (TEXT_GENERATION, CODE_REVIEW, and others) were not checked under their own adapters.
-  The pack's "most routes carry a receipt" gains chat as one more default-lean exception once released.
+  Epochs 98 (0.060) and 104 (0.036) have no `failure_reason` and are below every local as-served row (min 0.154): unexplained,
+  not covered by this fix. Routing gives ranks 1–3 70/20/10 and rank 4 and below nothing (`RULES_SEASON2.md` §Routing), and
+  we sat at rank 3–5 in epochs 100–110, so the gap is a routing-share question as well as a score one. Which epochs the judges
+  read for the Miner track is not stated in the rules text read here: `UNKNOWN`.
+  The pack's "most routes carry a receipt" gains chat as one more default-lean exception once released; `openapi-spec.ts`
+  already says /chat leaves the receipt out of the default answer, which the code did not do until this change.
 
 ## 2026-12-03 ~20:00 UTC (01:30 IST Dec 4) — `dd0e643` and `d2edea2` live; G418 new
 

@@ -7,8 +7,10 @@
   0.680 as served, 0.997 without `receipt`, 97/97. Change: `/chat` lean in `src/envelope.ts` omits `receipt`; unit 1157/1157
   (replica `C:\Users\hyada\tg-deploy\wt-chat411`, outside OneDrive). Evidence: `track1-miner/docs/evidence/release-2026-12-04-chat-no-receipt/`.
 - Production is still `d2edea2` (`miner-qfsdod2ek`). **Next action:** owner's yes → `release-miner` for this branch's commit
-  (preview probe `/chat?message=…` must show no `receipt`; `detail=full` must); then read the next 2–3 chat epochs. Entries close
-  Dec 8 08:00 UTC, so a release is useful only if an epoch scores before then (epochs ~every 3 h).
+  (preview has no Groq key, so `/chat` there answers `upstream_unavailable` and keeps the receipt by design: it cannot check this;
+  the check is the first successful production `/chat` answer or Daemon feed row without `receipt`, `detail=full` with it); then
+  read the next 2–3 chat epochs. Ranks 4+ get no routed share, we were rank 3–5, so each epoch at rank 1–3 matters. Which epochs
+  the judges read is not stated in the rules text read (UNKNOWN); entries close Dec 8 08:00 UTC.
 - Not verified: live effect; long non-forecast replies (local Groq key gave 401 at ~21:51 UTC: rotation unconfirmed, G23);
   other intents' receipts under their own adapters. Same render-and-score method applies: `score411.py` in the evidence folder.
 

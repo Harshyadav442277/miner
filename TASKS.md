@@ -5,6 +5,12 @@ Season II (H2): Nov 1 00:00 UTC – **Dec 1 23:59 UTC** 2026, every track (`RULE
 items were cut on 2026-10-17 and 2026-10-29; they are in `git log -p -- TASKS.md`. One task = one change = one
 commit.
 
+## 2026-12-04 — chat under adapter 411 (branch `PR/chat-completion-improvements-c714ab`, `bf0a6f6d`, unpushed, not deployed)
+
+- [x] Run adapter 411 locally; leave the receipt out of the default `/chat` answer (G419).
+- [ ] Owner: yes to `release-miner` for this change; then read the next chat epochs (rollback `miner-qfsdod2ek`, `d2edea2`).
+- [ ] Check other judged intents that keep a receipt under their own adapters (not measured).
+
 ## 2026-11-30 — `d9e3f35` live (audit judge)
 
 - [ ] **Rollback trigger:** audit epochs scoring below e83–85's best (0.90) twice running, or any failure → promote
