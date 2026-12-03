@@ -16,6 +16,17 @@
   and no row (e108). Security review and fraud flat ~0.1 while the top rose to 0.5–0.9 in some epochs from e100. Paid
   registry demand in the feed (2026-12-02 08:20 → 12-03 14:20): praman-compliance-miner 82, us 0.
 - **G406 — Audit 0.00 in e107 (scored 05:53 UTC). `NOT ESTABLISHED`.** Vercel runtime logs refused (MCP 403, CLI 400).
+- **G407 — Quality audit of all 44 intents, 2026-12-03 14:34–14:57 UTC (two read-only agents; reports kept outside the
+  repo, scratchpad `audit-model.md`, `audit-data.md`). Fixed in `433d513` (preview `miner-cmyihykwq`, probed 15:3x UTC):**
+  SEC filings by CIK and Form D (the hourly network question: now 1 D/A, was "0 Federal Register documents"); hex block
+  numbers (was latest block, 5.8 vs 1,146.64 ETH); lowercase or named tickers; Solana mints named, not "no address";
+  OpenAlex referee reports out of papers; QA no longer cites rejected hits; chat told not to state approvals, launches or
+  prices from memory (model path: unit tests only); undated Wikidata holder not served as current (Intel CEO now falls
+  to news, not wrong, not answered); titled events skip the scoreboard (Super Bowl LX now "No", source a play-money market);
+  macro and url-scan say what was not reached. **Still open, found by the audit:** chat has no openFDA lookup; research
+  gets FDA/trial outcomes wrong and has no NCT path; weather falls back to the model when NOAA AWC is slow (a hedged read
+  regressed on Vercel and was reverted — cause unknown); holder counts on Base; SSL has no revocation check; wallet
+  `token` param ignored (G371a); extraction returns a sentence when the fields are absent; news answer cut mid-title.
 
 ## 2026-12-01 ~07:40 UTC (13:10 IST) — `82ec665` live; epochs 89–93 read; G402–G403 new
 

@@ -1,6 +1,13 @@
 # MEMORY.md — session continuity
 
-## 2026-12-03 ~14:30 UTC (20:00 IST): CURRENT — `82ec665` LIVE; fix `6bd10d3` in PREVIEW, awaiting owner's yes
+## 2026-12-03 ~15:40 UTC (21:10 IST): CURRENT — `82ec665` LIVE; `433d513` in PREVIEW `miner-cmyihykwq`, awaiting owner's yes
+
+- `433d513` = fact-check fix + audit fixes (G407). Unit 1150/1150 in wt-perf (detached at `433d513`). Probes on the preview
+  passed for CIK, hex block, aapl, Solana, google.com safe, FX, BTC, sanctions, weather METAR (Tokyo/Karachi/London).
+- The hedged METAR read was reverted: production code read Tokyo by METAR on preview, the hedge did not (2/2 each).
+- Next on yes: `release-miner` skill for `433d513`; rollback `miner-ofy1mxx0x` (`82ec665`).
+
+## 2026-12-03 ~14:30 UTC (20:00 IST): `82ec665` LIVE; fix `6bd10d3` in PREVIEW (superseded by the entry above)
 
 - Deadline is **Dec 3 23:59 UTC (Dec 4 05:29 IST)** per the owner (organisers on Discord); the rules page still says Dec 1 (G404).
 - `6bd10d3` (branch `PR/livecert-status-95b932`): fact check serves only a deciding sentence as evidence, Unverified wording
