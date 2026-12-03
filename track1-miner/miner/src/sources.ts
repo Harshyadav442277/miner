@@ -154,7 +154,7 @@ export const ENDPOINT_SOURCES: Record<string, string[]> = {
   // cve.ts reads the fkie-cad mirror of NVD records from raw.githubusercontent.com, the host registered for
   // "ofac-list", so that id is listed too; the data is the NVD's.
   "/cve": ["cve", "nvd", "ofac-list"],
-  "/news-search": ["endoflife", "google-news", "groq", "wikidata"],
+  "/news-search": ["endoflife", "google-news", "groq", "openfda", "wikidata"],
   "/convert": ["ecb", "frankfurter"],
   "/gas-price": ["chain-rpcs", "drpc", "merkle", "publicnode"],
   "/financial": ["bitstamp", "coinbase", "coingecko", "coinpaprika", "ecb", "frankfurter", "nasdaq", "sec", "yahoo"],
@@ -166,7 +166,7 @@ export const ENDPOINT_SOURCES: Record<string, string[]> = {
   "/cross-chain": ["4byte", "chain-rpcs", "drpc", "layerzero", "merkle", "openchain", "publicnode"],
   "/event-outcome": ["espn", "groq", "manifold", "polymarket", "wikidata"],
   "/url-scan": ["dns-resolvers"],
-  "/web-search": ["bitstamp", "clinicaltrials", "coinbase", "ebi", "ecb", "endoflife", "frankfurter", "google-news", "groq", "ncbi", "tech-docs", "wikidata", "wikipedia"],
+  "/web-search": ["bitstamp", "clinicaltrials", "coinbase", "ebi", "ecb", "endoflife", "frankfurter", "google-news", "groq", "ncbi", "openfda", "tech-docs", "wikidata", "wikipedia"],
   "/sentiment": ["groq"],
   "/security-review": ["dns-resolvers", "groq", "osv"],
   "/classify": ["datamuse", "groq"],
@@ -181,10 +181,10 @@ export const ENDPOINT_SOURCES: Record<string, string[]> = {
   "/answer": ["groq", "wikipedia"],
   "/dns": ["dns-resolvers"],
   "/token-supply": ["1rpc", "blockscout", "chain-rpcs", "coingecko", "drpc", "ensideas", "flashbots", "merkle", "publicnode"],
-  "/chat": ["endoflife", "groq", "wikidata"],
-  "/code-review": ["endoflife", "groq", "wikidata"],
-  "/contract-audit": ["endoflife", "groq", "wikidata"],
-  "/generate": ["endoflife", "groq", "wikidata"],
+  "/chat": ["endoflife", "groq", "openfda", "wikidata"],
+  "/code-review": ["endoflife", "groq", "openfda", "wikidata"],
+  "/contract-audit": ["endoflife", "groq", "openfda", "wikidata"],
+  "/generate": ["endoflife", "groq", "openfda", "wikidata"],
   "/onchain-metric": ["1rpc", "blockscout", "chain-rpcs", "coingecko", "drpc", "ensideas", "flashbots", "merkle", "publicnode"],
 };
 
