@@ -116,7 +116,7 @@ Open as of 2026-12-03, after a quality audit of all 44 intents against primary s
 - **Partly fixed on 2026-12-03:** macro (World Bank timeouts are now reported as such, not avoided), url-scan (an
   unreachable site says it was not checked; verdict still safe at confidence 0.5), Solana token supply (named
   unsupported, not served), web search for current office-holders (an undated holder now falls to news). Research on
-  FDA outcomes and extraction of absent fields are addressed in `dd0e643`, whose release is not yet recorded. Per-intent status: [docs/SUBMISSION_PACK.md](docs/SUBMISSION_PACK.md#2026-12-03-quality-audit).
+  FDA outcomes and extraction of absent fields are addressed in `dd0e643` (released ~19:35 UTC per `docs/evidence/release-2026-12-03-second-batch/`). Per-intent status: [docs/SUBMISSION_PACK.md](docs/SUBMISSION_PACK.md#2026-12-03-quality-audit).
 - **Model-backed answers** (chat, fact-check judge, QA citations) changed on 2026-12-03 are verified by unit tests only,
   not on real traffic. Free-tier model keys are rate-limited, so a burst can get `unknown`.
 

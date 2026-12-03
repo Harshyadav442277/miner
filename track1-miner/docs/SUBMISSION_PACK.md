@@ -17,9 +17,7 @@ X post slot). Unchanged: name, repository, reviewer link, video, missions, Miner
 2. Video: uploaded by the owner as https://youtu.be/7v-nfpkrHyY ("livecert demo: Telegraph H2", checked with YouTube
    oEmbed 2026-12-01 ~18:30 UTC). Source: `C:\Users\hyada\tg-video\out\livecert-demo.mp4`; music credit at the end.
 3. Paste your X post links into the last field.
-4. Resolve or delete every `[dd0e643 …]` bracket in the Evidence field before pasting (two places): keep the dd0e643
-   items only once its release is recorded.
-5. The fields and X post 1 point at the README "Assumptions & Limitations" section, this file's audit table and
+4. The fields and X post 1 point at the README "Assumptions & Limitations" section, this file's audit table and
    `evidence/release-2026-12-03-quality-audit/`. Judges read `main`: commit and merge these before submitting or posting.
 
 ---
@@ -130,7 +128,7 @@ Known limitations: current temperature falls back to the MET Norway model value 
 
 ```
 Registration: 6126, active, 44 intents, owner 0xdAd201ef02f5C1FBB8f9e931AE9B7c1bF493A39e. GET https://devnode.telegraphprotocol.com/api/miners/6126
-Endpoint: https://miner-wine.vercel.app (health: /health; spec: /openapi.json). Production build 433d513, released 2026-12-03 ~15:20 UTC (was 82ec665 on Dec 1). [dd0e643: in release, verify. At 19:42 UTC production was a later deployment, miner-b55rbxzk7: its /sources lists openFDA under /research, a dd0e643 change, and the 433d513 probes still pass; no release record yet.]
+Endpoint: https://miner-wine.vercel.app (health: /health; spec: /openapi.json). Production build 433d513, released 2026-12-03 ~15:20 UTC (was 82ec665 on Dec 1). Then dd0e643 (~19:35 UTC) and d2edea2 (~19:50 UTC, fixes from a code review of the day's changes); production is d2edea2, unit tests 1157/1157 (track1-miner/docs/evidence/release-2026-12-03-review-fixes/).
 
 Rankings (network evaluators, GET /api/miners and /engine/v1/intents, 2026-12-01):
 - CORPORATE_REGISTRY_LOOKUP: 0.956, rank 1 (epoch 94); 0.94, rank 1 (e91)
@@ -144,7 +142,7 @@ Later epochs (e103-e108, read 2026-12-03, GAPS G412): CORPORATE_REGISTRY_LOOKUP 
 
 Disclosure: two family judges that score this miner are evaluator adapters we built and registered from the same wallet: FACT_CHECK (registration 348) and SENTIMENT_ANALYSIS (346), active since 2026-11-30 15:48 UTC, public in github.com/Harshyadav442277/telegraph-factscore. Sentiment answers were not changed after that judge went live. For fact check, on 2026-12-01 07:38 UTC we shipped a leaner default reply after running adapter 348 locally on 23 of our answers (0.010 to 0.188; that run was not saved as a separate record). It is the same lean shape shipped on four routes judged by adapters or the generic judge we did not build, and the full reply is one detail=full away. On 2026-12-03 (433d513) fact check changed again, to fix cited evidence that did not decide the claim (GAPS G400); adapter 348 was not run on the new replies before release. Please weigh our FACT_CHECK and SENTIMENT_ANALYSIS results with this in mind.
 
-Quality audit, 2026-12-03 14:34-14:57 UTC: all 44 intents tested against primary sources (SEC EDGAR, GLEIF, openFDA, ClinicalTrials.gov, NVD, public RPCs, NOAA METARs, the certificate's own CRL); 17 intents had a reviewer-visible fault. Fixed and live in 433d513: SEC filings by CIK and Form D, hex block numbers, lowercase or named tickers, titled events, referee reports listed as papers, QA citations; partly fixed: chat, web search, macro, url-scan, Solana supply. Still open and listed under known limitations: weather fallback, Base holders, SSL revocation, wallet token. [dd0e643, in release, verify: chat reads openFDA approvals, research looks up NCT ids and names an FDA-approved drug, extraction answers absent fields as absent.] Record: track1-miner/docs/evidence/release-2026-12-03-quality-audit/README.md; per-intent table: track1-miner/docs/SUBMISSION_PACK.md.
+Quality audit, 2026-12-03 14:34-14:57 UTC: all 44 intents tested against primary sources (SEC EDGAR, GLEIF, openFDA, ClinicalTrials.gov, NVD, public RPCs, NOAA METARs, the certificate's own CRL); 17 intents had a reviewer-visible fault. Fixed and live in 433d513: SEC filings by CIK and Form D, hex block numbers, lowercase or named tickers, titled events, referee reports listed as papers, QA citations; partly fixed: chat, web search, macro, url-scan, Solana supply. Still open and listed under known limitations: weather fallback, Base holders, SSL revocation, wallet token. Also live (dd0e643, d2edea2): chat and research read FDA approvals from openFDA Drugs@FDA, research looks up NCT ids, extraction answers absent fields as absent, and five bugs found by a code review of the day's changes are fixed. Record: track1-miner/docs/evidence/release-2026-12-03-quality-audit/README.md; per-intent table: track1-miner/docs/SUBMISSION_PACK.md.
 
 Correctness, checked independently (live, 2026-12-01 17:27-17:35 UTC; shown in the demo video):
 - Gas: LiveCert 0.204807783 gwei = eth_gasPrice 0xc351e67 from a public node.
@@ -193,10 +191,9 @@ not reproduce it, so it is not independent testing (G399).
 Two read-only agents tested all 44 intents (22 model-backed, 22 data) against production and primary sources,
 2026-12-03 14:34-14:57 UTC (GAPS G414). The reports are outside the repo because they hold request text; their verdict
 tables mark 17 intents FAULT (8 + 9). Fixes shipped in `433d513`, released ~15:20 UTC (owner's "promote" ~15:12 UTC;
-rollback `miner-ofy1mxx0x` = `82ec665`). A second batch, `dd0e643`, is marked **in release, verify** until its release
-record exists. At 19:36-19:42 UTC production receipts named deployment `miner-b55rbxzk7`, which is neither the
-`433d513` deployment nor the `dd0e643` preview. Its `/sources` lists openFDA under `/research` (added in `dd0e643`), and
-the two `433d513` probes below still pass on it (CIK D/A; 1,146.64 ETH). Which commit it was built from is not recorded.
+rollback `miner-ofy1mxx0x` = `82ec665`). A second batch, `dd0e643`, was released ~19:35 UTC
+(`evidence/release-2026-12-03-second-batch/`), and `d2edea2`, with five fixes from a code review of the day's
+changes, ~19:50 UTC (`evidence/release-2026-12-03-review-fixes/`). Production is `d2edea2`.
 
 | Intent | Fault found | Status |
 |---|---|---|
@@ -207,13 +204,13 @@ the two `433d513` probes below still pass on it (CIK D/A; 1,146.64 ETH). Which c
 | ACADEMIC_SEARCH | Peer-review records listed as papers | Live, `433d513`; unit tests |
 | QUESTION_ANSWERING | Cited search hits it had rejected | Live, `433d513`; unit tests. A stale figure in the same answer is not recorded as fixed |
 | WEB_SEARCH | "Current CEO" read from an undated Wikidata holder | Partly, `433d513`: no longer served as current; the question falls to news (not wrong, not answered) |
-| CHAT_COMPLETION | Stated drug approvals and prices from memory | Partly, `433d513`: prompt forbids it (unit tests only; preview has no model key). openFDA lookup: `dd0e643`, in release, verify |
+| CHAT_COMPLETION | Stated drug approvals and prices from memory | Partly, `433d513`: prompt forbids it (unit tests only; preview has no model key). openFDA lookup: live, `dd0e643` |
 | TOKEN_TOTAL_SUPPLY_VERIFY | Solana mints refused as "no address supplied" | Partly, `433d513`: named as unsupported; Solana supply still not served |
 | MACRO_ECONOMIC_INDICATOR | World Bank timeouts answered as "no figure reported" | Partly, `433d513`: says what was not reached; the timeouts remain |
 | URL_SCAN_VERDICT | An unreachable site called "appears safe" | Partly, `433d513`: says it was not reached and its content not checked; verdict still safe, confidence 0.5 |
-| RESEARCH_QUERY | FDA decision denied for an approved drug; NCT id not looked up | `dd0e643`, in release, verify. On preview the FDA line did not lead the belantamab answer |
-| CONTENT_EXTRACTION | Absent fields answered with a sentence | `dd0e643`, in release, verify: verdict not_found |
-| WEATHER_CHECK_TEMPERATURE | Model value served when NOAA AWC is slow | Open. `dd0e643` (in release, verify) reads the model value between hourly steps; a hedged station read regressed on Vercel and was reverted |
+| RESEARCH_QUERY | FDA decision denied for an approved drug; NCT id not looked up | Live, `dd0e643`; the FDA line reaches research questions from `d2edea2` (belantamab: BLENREP, approved 2025-10-23) |
+| CONTENT_EXTRACTION | Absent fields answered with a sentence | Live, `dd0e643` (`d2edea2`: absence only after a model reply): verdict not_found |
+| WEATHER_CHECK_TEMPERATURE | Model value served when NOAA AWC is slow | Open. `dd0e643` (live) reads the model value between hourly steps; a hedged station read regressed on Vercel and was reverted |
 | SSL_VERIFICATION_CERT | A revoked certificate reported valid | Open: no revocation check |
 | TOKEN_HOLDER_COUNT | Base fails on every call (Blockscout 403) | Open (G332) |
 | WALLET_BALANCE_CHECK | `token` parameter ignored; native balance served | Open: needs `updateMiner` (G371a) |
@@ -247,6 +244,7 @@ verified: model paths on real traffic; any epoch score effect.
 | 44 intents, 17 FAULT (8 + 9), 14:34–14:57 UTC | Audit reports' verdict tables (outside the repo); GAPS G414 | 2026-12-03 |
 | `433d513` ~15:20 UTC, 1150/1150, probes (1 D/A; 1,146.64 ETH; 5.8 ETH before), gate failures | `evidence/release-2026-12-03-quality-audit/README.md`; GAPS G414 | 2026-12-03 15:20–15:28 UTC |
 | `dd0e643` contents, belantamab preview probe | `git log 82ec665..dd0e643`; MEMORY.md 2026-12-03 16:50 block; GAPS G415 | 2026-12-03 |
+| `miner-b55rbxzk7` = `dd0e643`, ~19:35 UTC | `evidence/release-2026-12-03-second-batch/README.md` (commit `7025848`) | 2026-12-03 19:45 UTC |
 | Production deployment `miner-b55rbxzk7`, openFDA under `/research`, probes still passing | receipts of `GET /gas-price?chain=ethereum` and `/onchain-metric` (the release folder's `preview-probes.txt` request); `GET /sources`; `/sec-filings` probe; `git show dd0e643 -- …/sources.ts` | 2026-12-03 19:36–19:42 UTC |
 | Barred sources still called (testnet) | `track1-miner/miner/src/sources.ts` (owner, 2026-11-07) | 2026-12-03 |
 
@@ -269,5 +267,5 @@ Post only what is live when you post. If `dd0e643` is confirmed live, add the op
 > 4/ (only if `dd0e643` is live) Second batch: chat reads drug approvals from openFDA, research looks up trials by NCT
 > id, and extraction answers absent fields as absent.
 
-Lengths, counting the link as 23 characters as X does: 1/ 276, 2/ 256, 3/ 242, 4/ 169 with its bracketed note.
+Lengths, counting the link as 23 characters as X does: 1/ 276, 2/ 256, 3/ 242, 4/ 168 with its bracketed note.
 After posting, add the link to the "Links to your H2 updates" field.

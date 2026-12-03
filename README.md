@@ -3,8 +3,9 @@
 A Telegraph miner and its evaluators, from wallet `0xdAd201ef02f5C1FBB8f9e931AE9B7c1bF493A39e`.
 Required account: `hyadav42774@gmail.com`. Only this account and the LiveCert wallet above may
 be used for this repo; see [AGENTS.md](AGENTS.md).
-Season II (H2) runs Nov 1 00:00 UTC – Dec 1 23:59 UTC 2026, on the Ethereum Sepolia testnet (V2). Rules, read
-2026-10-29: [RULES_SEASON2.md](RULES_SEASON2.md). Protocol docs: <https://anjoman.ai/docs>.
+Season II (H2) runs from Nov 1 00:00 UTC 2026, on the Ethereum Sepolia testnet (V2). Final submission: Dec 3 23:59 UTC,
+as the organisers announced on Discord (reported by the owner); the rules page read 2026-12-03 still says Dec 1 23:59 UTC.
+Rules, read 2026-10-29: [RULES_SEASON2.md](RULES_SEASON2.md). Protocol docs: <https://anjoman.ai/docs>.
 
 | Track | What | Start here |
 |---|---|---|
@@ -22,6 +23,13 @@ answer, name the primary source it was read from, carry `checked_at`, and report
 limit as one instead of guessing. Each source's terms were read for commercial use; the ones still
 open are listed in the [Track 1 README](track1-miner/README.md#sources-and-licences) and in
 [GAPS.md](GAPS.md).
+
+## Assumptions & Limitations
+
+On 2026-12-03 all 44 intents were tested against primary sources; 17 had a fault, and each is fixed, partly fixed or
+listed in the Track 1 README. Still open: weather's model fallback, Base holder counts, SSL revocation, the wallet
+`token` parameter, resale-barred sources for stocks and IP lookups, and two intents judged by evaluators we built.
+Details: [Track 1 README](track1-miner/README.md#assumptions--limitations).
 
 ## Where things are
 
