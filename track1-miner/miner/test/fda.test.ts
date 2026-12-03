@@ -29,3 +29,11 @@ test("approvalFact names the approved application that carries the product, its 
   assert.equal(approvalFact([{ ...OZEMPIC, submissions: [{ submission_type: "ORIG", submission_status: "TA", submission_status_date: "20190920" }] }], ["ozempic"]), null,
     "a tentative approval is not an approval");
 });
+
+test("approvalFact for research leaves the company note out: the other words are the question's, not a company", () => {
+  const blenrep = { application_number: "BLA761440", sponsor_name: "GLAXOSMITHKLINE LLC",
+    submissions: [{ submission_type: "ORIG", submission_status: "AP", submission_status_date: "20251023" }],
+    products: [{ brand_name: "BLENREP", marketing_status: "Prescription", active_ingredients: [{ name: "BELANTAMAB MAFODOTIN-BLMF" }] }] };
+  assert.equal(approvalFact([blenrep], ["belantamab", "trial", "show", "efficacy"], false),
+    "FDA Drugs@FDA (openFDA): BLENREP by GLAXOSMITHKLINE LLC, application BLA761440, was approved on 2025-10-23; marketing status Prescription.");
+});

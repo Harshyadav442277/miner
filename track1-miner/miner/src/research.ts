@@ -653,7 +653,7 @@ export async function answerResearch(question: string): Promise<ResearchResult> 
   const topic = aspect ? aspect.phrase : topicOf(subject);
   const names = searchNames(question);
   // An approved drug the question names is read from the FDA register beside the other sources (fda.ts).
-  const fdaP = names.length ? fdaFactFor(names).catch(() => null) : Promise.resolve(null);
+  const fdaP = fdaFactFor([...names, subject], false).catch(() => null);
   // A registry id names the trial outright: "Will Exelixis trial NCT07750158 succeed?" listed no trial and cited
   // Wikipedia's page on the sponsor (2026-12-03 audit). It is looked up first, and only that study answers for it.
   const nct = question.match(/\bNCT\d{8}\b/i)?.[0].toUpperCase() ?? null;

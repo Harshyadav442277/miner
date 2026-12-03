@@ -69,11 +69,15 @@ Season II answers are sold, so each source's terms were read for commercial use 
 G194–G197). Moved to licensed sources on 2026-10-18: weather and storm to MET Norway (CC BY 4.0),
 geocoding to OpenStreetMap's Nominatim (ODbL, credited in the answer) with the largest cities served
 from a built-in Wikidata table (CC0), translation to open-weight models on Groq. DeFiLlama TVL was
-dropped as unlicensed.
+dropped as unlicensed. Current temperature reads the nearest NOAA Aviation Weather Center station report
+(METAR, US Government public domain) first and MET Norway's model otherwise.
 
-**Still on sources whose terms bar commercial use, pending the owner's decision:** Google News RSS
-(`/web-search`, `/news-search`, `/headlines`) and Yahoo (`/stock-price`, the listed-company half of
-`/financial`). URLhaus "may require" a subscription for commercial use. These are open, not settled.
+**Still on sources whose terms bar commercial use, among them:** Google News RSS (`/web-search`, `/news-search`,
+`/headlines`), Yahoo (`/stock-price`, the listed-company half of `/financial`), the IP lookups behind
+`/ip-geolocate` (ip-api.com, ipwho.is, IPinfo), Manifold (a play-money market `/event-outcome` reads), and CoinGecko,
+Coinbase, CoinPaprika and Nasdaq on the endpoints `/sources` lists them for. URLhaus "may require" a subscription for commercial use.
+The owner's decision (2026-11-07, recorded in `miner/src/sources.ts`): they are called while payments are
+testnet; `LICENCE_GATE=on` refuses them for a commercial deployment. `/sources` lists every source and its status.
 
 Model-phrased answers (`/sentiment`, `/classify`, `/answer`, `/translate`) fall back to keyless rule
 paths, or to an outage report, when the model does not answer in time.
@@ -90,7 +94,33 @@ node track1-miner/tools/preflight.mjs https://miner-wine.vercel.app
 
 Run the live suite (`npm.cmd run test:live`) one file at a time: in parallel it exceeds Nominatim's
 one request per second and gets HTTP 429 (G196). The latest release's gate output is under
-`docs/evidence/release-2026-10-18/`.
+`docs/evidence/release-2026-12-03-quality-audit/` (`433d513`, released 2026-12-03 ~15:20 UTC).
+
+## Assumptions & Limitations
+
+Open as of 2026-12-03, after a quality audit of all 44 intents against primary sources (GAPS G414, G415):
+
+- **Weather:** current temperature falls back to MET Norway's model value when the NOAA AWC station feed is slow, so
+  the same place can get a model value or a station reading depending on AWC latency.
+- **TOKEN_HOLDER_COUNT on Base fails:** `base.blockscout.com` answers 403 (G332).
+- **SSL:** `/ssl-check` does not check revocation (no OCSP or CRL read); a revoked certificate can be reported valid.
+- **Wallet balance:** `/wallet-balance` ignores a `token` parameter and reads the native coin. The registered manifest
+  declares no `token`, so a token contract reaches it only inside `query`; declaring it needs an on-chain
+  `updateMiner` (G371a).
+- **Licences:** stock prices (Yahoo) and IP geolocation, among others, come from sources whose terms bar resale (G230,
+  G189). They are called because payments are testnet; full list in "Sources and licences" and at `/sources`.
+- **Self-built judges (G402):** FACT_CHECK and SENTIMENT_ANALYSIS are scored on the network by evaluator adapters 348 and
+  346, which the same owner built and registered from the same wallet. Weigh those two scores with that in mind.
+- **Fact check:** when the model is unavailable, the word-rule fallback can show an unrelated passage as evidence under
+  an Unverified verdict (G400).
+- **Partly fixed on 2026-12-03:** macro (World Bank timeouts are now reported as such, not avoided), url-scan (an
+  unreachable site says it was not checked; verdict still safe at confidence 0.5), Solana token supply (named
+  unsupported, not served), web search for current office-holders (an undated holder now falls to news). Research on
+  FDA outcomes and extraction of absent fields are addressed in `dd0e643`, whose release is not yet recorded. Per-intent status: [docs/SUBMISSION_PACK.md](docs/SUBMISSION_PACK.md#2026-12-03-quality-audit).
+- **Model-backed answers** (chat, fact-check judge, QA citations) changed on 2026-12-03 are verified by unit tests only,
+  not on real traffic. Free-tier model keys are rate-limited, so a burst can get `unknown`.
+
+Assumed, not verified: the network's routing and scoring formulas (not published). Full ledger: [GAPS.md](../GAPS.md).
 
 ## Source map
 

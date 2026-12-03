@@ -36,7 +36,7 @@ interface Application {
 const day = (d: string): string => `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6, 8)}`;
 
 /** The one-line register fact for the best-matching approved application, or null. Pure. */
-export function approvalFact(apps: Application[], words: string[]): string | null {
+export function approvalFact(apps: Application[], words: string[], company = true): string | null {
   const scored = apps.flatMap((a) => {
     const orig = (a.submissions ?? []).filter((x) => x.submission_type === "ORIG" && x.submission_status === "AP" && /^\d{8}$/.test(x.submission_status_date ?? ""));
     if (!orig.length) return [];
@@ -55,7 +55,7 @@ export function approvalFact(apps: Application[], words: string[]): string | nul
   // A word the product does not carry is most likely the company asked about ("Will Teva generic Ozempic be
   // approved?"): when the approved application is not that company's, the fact says so, not just that it exists.
   const other = words.filter((w) => !best.names.includes(w) && !best.sponsor.includes(w));
-  const whose = other.length ? `No approved application by ${other.join(" ")} was found; ` : "";
+  const whose = company && other.length ? `No approved application by ${other.join(" ")} was found; ` : "";
   return `FDA Drugs@FDA (openFDA): ${whose}${brand} by ${best.a.sponsor_name ?? "an unnamed sponsor"}, application ${best.a.application_number}, was approved on ${day(best.orig)}${status}.`;
 }
 
@@ -70,7 +70,7 @@ export async function fdaApprovalFact(message: string): Promise<string | null> {
  * question names: "Will GSK's belantamab trial show efficacy?" was answered "no decision has been recorded" while
  * Drugs@FDA lists BLENREP, approved 2025-10-23 (2026-12-03 audit).
  */
-export async function fdaFactFor(names: string[]): Promise<string | null> {
+export async function fdaFactFor(names: string[], company = true): Promise<string | null> {
   const words = [...new Set(names.flatMap((n) => n.toLowerCase().match(/[a-z][a-z0-9-]{3,}/g) ?? []))].filter((w) => !STOP.has(w)).slice(0, 4);
   if (!words.length) return null;
   const q = words.flatMap((w) => [`products.brand_name:"${w}"`, `products.active_ingredients.name:"${w}"`]).join("+");
@@ -80,7 +80,7 @@ export async function fdaFactFor(names: string[]): Promise<string | null> {
     });
     if (!r.ok) return null;
     const j = (await r.json()) as { results?: Application[] };
-    return approvalFact(j.results ?? [], words);
+    return approvalFact(j.results ?? [], words, company);
   } catch {
     return null;
   }
