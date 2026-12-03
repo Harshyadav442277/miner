@@ -1,5 +1,17 @@
 # MEMORY.md — session continuity
 
+## 2026-12-04: branches collapsed to main (miner repo); production is `433d513`, main is ahead of it
+
+- Production is still `433d513` (`miner-qyfsb1caa`, released 2026-12-03). `main` now also holds the Dec 3 preview work
+  (`dd0e643`: openFDA approval facts, NCT lookup, weather model-value read, G411-G415). That part is NOT deployed:
+  preview `miner-adscdp5zt`. Release it only with the owner's yes, via `release-miner`. Unit 1154/1154 on this tree
+  (run 2026-12-04 in a copy outside OneDrive).
+- Evaluator submission text with the tested examples and X links (was on `PR/evaluator-submission-552e2c`) is on main;
+  its GAPS entries were renumbered G411-G412 -> G416-G417 to avoid a clash.
+- Every other remote branch except `sanctions-data` (live feed, force-pushed by `sanctions-index.yml`) and `thesis-app`
+  (public copy of the Thesis app) was deleted. The deleted unmerged ones were dead experiments with no GAPS entry of their
+  own; local copies of those branches remain in this clone.
+
 ## 2026-12-03 ~16:50 UTC (22:20 IST): CURRENT — `433d513` LIVE; `dd0e643` in PREVIEW `miner-adscdp5zt` (session hit usage limit)
 
 - `dd0e643` = `2c89349` + origin/main merged (#84, #72 event-outcome) + weather model value read between hourly steps
