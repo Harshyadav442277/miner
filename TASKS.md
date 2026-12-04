@@ -5,6 +5,11 @@ Season II (H2): Nov 1 00:00 UTC – **Dec 1 23:59 UTC** 2026, every track (`RULE
 items were cut on 2026-10-17 and 2026-10-29; they are in `git log -p -- TASKS.md`. One task = one change = one
 commit.
 
+## 2026-12-05 — sanctions under adapter 48dc5cc9 (G420, branch `PR/chat-completion-improvements-c714ab`, not deployed)
+
+- [x] Run the sanctions adapter locally; compact default `/sanctions-screen` answer.
+- [ ] Owner: yes to `release-miner` for it; then read epochs 118+.
+
 ## 2026-12-04 — chat under adapter 411 (branch `PR/chat-completion-improvements-c714ab`, `bf0a6f6d`, unpushed, not deployed)
 
 - [x] Run adapter 411 locally; leave the receipt out of the default `/chat` answer (G419).
