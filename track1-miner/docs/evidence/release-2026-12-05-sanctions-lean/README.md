@@ -35,3 +35,9 @@ Reproduces live: our feed rows 0.148 (live 0.00–0.19); txlens 0.42 (names it a
   original sentence are now `detail=full` only. The Season II brief values licensing per answer: this moves it behind
   `detail=full` and `/sources` (as chat, web search and fact check already do). Owner's call whether that trade is wanted.
 - Unknown and error answers are served whole. Wallet matches keep their own sentence.
+
+## Release (owner: "go for production", 2026-12-04 ~22:50 UTC)
+Build `b2a25328`. Preview `miner-4zfc2xy6c` (`preview-probes-b2a25328.txt`). Production `miner-o115ndfj6-wukong4.vercel.app`,
+aliased `miner-wine.vercel.app`. Rollback `miner-d74hnz2tc` (`ab1fbf67`, chat change only). Checked live: default
+`/sanctions-screen` keys `answer,checked_at,matched,name,summary`; `detail=full` returns all 18 fields; `/chat` answers;
+watch 6126 `activation=active`. Full preflight not run. Not pushed.
