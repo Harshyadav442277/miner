@@ -64,7 +64,9 @@ export function nameTokens(s: string, fold: Fold = "auto"): string[] {
     .replace(/\bs\s+ogranichenn\w*\s+otvetstvennost\w*/g, " ")
     .replace(/(?<=[a-z])[013457](?=[a-z])/g, (d) => LEET[d]!);
   const words = folded.replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter(Boolean)
-    .map((t) => ABBREVIATIONS[t] ?? t.slice(0, 40));
+    // Own keys only: the token "constructor" (OFAC SDN 51153) read Object.prototype.constructor and crashed the matcher
+    // for every name with a one-letter word ("A.P. Moller-Maersk", "J.P. Morgan"), production 2026-12-04.
+    .map((t) => (Object.hasOwn(ABBREVIATIONS, t) ? ABBREVIATIONS[t]! : t.slice(0, 40)));
   // "S.A." arrives as "s" "a": joined, it is a legal form and goes; initials stay.
   const out: string[] = [];
   for (let i = 0; i < words.length; i++) {

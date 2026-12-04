@@ -26,7 +26,10 @@ function recordsScreened(b: Record<string, unknown>): number {
   return checked.reduce((n, l) => n + (typeof l.entries === "number" ? l.entries : 0), 0);
 }
 
-interface Hit { list?: unknown; name?: unknown; matched_name?: unknown; type?: unknown; programs?: unknown; score?: unknown }
+interface Hit { list?: unknown; name?: unknown; matched_name?: unknown; type?: unknown; programs?: unknown; score?: unknown; dob_check?: unknown; dob_years?: unknown }
+
+/** The UK and EU lists' licence notices (the full text is in `licensing.notices` under `detail=full`). */
+const ATTRIBUTION = "UK Sanctions List: public sector information licensed under the Open Government Licence v3.0. EU financial sanctions list: (c) European Union, reused under CC BY 4.0.";
 
 /** The sentence for a name screen: what matched what, or what was searched and not found. Pure. */
 export function sanctionsSentence(b: Record<string, unknown>): string | null {
@@ -48,13 +51,18 @@ export function sanctionsSentence(b: Record<string, unknown>): string | null {
   const listed = str(hit?.matched_name) || str(hit?.name);
   if (!hit || !list || !listed) return null;
   const score = typeof hit.score === "number" ? hit.score : null;
-  const programs = Array.isArray(hit.programs) ? hit.programs.map(str).filter(Boolean).join(", ") : "";
+  const list_ = Array.isArray(hit.programs) ? hit.programs.map(str).filter(Boolean) : [];
+  const programs = list_.join(", ");
   const type = str(hit.type);
+  // Why a hit is only possible: the birth year given differs from the listed one, or only part of a listed name matched.
+  const years = Array.isArray(hit.dob_years) ? hit.dob_years.join(" or ") : "";
+  const why = hit.dob_check === "differs" && years ? `, but its listed birth year ${years} differs from ${String(b.dob_year)}`
+    : score !== null && score < 0.9 ? ", on part of the listed name only" : "";
   const records = recordsScreened(b);
   // A fuzzy hit is a possible match, never "a match".
   const kind = verdict === "match" && (score ?? 0) >= 0.99 ? "a match" : "a possible match";
-  return `"${subject}" is ${kind} for "${listed}"${type ? ` (${type})` : ""} on the ${LONG[list] ?? list}${programs ? ` under the program ${programs}` : ""}`
-    + `${records ? `, screened against ${records} records` : ""}${score === null ? "" : `, match score ${score}`}. ${CAVEAT_MATCH} ${CAVEAT_NO}`;
+  return `"${subject}" is ${kind} for "${listed}"${type ? ` (${type})` : ""} on the ${LONG[list] ?? list}${programs ? ` under the program${list_.length > 1 ? "s" : ""} ${programs}` : ""}`
+    + `${records ? `, screened against ${records} records` : ""}${score === null ? "" : `, match score ${score}`}${why}. ${CAVEAT_MATCH} ${CAVEAT_NO}`;
 }
 
 /** The default served answer; the original body when it has no screening result to restate. Pure. */
@@ -63,5 +71,8 @@ export function sanctionsLean(b: Record<string, unknown>): Record<string, unknow
   // A wallet match keeps its own sentence, which already names the listed owner.
   const sentence = sanctionsSentence(b) ?? (b.subject_type === "wallet" && b.matched ? str(b.answer) : null);
   if (!sentence) return b;
-  return { answer: sentence, checked_at: b.checked_at, matched: b.matched, name: b.name, summary: sentence };
+  const lists = Array.isArray(b.lists) ? (b.lists as unknown[]).map(str) : [];
+  // A wallet screen reads the OFAC wallet list only, so the UK and EU notices do not apply to it.
+  const licensed = b.subject_type !== "wallet" && lists.some((l) => /^(UK|EU) /.test(l));
+  return { answer: sentence, ...(licensed ? { attribution: ATTRIBUTION } : {}), checked_at: b.checked_at, matched: b.matched, name: b.name, summary: sentence };
 }

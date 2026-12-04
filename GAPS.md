@@ -2,6 +2,13 @@
 
 ## 2026-12-04 ~23:30 UTC (Dec 5 05:00 IST) — sanctions under the live judge; G420 new
 
+- **G421 — Opus review of the sanctions change (2026-12-04 ~23:35 UTC). `PARTLY FIXED`.** Fixed: initials crash (G420's sibling;
+  "A.P. Moller-Maersk", "J.P. Morgan" answered `unknown` in production; `Object.prototype.constructor` token), licence notices
+  for UK/EU, "why" for possible matches. **Open:** `miner.yaml` lines ~1014–1022 and 12 promise fields the default answer no
+  longer carries and say UK/EU are unscreened (needs `updateMiner`: owner signs); matcher false positives on common names and
+  "Mr. Smith"; the local judge does not reproduce other miners' live scores (txlens 0.37 vs 0.97), so what the live judge
+  reads is unknown; all 30 of our live sanctions rows in the feed were 5 synthetic wallets.
+
 - **G420 — SANCTIONS_SCREENING_MATCH answers ran ~1,000 tokens against the judge's 512-token window. `MEASURED` locally; fix in code, `NOT DEPLOYED`, live effect unmeasured.**
   Judge adapter 48dc5cc9 (reg 780) from epoch 110; ours 0.00–0.19, rank 5–24, top ~0.98 (e110–117). Local run (keccak256
   checked, owner approved): 116 answers 0.105 as served, 0.869 with the compact layout in `src/sanctions-lean.ts` (0.780 in the first release), higher

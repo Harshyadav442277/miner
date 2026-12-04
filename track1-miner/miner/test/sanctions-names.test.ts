@@ -91,3 +91,11 @@ test("the listed website is read as an alias", () => {
   const suex = parseOfac(SDN, ALT).find((p) => p.id === "33151");
   assert.deepEqual(suex!.aliases, ["suex.io"]);
 });
+
+test("a name token that is an Object.prototype property is an ordinary word, and one-letter words still screen", () => {
+  assert.deepEqual(nameTokens("Constructor toString Hasownproperty"), ["constructor", "tostring", "hasownproperty"]);
+  const listed = nameTokens("SEPARATELY CONSTRUCTOR TECHNOLOGIC OFFICE VEKTOR");
+  assert.doesNotThrow(() => nameScore(nameTokens("A.P. Moller-Maersk A/S"), listed, true));
+  assert.doesNotThrow(() => nameScore(nameTokens("J.P. Morgan"), listed, true));
+  assert.equal(nameScore(nameTokens("A. Smith"), nameTokens("Smith"), true) >= 0, true);
+});

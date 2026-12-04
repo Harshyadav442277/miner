@@ -36,3 +36,21 @@ test("error and unknown answers, and bodies without a result, are served whole",
   const odd = { ...base, answer: "x", matched: true, name: "n", subject: "n", verdict: "match", matches: [] };
   assert.deepEqual(served("/sanctions-screen", odd, false), odd);
 });
+
+test("a possible match says why: a differing birth year, or a partial name; several programs are plural", () => {
+  const hit = { list: "OFAC SDN", name: "PUTIN, Vladimir", matched_name: "PUTIN, Vladimir", type: "individual", programs: ["UKRAINE-EO13661", "RUSSIA-EO14024"], score: 1, dob_check: "differs", dob_years: [1952] };
+  const s = sanctionsSentence({ ...base, matched: true, name: "Putin", subject: "Putin", dob_year: 1990, verdict: "possible_match", matches: [hit] }) ?? "";
+  assert.match(s, /a possible match/);
+  assert.match(s, /under the programs UKRAINE-EO13661, RUSSIA-EO14024/);
+  assert.match(s, /but its listed birth year 1952 differs from 1990/);
+  const partial = sanctionsSentence({ ...base, matched: true, name: "Zeus", subject: "Zeus", verdict: "possible_match", matches: [{ ...hit, dob_check: "not_given", score: 0.62 }] }) ?? "";
+  assert.match(partial, /on part of the listed name only/);
+});
+
+test("a name screen over the UK and EU lists carries their licence notices; a wallet screen does not", () => {
+  const b = { ...base, answer: "x", matched: false, name: "Kraken", subject: "Kraken", subject_type: "company", verdict: "no_match", matches: [], lists: ["OFAC SDN", "UK Sanctions List", "EU Financial Sanctions Consolidated List"] };
+  const lean = served("/sanctions-screen", b, false) as { attribution?: string };
+  assert.match(lean.attribution ?? "", /Open Government Licence v3\.0.*CC BY 4\.0/);
+  const w = { ...b, subject_type: "wallet", name: "0xabc", subject: "0xabc" };
+  assert.equal((served("/sanctions-screen", w, false) as { attribution?: string }).attribution, undefined);
+});
