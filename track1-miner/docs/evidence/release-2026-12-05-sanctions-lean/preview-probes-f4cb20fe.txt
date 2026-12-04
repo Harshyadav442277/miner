@@ -1,0 +1,12 @@
+== /sanctions-screen?name=Lazarus%20Group
+{"answer":"\"Lazarus Group\" is a match for \"LAZARUS GROUP\" (entity) on the US Treasury OFAC Specially Designated Nationals (SDN) list under the program DPRK3, screened against 33902 records, match score 1. A name match alone does not establish identity. This does not rule out other sanctions or watch lists.","checked_at":"2026-12-04T23:02:09.798Z","matched":true,"name":"Lazarus Group","summary":"\"Lazarus Group\" is a match for \"LAZARUS GROUP\" (entity) on the US Treasury OFAC Specially Designated Nationals (SD
+== /sanctions-screen?name=Maria%20Garcia
+{"answer":"\"Maria Garcia\" is a possible match for \"GAXIOLA GARCIA, Maria Elena\" (individual) on the US Treasury OFAC Specially Designated Nationals (SDN) list under the program SDNTK, screened against 33902 records, match score 0.925. A name match alone does not establish identity. This does not rule out other sanctions or watch lists.","checked_at":"2026-12-04T23:02:15.460Z","matched":true,"name":"Maria Garcia","summary":"\"Maria Garcia\" is a possible match for \"GAXIOLA GARCIA, Maria Elena\" (individual) on 
+== /sanctions-screen?name=Microsoft%20Corporation
+{"answer":"No match for \"Microsoft Corporation\" was found on the OFAC SDN, OFAC Consolidated (non-SDN), UN Security Council Consolidated, UK Sanctions List, EU Financial Sanctions Consolidated List lists, screened against 33902 records. This does not rule out other sanctions or watch lists.","checked_at":"2026-12-04T23:02:21.279Z","matched":false,"name":"Microsoft Corporation","summary":"No match for \"Microsoft Corporation\" was found on the OFAC SDN, OFAC Consolidated (non-SDN), UN Security Council Consolidated
+== /sanctions-screen?wallet=0x098B716B8Aaf21512996dC57EB0615e2383E2f96
+{"answer":"Match: wallet 0x098B716B8Aaf21512996dC57EB0615e2383E2f96 is listed by OFAC as a digital currency address of LAZARUS GROUP on the OFAC SDN list (DPRK3, entity, reference 27307).","checked_at":"2026-12-04T23:02:26.629Z","matched":true,"name":"0x098B716B8Aaf21512996dC57EB0615e2383E2f96","summary":"Match: wallet 0x098B716B8Aaf21512996dC57EB0615e2383E2f96 is listed by OFAC as a digital currency address of LAZARUS GROUP on the OFAC SDN list (DPRK3, entity, reference 27307)."}
+
+== /health
+{"status":"ok","service":"livecert","uptime_s":24}
+

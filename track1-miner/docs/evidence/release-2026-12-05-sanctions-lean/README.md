@@ -50,3 +50,8 @@ answer's own fields: `"X" is a match / a possible match for "Y" (type) on the LI
 records, match score s. A name match alone does not establish identity. This does not rule out other sanctions or watch lists.`
 Shipped TypeScript on all 116 rows: **0.869 vs 0.105 as served**, higher on 116/116; clear names 0.853 (fresh) and 0.893
 (feed); listed names 0.845, min 0.728. Unit 1161/1161. The first release's 0.780 and 0.53 above are superseded.
+
+## Release 2 (owner: "improve it and deploy", 2026-12-04 ~23:05 UTC)
+Build `f4cb20fe`. Preview `miner-l6rbc1yt3` (`preview-probes-f4cb20fe.txt`). Production `miner-jyx07c4pu-wukong4.vercel.app`,
+aliased `miner-wine.vercel.app`. Rollback `miner-o115ndfj6` (`b2a25328`, the first sanctions layout). Live: listed name
+answers in the new wording, `/chat` answers, watch 6126 active. Full preflight not run. Not pushed.

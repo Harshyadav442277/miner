@@ -356,3 +356,4 @@ Ordered by rubric points. **Miner weights re-read 2026-11-05:** quality 35, reli
       honest contributor only: never extra wallets to reach the 5-contributor minimum.
 - [ ] First weekly production audit from Nov 1 (WINNING.md A5). Publish it, failures included.
 - 2026-12-04 ~22:50 UTC: sanctions lean (b2a25328) LIVE as production miner-o115ndfj6; rollback miner-d74hnz2tc (chat-only). Next: read sanctions and chat epochs 118+.
+- 2026-12-04 ~23:05 UTC: sanctions listed-name wording (f4cb20fe) LIVE as production miner-jyx07c4pu; rollback miner-o115ndfj6. Next: read sanctions and chat epochs 118+.
