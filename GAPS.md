@@ -7,15 +7,17 @@
   675c4647…, this node runs ec915083…` (96 registrations in 68 families, 20:17:05–06 UTC, 3 of them ours: 315, 346, 348; 66 more were superseded
   earlier; 0 adapter champions remain, the only active champions are 6 comparator registrations by `0xb3fb14…`). 315 and 348 are `is_champion: false`; the leftover `rank: 1` is the pre-swap promotion.
   `/engine/v1/intents/FACT_CHECK_GENERAL` reads `evaluation.via: "generic"`. No registration anywhere has `registered_at` after
-  2026-12-03T22:57:37Z. `/api/evalpool/status` for FACT_CHECK, TEXT_SUMMARIZATION and SENTIMENT_ANALYSIS: no active snapshot, 0 of 3
-  truth-source submitters, epoch 118. Snapshot: `track2/evidence/registry-2026-12-04/`. The docs page (updated 2026-11-28)
+  2026-12-03T22:57:37Z. `/api/evalpool/status?intent_id=<FAMILY>` for FACT_CHECK, TEXT_SUMMARIZATION and SENTIMENT_ANALYSIS: no snapshot. **CORRECTED 2026-12-05 ~05:30 IST:**
+  that reading was of the family name; the pools live on the `_GENERAL` child. `TEXT_SUMMARIZATION_GENERAL` 199 rows, 3 contributors,
+  active snapshot `e1e9c20c…` (published 2026-11-14); `FACT_CHECK_GENERAL` 530 rows, 6 contributors; so a competition can run today
+  (`evidence/registry-2026-12-04/evalpool-GENERAL-children.tsv`). Snapshot: `track2/evidence/registry-2026-12-04/`. The docs page (updated 2026-11-28)
   still names MiniCheck-DeBERTa-v3-Large; whether `ec915083…` is a new model or a re-pinned MiniCheck manifest is **unknown**.
   **Unknown:** (1) whether the organisers judge Evaluators on pre-swap node state; (2) whether superseded adapters are
-  re-evaluated automatically; (3) whether a new adapter can be scored before entries close, which needs an active pool snapshot
-  with 3 truth-source submitters for the intent (none now). Consequence: re-registering needs the owner's signature, a stable
-  runnable URL (both registered ones were dead quick tunnels), and likely cannot produce a champion before Dec 8 08:00 UTC. The last registration by anyone is 21 h before the swap, which lines up
-  with the Dec 3 deadline the owner reported, so the pools may be empty because participants stopped: an inference, not a fact.
-  The `foundation.json` in `C:/Users/hyada/tg-eval` hashes to `675c4647…` (the old one); `ec915083…` is not on this machine.
+  re-evaluated automatically; (3) whether a new adapter can be scored before entries close: the pool condition is met for the `_GENERAL` children (see above). Consequence: re-registering needs the owner's signature and a stable
+  runnable URL (both registered ones were dead quick tunnels). The new foundation is the organisers' fine-tune that judges against a
+  reference (release `minicheck-deberta-v3-large-512-with-ref-v1`, 2026-12-04 19:52 UTC); the kit rejects its `head` manifest key. The last registration by anyone is 21 h before the swap, which lines up
+  with the Dec 3 deadline the owner reported, so nobody has had time to rebuild on the new foundation: an inference, not a fact.
+  The `foundation.json` in `C:/Users/hyada/tg-eval` hashes to `675c4647…` (the old one); `ec915083…` was downloaded 2026-12-05 to `C:/Users/hyada/tg-eval/foundation-ref`.
   `SUBMISSION_PACK.md` rewritten to say "was champion until the swap"; form text must not say "active".
 
 ## 2026-12-03 ~20:00 UTC (01:30 IST Dec 4) — `dd0e643` and `d2edea2` live; G418 new

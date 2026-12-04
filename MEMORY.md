@@ -7,9 +7,8 @@
   `via: generic`; their eval pools have no snapshot. Nobody has registered since 2026-12-03 22:57 UTC.
 - Done: `track2/SUBMISSION_PACK.md` rewritten ("was champion until the swap", do not write "active"); snapshot in
   `track2/evidence/registry-2026-12-04/`; TELEGRAPH_FACTS and GAPS G419 updated. Not done: new adapters (see below), form submission.
-- Not done, by decision: retraining. No registration by anyone since 2026-12-03 22:57 UTC, pools empty (0 of 3 submitters), `ec915083…` is not on
-  this machine (local `foundation.json` is `675c4647…`), and a new registration needs the owner's signature and a stable runnable URL.
-  Whether the swap or the Dec 3 deadline emptied the pools is an inference.
+- **Superseded decision (2026-12-05 ~05:30 IST):** the owner said retrain and register a new champion. Retraining is under way (see the
+  top block when it exists). The earlier "pools empty" reading was of family names; the `_GENERAL` child pools are active (GAPS G419).
 - **Prepared, NOT pushed (public repo, needs the owner's yes):** `telegraph-factscore` README still says 315/348 are "active, canonical
   champion". Patch: `C:/Users/hyada/AppData/Local/Temp/claude/s/262809924810/scratchpad/readme-superseded.patch` (clone beside it, branch
   `PR/readme-superseded-2026-12-04`). Open this worktree's branch as a PR.
