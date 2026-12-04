@@ -1,6 +1,6 @@
 # Evaluators (form "Track 2: WASM"): submission form text, 2026-12-01
 
-Deadline Dec 1, 2026, 23:59 UTC (Dec 2, 05:29 IST). Form: `https://anjoman.ai/dashboard/submit` → Track 2: WASM.
+Deadline Tue Dec 8, 2026, 08:00 UTC (13:30 IST), extended per the organisers' announcement (owner-pasted 2026-12-04; GAPS G419); the form is live. Form: `https://anjoman.ai/dashboard/submit` → Track 2: WASM.
 The form lists all 40 of our evaluator registrations. **Tick only 315 and 348**: the only two that are active and
 canonical (champion) on the node. Status of all 40 read from `GET https://devnode.telegraphprotocol.com/api/wasm`,
 2026-12-01 ~18:45 UTC:

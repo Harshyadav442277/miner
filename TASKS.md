@@ -1,6 +1,11 @@
 # TASKS.md — execution board
 
-Season II (H2): Nov 1 00:00 UTC – **Dec 1 23:59 UTC** 2026, every track (`RULES_SEASON2.md`, re-read
+> **2026-12-04 supersedes every Dec 1 / Dec 3 deadline and the "no deploy after Dec 1 08:00 UTC" freeze below.** The form is live and
+> development may continue to **Tue Dec 8 08:00 UTC** (GAPS G419). Owner: submit each track from its SUBMISSION_PACK before then;
+> a deploy is allowed again, still preview-first and with `preflight.mjs` 7/7. Keep apps, miners, repos and videos live through judging.
+> Dec 8 is the owner-pasted date, not on the rules page: re-check it on the dashboard before relying on the last hours.
+
+Season II (H2): Nov 1 00:00 UTC – **Dec 8 08:00 UTC** 2026 (form live; extended per the organisers, GAPS G419), every track (`RULES_SEASON2.md`, re-read
 2026-10-29). Goal: miners whose answers are correct, sourced and licensed for paid use. Done and superseded
 items were cut on 2026-10-17 and 2026-10-29; they are in `git log -p -- TASKS.md`. One task = one change = one
 commit.

@@ -1,5 +1,13 @@
 # GAPS.md — honesty ledger
 
+## 2026-12-04 (late) — submission window extended; G419 new
+
+- **G419 — Form live; deadline Tue Dec 8 08:00 UTC; development allowed. `OWNER-REPORTED`.** Organisers' "Submissions Are Now Open"
+  announcement, pasted by the owner; channel and author not shown. Supersedes G411 (Dec 3) and the Dec 1 dates in the older docs;
+  the rules page read 2026-12-03 still says Dec 1 and has not been re-read since. `UNSEEN`: the form's fields (G374), the judging
+  dates after the extension, whether the Dec 1 deploy freeze (a self-imposed rule) needs any replacement. Next: re-read /rules and
+  /timeline on the dashboard, then close or keep this entry.
+
 ## 2026-12-03 ~20:00 UTC (01:30 IST Dec 4) — `dd0e643` and `d2edea2` live; G418 new
 
 - **G418 — Code review of the day's changes (`82ec665..dd0e643`, read-only agent, ~19:40 UTC): 5 bugs, `FIXED` in `d2edea2`.**

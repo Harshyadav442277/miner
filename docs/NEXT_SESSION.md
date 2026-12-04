@@ -5,7 +5,7 @@ Paste the block below into a new session. Update this file at the end of each se
 ```
 Project: Telegraph Season II miner "LiveCert", repo Harshyadav442277/miner (public).
 Local folder: C:\Users\hyada\OneDrive\Documents\Work-Related\Hackathons\Telegraph
-Goal: win the Miners / Providers track. Final submission 2026-12-01 23:59 UTC (2026-12-02 05:29 IST); judging Dec 2–8.
+Goal: win the Miners / Providers track. Final submission and development deadline 2026-12-08 08:00 UTC (13:30 IST), extended 2026-12-04 (GAPS G419); the form is live.
 Resolve every time in UTC (Git Bash `date -u`).
 
 Read first, in order: CLAUDE.md; MEMORY.md top block; GAPS.md blocks dated 2026-11-30 and 2026-12-01 (G389–G403);
@@ -14,7 +14,7 @@ track1-miner/docs/SUBMISSION_PACK.md; track1-miner/docs/QUICKSTART.md.
 State at 2026-12-01 07:45 UTC:
 - Production 82ec665 (miner-ofy1mxx0x, dpl_4355fCs1DbR1TDS1diDqXif6K7Qk). main = production (PR #82).
 - Registration 6126, 44 intents, active. https://miner-wine.vercel.app ; /openapi.json and /sources live.
-- DEPLOY FREEZE: no deploy after 2026-12-01 08:00 UTC except a rollback. Rollback chain:
+- DEPLOY FREEZE LIFTED 2026-12-04 (development continues to Dec 8 08:00 UTC): preview first, preflight 7/7, owner's yes to promote. Rollback chain:
   miner-or0ouds3b (e7674d3, before the fact-check trim) → miner-ab8y57rz8 (05ad74a) → miner-cjwu8g73z (07f3f6d, before
   the chat/web trim) → miner-lhkfeonmh (d47c308, before the registry trim). Roll back with
   `npx vercel promote <url> --scope wukong4` from track1-miner/miner, only on two bad epochs in a row.

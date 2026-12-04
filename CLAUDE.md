@@ -4,8 +4,9 @@
 licensed for paid use, so apps buying through Telegraph get the best answer for each intent we serve.
 Season II apps must route through Telegraph, which sends each request to the highest-ranked miner for
 its intent — measured quality is how demand arrives. Rules: [RULES_SEASON2.md](RULES_SEASON2.md), re-read
-2026-10-29. **Opens Nov 1 00:00 UTC; final submission for every track Dec 1 23:59 UTC (Dec 2 05:29 IST).**
-Judging Dec 2–8, provisional results from Dec 9. Prizes: $7,000 in the main competition, plus $3,000 for
+2026-10-29. **Opens Nov 1 00:00 UTC. The submission form is live (anjoman.ai/dashboard/submit); final development and submission deadline for
+every track is Tue Dec 8 08:00 UTC (13:30 IST)** per the organisers' announcement, owner-pasted 2026-12-04; the rules page still says
+Dec 1 (GAPS G411/G419). Judging dates and results: unconfirmed after the extension; the rules page said Dec 2–8, provisional from Dec 9. Prizes: $7,000 in the main competition, plus $3,000 for
 separate December challenges with their own rules. Resolve every deadline in UTC with `date -u`.
 
 **Docs moved:** the V2 protocol docs are at https://anjoman.ai/docs (also served at

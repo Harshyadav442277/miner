@@ -5,7 +5,7 @@ Required account: `hyadav42774@gmail.com`. Only this account and the LiveCert wa
 be used for this repo; see [AGENTS.md](AGENTS.md).
 Season II (H2) runs from Nov 1 00:00 UTC on the Ethereum Sepolia testnet (V2). The rules page says Dec 1 23:59 UTC, but
 the organisers' final announcement (Discord, 2026-12-04 01:15 IST, seen by the owner) opens the submission form on the Anjoman
-dashboard by Fri Dec 4 08:00 UTC and closes entries Tue Dec 8 08:00 UTC. Rules, read
+dashboard (live at <https://anjoman.ai/dashboard/submit>) and closes entries, development included, Tue Dec 8 08:00 UTC. Rules, read
 2026-10-29: [RULES_SEASON2.md](RULES_SEASON2.md). Protocol docs: <https://anjoman.ai/docs>.
 
 | Track | What | Start here |

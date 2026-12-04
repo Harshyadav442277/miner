@@ -2,7 +2,7 @@
 
 **Goal (Season II Evaluators track):** scorers that measure an intent's answers better than the incumbent —
 by what an answer asserts, not by how it is worded — so stronger measurement replaces weaker. Rules:
-[../RULES_SEASON2.md](../RULES_SEASON2.md) (re-read 2026-10-31; deadline Dec 1 23:59 UTC). Protocol V2:
+[../RULES_SEASON2.md](../RULES_SEASON2.md) (re-read 2026-10-31; deadline now Dec 8 08:00 UTC per the organisers' 2026-12-04 announcement; GAPS G419). Protocol V2:
 safetensors LoRA-delta adapters on a shared Foundation Model for judgment/hybrid families, comparator modules for
 deterministic ones (not needed for scoring), registered per family with a runnable endpoint; evaluation material
 uploaded to the pool; see [README.md](README.md). Goal file:

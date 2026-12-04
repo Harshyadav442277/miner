@@ -23,7 +23,7 @@ pages, re-read 2026-11-25 ~19:10 UTC for that line only, still say the official 
 
 | Item | 2026-10-22 | 2026-10-29 |
 |---|---|---|
-| Final deadline | /rules said Dec 20; /timeline said 1 Dec | **All pages: Dec 1, 2026 23:59 UTC** |
+| Final deadline | /rules said Dec 20; /timeline said 1 Dec | **All pages: Dec 1, 2026 23:59 UTC** (read 2026-10-29). **Superseded 2026-12-04 by the organisers' announcement (owner-pasted): form live, development and submission until Tue Dec 8 08:00 UTC. Not yet on this page; GAPS G419.** |
 | Judging, results | Dec 21–27; results from Dec 28 | **Dec 2–8 (planned); provisional results from Dec 9**, then a 72-hour appeal window |
 | Prize pool | /rules $10,000; home $15,000 | **$10,000 everywhere: $7,000 main competition + $3,000 reserved for separate December challenges** |
 | December awards | part of Season II | **Separate challenges** with their own rules and deadlines, announced after Dec 1. "They do not extend Season II." |
