@@ -1,5 +1,18 @@
 # MEMORY.md — session continuity
 
+## 2026-12-04 (late): SUBMISSION FORM IS LIVE; development allowed until Tue Dec 8 08:00 UTC (13:30 IST)
+
+- Source: the organisers' "Season II - Submissions Are Now Open" announcement, pasted by the owner (channel and author not shown in the
+  paste). Form: https://anjoman.ai/dashboard/submit. All eligible contributions completed before Dec 8 08:00 UTC are judged; you may
+  keep building apps and agents, deploying miners, contributing evaluators and improving projects until then. Submit all three
+  tracks with repositories, working demos, walkthrough videos and results; sharing on Discord, X or GitHub does not replace the form.
+  Apps, miners, repos and materials must stay live and working through judging. Tracks, prizes and criteria unchanged.
+- Supersedes the earlier 2026-12-04 block ("form opens Dec 4 08:00 UTC") for form status, and every Dec 1 / Dec 3 deadline and the
+  Dec 1 08:00 UTC deploy freeze. Docs updated this session: CLAUDE.md, README, TASKS, WINNING, RULES_SEASON2, NEXT_SESSION,
+  SEASON2_PLAN, both SUBMISSION_PACK headers, track2/CLAUDE.md, GAPS G419. Older dated blocks below are history; not rewritten.
+- Not verified: the form's fields (G374 `UNSEEN`; sign-in is the owner's), the rules page (still Dec 1), judging dates after the
+  extension. Nothing is submitted. Next: owner opens the form, pastes track packs (refresh scores that day), then optional extra work.
+
 ## 2026-12-04: DEADLINE CORRECTED — form opens Fri Dec 4 08:00 UTC, entries close Tue Dec 8 08:00 UTC (13:30 IST)
 
 - Source: the organisers' final announcement (Ahmed Ali, Discord, 01:15 IST Dec 4; screenshot from the owner). The form is on the

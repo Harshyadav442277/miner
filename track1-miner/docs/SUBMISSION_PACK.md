@@ -1,7 +1,7 @@
 # LiveCert, Miners / Providers: submission form text (rules §08), refreshed 2026-12-03
 
-Deadline Dec 3, 2026, 23:59 UTC (Dec 4, 05:29 IST): owner-reported from the organisers on Discord; the rules page read
-2026-12-03 14:08 UTC still says Dec 1 (GAPS G411). Form: `https://anjoman.ai/dashboard/submit` → Track 1: Miners.
+Deadline Tue Dec 8, 2026, 08:00 UTC (13:30 IST): the organisers' announcement (owner-pasted 2026-12-04) says the form is live and
+development may continue until then; the rules page still says Dec 1 (GAPS G411, G419). Form: `https://anjoman.ai/dashboard/submit` → Track 1: Miners.
 Claude drafted every field below; the owner checks, pastes and submits. Each block between the rules is one form field,
 in the form's order. Figures and their files are listed under "Sources" at the end. The repo does not record whether
 the Dec 1 text was already submitted.

@@ -6,7 +6,7 @@ and measured quality is 35 of 100 points, so "Leaderboard rank is not a goal" be
 file keeps the intent portfolio and the build history.
 
 Written 2026-10-11. Dates as of 2026-10-29 ([RULES_SEASON2.md](../../RULES_SEASON2.md)): Season II
-opens Nov 1 00:00 UTC and closes **Dec 1 23:59 UTC** for every track; judging runs Dec 2–8.
+opens Nov 1 00:00 UTC and closes **Dec 8 08:00 UTC** for every track (extended 2026-12-04 from Dec 1 23:59 UTC; GAPS G419); the rules page gave judging as Dec 2–8.
 
 ## The goal, as the owner set it (2026-10-11)
 

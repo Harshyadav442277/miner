@@ -44,7 +44,7 @@ more is possible (one award per category), but nothing about them is published y
 
 **The dated, exactly-what-to-do checklist is §8.**
 
-**Deadline: Dec 1 2026 23:59 UTC (Dec 2 05:29 IST), for every track.** /rules, /timeline and the home page
+**Deadline: Tue Dec 8 2026 08:00 UTC (13:30 IST), for every track (extended 2026-12-04; was Dec 1 23:59 UTC; GAPS G419).** Form live at anjoman.ai/dashboard/submit; development continues until then. /rules, /timeline and the home page
 agree since the 2026-10-29 read (G203 closed). Judging runs Dec 2–8, and provisional results come from Dec 9.
 
 ## 2. Where we stand — checked 2026-10-22 16:50 UTC unless noted
