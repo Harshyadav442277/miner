@@ -8,6 +8,12 @@ and files were deleted on 2026-10-18/23 and its links no longer resolved: `git l
 
 ---
 
+## 2026-12-04 22:52 UTC — 315 AND 348 SUPERSEDED BY A NODE FOUNDATION UPDATE (root GAPS G419)
+
+- Everything below that says "active champion" is true only until 2026-12-04 20:17:06 UTC. Both registrations are now
+  `superseded` / `foundation_updated`; the node has no adapter champions. Evidence: [evidence/registry-2026-12-04/](evidence/registry-2026-12-04/README.md).
+- [SUBMISSION_PACK.md](SUBMISSION_PACK.md) is corrected. Form closes Dec 8 08:00 UTC. Re-registering on `ec915083…` is not started.
+
 ## 2026-12-01 ~19:10 UTC — pack checked; not yet submitted as far as this session knows
 
 - Branch `PR/evaluator-submission-552e2c` (`8a37ef6` + this note, pushed; contains PR #84). 315 and 348 re-read active

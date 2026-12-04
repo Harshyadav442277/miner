@@ -1,14 +1,24 @@
 # Evaluators (form "Track 2: WASM"): submission form text, 2026-12-01
 
-Deadline Dec 1, 2026, 23:59 UTC (Dec 2, 05:29 IST). Form: `https://anjoman.ai/dashboard/submit` → Track 2: WASM.
-The form lists all 40 of our evaluator registrations. **Tick only 315 and 348**: the only two that are active and
-canonical (champion) on the node. Status of all 40 read from `GET https://devnode.telegraphprotocol.com/api/wasm`,
-2026-12-01 ~18:45 UTC:
+**CORRECTION 2026-12-04 22:52 UTC (Dec 5 04:22 IST): 315 and 348 are no longer active or champion.** At 2026-12-04 20:17:06 UTC
+the node changed its foundation model (`675c4647…` to `ec915083…`) and superseded every adapter built on the old one:
+162 adapters across all families, none re-registered on the new foundation. Both are now `activation_status: superseded`,
+`is_champion: false`, reason `foundation_updated`, and the node scores FACT_CHECK and TEXT_SUMMARIZATION `via: generic`.
+The "active canonical" wording below describes the state **until 20:17 UTC Dec 4**. Before pasting, change it in every field
+to "was the canonical champion from activation until the 2026-12-04 foundation update". Evidence:
+[evidence/registry-2026-12-04/](evidence/registry-2026-12-04/README.md). Whether the organisers judge on the pre-swap
+state is unknown (GAPS G419).
+
+Final submission window (root MEMORY, 2026-12-04): form from Dec 4 08:00 UTC, entries close Dec 8 08:00 UTC. Form:
+`https://anjoman.ai/dashboard/submit` → Track 2: WASM. The form lists all 40 of our evaluator registrations. Before the
+swap only 315 and 348 were active and canonical; **tick those two** (the entries with a node-recorded win). Status of all
+40 read from `GET https://devnode.telegraphprotocol.com/api/wasm` 2026-12-01 ~18:45 UTC; the 315 and 348 rows re-read
+2026-12-04 22:52 UTC:
 
 | Reg | Family | Status | Node eval_score |
 |---|---|---|---|
-| **315** | TEXT_SUMMARIZATION | active, canonical champion (intent state `registered`) | 0.9565 |
-| **348** | FACT_CHECK | active, canonical champion since epoch 90 | 0.7667 |
+| **315** | TEXT_SUMMARIZATION | was canonical champion (activated 2026-11-29 23:58 UTC) until 2026-12-04 20:17 UTC; now superseded (`foundation_updated`) | 0.9565 |
+| **348** | FACT_CHECK | was canonical champion (epoch 90) until 2026-12-04 20:17 UTC; now superseded (`foundation_updated`) | 0.7667 |
 | 346 | SENTIMENT_ANALYSIS | superseded 2026-12-01 08:20 UTC by 409 (wallet 0x8b2247…) | 0.8667 |
 | 210 | CONTRACT_OBLIGATION_AUDIT | superseded when the foundation changed (`foundation_updated`) | 0.8276 |
 | 527, 528 | QUESTION_ANSWERING, INVOICE_LEDGER_RECONCILE | pending, `awaiting_compatible_material` | 0 |
@@ -51,7 +61,7 @@ Adapter v1, registration 315. LoRA delta on the network's MiniCheck-DeBERTa-v3-L
 ```
 **Results and baseline**
 ```
-Node: active, canonical champion for TEXT_SUMMARIZATION, eval_score 0.9565 (win rate on 23 hidden pairs; floor 70%; promoted as the first Canonical for the intent).
+Node: canonical champion for TEXT_SUMMARIZATION from activation (2026-11-29 23:58 UTC) until 2026-12-04 20:17 UTC, eval_score 0.9565 (win rate on 23 hidden pairs; floor 70%; promoted as the first Canonical for the intent). Superseded at 20:17 UTC Dec 4 when the node changed its foundation model (reason foundation_updated; every adapter of every author was superseded, none re-registered yet). Not re-evaluated on the new foundation.
 
 Our held-out pairs (never used in training; a win = the faithful summary scores above a faulty one). Same pairs for each judge:
 - heldout_ts_v2_test, 400 pairs: this adapter 96.0% | generic network adapter 82.5% | bare foundation 81.25%
@@ -73,13 +83,14 @@ Known limitations: the runnable URL in the registration was a temporary Cloudfla
 ```
 **Evidence**
 ```
-GET https://devnode.telegraphprotocol.com/api/wasm -> intents.TEXT_SUMMARIZATION.champion.registration_id = 315, activation_status active, eval_score 0.95652175. Registered 2026-11-29 19:00 UTC, activated 23:58 UTC.
+GET https://devnode.telegraphprotocol.com/api/wasm (read 2026-12-01 ~18:45 UTC) -> intents.TEXT_SUMMARIZATION.champion.registration_id = 315, activation_status active, eval_score 0.95652175. Registered 2026-11-29 19:00 UTC, activated 23:58 UTC.
+Re-read 2026-12-04 22:52 UTC -> registration 315 activation_status superseded, is_champion false, champion null, rejection_reason "foundation_updated: built for foundation 675c4647…, this node runs ec915083…", updated_at 2026-12-04T20:17:06Z. Its eval block still records the promotion (first_canonical, 95.65% on 23 pairs, epoch 81). Snapshot in the repo: track2/evidence/registry-2026-12-04/.
 Author wallet 0xdAd201ef02f5C1FBB8f9e931AE9B7c1bF493A39e (the same wallet operates Track 1 miner LiveCert; it does not serve TEXT_SUMMARIZATION).
 The registered file is byte-identical to the package the held-out results above were measured on (sha256 b2741f59897f13fd…).
 ```
 **Short public summary**
 ```
-A TEXT_SUMMARIZATION evaluator for Telegraph: a LoRA adapter on the network's MiniCheck foundation that ranks a faithful summary above one that adds facts, flips a direction, swaps an entity or figure, or misses the main point. It is the active canonical judge for TEXT_SUMMARIZATION on the devnode (registration 315, node score 0.9565). On our held-out pairs it is right 96% of the time vs 82.5% for the generic adapter, and it catches missed main points 52/52 vs 12/52. The adapter file is public and pinned: https://github.com/Harshyadav442277/telegraph-factscore
+A TEXT_SUMMARIZATION evaluator for Telegraph: a LoRA adapter on the network's MiniCheck foundation that ranks a faithful summary above one that adds facts, flips a direction, swaps an entity or figure, or misses the main point. It was the canonical judge for TEXT_SUMMARIZATION on the devnode (registration 315, node score 0.9565) until the node changed its foundation model on 2026-12-04 and superseded every adapter. On our held-out pairs it is right 96% of the time vs 82.5% for the generic adapter, and it catches missed main points 52/52 vs 12/52. The adapter file is public and pinned: https://github.com/Harshyadav442277/telegraph-factscore
 ```
 **Growth links (public X posts, all tagging @Telegraphprotoc; dates from the posts, read 2026-12-01 ~19:15 UTC)**
 ```
@@ -116,7 +127,7 @@ Adapter v2b, registration 348: v2 weights repackaged with max_tokens 511. LoRA d
 ```
 **Results and baseline**
 ```
-Node: active, canonical champion for FACT_CHECK since epoch 90, eval_score 0.7667 (win rate on 30 hidden pairs; floor 70%; promoted as the first Canonical for the intent).
+Node: canonical champion for FACT_CHECK from epoch 90 until 2026-12-04 20:17 UTC, eval_score 0.7667 (win rate on 30 hidden pairs; floor 70%; promoted as the first Canonical for the intent). Superseded at 20:17 UTC Dec 4 when the node changed its foundation model (reason foundation_updated; every adapter of every author was superseded, none re-registered yet). Not re-evaluated on the new foundation.
 
 Our held-out pairs (heldout_fact_check_v1_test, 800 pairs never used in training; a win = the correct verdict scores above a wrong one). Same pairs for each judge:
 - this adapter (v2 weights) 89.5% (716/800) | generic network adapter 57.0% (456/800) | bare foundation 54.5% (436/800)
@@ -134,7 +145,8 @@ Known limitations: the runnable URL in the registration was a temporary Cloudfla
 
 **Evidence**
 ```
-GET https://devnode.telegraphprotocol.com/api/wasm -> intents.FACT_CHECK.champion.registration_id = 348, activation_status active, eval_score 0.76666665. Registered 2026-11-30 18:09 UTC, activated 20:28 UTC. GET /engine/v1/intents/FACT_CHECK_GENERAL -> evaluation.adapter.registration_id 348.
+GET https://devnode.telegraphprotocol.com/api/wasm (read 2026-12-01 ~18:45 UTC) -> intents.FACT_CHECK.champion.registration_id = 348, activation_status active, eval_score 0.76666665. Registered 2026-11-30 18:09 UTC, activated 20:28 UTC. GET /engine/v1/intents/FACT_CHECK_GENERAL -> evaluation.adapter.registration_id 348.
+Re-read 2026-12-04 22:52 UTC -> registration 348 activation_status superseded, is_champion false, champion null, rejection_reason "foundation_updated: built for foundation 675c4647…, this node runs ec915083…", updated_at 2026-12-04T20:17:06Z; /engine/v1/intents/FACT_CHECK_GENERAL -> evaluation.via "generic". Its eval block still records the promotion (first_canonical, 76.67% on 30 pairs, epoch 88). Snapshot in the repo: track2/evidence/registry-2026-12-04/.
 
 Disclosure: the author wallet 0xdAd201ef02f5C1FBB8f9e931AE9B7c1bF493A39e also operates Track 1 miner LiveCert (registration 6126), which this adapter judges for FACT_CHECK. The adapter has no miner slug, wallet or field-name special case. On 2026-12-01 we changed LiveCert's default fact-check reply after running this adapter locally; that is disclosed in the LiveCert miner submission.
 
@@ -142,7 +154,7 @@ Earlier canonical adapters from the same wallet: SENTIMENT_ANALYSIS 346 (node sc
 ```
 **Short public summary**
 ```
-A FACT_CHECK evaluator for Telegraph: a LoRA adapter on the network's MiniCheck foundation that ranks a correct fact-check verdict above a wrong one. It is the active canonical judge for FACT_CHECK on the devnode (registration 348, node score 0.7667). On 800 held-out pairs it is right 89.5% of the time vs 57% for the generic adapter and 54.5% for the bare foundation. The same team runs a Track 1 miner that this judge scores; that overlap is disclosed in full. The adapter file is public and pinned: https://github.com/Harshyadav442277/telegraph-factscore
+A FACT_CHECK evaluator for Telegraph: a LoRA adapter on the network's MiniCheck foundation that ranks a correct fact-check verdict above a wrong one. It was the canonical judge for FACT_CHECK on the devnode (registration 348, node score 0.7667) until the node changed its foundation model on 2026-12-04 and superseded every adapter. On 800 held-out pairs it is right 89.5% of the time vs 57% for the generic adapter and 54.5% for the bare foundation. The same team runs a Track 1 miner that this judge scores; that overlap is disclosed in full. The adapter file is public and pinned: https://github.com/Harshyadav442277/telegraph-factscore
 ```
 **Growth links (public X posts, all tagging @Telegraphprotoc; dates from the posts, read 2026-12-01 ~19:15 UTC)**
 ```

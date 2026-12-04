@@ -1,5 +1,17 @@
 # MEMORY.md — session continuity
 
+## 2026-12-04 22:52 UTC (Dec 5 04:22 IST): EVALUATORS 315 AND 348 ARE NO LONGER CHAMPIONS (G419)
+
+- Worktree `PR/evaluator-improvement-1353ad`. The node swapped its foundation (`675c4647…` to `ec915083…`) at 2026-12-04 20:17:06 UTC and
+  superseded all 162 adapters; we have 0 adapter champions and so does everyone else. FACT_CHECK and TEXT_SUMMARIZATION score
+  `via: generic`; their eval pools have no snapshot. Nobody has registered since 2026-12-03 22:57 UTC.
+- Done: `track2/SUBMISSION_PACK.md` rewritten ("was champion until the swap", do not write "active"); snapshot in
+  `track2/evidence/registry-2026-12-04/`; TELEGRAPH_FACTS and GAPS G419 updated. Not done: new adapters (see below), form submission.
+- Not tried, advisor's cheap-path check: obtain `ec915083…` and score the 315/348 deltas on it. Retraining is a 30+ min GPU job
+  on an unagreed path, and a new registration needs the owner's signature, stable hosting for the runnable URL, and an eval
+  pool that is currently empty. Owner decides whether to spend on it.
+- Open question to the organisers: do they judge Evaluators on pre-swap state, and are superseded adapters re-evaluated?
+
 ## 2026-12-04: DEADLINE CORRECTED — form opens Fri Dec 4 08:00 UTC, entries close Tue Dec 8 08:00 UTC (13:30 IST)
 
 - Source: the organisers' final announcement (Ahmed Ali, Discord, 01:15 IST Dec 4; screenshot from the owner). The form is on the

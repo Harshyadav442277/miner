@@ -1,0 +1,115 @@
+{
+ "adapter_registration": {
+  "register_on": "FACT_CHECK",
+  "tested_as": "judgment",
+  "module": "evaluator_adapter",
+  "serves_intent": true,
+  "hint": "FACT_CHECK is a judgment family: it takes an Evaluator adapter (a LoRA package declaring class \"judgment\")"
+ },
+ "class": "judgment",
+ "evaluation": {
+  "kind": "judgment",
+  "via": "generic",
+  "bootstrap_evaluator": false
+ },
+ "family": "FACT_CHECK",
+ "intent_id": "FACT_CHECK_GENERAL",
+ "intent_name": "FACT_CHECK_GENERAL",
+ "lifecycle": {
+  "reasons": [],
+  "since": "2026-11-30T15:48:45.599564Z",
+  "state": "active"
+ },
+ "miner_count": 21,
+ "onchain": {
+  "format_version": 3,
+  "off_chain": [
+   "claim",
+   "reasoning",
+   "sources"
+  ],
+  "ready": true,
+  "request": [
+   {
+    "name": "claim",
+    "type": "string",
+    "slot": "strings",
+    "index": 0,
+    "max_bytes": 256
+   }
+  ],
+  "response": [
+   {
+    "name": "verdict",
+    "type": "enum",
+    "slot": "strings",
+    "index": 0,
+    "allowed": [
+     "True",
+     "Mostly True",
+     "Mixed",
+     "Misleading",
+     "Mostly False",
+     "False",
+     "Unverified"
+    ],
+    "max_bytes": 256
+   }
+  ],
+  "served_by": "FACT_CHECK"
+ },
+ "request": {
+  "params": [
+   {
+    "name": "claim",
+    "type": "string",
+    "required": true,
+    "description": "The claim to check"
+   }
+  ],
+  "schema_version": 3,
+  "served_by": "FACT_CHECK"
+ },
+ "response": {
+  "fields": [
+   {
+    "name": "claim",
+    "description": "The claim that was checked",
+    "type": "string",
+    "off_chain": true
+   },
+   {
+    "name": "verdict",
+    "description": "Fact-check verdict",
+    "type": "enum",
+    "allowed": [
+     "True",
+     "Mostly True",
+     "Mixed",
+     "Misleading",
+     "Mostly False",
+     "False",
+     "Unverified"
+    ],
+    "processed": true
+   },
+   {
+    "name": "reasoning",
+    "description": "The reasoning behind the verdict",
+    "type": "string",
+    "off_chain": true
+   },
+   {
+    "name": "sources",
+    "description": "URLs or names of the sources the answer cites",
+    "type": "list",
+    "off_chain": true
+   }
+  ],
+  "format_version": 3,
+  "served_by": "FACT_CHECK"
+ },
+ "version": 1,
+ "wasm": null,
+ "wasm_count": 0
+}
