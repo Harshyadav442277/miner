@@ -86,7 +86,7 @@ Known limitations: the runnable URL in the registration was a temporary Cloudfla
 **Evidence**
 ```
 GET https://devnode.telegraphprotocol.com/api/wasm (read 2026-12-01 ~18:45 UTC) -> intents.TEXT_SUMMARIZATION.champion.registration_id = 315, activation_status active, eval_score 0.95652175. Registered 2026-11-29 19:00 UTC, activated 23:58 UTC.
-Re-read 2026-12-04 22:52 UTC -> registration 315 activation_status superseded, is_champion false, champion null, rejection_reason "foundation_updated: built for foundation 675c4647…, this node runs ec915083…", updated_at 2026-12-04T20:17:06Z. Its eval block still records the promotion (first_canonical, 95.65% on 23 pairs, epoch 81). Snapshot: EVIDENCE_URL (commit-pinned link to track2/evidence/registry-2026-12-04/ in the miner repo; fill in once the branch is on GitHub).
+Re-read 2026-12-04 22:52 UTC -> registration 315 activation_status superseded, is_champion false, champion null, rejection_reason "foundation_updated: built for foundation 675c4647…, this node runs ec915083…", updated_at 2026-12-04T20:17:06Z. Its eval block still records the promotion (first_canonical, 95.65% on 23 pairs, epoch 81). Snapshot: https://github.com/Harshyadav442277/miner/tree/c1a37de9975479c70a9f6f041bc0ca1ce516b5f1/track2/evidence/registry-2026-12-04.
 Author wallet 0xdAd201ef02f5C1FBB8f9e931AE9B7c1bF493A39e (the same wallet operates Track 1 miner LiveCert; it does not serve TEXT_SUMMARIZATION).
 The registered file is byte-identical to the package the held-out results above were measured on (sha256 b2741f59897f13fd…).
 ```
@@ -148,7 +148,7 @@ Known limitations: the runnable URL in the registration was a temporary Cloudfla
 **Evidence**
 ```
 GET https://devnode.telegraphprotocol.com/api/wasm (read 2026-12-01 ~18:45 UTC) -> intents.FACT_CHECK.champion.registration_id = 348, activation_status active, eval_score 0.76666665. Registered 2026-11-30 18:09 UTC, activated 20:28 UTC. GET /engine/v1/intents/FACT_CHECK_GENERAL -> evaluation.adapter.registration_id 348.
-Re-read 2026-12-04 22:52 UTC -> registration 348 activation_status superseded, is_champion false, champion null, rejection_reason "foundation_updated: built for foundation 675c4647…, this node runs ec915083…", updated_at 2026-12-04T20:17:06Z; /engine/v1/intents/FACT_CHECK_GENERAL -> evaluation.via "generic". Its eval block still records the promotion (first_canonical, 76.67% on 30 pairs, epoch 88). Snapshot: EVIDENCE_URL (commit-pinned link to track2/evidence/registry-2026-12-04/ in the miner repo; fill in once the branch is on GitHub).
+Re-read 2026-12-04 22:52 UTC -> registration 348 activation_status superseded, is_champion false, champion null, rejection_reason "foundation_updated: built for foundation 675c4647…, this node runs ec915083…", updated_at 2026-12-04T20:17:06Z; /engine/v1/intents/FACT_CHECK_GENERAL -> evaluation.via "generic". Its eval block still records the promotion (first_canonical, 76.67% on 30 pairs, epoch 88). Snapshot: https://github.com/Harshyadav442277/miner/tree/c1a37de9975479c70a9f6f041bc0ca1ce516b5f1/track2/evidence/registry-2026-12-04.
 
 Disclosure: the author wallet 0xdAd201ef02f5C1FBB8f9e931AE9B7c1bF493A39e also operates Track 1 miner LiveCert (registration 6126), which this adapter judges for FACT_CHECK. The adapter has no miner slug, wallet or field-name special case. On 2026-12-01 we changed LiveCert's default fact-check reply after running this adapter locally; that is disclosed in the LiveCert miner submission.
 

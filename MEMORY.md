@@ -12,7 +12,7 @@
   Whether the swap or the Dec 3 deadline emptied the pools is an inference.
 - **Prepared, NOT pushed (public repo, needs the owner's yes):** `telegraph-factscore` README still says 315/348 are "active, canonical
   champion". Patch: `C:/Users/hyada/AppData/Local/Temp/claude/s/262809924810/scratchpad/readme-superseded.patch` (clone beside it, branch
-  `PR/readme-superseded-2026-12-04`). Open this worktree's branch as a PR and replace `EVIDENCE_URL` in the pack with the pinned link.
+  `PR/readme-superseded-2026-12-04`). Open this worktree's branch as a PR.
 - **Next action:** re-read `/api/wasm` just before pasting the form (revalidation may change the state again); tick 315 and 348 only; ask the
   organisers whether Evaluators are judged on pre-swap node state (draft in the session reply). Open judge-facing rows in WINNING.md
   (adversarial results unpublished, adapter not reproduced on V2, Season II docs) were not re-checked against `telegraph-factscore` main.
