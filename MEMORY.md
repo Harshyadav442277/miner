@@ -3,14 +3,19 @@
 ## 2026-12-04 22:52 UTC (Dec 5 04:22 IST): EVALUATORS 315 AND 348 ARE NO LONGER CHAMPIONS (G419)
 
 - Worktree `PR/evaluator-improvement-1353ad`. The node swapped its foundation (`675c4647…` to `ec915083…`) at 2026-12-04 20:17:06 UTC and
-  superseded all 162 adapters; we have 0 adapter champions and so does everyone else. FACT_CHECK and TEXT_SUMMARIZATION score
+  superseded 96 adapter registrations (68 families; ours: 315, 346, 348); no adapter champion is left, ours or anyone's. FACT_CHECK and TEXT_SUMMARIZATION score
   `via: generic`; their eval pools have no snapshot. Nobody has registered since 2026-12-03 22:57 UTC.
 - Done: `track2/SUBMISSION_PACK.md` rewritten ("was champion until the swap", do not write "active"); snapshot in
   `track2/evidence/registry-2026-12-04/`; TELEGRAPH_FACTS and GAPS G419 updated. Not done: new adapters (see below), form submission.
-- Not tried, advisor's cheap-path check: obtain `ec915083…` and score the 315/348 deltas on it. Retraining is a 30+ min GPU job
-  on an unagreed path, and a new registration needs the owner's signature, stable hosting for the runnable URL, and an eval
-  pool that is currently empty. Owner decides whether to spend on it.
-- Open question to the organisers: do they judge Evaluators on pre-swap state, and are superseded adapters re-evaluated?
+- Not done, by decision: retraining. No registration by anyone since 2026-12-03 22:57 UTC, pools empty (0 of 3 submitters), `ec915083…` is not on
+  this machine (local `foundation.json` is `675c4647…`), and a new registration needs the owner's signature and a stable runnable URL.
+  Whether the swap or the Dec 3 deadline emptied the pools is an inference.
+- **Prepared, NOT pushed (public repo, needs the owner's yes):** `telegraph-factscore` README still says 315/348 are "active, canonical
+  champion". Patch: `C:/Users/hyada/AppData/Local/Temp/claude/s/262809924810/scratchpad/readme-superseded.patch` (clone beside it, branch
+  `PR/readme-superseded-2026-12-04`). Open this worktree's branch as a PR and replace `EVIDENCE_URL` in the pack with the pinned link.
+- **Next action:** re-read `/api/wasm` just before pasting the form (revalidation may change the state again); tick 315 and 348 only; ask the
+  organisers whether Evaluators are judged on pre-swap node state (draft in the session reply). Open judge-facing rows in WINNING.md
+  (adversarial results unpublished, adapter not reproduced on V2, Season II docs) were not re-checked against `telegraph-factscore` main.
 
 ## 2026-12-04: DEADLINE CORRECTED — form opens Fri Dec 4 08:00 UTC, entries close Tue Dec 8 08:00 UTC (13:30 IST)
 

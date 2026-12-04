@@ -4,8 +4,8 @@
 
 - **G419 — Evaluator adapters 315 and 348 are superseded; the node has no adapter champions. `FACT`, cause of the swap `NOT ESTABLISHED`.**
   At 2026-12-04T20:17:06Z every adapter in `GET /api/wasm` was set `superseded` / `foundation_updated: built for foundation
-  675c4647…, this node runs ec915083…` (162 superseded, 0 adapter champions; the only active champions are 6 comparator
-  registrations by `0xb3fb14…`). 315 and 348 are `is_champion: false`; the leftover `rank: 1` is the pre-swap promotion.
+  675c4647…, this node runs ec915083…` (96 registrations in 68 families, 20:17:05–06 UTC, 3 of them ours: 315, 346, 348; 66 more were superseded
+  earlier; 0 adapter champions remain, the only active champions are 6 comparator registrations by `0xb3fb14…`). 315 and 348 are `is_champion: false`; the leftover `rank: 1` is the pre-swap promotion.
   `/engine/v1/intents/FACT_CHECK_GENERAL` reads `evaluation.via: "generic"`. No registration anywhere has `registered_at` after
   2026-12-03T22:57:37Z. `/api/evalpool/status` for FACT_CHECK, TEXT_SUMMARIZATION and SENTIMENT_ANALYSIS: no active snapshot, 0 of 3
   truth-source submitters, epoch 118. Snapshot: `track2/evidence/registry-2026-12-04/`. The docs page (updated 2026-11-28)
@@ -13,7 +13,9 @@
   **Unknown:** (1) whether the organisers judge Evaluators on pre-swap node state; (2) whether superseded adapters are
   re-evaluated automatically; (3) whether a new adapter can be scored before entries close, which needs an active pool snapshot
   with 3 truth-source submitters for the intent (none now). Consequence: re-registering needs the owner's signature, a stable
-  runnable URL (both registered ones were dead quick tunnels), and likely cannot produce a champion before Dec 8 08:00 UTC.
+  runnable URL (both registered ones were dead quick tunnels), and likely cannot produce a champion before Dec 8 08:00 UTC. The last registration by anyone is 21 h before the swap, which lines up
+  with the Dec 3 deadline the owner reported, so the pools may be empty because participants stopped: an inference, not a fact.
+  The `foundation.json` in `C:/Users/hyada/tg-eval` hashes to `675c4647…` (the old one); `ec915083…` is not on this machine.
   `SUBMISSION_PACK.md` rewritten to say "was champion until the swap"; form text must not say "active".
 
 ## 2026-12-03 ~20:00 UTC (01:30 IST Dec 4) — `dd0e643` and `d2edea2` live; G418 new

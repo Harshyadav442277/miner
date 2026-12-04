@@ -7,7 +7,7 @@ contract parameters change on-chain.
 **Foundation update superseded every evaluator adapter, checked 2026-12-04 22:52 UTC** (devnode `/api/wasm`,
 `/engine/v1/intents/FACT_CHECK_GENERAL`, `/api/evalpool/status?intent_id=`; anjoman.ai/docs `scoring/upgrade-shared-foundation`,
 updated Nov 28; snapshot in `track2/evidence/registry-2026-12-04/`, GAPS G419):
-- At 2026-12-04T20:17:06Z the node set 162 adapter registrations `superseded` with reason "foundation_updated: built for
+- At 2026-12-04T20:17:06Z the node set 96 adapter registrations in 68 families `superseded` (66 earlier ones had the same status) with reason "foundation_updated: built for
   foundation 675c4647…, this node runs ec915083…". Adapter champions left: 0. Active champions: 6 comparators (wallet `0xb3fb14…`).
 - FACT_CHECK_GENERAL now reads `evaluation.via: "generic"`. Eval pool status for FACT_CHECK, TEXT_SUMMARIZATION, SENTIMENT_ANALYSIS:
   no active snapshot, 0 of 3 truth-source submitters, epoch 118. No registration is newer than 2026-12-03T22:57:37Z.
