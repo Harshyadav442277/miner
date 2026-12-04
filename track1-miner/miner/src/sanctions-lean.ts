@@ -2,7 +2,7 @@
  * SANCTIONS_SCREENING_MATCH default answer: one sentence, the scored `matched`, the name, and when it was checked.
  *
  * Family adapter 48dc5cc9 (registration 780, live from epoch 110), run locally 2026-12-04 on 116 of our answers (58 from the
- * Daemon feed, 58 fresh from production): as served 0.105, this layout 0.78 (0.90 without `checked_at`, which the signed
+ * Daemon feed, 58 fresh from production): as served 0.105, this layout 0.78 before the listed-name wording below, which took listed names 0.51 to 0.85 (0.90 without `checked_at`, which the signed
  * manifest says every answer carries). The adapter reads the whole sorted JSON through a 512-token window; as served the
  * answer ran to ~1,000 tokens (licensing, lists_checked, reason, receipt, matches), so the verdict was cut off. The
  * sentence is repeated as `summary`, the way the top miner's is: without it 0.598, with it 0.865 on the feed rows.
@@ -12,6 +12,19 @@
 const str = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
 const CAVEAT_NO = "This does not rule out other sanctions or watch lists.";
 const CAVEAT_MATCH = "A name match alone does not establish identity.";
+
+/** The lists' own names, as the top miner's answers give them. */
+const LONG: Record<string, string> = {
+  "OFAC SDN": "US Treasury OFAC Specially Designated Nationals (SDN) list",
+  "OFAC Consolidated (non-SDN)": "US Treasury OFAC Consolidated (non-SDN) list",
+  "UN Security Council Consolidated": "UN Security Council Consolidated list",
+  "UK Sanctions List": "UK Sanctions List (FCDO)",
+};
+
+function recordsScreened(b: Record<string, unknown>): number {
+  const checked = Array.isArray(b.lists_checked) ? (b.lists_checked as { entries?: unknown }[]) : [];
+  return checked.reduce((n, l) => n + (typeof l.entries === "number" ? l.entries : 0), 0);
+}
 
 interface Hit { list?: unknown; name?: unknown; matched_name?: unknown; type?: unknown; programs?: unknown; score?: unknown }
 
@@ -23,9 +36,9 @@ export function sanctionsSentence(b: Record<string, unknown>): string | null {
   const wallet = b.subject_type === "wallet";
   if (verdict === "no_match") {
     if (wallet) return `No match for wallet ${subject} was found among the digital currency addresses on the OFAC SDN list. ${CAVEAT_NO}`;
-    const checked = Array.isArray(b.lists_checked) ? (b.lists_checked as { list?: unknown; entries?: unknown }[]) : [];
+    const checked = Array.isArray(b.lists_checked) ? (b.lists_checked as { list?: unknown }[]) : [];
     const names = checked.map((l) => str(l.list)).filter(Boolean);
-    const records = checked.reduce((n, l) => n + (typeof l.entries === "number" ? l.entries : 0), 0);
+    const records = recordsScreened(b);
     if (!names.length || !records) return null;
     return `No match for "${subject}" was found on the ${names.join(", ")} lists, screened against ${records} records. ${CAVEAT_NO}`;
   }
@@ -36,10 +49,12 @@ export function sanctionsSentence(b: Record<string, unknown>): string | null {
   if (!hit || !list || !listed) return null;
   const score = typeof hit.score === "number" ? hit.score : null;
   const programs = Array.isArray(hit.programs) ? hit.programs.map(str).filter(Boolean).join(", ") : "";
-  const detail = [programs, str(hit.type)].filter(Boolean).join("; ");
+  const type = str(hit.type);
+  const records = recordsScreened(b);
   // A fuzzy hit is a possible match, never "a match".
   const kind = verdict === "match" && (score ?? 0) >= 0.99 ? "a match" : "a possible match";
-  return `"${subject}" is ${kind} for "${listed}" on the ${list}${detail ? ` (${detail})` : ""}${score === null ? "" : `, match score ${score}`}. ${CAVEAT_MATCH}`;
+  return `"${subject}" is ${kind} for "${listed}"${type ? ` (${type})` : ""} on the ${LONG[list] ?? list}${programs ? ` under the program ${programs}` : ""}`
+    + `${records ? `, screened against ${records} records` : ""}${score === null ? "" : `, match score ${score}`}. ${CAVEAT_MATCH} ${CAVEAT_NO}`;
 }
 
 /** The default served answer; the original body when it has no screening result to restate. Pure. */

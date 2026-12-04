@@ -41,3 +41,12 @@ Build `b2a25328`. Preview `miner-4zfc2xy6c` (`preview-probes-b2a25328.txt`). Pro
 aliased `miner-wine.vercel.app`. Rollback `miner-d74hnz2tc` (`ab1fbf67`, chat change only). Checked live: default
 `/sanctions-screen` keys `answer,checked_at,matched,name,summary`; `detail=full` returns all 18 fields; `/chat` answers;
 watch 6126 `activation=active`. Full preflight not run. Not pushed.
+
+## Second pass: listed names (2026-12-05 ~00:10 IST; `matchVar.py`, 30 listed-name rows)
+Listed names were the weak case (0.507). Variants of the sentence: adding the list's long name ("US Treasury OFAC Specially
+Designated Nationals (SDN) list") 0.62; plus the entity type 0.79 with both caveats; plus "screened against N records"
+**0.853** (min 0.770). Without the identity caveat 0.247. The shipped sentence is that last variant, built from the
+answer's own fields: `"X" is a match / a possible match for "Y" (type) on the LIST under the program P, screened against N
+records, match score s. A name match alone does not establish identity. This does not rule out other sanctions or watch lists.`
+Shipped TypeScript on all 116 rows: **0.869 vs 0.105 as served**, higher on 116/116; clear names 0.853 (fresh) and 0.893
+(feed); listed names 0.845, min 0.728. Unit 1161/1161. The first release's 0.780 and 0.53 above are superseded.

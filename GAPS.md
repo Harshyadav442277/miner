@@ -4,10 +4,10 @@
 
 - **G420 — SANCTIONS_SCREENING_MATCH answers ran ~1,000 tokens against the judge's 512-token window. `MEASURED` locally; fix in code, `NOT DEPLOYED`, live effect unmeasured.**
   Judge adapter 48dc5cc9 (reg 780) from epoch 110; ours 0.00–0.19, rank 5–24, top ~0.98 (e110–117). Local run (keccak256
-  checked, owner approved): 116 answers 0.105 as served, 0.780 with the compact layout in `src/sanctions-lean.ts`, higher
-  on 116/116; listed names only 0.531. Unit 1161/1161 (replica `C:\Users\hyada\tg-deploy\wt-chat411`). Record:
+  checked, owner approved): 116 answers 0.105 as served, 0.869 with the compact layout in `src/sanctions-lean.ts` (0.780 in the first release), higher
+  on 116/116; listed names 0.845 after the second pass (0.531 before). Unit 1161/1161 (replica `C:\Users\hyada\tg-deploy\wt-chat411`). Record:
   `track1-miner/docs/evidence/release-2026-12-05-sanctions-lean/`. **Open:** release needs the owner's yes; licensing,
-  lists, reason, matches are now `detail=full` only (owner's call); listed-name score 0.53; our epoch 111–113 scores
+  lists, reason, matches are now `detail=full` only (owner's call); our epoch 111–113 scores
   (0.000, 0.002, 0.003) are below every local row, so not all of the live shortfall is explained. Other intents with long
   default answers were not checked against their own adapters.
 

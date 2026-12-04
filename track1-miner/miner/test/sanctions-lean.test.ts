@@ -18,9 +18,9 @@ test("a name that is not listed is one sentence, matched, name and checked_at", 
 test("an exact hit is a match and a fuzzy one a possible match, with the identity caveat", () => {
   const hit = { list: "OFAC SDN", name: "BOUT, Viktor", matched_name: "BOUT, Viktor", type: "individual", programs: ["DRCONGO"], score: 0.95 };
   const exact = { ...base, matched: true, name: "Lazarus Group", subject: "Lazarus Group", verdict: "match", matches: [{ ...hit, matched_name: "LAZARUS GROUP", programs: ["DPRK3"], type: "entity", score: 1 }] };
-  assert.equal(sanctionsSentence(exact), '"Lazarus Group" is a match for "LAZARUS GROUP" on the OFAC SDN (DPRK3; entity), match score 1. A name match alone does not establish identity.');
+  assert.equal(sanctionsSentence(exact), '"Lazarus Group" is a match for "LAZARUS GROUP" (entity) on the US Treasury OFAC Specially Designated Nationals (SDN) list under the program DPRK3, screened against 26105 records, match score 1. A name match alone does not establish identity. This does not rule out other sanctions or watch lists.');
   const fuzzy = { ...base, matched: true, name: "Viktor Bout", subject: "Viktor Bout", verdict: "match", matches: [hit] };
-  assert.match(sanctionsSentence(fuzzy) ?? "", /is a possible match for "BOUT, Viktor" .*score 0\.95\./);
+  assert.match(sanctionsSentence(fuzzy) ?? "", /is a possible match for "BOUT, Viktor" \(individual\) .*score 0\.95\./);
   assert.match(sanctionsSentence({ ...fuzzy, verdict: "possible_match" }) ?? "", /a possible match/);
 });
 
