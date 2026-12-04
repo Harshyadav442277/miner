@@ -1,0 +1,38 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { served } from "../src/envelope";
+import { sanctionsSentence } from "../src/sanctions-lean";
+
+const LISTS = [{ list: "OFAC SDN", entries: 19630 }, { list: "UK Sanctions List", entries: 6475 }];
+const base = { checked_at: "t", licensing: { x: 1 }, receipt: { id: "r" }, reason: "long", confidence: 0.85, lists: ["OFAC SDN"], lists_checked: LISTS };
+
+test("a name that is not listed is one sentence, matched, name and checked_at", () => {
+  const b = { ...base, answer: "No match: ...", matched: false, name: "Kraken", subject: "Kraken", subject_type: "company", verdict: "no_match", matches: [] };
+  assert.deepEqual(served("/sanctions-screen", b, false), {
+    answer: 'No match for "Kraken" was found on the OFAC SDN, UK Sanctions List lists, screened against 26105 records. This does not rule out other sanctions or watch lists.',
+    checked_at: "t", matched: false, name: "Kraken",
+    summary: 'No match for "Kraken" was found on the OFAC SDN, UK Sanctions List lists, screened against 26105 records. This does not rule out other sanctions or watch lists.' });
+  assert.deepEqual(served("/sanctions-screen", b, true), b);
+});
+
+test("an exact hit is a match and a fuzzy one a possible match, with the identity caveat", () => {
+  const hit = { list: "OFAC SDN", name: "BOUT, Viktor", matched_name: "BOUT, Viktor", type: "individual", programs: ["DRCONGO"], score: 0.95 };
+  const exact = { ...base, matched: true, name: "Lazarus Group", subject: "Lazarus Group", verdict: "match", matches: [{ ...hit, matched_name: "LAZARUS GROUP", programs: ["DPRK3"], type: "entity", score: 1 }] };
+  assert.equal(sanctionsSentence(exact), '"Lazarus Group" is a match for "LAZARUS GROUP" on the OFAC SDN (DPRK3; entity), match score 1. A name match alone does not establish identity.');
+  const fuzzy = { ...base, matched: true, name: "Viktor Bout", subject: "Viktor Bout", verdict: "match", matches: [hit] };
+  assert.match(sanctionsSentence(fuzzy) ?? "", /is a possible match for "BOUT, Viktor" .*score 0\.95\./);
+  assert.match(sanctionsSentence({ ...fuzzy, verdict: "possible_match" }) ?? "", /a possible match/);
+});
+
+test("a wallet match keeps its own sentence and a clear wallet gets the OFAC wording", () => {
+  const w = { ...base, answer: "Match: wallet 0xabc is listed by OFAC as a digital currency address of LAZARUS GROUP.", matched: true, name: "0xabc", subject: "0xabc", subject_type: "wallet", verdict: "match", matches: [{ list: "OFAC SDN" }] };
+  assert.equal((served("/sanctions-screen", w, false) as { answer: string }).answer, w.answer);
+  assert.match(sanctionsSentence({ ...w, matched: false, verdict: "no_match", matches: [] }) ?? "", /^No match for wallet 0xabc was found among the digital currency addresses on the OFAC SDN list\./);
+});
+
+test("error and unknown answers, and bodies without a result, are served whole", () => {
+  const e = { ...base, answer: "x", matched: false, name: "n", verdict: "unknown", error: "list_unavailable" };
+  assert.deepEqual(served("/sanctions-screen", e, false), e);
+  const odd = { ...base, answer: "x", matched: true, name: "n", subject: "n", verdict: "match", matches: [] };
+  assert.deepEqual(served("/sanctions-screen", odd, false), odd);
+});

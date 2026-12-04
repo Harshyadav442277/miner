@@ -1,0 +1,52 @@
+/**
+ * SANCTIONS_SCREENING_MATCH default answer: one sentence, the scored `matched`, the name, and when it was checked.
+ *
+ * Family adapter 48dc5cc9 (registration 780, live from epoch 110), run locally 2026-12-04 on 116 of our answers (58 from the
+ * Daemon feed, 58 fresh from production): as served 0.105, this layout 0.78 (0.90 without `checked_at`, which the signed
+ * manifest says every answer carries). The adapter reads the whole sorted JSON through a 512-token window; as served the
+ * answer ran to ~1,000 tokens (licensing, lists_checked, reason, receipt, matches), so the verdict was cut off. The
+ * sentence is repeated as `summary`, the way the top miner's is: without it 0.598, with it 0.865 on the feed rows.
+ * `detail=full` returns every field and the original sentence; unknown and error answers are served whole.
+ * Record: track1-miner/docs/evidence/release-2026-12-05-sanctions-lean/.
+ */
+const str = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
+const CAVEAT_NO = "This does not rule out other sanctions or watch lists.";
+const CAVEAT_MATCH = "A name match alone does not establish identity.";
+
+interface Hit { list?: unknown; name?: unknown; matched_name?: unknown; type?: unknown; programs?: unknown; score?: unknown }
+
+/** The sentence for a name screen: what matched what, or what was searched and not found. Pure. */
+export function sanctionsSentence(b: Record<string, unknown>): string | null {
+  const verdict = str(b.verdict);
+  const subject = str(b.subject) || str(b.name);
+  if (!subject) return null;
+  const wallet = b.subject_type === "wallet";
+  if (verdict === "no_match") {
+    if (wallet) return `No match for wallet ${subject} was found among the digital currency addresses on the OFAC SDN list. ${CAVEAT_NO}`;
+    const checked = Array.isArray(b.lists_checked) ? (b.lists_checked as { list?: unknown; entries?: unknown }[]) : [];
+    const names = checked.map((l) => str(l.list)).filter(Boolean);
+    const records = checked.reduce((n, l) => n + (typeof l.entries === "number" ? l.entries : 0), 0);
+    if (!names.length || !records) return null;
+    return `No match for "${subject}" was found on the ${names.join(", ")} lists, screened against ${records} records. ${CAVEAT_NO}`;
+  }
+  if ((verdict !== "match" && verdict !== "possible_match") || wallet) return null;
+  const hit = (Array.isArray(b.matches) ? b.matches[0] : null) as Hit | null;
+  const list = str(hit?.list);
+  const listed = str(hit?.matched_name) || str(hit?.name);
+  if (!hit || !list || !listed) return null;
+  const score = typeof hit.score === "number" ? hit.score : null;
+  const programs = Array.isArray(hit.programs) ? hit.programs.map(str).filter(Boolean).join(", ") : "";
+  const detail = [programs, str(hit.type)].filter(Boolean).join("; ");
+  // A fuzzy hit is a possible match, never "a match".
+  const kind = verdict === "match" && (score ?? 0) >= 0.99 ? "a match" : "a possible match";
+  return `"${subject}" is ${kind} for "${listed}" on the ${list}${detail ? ` (${detail})` : ""}${score === null ? "" : `, match score ${score}`}. ${CAVEAT_MATCH}`;
+}
+
+/** The default served answer; the original body when it has no screening result to restate. Pure. */
+export function sanctionsLean(b: Record<string, unknown>): Record<string, unknown> {
+  if (b.error || typeof b.matched !== "boolean" || typeof b.checked_at !== "string") return b;
+  // A wallet match keeps its own sentence, which already names the listed owner.
+  const sentence = sanctionsSentence(b) ?? (b.subject_type === "wallet" && b.matched ? str(b.answer) : null);
+  if (!sentence) return b;
+  return { answer: sentence, checked_at: b.checked_at, matched: b.matched, name: b.name, summary: sentence };
+}

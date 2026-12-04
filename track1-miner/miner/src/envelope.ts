@@ -13,6 +13,7 @@
  * - `receipt`, last: the upstream reads the answer was made from (receipt.ts).
  */
 import type { Receipt } from "./receipt";
+import { sanctionsLean } from "./sanctions-lean";
 
 /** Words that end in a full stop without ending the sentence. Month abbreviations: "SpaceX sets Nov. 12 launch". */
 const ABBREVIATION = /(?:^|[\s(])(?:e\.g|i\.e|etc|vs|approx|est|cf|al|Fig|No|Nos|St|Mt|Mr|Mrs|Ms|Dr|Prof|Jr|Sr|Inc|Ltd|Co|Corp|U\.S|U\.K|U\.N|E\.U|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec|[A-Z])$/;
@@ -63,13 +64,14 @@ const LEAN: Record<string, (b: Record<string, unknown>) => Record<string, unknow
   // 0.997 (min 0.980), higher on 97 of 97. Not truncation (13 of 97 passed 512 tokens; those under 450 rose 0.63 → 0.996).
   // Live: rank 3–11, 0.04–0.92 over epochs 94–110, top ~0.97 (cause not measured live). `reason` must stay: without it 0.403.
   "/chat": (b) => b.error ? b : omit(b, ["source", "confidence", "receipt"]),
+  "/sanctions-screen": sanctionsLean,
   "/web-search": (b) => b.error ? b : omit(b, ["receipt", "confidence", "direct_answer", "brief_basis", "articles"]),
   // FACT_CHECK family adapter 2bc99423 (live from epoch 90), run locally 2026-12-01 on 23 of our answers: 0.010 to 0.188,
   // higher on all 23. The mapped verdict, answer, rating, evidence, reason and sources stay.
   "/fact-check": (b) => b.error ? b : omit(b, ["confidence", "receipt", "reasoning", "source", "rating_basis", "verdict_detail"]),
 };
 /** Lean routes whose default answer also leaves the per-answer licensing block to `detail=full`. */
-export const LEAN_WITHOUT_LICENSING = new Set(["/chat", "/web-search", "/fact-check"]);
+export const LEAN_WITHOUT_LICENSING = new Set(["/chat", "/web-search", "/fact-check", "/sanctions-screen"]);
 const omit = (b: Record<string, unknown>, keys: string[]): Record<string, unknown> =>
   Object.fromEntries(Object.entries(b).filter(([k]) => !keys.includes(k)));
 const REGISTRY_LEAN = ["answer", "verdict", "subject", "active", "legal_name", "lei", "entity_status", "jurisdiction", "legal_form",
