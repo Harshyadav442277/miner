@@ -136,3 +136,11 @@ test("a slip in a legal-form word is as much noise as the word, and a long liste
   const long = Array.from({ length: 14 }, (_, i) => `Word${String.fromCharCode(97 + i)}${i}`).join(" ");
   assert.equal(nameScore(nameTokens(long), nameTokens(long), true), 1);
 });
+
+test("the listed words are assigned exhaustively: an early subject word cannot take the one a later word needs", () => {
+  // Found by search (38 such pairs): a greedy pass gave "mohammed" the listed "mohamed" and left "mohamed" with nothing,
+  // so a listed name read as a clearance.
+  assert.ok(nameScore(["mohammed", "mohamed"], ["mohamed", "muhammad"], true) >= 0.9);
+  assert.ok(nameScore(["mohammed", "muhammad"], ["mohamed", "mohammed"], true) >= 0.9);
+  assert.ok(nameScore(["johnson", "johnson"], ["andre", "johnson"], true) < 0.8);
+});

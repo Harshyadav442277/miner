@@ -69,35 +69,73 @@ export function jaroWinkler(a: string, b: string): number {
  */
 export function nameScore(subject: string[], listed: string[], screening = false): number {
   if (!subject.length || !listed.length) return 0;
+  // Each subject word may match a listed word of 0.85 or better, and each listed word answers one subject word:
+  // "Johnson & Johnson" was a score-1 match for "ANDRE, Johnson". Which listed word each takes is searched exhaustively
+  // (a greedy pass let an early word take the one a later word needed, and a listing became a clearance).
+  const cand = subject.map((s) => {
+    const c: [number, number][] = [];
+    listed.forEach((l, at) => {
+      const v = s.length === 1 ? (l.startsWith(s) ? 0.9 : 0) : jaroWinkler(s, l);
+      if (v >= 0.85) c.push([at, v]);
+    });
+    return c.sort((x, y) => y[1] - x[1]);
+  });
+  // A word that matches nothing ends the name, unless it is a descriptor the caller added.
+  if (cand.some((c, i) => !c.length && !(screening && DESCRIPTORS.has(subject[i]!)))) return 0;
+  let best = 0;
+  let budget = 20_000;
+  const finish = (sum: number, used: number, skipped: number, single: [string, string] | null): void => {
+    if (!used) return;
+    let score = (sum / used) * (0.85 + 0.15 * Math.min(1, used / listed.length));
+    if (used === 1 && listed.length > 1) score = Math.min(score, 0.85);
+    if (screening) {
+      if (used === 1 && single) score = Math.min(score, oneWordCap(...single));
+      if (skipped) score = Math.min(score, 0.94);
+    }
+    best = Math.max(best, score);
+  };
+  const taken = new Set<number>();
+  const go = (i: number, sum: number, used: number, skipped: number, single: [string, string] | null): void => {
+    if (budget-- <= 0) return;
+    if (i === subject.length) { finish(sum, used, skipped, single); return; }
+    const s = subject[i]!;
+    let free = false;
+    for (const [at, v] of cand[i]!) {
+      if (taken.has(at)) continue;
+      free = true;
+      taken.add(at);
+      go(i + 1, sum + v, used + 1, skipped, [s, listed[at]!]);
+      taken.delete(at);
+    }
+    if (!free && screening && DESCRIPTORS.has(s) && subject.length - skipped > 1) go(i + 1, sum, used, skipped + 1, single);
+  };
+  go(0, 0, 0, 0, null);
+  // A name too tangled to search is never cleared by running out of budget: the old per-word score, held below a match.
+  if (budget <= 0) return Math.max(best, Math.min(looseScore(subject, listed, screening), MATCH - 0.01));
+  return best;
+}
+
+/** The earlier per-word score, in which one listed word may answer several subject words. Only the over-budget fallback. */
+function looseScore(subject: string[], listed: string[], screening: boolean): number {
   let sum = 0;
   let used = 0;
-  let skipped = 0;
   let single: [string, string] | null = null;
-  // Each listed word answers one subject word: "Johnson & Johnson" was a score-1 match for "ANDRE, Johnson".
-  const taken = new Set<number>();
   for (const s of subject) {
     let best = 0;
     let bestWord = "";
-    let bestAt = -1;
-    listed.forEach((l, at) => {
-      if (taken.has(at)) return;
+    for (const l of listed) {
       const v = s.length === 1 ? (l.startsWith(s) ? 0.9 : 0) : jaroWinkler(s, l);
-      if (v > best) { best = v; bestWord = l; bestAt = at; }
-    });
-    if (best < 0.85) {
-      if (screening && DESCRIPTORS.has(s) && subject.length - skipped > 1) { skipped++; continue; }
-      return 0;
+      if (v > best) { best = v; bestWord = l; }
     }
-    taken.add(bestAt);
+    if (best < 0.85) return 0;
     sum += best;
     used++;
     single = [s, bestWord];
   }
   let score = (sum / used) * (0.85 + 0.15 * Math.min(1, used / listed.length));
   if (used === 1 && listed.length > 1) score = Math.min(score, 0.85);
-  if (!screening) return score;
-  if (used === 1 && single) score = Math.min(score, oneWordCap(...single));
-  return skipped ? Math.min(score, 0.94) : score;
+  if (screening && used === 1 && single) score = Math.min(score, oneWordCap(...single));
+  return score;
 }
 
 /** The highest score a name deciding on one word can reach (see nameScore). */

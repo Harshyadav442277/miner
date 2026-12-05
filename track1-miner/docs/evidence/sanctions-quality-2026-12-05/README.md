@@ -33,3 +33,10 @@ Innocent names (87): clear 77 -> 79; false `match` 4 -> 3; possible 6 -> 5.
 ## Limits
 Perturbations are synthetic and the sample is 220 of 33,902 parties; the negatives are hand-picked. This measures the matcher,
 not the live judge. Unit 1168/1168. Not deployed at the time of writing.
+
+## Follow-up (security review, same day): exhaustive assignment
+The first fix assigned listed words greedily. A search over similar name words found 38 pairs where an early subject word took
+the listed word a later one needed, so a listed name read as a clearance (for example subject "mohammed mohamed" against listed
+"mohamed muhammad": greedy 0, now 0.93). `nameScore` now searches the assignments exhaustively (budget 20,000 steps; if it is
+exceeded the old per-word score, held below a match, is used, never a clearance). The eval above is unchanged
+(`after-exhaustive.json`): recall and negatives identical. Unit 1169/1169.
