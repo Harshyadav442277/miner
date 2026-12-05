@@ -10,3 +10,12 @@ export function endsDangling(text: string): boolean {
   const t = String(text ?? "").replace(/\s*\[\d+\]/g, "").replace(/[.!?"'”’)\]\s]+$/, "");
   return t.length > 0 && DANGLING.test(t);
 }
+
+/**
+ * A brief that points at text it is not followed by: "Several papers on CRISPR base editing are listed above." was served
+ * as the answer, where `answer` is read on its own and nothing is above it (production audit, 2026-12-05). A sentence
+ * that sends the reader elsewhere is not an answer, so the route's own lead stands instead. Pure.
+ */
+export function refersElsewhere(text: string): boolean {
+  return /\b(?:listed|shown|given|described|mentioned|provided|detailed|outlined)\s+(?:above|below)\b|\b(?:see|as\s+(?:noted|stated))\s+(?:above|below)\b|\bthe\s+(?:above|following)\s+(?:list|papers|results|studies)\b/i.test(String(text ?? ""));
+}

@@ -31,7 +31,7 @@ import {
   type TxResult,
 } from "./onchain";
 import { applyClaim, claimedTransfer } from "./txclaim";
-import { endsDangling } from "./dangling";
+import { endsDangling, refersElsewhere } from "./dangling";
 import { cveId, lookupCve, malformedCveId, type CveResult } from "./cve";
 import { surveyCves, surveyRequest, type SurveyResult } from "./cvesurvey";
 import { keywordRequest, lookupByKeyword, type CveKeywordResult } from "./cvekeyword";
@@ -268,7 +268,7 @@ export function withResearchBrief(q: string, paragraph = false) {
     // says no study was found; the brief states established knowledge and says where it came from.
     if (!found && !outage && !/^(?:no_evidence|no_sources|no_papers)$/.test(r.verdict)) return r;
     const b = await researchBrief(q, r.reason, undefined, found).catch(() => null);
-    if (!b || endsDangling(b)) return r;
+    if (!b || endsDangling(b) || refersElsewhere(b)) return r;
     // The answer leads with the direct sentence, as the leaders' do; it opened with a registered trial's title
     // ("COVID-19 is the subject of one registered trial, NCT05972993, a Phase 1 study…", production 2026-11-23).
     const reason = found ? `${b} ${r.reason}` : `${b} That is from general scientific knowledge. ${r.reason}`;
