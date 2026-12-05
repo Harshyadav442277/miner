@@ -45,8 +45,13 @@ export function registrySubject(question: string, companyParam = "", numberParam
       // "an"/"a"/"still" before the status: "Is Nvidia Corporation an active registered
       // company?" was searched as "Nvidia Corporation an" and not found (G210, 2026-10-25).
       q.match(/\b(?:is|was)\s+(.+?)\s+(?:(?:still|an?|currently)\s+){0,2}(?:registered|incorporated|active|dissolved|in\s+good\s+standing)\b/i) ??
-      q.match(/\b(?:look\s+up|find|check)\s+(.+?)\s+(?:in|on)\s+(?:the\s+)?(?:company|corporate|business)\s+regist/i);
-    name = (m?.[1] ?? "").replace(/^(?:the|a)\s+/i, "").trim();
+      q.match(/\b(?:look\s+up|find|check)\s+(.+?)\s+(?:in|on)\s+(?:the\s+)?(?:company|corporate|business)\s+regist/i) ??
+      // The ordinary ways to ask about a company: "Tell me about Tata Consultancy Services Limited", "Details of
+      // Barclays PLC", "Who owns Instagram?", "Look up Volkswagen AG" read no subject at all (G423, 2026-12-05).
+      q.match(/\b(?:tell\s+me\s+(?:about|more\s+about)|(?:information|info|details?|facts|profile|record|registration)\s+(?:on|about|of|for)|look\s*up|search\s+for|who\s+(?:owns|runs)|(?:parent|owner|holding)\s+(?:company\s+)?of|what\s+(?:is|are)\s+(?:the\s+)?(?:registered\s+)?(?:address|LEI|legal\s+name|status|jurisdiction)\s+(?:of|for))\s+(.+?)(?:[?,.]|\s+(?:in|on|and|with|registered|incorporated|located|based)\b|$)/i) ??
+      // A capitalised name that ends in a legal form is a company wherever it stands in the sentence.
+      q.match(/\b((?:[A-Z][\w&'-]*\s+){0,5}(?:Inc\.?|Corp(?:oration)?\.?|Ltd\.?|Limited|PLC|AG|GmbH|LLC|S\.A\.|N\.V\.|Holdings|Group))(?![\w])/);
+    name = (m?.[1] ?? "").replace(/^(?:the|a)\s+/i, "").replace(/\s+(?:please|thanks|thank\s+you)$/i, "").trim();
   }
   // "What is Tesla Inc's registered address" read "Tesla Inc's" and found no
   // record (2026-10-21): the possessive is never part of a legal name.

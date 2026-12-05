@@ -27,3 +27,12 @@ test("BLS rows are read for the month asked, never the latest in its place", () 
   assert.equal(blsReading(body, false, "2026-12"), null, "a month not yet in the series");
   assert.deepEqual(blsReading(body, true, "2025-09"), { value: 2.4, period: "2025-09" }, "year on year needs the year before");
 });
+
+test("ordinary ways of asking about a company name it (G423 audit)", async () => {
+  const { registrySubject } = await import("../src/registry");
+  for (const [q, want] of [["Tell me about Tata Consultancy Services Limited", "Tata Consultancy Services Limited"], ["Look up Volkswagen AG", "Volkswagen AG"],
+    ["Details of Barclays PLC", "Barclays PLC"], ["Who owns Instagram?", "Instagram"], ["I need facts about Nestle AG please", "Nestle AG"]] as const) {
+    assert.equal(registrySubject(q).name, want, q);
+  }
+  assert.equal(registrySubject("What time is it?").name, "");
+});
