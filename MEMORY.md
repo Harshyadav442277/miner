@@ -10,7 +10,7 @@
   "not on this chain or not yet mined" was false for a mined transaction. Full preflight against this build was started in the background: `C:/Users/hyada/tg-deploy/preflight-b30f49ec.txt` (read it first).
 - Also live: bare-package security review via the registry's latest version + OSV; research-synthesis finds studies for mainstream questions; UK inflation from ONS; fraud-scenario declared fields.
 - Open (GAPS G429, G431, G432): ten barred-for-resale sources called with the gate off; `crypto-price` `aggregate_price` never served; UK unemployment World Bank annual; the miner form ticks 6126 (live is 6347);
-  X-post links in the pack are placeholders; availability and capacity evidence is from 2026-11-17. 25 commits ahead of `origin/main`, NOT pushed.
+  X-post links in the pack are placeholders; availability and capacity evidence is from 2026-11-17. Pushed to `origin/main` on 2026-12-06 (fast-forward `ad70ab05..aeaf64b8`); production runs `b30f49ec`, later commits are docs only. Preflight on `b30f49ec`: 6/7, the seventh is the OpenAlex-429 paper-fraud tests (`release-2026-12-06-quality-first/`).
 
 (Older: the block below says `c799c31c` is live; `b30f49ec` has replaced it.)
 ## 2026-12-05 ~22:30 UTC (04:00 IST Dec 6): `c799c31c` LIVE (`miner-pokiih6re`); quality-first release; registration 6347 active
