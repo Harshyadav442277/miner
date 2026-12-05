@@ -1,4 +1,6 @@
-# Register the two new evaluator adapters (foundation `ec915083…`), prepared 2026-12-05
+# Register the new evaluator adapters (foundation `ec915083…`), prepared 2026-12-05
+
+**UPDATE 2026-12-05 09:08 UTC: TEXT_SUMMARIZATION 802 is ACTIVE CANONICAL (23/23 vs the foundation's 21/23). FACT_CHECK 803 was rejected (29/30 vs 28/30; a challenger needs 2 more pairs than the foundation alone). The sanctions adapter below is the next registration; its URL is the one in the table at the end.**
 
 **Nothing is signed or registered.** Claude prepared and checked everything below; the owner signs. Required identity
 (root CLAUDE.md): account `hyadav42774@gmail.com`, wallet `0xdAd201ef02f5C1FBB8f9e931AE9B7c1bF493A39e`, also as fee address.
@@ -53,3 +55,18 @@ The bond is shown next to the MACHINA balance on the page; two registrations nee
 
 The evaluator repo branch `hosting/minicheck-ref-v1` holds the files at the pinned commit. Do not delete it. Land it on `main` by a
 PR before the pack cites it as a final link.
+
+## SANCTIONS_SCREENING_MATCH (prepared 2026-12-05 ~15:30 IST)
+
+| | |
+|---|---|
+| Binary link | `https://raw.githubusercontent.com/Harshyadav442277/telegraph-factscore/6c2c01c3a0b13aacbdbf895d24d815ed34a01c3e/season2/minicheck-ref/SANCTIONS_SCREENING_MATCH/v1/SANCTIONS_SCREENING_MATCH.safetensors` (bytes re-downloaded, SHA-256 `eed079cf…d5164c1f`) |
+| Keccak-256 | `0x841deaf25245dd624e8e1c18d27c231aac79308c7735837e5c0f847d2e3def5c` |
+| Family | `SANCTIONS_SCREENING_MATCH` (not `_GENERAL`) |
+| Fee address | `0xdAd201ef02f5C1FBB8f9e931AE9B7c1bF493A39e` |
+| Runnable endpoint | `https://tmp-rpm-pink-sports.trycloudflare.com/SANCTIONS_SCREENING_MATCH` |
+
+Checked: engine load and double score `0xbf8136d9`; public URL 3-item batch and 30 x 512-token batch both bit-identical to the local executor. The tunnel changed when the
+executor restarted (the TEXT_SUMMARIZATION registration 802 is already active, so its old URL no longer matters). Keep the laptop on until the registration leaves `pending`.
+Odds: the foundation alone is the incumbent and the adapter must beat it by 2 pairs on about 30 hidden pairs; the foundation was fine-tuned by the organisers to judge against a
+reference and may already be strong here. Registering gives the node's number for the foundation on this family, which tells us whether a v2 is worth building.

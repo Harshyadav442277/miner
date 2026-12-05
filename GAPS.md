@@ -1,5 +1,17 @@
 # GAPS.md — honesty ledger
 
+## 2026-12-05 ~15:30 IST — NODE VERDICTS ON 802/803; sanctions adapter v1; G422 new
+
+- **G422 — Node verdicts (read 2026-12-05 09:08 UTC, `/api/wasm/802`, `/803`). `FACT`.** **802 TEXT_SUMMARIZATION: ACTIVE, first canonical, 23/23 pairs,
+  beating the foundation alone (no adapter) at 21/23, margin 2 pairs, corpus `453df11e…`.** 803 FACT_CHECK: REJECTED, 29/30 vs the foundation's 28/30, corpus
+  `7f02a65c…`, "not at least 2 more than the foundation". So: the foundation alone is the incumbent and a challenger needs 2 more pairs than it. It resolves G420a
+  (whose template the node uses): the node's captured batches (`mc/executor/state/logs/20261205T004709Z/capture/`, 30 texts each) render **all 30 of 30 items with
+  `### Reference:`**, and the reference is a separate, well-formed gold answer (for FACT_CHECK often just "True."), not either candidate. Local numbers in the two-part
+  template therefore overstated the situation; the adapters still won/near-won. FACT_CHECK is near the ceiling (foundation 93% on the node's sample).
+  Sanctions v1 (`mc/train/runs/SANCTIONS_F/ft1`, field-swap pairs, trained two-part): local held-out in the node's three-part template with a gold reference
+  (`SANCTIONS_FR`): foundation 86.0/80.5% vs adapter 99.0/95.0% (seen/unseen style); two-part 58.0/57.5% vs 78.8/74.3%. These pairs are synthetic and their reference
+  mirrors the answer fields, so 99% is an upper bound, not a forecast. Hosted at `telegraph-factscore` commit `6c2c01c3…`.
+
 ## 2026-12-05 ~15:10 IST — SANCTIONS_SCREENING_MATCH pilot; G421 new
 
 - **G421 — Sanctions adapter pilot on `ec915083`: 84.2% on our own held-out pairs, NOT shippable as is. `OPEN`.** Foundation alone 53.8% (chance) on
