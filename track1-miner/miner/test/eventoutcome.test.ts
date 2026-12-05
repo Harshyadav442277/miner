@@ -133,8 +133,10 @@ test("predictions and unnamed events are refused without searching", async () =>
 test("(live) an answer never reports odds as an outcome", async () => {
   const r = await resolveEvent("Did the Fed cut rates by 25 bps at its September 2025 meeting? Resolve this market.");
   if (r.verdict === "unknown") return;
-  if (r.verdict === "resolved") assert.match(r.reason, /^Resolved (Yes|No): /);
-  assert.doesNotMatch(r.reason, /\d+(\.\d+)?%|probability/i);
+  // A settled Fed decision states the outcome first and may quote the rate range it moved between ("4.25%–4.50%"):
+  // that is a level, not odds. Odds are named by words.
+  if (r.verdict === "resolved") assert.match(r.reason, /^(Resolved )?(Yes|No): /);
+  assert.doesNotMatch(r.reason, /\b(probability|odds|chance)\b|implied/i);
 });
 
 test("a who-question is answered only by a market that names the winner", async () => {

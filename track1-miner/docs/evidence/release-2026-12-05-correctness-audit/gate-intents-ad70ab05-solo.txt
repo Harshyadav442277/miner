@@ -1,0 +1,63 @@
+intent answers against https://miner-wine.vercel.app
+
+  coverage: 44 declared intents, 44 cases
+
+  SSL_VERIFICATION       PASS
+  STORM_ALERT            PASS
+  WEATHER_FORECAST       PASS
+  GAS_PRICE              PASS
+  FINANCIAL_DATA         PASS
+  FRAUD_DETECTION        PASS
+  CURRENCY_EXCHANGE      PASS
+  NEWS_SEARCH            PASS
+  CVE_LOOKUP             PASS
+  ONCHAIN_TX_LOOKUP      PASS
+  WEATHER_CHECK          PASS
+  IP_GEOLOCATION         PASS
+  LANGUAGE_TRANSLATION   PASS
+  ACADEMIC_SEARCH        PASS
+  CONTENT_EXTRACTION     PASS
+  NEWS_HEADLINES         PASS
+  FACT_CHECK             FAIL
+      - source undefined, want a named reference
+  WALLET_BALANCE_CHECK   PASS
+  TOKEN_HOLDER_COUNT     PASS
+  RESEARCH_QUERY         PASS
+  CRYPTO_PRICE           PASS
+  STOCK_PRICE            PASS
+  CROSS_CHAIN_STATE_VERIFY PASS
+  EVENT_OUTCOME_RESOLUTION 
+      (Polymarket unreachable from the checker — EVENT_OUTCOME checked for honesty only)
+FAIL
+      - answer reports odds
+  URL_SCAN               PASS
+  WEB_SEARCH             PASS
+  SENTIMENT_ANALYSIS     PASS
+  TEXT_CLASSIFICATION    PASS
+  RESEARCH_SYNTHESIS     PASS
+  SANCTIONS_SCREENING_MATCH FAIL
+      - Kim Jong Un -> undefined, want match
+      - top match id undefined, want OFAC 20157
+      - lists screened: none; want OFAC SDN, OFAC non-SDN and UN, then UK/EU when read
+      - Viktor But -> undefined, want a near-match on Bout
+      - Mohammed Abu Tair -> undefined , want match on OFAC non-SDN 9640
+      - an invented name -> undefined, want no_match
+  CORPORATE_REGISTRY_LOOKUP PASS
+  REGULATORY_FILING_MONITOR PASS
+  CRYPTO_TRANSFER_VERIFY PASS
+  MACRO_ECONOMIC_INDICATOR PASS
+  URL_SAFE               PASS
+  QUESTION_ANSWERING     PASS
+  DNS_RECORD_LOOKUP      PASS
+  TOKEN_TOTAL_SUPPLY_VERIFY PASS
+  CHAT_COMPLETION        PASS
+  CODE_REVIEW            PASS
+  SECURITY_REVIEW        PASS
+  SMART_CONTRACT_AUDIT   PASS
+  TEXT_GENERATION        PASS
+  ONCHAIN_METRIC_VERIFY  FAIL
+      - tx receipt -> not_found, want verified
+      - tx gas undefined, Blockscout 264493
+      - the 7,534.65946 USDC Transfer log is missing
+
+40/44 intents answering correctly.

@@ -1,5 +1,18 @@
 # MEMORY.md — session continuity
 
+## 2026-12-05 ~17:35 UTC (23:05 IST): `ad70ab05` LIVE (`miner-3ybj7tnop`); registration 6347 active
+
+- Owner said "deploy". Production `dpl_GS9VVP22Rpak4YcHaLqvVUcNYWhN`, preview probes 17/17 answered. Rollback `miner-kmnm2jgt1`
+  (`45611974`), then `miner-bfpmwkj87`. Unit 1223/1223; gates run alone (full preflight did not finish in one run): verify-deploy,
+  param shapes, hostile 162/0, upstream 0 primary failing, no-regression 8/0, watch active. Intent answers 40/44: four stale checks
+  or an upstream, none a wrong answer. Record: `track1-miner/docs/evidence/release-2026-12-05-correctness-audit/`.
+- Checks fixed after the release (uncommitted until the next commit): event-outcome odds regex, fact-check `source` name. NOT fixed: the
+  sanctions checker still reads fields the compact answer dropped (route is correct); ONCHAIN_METRIC old-block receipt (pruned RPCs).
+- Owner raised: are we tuning to the leaderboard or to the rubric (quality 35, correct against the primary source, WINNING.md D1)? The
+  chat `receipt` removal (G419) and the lean registry/audit/fact-check/sanctions replies were fitted to measured judge adapters.
+  Decision pending; see the reply in this session.
+- Next: owner fixes the miner form (6126 → 6347); read the next epochs for the changed intents; entries close Dec 8 08:00 UTC.
+
 ## 2026-12-05 ~12:00 UTC (17:30 IST): correctness fixes on branch `PR/livecert-correctness-sourcing-289172`, pushed to main, NOT deployed
 
 - Production is `miner-kmnm2jgt1` (`45611974`, the other session's ssl/filer fixes); this branch is merged with it and supersedes those two. Branch commits: sec-filings + ssl-check, event-outcome, transfer claims, hardening after the

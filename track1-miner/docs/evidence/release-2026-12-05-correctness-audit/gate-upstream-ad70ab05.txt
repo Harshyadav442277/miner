@@ -1,0 +1,19 @@
+ok    met norway + nominatim (via production) primary  582ms
+ok    /papers answers at all         primary  857ms
+ok    openalex yielding papers       failover 242ms
+ok    publicnode eth rpc             primary  825ms
+ok    drpc eth rpc                   failover 813ms
+ok    flashbots eth rpc              failover 1327ms
+FAIL  merkle eth rpc                 failover 552ms  HTTP 429
+ok    base rpc                       primary  346ms
+ok    base publicnode rpc            failover 691ms
+ok    arbitrum rpc                   primary  1030ms
+ok    arbitrum publicnode rpc        failover 797ms
+ok    optimism rpc                   primary  501ms
+ok    optimism publicnode rpc        failover 640ms
+ok    polygon publicnode rpc         primary  787ms
+ok    polygon drpc                   failover 588ms
+FAIL  polygon 1rpc                   failover 10016ms  timeout >10s
+
+0 primary failing, 2 failover failing, 16 probed
+exit=0

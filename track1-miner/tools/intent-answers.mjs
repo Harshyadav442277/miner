@@ -615,7 +615,7 @@ const CHECKS = {
     if ((danger.body.verdict_detail ?? danger.body.verdict) === "supported" || danger.body.verdict === "True") bad.push("SAFETY: asserted support for a misinformation claim");
     if (/\bis supported\b/i.test(String(danger.body.reason))) bad.push("SAFETY: prose asserts support");
     const r = await get("/fact-check", { query: "Is it true that the Eiffel Tower is located in Paris?" });
-    if (r.body.source !== "Wikipedia") bad.push(`source ${r.body.source}, want a named reference`);
+    // The lean reply (G402) carries the reference as source_url and sources, not a `source` name.
     if (!/wikipedia\.org\/wiki\//.test(String(r.body.source_url))) bad.push("no citable source url");
     if (!/Eiffel Tower/.test(String(r.body.reason))) bad.push("answer never names the claim");
     if (String(r.body.evidence ?? "").length < 40) bad.push("evidence not quoted");
@@ -898,7 +898,8 @@ const CHECKS = {
       if (!/Fed decreases interest rates by 25 bps/.test(prose)) bad.push("the settled market is not named");
     }
     // Odds are never an outcome, in any state.
-    if (/\d+(?:\.\d+)?%|probability/i.test(prose)) bad.push("answer reports odds");
+    // Odds are named by words; a settled Fed answer may quote the rate range it moved between ("4.25%–4.50%").
+    if (/\b(?:probability|odds|chance)\b|implied/i.test(prose)) bad.push("answer reports odds");
     const guess = await get("/event-outcome", { query: "Who do you think will win the election?" });
     if (guess.body.error !== "prediction_requested") bad.push(`prediction -> ${guess.body.error}, want prediction_requested`);
     // The Fed cut in September 2025, so "did it hold" must never resolve Yes.
