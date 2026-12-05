@@ -78,3 +78,26 @@ test("a legal name in another script leads with the Latin name the register file
   const r = await lookupRegistry("", "Huawei Technologies Co., Ltd.", "", "DE");
   assert.match(r.reason, /^Huawei Technologies Co\., Ltd\. \(华为技术有限公司\) is active/);
 });
+
+test("a near name that ranks does not stop the search for the entity filed under another script (production audit 2026-12-05)", async (t) => {
+  mock(t, (u) => u.includes("fulltext]=") ? [record("JP", "トヨタ自動車株式会社", ["Toyota Motor Corporation"]), record("MC", "TOYOTA MOTOR CREDIT CORPORATION")]
+    : u.includes("legalName]=") ? [record("MC", "TOYOTA MOTOR CREDIT CORPORATION")] : []);
+  const r = await lookupRegistry("", "Toyota Motor Corporation", "", "");
+  assert.equal(r.verdict, "found", r.reason);
+  assert.equal(r.lei, "JP", "the entity with the exact name under its other name, not the finance subsidiary");
+});
+
+test("a near name with no exact record is returned as the closest, at near-match confidence, and says so", async (t) => {
+  mock(t, (u) => u.includes("fulltext]=") ? [record("MC", "TOYOTA MOTOR CREDIT CORPORATION")] : u.includes("legalName]=") ? [record("MC", "TOYOTA MOTOR CREDIT CORPORATION")] : []);
+  const r = await lookupRegistry("", "Toyota Motor Corporation", "", "");
+  assert.equal(r.lei, "MC");
+  assert.ok(r.confidence <= 0.5, `confidence ${r.confidence}`);
+  assert.match(r.reason, /^No register record carries the name "Toyota Motor Corporation" exactly; this is the closest name match/);
+});
+
+test("an exact name keeps full confidence and no near-match note", async (t) => {
+  mock(t, (u) => u.includes("legalName]=") ? [record("T", "Tesla, Inc.")] : []);
+  const r = await lookupRegistry("", "Tesla, Inc.", "", "");
+  assert.equal(r.confidence, 0.92);
+  assert.doesNotMatch(r.reason, /closest name match/);
+});

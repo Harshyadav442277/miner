@@ -278,11 +278,15 @@ export async function lookupRegistry(question: string, companyParam = "", number
         .then((j) => ({ n, list: rankRecords(n, ((j as { data?: LeiRecord[] } | null)?.data ?? [])) }))
         .catch(() => ({ n, list: [] as LeiRecord[] }))));
     let hit = longs.find((l) => exact(l.n, l.list[0])) ?? (ranked.length ? undefined : longs.find((l) => l.list.length));
-    if (!hit && !ranked.length) {
+    // Also when a near name ranked: "Toyota Motor Corporation" found Toyota Motor Credit Corporation and never looked for
+    // the entity filed as トヨタ自動車株式会社 with the English name beside it (production audit, 2026-12-05). A record that
+    // carries the exact name under any of its names outranks a near one; live general companies come first.
+    if (!hit) {
       const full = await gleif(`lei-records?filter%5Bfulltext%5D=${encodeURIComponent(s.name.slice(0, 120))}${country}&page%5Bsize%5D=15`)
         .then((j) => ((j as { data?: LeiRecord[] } | null)?.data ?? []).filter((r) => namesRecord(s.name, r)))
         .catch(() => [] as LeiRecord[]);
-      if (full.length) hit = { n: s.name, list: full };
+      const live = (r: LeiRecord): number => (r.attributes.entity.status === "ACTIVE" ? 2 : 0) + (r.attributes.entity.category === "GENERAL" ? 1 : 0);
+      if (full.length) hit = { n: s.name, list: [...full].sort((a, b) => live(b) - live(a)) };
     }
     if (hit) ranked = [...hit.list, ...ranked.filter((r) => !hit!.list.includes(r))];
   }
@@ -343,8 +347,13 @@ export async function lookupRegistry(question: string, companyParam = "", number
   // first; the status sentence used to come first and the address only third
   // (audit replay 2026-11-04 row 149, Tesla).
   const asked = askedSentence(question, e.legalName.name, registered, agent, e.jurisdiction ?? null, us?.state_of_incorporation ?? null);
+  // A record chosen by name that does not carry the name asked is the closest, not the company: "Toyota Motor
+  // Corporation" matched Toyota Motor Credit Corporation at 0.92 (audit 2026-12-05). It is still returned, with the
+  // confidence of a near match and a sentence saying so, so a caller does not act on it as an exact record.
+  const inexact = !s.lei && !s.number && !namesRecord(s.name, best) && us?.lei !== best.id;
+  const nearNote = inexact ? `No register record carries the name "${s.name}" exactly; this is the closest name match and may not be the company asked about. ` : "";
   return {
-    ...base, verdict: "found", confidence: 0.92,
+    ...base, verdict: "found", confidence: inexact ? 0.5 : 0.92,
     legal_name: e.legalName.name, lei: best.id, entity_status: e.status, lei_registration_status: best.attributes.registration.status,
     jurisdiction: e.jurisdiction ?? null, legal_form: form, company_number: e.registeredAs ?? null, register,
     registered_address: registered, registered_agent: agent, headquarters_address: addressText(e.headquartersAddress), incorporated,
@@ -353,7 +362,7 @@ export async function lookupRegistry(question: string, companyParam = "", number
       name: r.attributes.entity.legalName.name, lei: r.id, jurisdiction: r.attributes.entity.jurisdiction ?? null, status: r.attributes.entity.status,
     })),
     sources: [`https://search.gleif.org/#/record/${best.id}`, ...(us ? [us.source_url] : [])],
-    reason: `${asked}${lead} Registered address: ${registered ?? "not stated"}${form ? `; legal form ${form}` : ""}; LEI ${best.id} (${best.attributes.registration.status.toLowerCase()}).` +
+    reason: `${nearNote}${asked}${lead} Registered address: ${registered ?? "not stated"}${form ? `; legal form ${form}` : ""}; LEI ${best.id} (${best.attributes.registration.status.toLowerCase()}).` +
       `${parents}${usLine} Directors and beneficial owners are not in these sources.`,
   };
 }
