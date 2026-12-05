@@ -1,8 +1,8 @@
 # MEMORY.md — session continuity
 
-## 2026-12-05 ~12:00 UTC (17:30 IST): correctness fixes on branch `PR/livecert-correctness-sourcing-289172`, NOT deployed
+## 2026-12-05 ~12:00 UTC (17:30 IST): correctness fixes on branch `PR/livecert-correctness-sourcing-289172`, pushed to main, NOT deployed
 
-- Production is still `miner-bfpmwkj87` (`f74dbd1c`). Branch commits: sec-filings + ssl-check, event-outcome, transfer claims, hardening after the
+- Production is `miner-kmnm2jgt1` (`45611974`, the other session's ssl/filer fixes); this branch is merged with it and supersedes those two. Branch commits: sec-filings + ssl-check, event-outcome, transfer claims, hardening after the
   advisor and security review, crypto convert (GAPS G424). Test replica: `C:\Users\hyada\tg-deploy\wt-livecert-audit` (its own copy: `wt-chat411` is
   overwritten by other sessions). The scratchpad `run-tests.sh` copies src, test, api, miner.yaml and the intent-mapping evidence, compiles, runs the suite.
 - Next: finish item 5 (stock BRK.B, CVE KEV, dns MX, ip operator, code-review lines, extract, evidence relevance), audit item 6, preview probes from Vercel,
