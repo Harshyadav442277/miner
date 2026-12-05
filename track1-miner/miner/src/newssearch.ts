@@ -403,6 +403,15 @@ export function isRelevant(article: Article, terms: string[], acros: string[] = 
 }
 
 /**
+ * Whether a Google News item is a report and not a data page. Quote pages are indexed as "news": "latest news on the
+ * Ethereum ETF" was answered with "An options chain for iShares Ethereum Trust ETF and a seasonal returns chart"
+ * (production audit, 2026-12-05). Titles of price, chart, options and statistics pages are not reports. Pure.
+ */
+export function isReportTitle(title: string): boolean {
+  return !/\b(?:options\s+chain|seasonal\s+returns?(?:\s+chart)?|historical\s+(?:data|prices?)|(?:stock|share)\s+price(?:\s+today)?(?:,|\s+(?:quote|chart|history))|price\s+chart|live\s+(?:price|chart)|key\s+statistics|stock\s+quote|quote\s+&\s+chart|holdings\s+&\s+(?:weights|constituents)|dividend\s+history)\b/i.test(String(title ?? ""));
+}
+
+/**
  * Google News sometimes puts a whole sentence in <title> where a headline
  * belongs — a 40-word summary rather than "ECB holds rates at 2.25%". Telegraph
  * scores roughly 32 words, so one of those consumes the entire budget and the
@@ -470,6 +479,7 @@ async function searchPass(
     const rawTitle = block.match(/<title>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/title>/)?.[1];
     if (!rawTitle) continue;
     const { title, source } = splitSource(decode(rawTitle));
+    if (!isReportTitle(title)) continue;
     const pub = block.match(/<pubDate>([\s\S]*?)<\/pubDate>/)?.[1];
     const when = pub ? new Date(pub) : null;
     const published = when && !Number.isNaN(when.getTime()) ? when.toISOString() : null;

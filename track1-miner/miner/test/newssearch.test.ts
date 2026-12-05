@@ -182,3 +182,20 @@ test("a subject nobody has written about is no_results, with no invented article
   assert.equal(r.count, 0);
   assert.equal(r.articles.length, 0);
 });
+
+test("quote, chart and options pages are not reports, and real headlines that mention a price are (audit 2026-12-05)", async () => {
+  const { isReportTitle } = await import("../src/newssearch");
+  for (const t of [
+    "iShares Ethereum Trust ETF (ETHA) Options Chain",
+    "Bitwise Ethereum ETF (ETHW) Seasonal returns chart",
+    "Apple Inc. (AAPL) Historical Data",
+    "Tesla stock price today, TSLA quote & chart",
+    "ARKK Holdings & Weights",
+  ]) assert.equal(isReportTitle(t), false, t);
+  for (const t of [
+    "SEC approves staking in spot Ethereum ETFs",
+    "Fed holds rates steady as inflation cools",
+    "Bitcoin price tops $100,000 for the first time",
+    "Chain of custody questions delay options trial",
+  ]) assert.equal(isReportTitle(t), true, t);
+});
