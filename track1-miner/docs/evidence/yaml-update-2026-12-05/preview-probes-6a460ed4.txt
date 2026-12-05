@@ -1,0 +1,11 @@
+== /sanctions-screen?name=Mr.%20Garantex%20Europe%20OU
+{"answer":"\"Mr. Garantex Europe OU\" is a possible match for \"GARANTEX EUROPE OU\" (entity) on the US Treasury OFAC Specially Designated Nationals (SDN) list under the programs RUSSIA-EO14024, CYBER4, screened against 33902 records, match score 0.94. A name match alone does not establish identity. This does not rule out other 
+== /sanctions-screen?name=Mr.%20Smith
+{"answer":"\"Mr. Smith\" is a possible match for \"LLC SMITH\" (entity) on the UK Sanctions List (FCDO) under the program The Russia (Sanctions) (EU Exit) Regulations 2019, screened against 33902 records, match score 0.94. A name match alone does not establish identity. This does not rule out other sanctions or watch lists.","at
+== /sanctions-screen?name=Lazarus%20Group
+{"answer":"\"Lazarus Group\" is a match for \"LAZARUS GROUP\" (entity) on the US Treasury OFAC Specially Designated Nationals (SDN) list under the program DPRK3, screened against 33902 records, match score 1. A name match alone does not establish identity. This does not rule out other sanctions or watch lists.","attribution":"UK
+== /sanctions-screen?name=A.P.%20Moller-Maersk%20A%2FS
+{"answer":"No match for \"A.P. Moller-Maersk A/S\" was found on the OFAC SDN, OFAC Consolidated (non-SDN), UN Security Council Consolidated, UK Sanctions List, EU Financial Sanctions Consolidated List lists, screened against 33902 records. This does not rule out other sanctions or watch lists.","attribution":"UK Sanctions List: 
+== /health
+{"status":"ok","service":"livecert","uptime_s":19}
+

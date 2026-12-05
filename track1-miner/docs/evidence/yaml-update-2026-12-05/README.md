@@ -111,3 +111,11 @@ registered one. No deploy gate compares the two: `preflight.mjs`, `watch.mjs` an
    `node track1-miner/tools/watch.mjs --registration-id <new id> --base-url https://miner-wine.vercel.app --once`
 7. Rollback: re-pin the file from commit `1d40f570` (`git show 1d40f570:track1-miner/miner.yaml`, hash `bad6049c…2037`)
    and run another `updateMiner`. That creates yet another registrationId.
+
+## Status 2026-12-05 ~05:10 UTC
+Organiser (Ahmed, pasted by the owner): updating is OK until submission closes; updateMiner no longer creates a new registration id;
+ranking and history stay. UNVERIFIED on-chain: check the id still reads 6126 after signing. Pushed to origin/main at
+`6a460ed42e8ac1d2c5bbda2f67d18ccf79357208`. Raw URL (serves 96,988 bytes, sha256 `9ebdafe5…e769`, checked):
+https://raw.githubusercontent.com/Harshyadav442277/miner/6a460ed42e8ac1d2c5bbda2f67d18ccf79357208/track1-miner/miner.yaml
+Code deployed the same hour: production `miner-3elf7wkc0` (6a460ed4, includes the soft-kind matcher fix 31e33d0a); rollback
+`miner-60m0zkywq`. Owner: sandbox-validate, then sign.
