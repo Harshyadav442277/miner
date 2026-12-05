@@ -1,5 +1,25 @@
 # GAPS.md — honesty ledger
 
+## 2026-12-05 ~12:00 UTC (17:30 IST) — G423 fixes on branch PR/livecert-correctness-sourcing-289172 (not deployed)
+
+- **G424 — G423's open defects, fixed in code and NOT in production. Unit 1208/1208 (replica outside OneDrive). Each re-checked against its primary source by curl, or against the real endpoint from the laptop; none yet from Vercel.**
+  `/sec-filings`: non-ticker filers resolve through EDGAR's company search (Siemens AG, CIK 940418; a name can be two registrants, and the one that
+  filed the form wins), "Apple 10-K for fiscal 2022" no longer reads the period as the issuer, "What was Microsoft total revenue in fiscal 2024?"
+  answers the 10-K for that year with the figure first (revenue 245.12 billion, checked), older index files are read for old years.
+  Not fixed: bare "Ford" reads not_found (the title FORD MOTOR CO scores below 0.92). `/ssl-check`: OCSP and CRL revocation (github.com not revoked
+  by Sectigo OCSP; revoked.badssl.com revoked by the Let's Encrypt CRL), verdict `revoked`, one retry, unreachable not cached, expiry date in the
+  answer, the SAN that matches. Neither OCSP nor CRL answer is signature-verified (plain HTTP answers of the CA); handshakes plus revocation stay
+  inside 10 s (watchdog 11 s). `/event-outcome`: "close above" no longer matches "reach by" markets and is read from Bitstamp's daily close; Fed
+  meeting questions are read from the NY Fed target range before and after the decision day (the Board's 2024-2026 meeting calendar is hardcoded,
+  read 2026-12-05: extend it when the Board publishes 2027). "Did the Fed change rates at the January 2026 meeting?" was answered Yes from the
+  "No change" market (the Committee held); now No. `/transfer-verify`: a claimed amount or party is compared (`claim_holds` true, false or null);
+  a listed token matches on its canonical contract, never its symbol; an unlisted token, an unread or truncated receipt, and a party seen only in an
+  unlisted token's event are "not established"; ERC-20 transfers are decoded; a hash on no chain reads not_found when a chain's first endpoint
+  refuses. `/convert`: a cryptocurrency reads the Bitstamp quote, not Frankfurter (1 BTC was 50,158 USD against a quote of 44,691).
+  **Owner decision:** `/convert` now reaches Bitstamp in the ledger, so its licensing status is conditional (the unmet Bitstamp agreement), as `/crypto-price` already is.
+  **Still open from G423:** `/stock-price` BRK.B, `/cve` KEV, `/extract` fallback, `/fact-check` and `/research` evidence relevance, `/dns` MX order, `/ip-geolocate`
+  operator, code-review line numbers, chat's Nobel retrieval; then the new audit of the remaining routes. The NY Fed terms (ledger entry `nyfed`) are still unread.
+
 ## 2026-12-05 ~06:30 UTC (12:00 IST) — three-agent correctness audit of 40 routes; G423 new
 
 - **G423 — Correctness audit against primary sources (3 Opus agents, read-only, 2026-12-05; scratch under `…\Temp\claude\audit-*`).**
