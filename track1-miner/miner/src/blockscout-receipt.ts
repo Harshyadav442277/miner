@@ -18,7 +18,7 @@ export const BLOCKSCOUT: Record<string, string> = {
   optimism: "optimism.blockscout.com", polygon: "polygon.blockscout.com",
 };
 
-interface BlockscoutTx { status?: string; result?: string; block_number?: number; block?: number; gas_used?: string; fee?: { value?: string } }
+interface BlockscoutTx { from?: { hash?: string }; to?: { hash?: string } | null; value?: string; status?: string; result?: string; block_number?: number; block?: number; gas_used?: string; fee?: { value?: string } }
 interface BlockscoutTransfer { from?: { hash?: string }; to?: { hash?: string }; log_index?: number; token?: { address_hash?: string; address?: string; symbol?: string | null; decimals?: string | null; type?: string };
   total?: { value?: string; token_id?: string; decimals?: string | null } }
 
@@ -27,7 +27,7 @@ interface BlockscoutTransfer { from?: { hash?: string }; to?: { hash?: string };
  * old receipts, so "no receipt" there does not mean "not on this chain": a 2024 transaction answered "not on this chain or
  * not yet mined" (production audit, 2026-12-05). Null when Blockscout has no such transaction or does not answer.
  */
-export async function blockscoutReceipt(chain: string, tx: string): Promise<{ block: number; gas: bigint; status: "success" | "reverted" | null; fee: bigint | null; transfers: BlockscoutTransferLog[] } | null> {
+export async function blockscoutReceipt(chain: string, tx: string): Promise<{ block: number; gas: bigint; status: "success" | "reverted" | null; fee: bigint | null; transfers: BlockscoutTransferLog[]; from: string | null; to: string | null; valueWei: bigint | null } | null> {
   const host = BLOCKSCOUT[chain];
   if (!host) return null;
   const get = async (path: string): Promise<unknown> => {
@@ -46,7 +46,8 @@ export async function blockscoutReceipt(chain: string, tx: string): Promise<{ bl
         amount_raw: raw?.toString() ?? null, amount: raw === null ? null : dec === null ? raw.toString() : units(raw, dec), token_id: nft ? (i.total?.token_id ?? null) : null };
     });
     const fee = /^\d+$/.test(String(t.fee?.value ?? "")) ? BigInt(t.fee!.value!) : null;
-    return { block, gas: BigInt(t.gas_used!), status: t.result === "success" ? "success" : t.result ? "reverted" : null, fee, transfers };
+    return { block, gas: BigInt(t.gas_used!), status: t.result === "success" ? "success" : t.result ? "reverted" : null, fee, transfers,
+      from: t.from?.hash ?? null, to: t.to?.hash ?? null, valueWei: /^\d+$/.test(String(t.value ?? "")) ? BigInt(t.value!) : null };
   } catch {
     return null;
   }

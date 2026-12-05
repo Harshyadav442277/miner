@@ -30,7 +30,7 @@
 
 import { abiText, wholeUnits } from "./wallet-tokens";
 import { KNOWN_TOKENS } from "./known-tokens";
-import { blockscoutReceipt } from "./blockscout-receipt";
+import { BLOCKSCOUT, blockscoutReceipt } from "./blockscout-receipt";
 
 const RPC_TIMEOUT_MS = Number(process.env.ONCHAIN_RPC_TIMEOUT_MS ?? 4_000);
 
@@ -744,6 +744,30 @@ export async function lookupTransaction(
   };
 
   if (!tx) {
+    // A node that answers null for a hash is not proof the chain lacks it: free nodes drop old transactions and some do not
+    // index by hash. Blockscout indexes independently, so it is asked before the hash is called absent (audit 2026-12-05:
+    // the first Ethereum transaction was reported as nonexistent on seven chains).
+    const where = searchedAll ? Object.keys(BLOCKSCOUT) : [searched];
+    const hits = await Promise.all(where.map(async (c) => [c, await blockscoutReceipt(c, hash).catch(() => null)] as const));
+    const hit = hits.find(([, v]) => v !== null && v.status !== null);
+    if (hit) {
+      const [onChain, bs] = [hit[0], hit[1]!];
+      const sym = SYMBOL[onChain] ?? "ETH";
+      const ok = bs.status === "success";
+      const wei = bs.valueWei ?? 0n;
+      const feeText = bs.fee === null ? "" : ` for a fee of ${weiToDecimal(bs.fee)} ${sym}`;
+      return {
+        hash, chain: onChain, verdict: ok ? "confirmed" : "reverted", confidence: 0.8,
+        reason:
+          `Transaction ${hash} on ${onChain} ${ok ? "was confirmed" : "reverted"} in block ${bs.block}, using ${bs.gas.toLocaleString("en-US")} gas${feeText}. ` +
+          `It sends ${toCoin(wei, sym)}${bs.from ? ` from ${short(bs.from)}` : ""}${bs.to ? ` to ${short(bs.to)}` : " to a new contract"}. ` +
+          `The public nodes did not have it, so Blockscout's index was read instead (one provider).${note}`,
+        transaction: { status: ok ? "confirmed" : "reverted", from: (bs.from ?? "").toLowerCase(), to: bs.to?.toLowerCase() ?? null, value_wei: wei.toString(),
+          value: weiToDecimal(wei), symbol: sym, block_number: bs.block, block_hash: null, receipt_status: ok ? "success" : "failure", method: null,
+          method_selector: null, contract_created: null, token_transfers: bs.transfers.length, token_transfer_details: null, gas_used: bs.gas.toString(),
+          fee_wei: bs.fee === null ? null : bs.fee.toString(), confirmations: null, base_fee_wei: null, base_fee_burned: null },
+      };
+    }
     return {
       hash, chain: searched, verdict: "not_found", confidence: 0.9,
       // Measured 2026-09-08 against champion 642 across three ground-truth

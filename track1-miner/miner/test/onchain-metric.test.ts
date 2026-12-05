@@ -228,3 +228,30 @@ test("tx-lookup: a receipt the nodes have pruned is answered from Blockscout's i
     assert.ok(r.confidence <= 0.8);
   } finally { globalThis.fetch = real; }
 });
+
+test("tx-lookup: a hash the nodes return null for is checked in Blockscout before it is called nonexistent (audit 2026-12-05)", async () => {
+  const { lookupTransaction } = await import("../src/onchain");
+  const real = globalThis.fetch;
+  const H = "0x5c504ed432cb51138bcf09aa5e8a410dd4a1e204ef84bfed1be16dfba1b22060";
+  let indexed = true;
+  globalThis.fetch = (async (url: string, init?: { body?: string }) => {
+    if (String(url).includes("eth.blockscout.com")) {
+      if (!indexed) return new Response("{}", { status: 404 });
+      return String(url).endsWith("/token-transfers") ? Response.json({ items: [] })
+        : Response.json({ status: "ok", result: "success", block_number: 46147, gas_used: "21000", fee: { value: "1" }, value: "31337",
+          from: { hash: "0xa1E4380A3B1f749673E270229993eE55F35663b4" }, to: { hash: "0x5DF9B87991262F6BA471f09758CDE1c0FC1De734" } });
+    }
+    if (/blockscout|routescan|layerzero/.test(String(url))) return new Response("{}", { status: 404 });
+    return Response.json({ jsonrpc: "2.0", id: 1, result: null });
+  }) as typeof fetch;
+  try {
+    const r = await lookupTransaction(H, "ethereum");
+    assert.equal(r.verdict, "confirmed", r.reason);
+    assert.equal(r.transaction?.block_number, 46147);
+    assert.equal(r.transaction?.value_wei, "31337");
+    assert.match(r.reason, /Blockscout's index was read instead/);
+    indexed = false;
+    const none = await lookupTransaction(H, "ethereum");
+    assert.equal(none.verdict, "not_found", "Blockscout has none either: absent");
+  } finally { globalThis.fetch = real; }
+});
