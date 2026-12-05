@@ -57,8 +57,13 @@ const UA = "livecert-miner/1.0 (+https://miner-wine.vercel.app)";
 
 export type ClassifyVerdict = "classified" | "ambiguous" | "unknown";
 
-/** The relatedness margin the word list needs to label alone when the model was expected but gave no reading (G244). */
-export const KEYLESS_ONLY_MARGIN = 3;
+/**
+ * The relatedness margin the word list needs to label alone when the model was expected but gave no reading (G244).
+ * 3 let "The drone's left motor overheated ..." be labelled operator error at 0.75 once the relatedness index's scores
+ * drifted to a margin of exactly 3.0 (reproduced 2026-12-05, live test G244 failing); a fallback that answers during a
+ * model outage must be right when it speaks, so it needs more than a bare 3.
+ */
+export const KEYLESS_ONLY_MARGIN = 4;
 
 export function keylessLabelHolds(margin: number, modelExpected: boolean): boolean {
   return !modelExpected || margin >= KEYLESS_ONLY_MARGIN;
