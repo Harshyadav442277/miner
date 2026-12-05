@@ -158,7 +158,7 @@ export const ENDPOINT_SOURCES: Record<string, string[]> = {
   "/convert": ["ecb", "frankfurter"],
   "/gas-price": ["chain-rpcs", "drpc", "merkle", "publicnode"],
   "/financial": ["bitstamp", "coinbase", "coingecko", "coinpaprika", "ecb", "frankfurter", "nasdaq", "sec", "yahoo"],
-  "/fraud-check": ["4byte", "chain-rpcs", "dns-resolvers", "doaj", "drpc", "merkle", "ofac-list", "openalex", "openchain", "publicnode"],
+  "/fraud-check": ["4byte", "chain-rpcs", "dns-resolvers", "doaj", "drpc", "eu-sanctions", "merkle", "ofac", "ofac-list", "openalex", "openchain", "publicnode", "uk-sanctions", "un-sanctions"],
   "/token-holders": ["blockscout", "coingecko"],
   "/research": ["clinicaltrials", "ebi", "groq", "ncbi", "openfda", "wikipedia"],
   "/crypto-price": ["bitstamp", "coinbase", "ecb", "frankfurter"],

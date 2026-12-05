@@ -39,6 +39,7 @@
  */
 
 import { asksPaperFraud, assessPaperFraud } from "./paperfraud";
+import { screenSanctions, screeningSubject } from "./sanctions";
 import { assessScenario } from "./fraudscenario";
 import { transactionParties } from "./onchain";
 
@@ -235,6 +236,27 @@ export async function assessFraud(text: string): Promise<FraudResult> {
   const hosts = hostnames(text);
   const markers = scamMarkers(text);
   const subject = address ?? hash ?? hosts[0] ?? null;
+
+  // A Bitcoin, Tron or other non-Ethereum address was not recognised at all ("No wallet address was identified") although OFAC
+  // lists such addresses (audit 2026-12-05: a SOUTHFRONT bitcoin address). The same OFAC list the sanctions screen reads
+  // answers it; the chain's own history is not read for these chains, and the answer says so.
+  const foreign = !address && !hash ? screeningSubject(text, "").wallet : null;
+  if (foreign && !/^0x/i.test(foreign)) {
+    const s = await screenSanctions("", foreign).catch(() => null);
+    const listed = s?.verdict === "match" ? s.matches?.[0] : null;
+    if (listed) {
+      const line = `the address ${foreign} appears on the OFAC sanctioned digital-currency address list as an address of ${listed.name}`;
+      return { subject: foreign, verdict: "high_risk", confidence: 0.95, evidence: [line], sanctioned: true,
+        not_checked: ["this address's on-chain history was not read (only Ethereum-style addresses are)"],
+        reason: `This is high risk: ${line}. Assessed on the following: ${line}. Not checked: this address's on-chain history was not read (only Ethereum-style addresses are).` };
+    }
+    if (s?.verdict === "no_match") {
+      const line = `the address ${foreign} is not on the OFAC sanctioned digital-currency address list`;
+      return { subject: foreign, verdict: "no_indicators", confidence: 0.5, evidence: [line], sanctioned: false,
+        not_checked: ["this address's on-chain history was not read (only Ethereum-style addresses are)"],
+        reason: `No fraud indicators were found among the checks performed. Assessed on the following: ${line}. Not checked: this address's on-chain history was not read (only Ethereum-style addresses are). That is not the same as being safe: these checks detect known-bad addresses, flagged domains and common scam wording, and fraud that is none of those would not appear here.` };
+    }
+  }
 
   /**
    * A described scenario — "An accounts-payable employee receives an email that

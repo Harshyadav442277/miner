@@ -367,7 +367,7 @@ export async function auditContract(question: string, contractParam = ""): Promi
 
 const WRITE_SYSTEM = `You write exactly what the user asks for. Reply with a JSON object:
 {"title": a short title for the piece in at most eight words, always given, "text": the requested text only, with no preamble, no notes, no closing offer and no title line}
-Honour every stated constraint: length in words, sentences or paragraphs, format, tone, audience and any words to include or avoid. A stated word count is a target to meet within 5%. Keep supplied facts unchanged when rewriting or summarising.`;
+Honour every stated constraint: length in words, sentences or paragraphs, format, tone, audience and any words to include or avoid. A stated word count is a target to meet within 5%. Keep supplied facts unchanged when rewriting or summarising. Never invent names, prizes, dates, figures, quotations or events about real people, organisations or recent happenings: when the request needs a specific you were not given and cannot know with certainty (the winners of a recent award, a company's latest numbers), write the text without that specific or say plainly that it needs a source, and never fill the gap with a plausible name.`;
 
 /** The word count a prompt asks for ("a 60-word", "in 120 words", "under 200 words"), or null. Pure. */
 export function wordTarget(prompt: string): number | null {
