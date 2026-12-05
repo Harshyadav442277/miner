@@ -47,3 +47,20 @@ test("a reply that stops mid-clause is not an answer (G423 audit)", async () => 
   assert.equal(endsDangling("Mars has two moons: Phobos and Deimos [1]."), false);
   assert.equal(endsDangling("It boils at about 71 °C."), false);
 });
+
+test("review fixes: valid sentence endings pass, an office record names its own source, off-subject Fed and close questions are left alone", async () => {
+  const { endsDangling } = await import("../src/dangling");
+  assert.equal(endsDangling("It is bigger than it was."), false);
+  assert.equal(endsDangling("That is what it is about."), false);
+  assert.equal(endsDangling("Mars is red and"), true);
+  const { fomcAsk } = await import("../src/fomc");
+  assert.equal(fomcAsk("Did Powell hold a press conference in December 2025?"), null);
+  assert.equal(fomcAsk("Did the Fed hold rates in December 2025?")?.kind, "hold");
+  const { closeAsk, resolveClose } = await import("../src/priceclose");
+  assert.ok(closeAsk("Did MicroStrategy close above $300 on 2025-12-31 as Bitcoin rallied?", new Date("2026-12-05T00:00:00Z")));
+  assert.equal(await resolveClose("Did MicroStrategy close above $300 on 2025-12-31 as Bitcoin rallied?", new Date("2026-12-05T00:00:00Z")), null, "the shares of a company are not Bitcoin's close");
+  const { registrySubject } = await import("../src/registry");
+  assert.equal(registrySubject("Is Limited a thing?").name, "");
+  const { article } = await import("../src/filings").then((m) => ({ article: (f: string) => m.filingTitle({ form: f, filed: "2026-11-10", accepted: null, accession: "a", period: null, items: [], url: "u" }) }));
+  assert.match(article("SCHEDULE 13G/A"), /^SCHEDULE 13G\/A filed/);
+});

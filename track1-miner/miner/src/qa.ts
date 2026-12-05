@@ -18,7 +18,7 @@ const UA = "livecert-miner/1.0 (+https://miner-wine.vercel.app)";
 const WIKI = "https://en.wikipedia.org";
 const TIMEOUT_MS = Number(process.env.QA_TIMEOUT_MS ?? 4_000);
 
-export interface Source { n: number; title: string; url: string | null; kind: "supplied text" | "Wikipedia" | "Wikidata"; text: string }
+export interface Source { n: number; title: string; url: string | null; kind: "supplied text" | "Wikipedia" | "Wikidata" | "endoflife.date"; text: string }
 
 export interface QaResult {
   question: string | null;
@@ -295,15 +295,18 @@ export async function citedAnswer(text: string, contextParam = ""): Promise<QaRe
   // definition is not a holder (G423 audit, 2026-12-05). A miss leaves the cited-answer path unchanged.
   if (!supplied && /\b(?:current(?:ly)?|incumbent|reigning)\b/i.test(question)) {
     const fact = await currentFact(question).catch(() => null);
-    if (fact) {
-      const text = fact.replace(/\s*Source:\s*Wikidata\.?\s*$/i, "").trim();
+    // The fact names its own source: an office holder is Wikidata's, a software release is endoflife.date's.
+    const named = fact?.match(/\s*Source:\s*(Wikidata|endoflife\.date)\.?\s*$/i)?.[1] ?? "";
+    if (fact && named) {
+      const text = fact.replace(/\s*Source:\s*(?:Wikidata|endoflife\.date)\.?\s*$/i, "").trim();
+      const wd = /^wikidata$/i.test(named);
       return { question, verdict: "answered", confidence: 0.85, method: "structured_record",
-        citations: [{ n: 1, title: "Wikidata", url: "https://www.wikidata.org", kind: "Wikidata" }],
-        reason: `${text} [1] Sources: [1] Wikidata, the office's own record.` };
+        citations: [{ n: 1, title: wd ? "Wikidata" : "endoflife.date", url: wd ? "https://www.wikidata.org" : "https://endoflife.date", kind: wd ? "Wikidata" : "endoflife.date" }],
+        reason: `${text} [1] Sources: [1] ${wd ? "Wikidata, the office's own record" : "endoflife.date, the product's release record"}.` };
     }
   }
   const sources: Source[] | undefined = supplied
-    ?[{ n: 1, title: "The text supplied with the question", url: null, kind: "supplied text", text: supplied.context }]
+    ? [{ n: 1, title: "The text supplied with the question", url: null, kind: "supplied text", text: supplied.context }]
     : await wikipediaSources(question);
   if (!sources) {
     return { question, verdict: "unknown", confidence: 0, error: "upstream_unavailable",

@@ -52,6 +52,8 @@ export function fomcAsk(text: string): FomcAsk | null {
   const cut = /\b(?:cut|cuts|cutting|lower|lowers|lowered|reduce[sd]?|decrease[sd]?|ease[sd]?|easing)\b/i.test(s);
   const raise = /\b(?:hike[sd]?|hiking|raise[sd]?|raising|increase[sd]?|tighten(?:s|ed)?)\b/i.test(s);
   const change = /\bchange[sd]?\b/i.test(s);
+  // The question must be about rates: "Did Powell hold a press conference in December 2025?" is not a hold of the rate.
+  if (!/\b(?:rates?|interest|federal\s+funds|funds\s+rate|target\s+range|basis\s+points?|bps|monetary\s+policy|policy\s+rate)\b/i.test(s)) return null;
   const range = /\b(?:target\s+range|federal\s+funds\s+(?:target\s+)?(?:rate|range)|funds\s+rate|policy\s+rate)\b/i.test(s) && /\bwhat\b|\brange\b/i.test(s) && !cut && !raise && !hold;
   const kinds = [cut && "cut", raise && "raise", hold && "hold"].filter(Boolean) as Array<"cut" | "raise" | "hold">;
   const kind = range ? "range" : kinds.length === 1 ? kinds[0]! : kinds.length === 0 && change ? "change" : null;

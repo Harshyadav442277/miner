@@ -146,9 +146,12 @@ export async function resolveCiks(subject: string, search = false): Promise<Arra
   const want = filerTokens(s);
   const best = (list: Array<{ cik: number; title: string; tokens: string[] }>): Array<{ cik: number; title: string }> => {
     const seen = new Set<number>();
-    return list.map((r) => ({ cik: r.cik, title: r.title, score: nameScore(want, r.tokens) }))
+    const ranked = list.map((r) => ({ cik: r.cik, title: r.title, score: nameScore(want, r.tokens) }))
       .filter((r) => r.score >= 0.92 && !seen.has(r.cik) && seen.add(r.cik))
-      .sort((a, b) => b.score - a.score).slice(0, 3).map(({ cik, title }) => ({ cik, title }));
+      .sort((a, b) => b.score - a.score);
+    // Only names that match as well as the best one are candidates: a worse match is another company, and is not used
+    // in place of the best one because it happens to have filed the form asked.
+    return ranked.filter((r) => r.score >= (ranked[0]?.score ?? 0) - 1e-9).slice(0, 3).map(({ cik, title }) => ({ cik, title }));
   };
   const listed = best(rows);
   if (listed.length || !search || want.length === 0) return listed.length ? listed : null;

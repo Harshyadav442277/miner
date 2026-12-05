@@ -38,6 +38,12 @@
   and autism: "extremely likely … more neurological damage") as a finding, so a synthesis can carry a quote its own conclusion contradicts; `/onchain-metric`
   answered `no_metric` to TVL, gas price, transactions per block and circulating supply (other intents' questions: left); quarterly GDP is not read;
   bare "Ford" reads no registrant in `/sec-filings`; every audit line above was a probe of production, not a unit test of the question set.
+- **Honesty notes (G424, G425).** The `/ssl-check` ledger entry still says a TLS check reads no third-party data; since this branch it also reads the
+  certificate's own CA OCSP responder or CRL over plain HTTP (hosts come from the certificate, so the ledger cannot list them) and does not verify their
+  signatures. ARCHITECTURE.md was not read for this work and five upstream paths were added (EDGAR company search page, OCSP/CRL, NY Fed target range for
+  Fed meetings, Bitstamp daily candles for close questions and crypto conversion, Wikidata from `/answer`): check A1-A10 before release. The code-review
+  line-number fix is unmeasured (the off-by-one was never reproduced; the prompt now numbers the lines). `/headlines` article wording and the `/papers`
+  duplicate merge have no regression test. A unit test of `/fraud-check` (OFAC list) read the live network and failed once in 1222 runs, 13 s, passing on rerun.
 - **Owner decisions and open items from this branch (G424, G425):** `/convert` now reaches Bitstamp in the ledger, so its licensing status is conditional (the
   unmet Bitstamp agreement), as `/crypto-price` already is; `/answer` now reaches Wikidata and endoflife.date through `currentfacts.ts`. Still open from G423:
   chat's Nobel retrieval (the 2025 Physics laureates), and the NY Fed terms (ledger entry `nyfed`, status unread). Nothing here was run from Vercel (no

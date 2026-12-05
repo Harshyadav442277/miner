@@ -159,7 +159,7 @@ export async function checkCertificate(
   host: string,
   port = 443,
   timeoutMs = DEFAULT_TIMEOUT_MS,
-  options: { revocation?: boolean } = {},
+  options: { revocation?: boolean; retry?: boolean } = {},
 ): Promise<SslResult> {
   // Never open a socket to a non-public address — see guard.ts.
   const guard = await assertPublicHost(host);
@@ -173,7 +173,7 @@ export async function checkCertificate(
   const started = Date.now();
   const left = (): number => 10_000 - (Date.now() - started);
   let got = await handshake(host, port, guard.address, timeoutMs);
-  if (got.result.verdict === "unreachable" && TRANSIENT.test(got.result.unreachable_reason ?? "")) {
+  if (options.retry !== false && got.result.verdict === "unreachable" && TRANSIENT.test(got.result.unreachable_reason ?? "")) {
     const again = Math.min(3_500, left() - 1_000);
     if (again >= 2_000) got = await handshake(host, port, guard.address, again);
   }

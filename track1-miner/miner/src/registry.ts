@@ -50,7 +50,7 @@ export function registrySubject(question: string, companyParam = "", numberParam
       // Barclays PLC", "Who owns Instagram?", "Look up Volkswagen AG" read no subject at all (G423, 2026-12-05).
       q.match(/\b(?:tell\s+me\s+(?:about|more\s+about)|(?:information|info|details?|facts|profile|record|registration)\s+(?:on|about|of|for)|look\s*up|search\s+for|who\s+(?:owns|runs)|(?:parent|owner|holding)\s+(?:company\s+)?of|what\s+(?:is|are)\s+(?:the\s+)?(?:registered\s+)?(?:address|LEI|legal\s+name|status|jurisdiction)\s+(?:of|for))\s+(.+?)(?:[?,.]|\s+(?:in|on|and|with|registered|incorporated|located|based)\b|$)/i) ??
       // A capitalised name that ends in a legal form is a company wherever it stands in the sentence.
-      q.match(/\b((?:[A-Z][\w&'-]*\s+){0,5}(?:Inc\.?|Corp(?:oration)?\.?|Ltd\.?|Limited|PLC|AG|GmbH|LLC|S\.A\.|N\.V\.|Holdings|Group))(?![\w])/);
+      q.match(/\b((?:(?!(?:Is|Are|Was|Were|Do|Does|Did|What|Who|Which|Tell|Look|Find|Show|Give|Check|Details|Information)\s)[A-Z][\w&'-]*\s+){1,5}(?:Inc\.?|Corp(?:oration)?\.?|Ltd\.?|Limited|PLC|AG|GmbH|LLC|S\.A\.|N\.V\.|Holdings|Group))(?![\w])/);
     name = (m?.[1] ?? "").replace(/^(?:the|a)\s+/i, "").replace(/\s+(?:please|thanks|thank\s+you)$/i, "").trim();
   }
   // "What is Tesla Inc's registered address" read "Tesla Inc's" and found no

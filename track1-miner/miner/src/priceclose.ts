@@ -54,7 +54,10 @@ const usd = (n: number): string => `$${n.toLocaleString("en-US", { maximumFracti
 /** The answer to a close question about a listed cryptocurrency, or null when it is not one or its close could not be read. */
 export async function resolveClose(question: string, now = new Date()): Promise<EventOutcomeResult | null> {
   const ask = closeAsk(question, now);
-  const asset = ask ? knownAsset(question) : null;
+  // The asset is what closes: it must be named before the close verb. "Did MicroStrategy close above $300 on 2025-12-31 as
+  // Bitcoin rallied?" is about MicroStrategy's shares, not Bitcoin's close.
+  const at = question.search(CLOSE);
+  const asset = ask ? knownAsset(at > 0 ? question.slice(0, at) : question) : null;
   if (!ask || !asset) return null;
   const r = await lookupCryptoPrice(`${asset.name} price on ${ask.date}`, asset.symbol, now);
   if (r.verdict !== "historical_price" || typeof r.close !== "number") return null;
