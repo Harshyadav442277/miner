@@ -453,9 +453,13 @@ export async function equityData(query: string, ticker: string, filingsOutage?: 
   let meta: Record<string, unknown>;
   try {
     const j = (await getJson(`${YAHOO_CHART}/${encodeURIComponent(ticker)}?range=5d&interval=1d`)) as {
-      chart?: { result?: Array<{ meta?: Record<string, unknown> }> };
+      chart?: { result?: Array<{ meta?: Record<string, unknown>; indicators?: { quote?: Array<{ close?: Array<number | null> }> } }> };
     };
     const m = j.chart?.result?.[0]?.meta;
+    // chartPreviousClose is the close BEFORE the 5-day range, so "the previous close" was four sessions old and every
+    // change figure was wrong (MSFT -8.69% against -3.66%, audit 2026-12-05). The previous close is the bar before the last.
+    const closes = (j.chart?.result?.[0]?.indicators?.quote?.[0]?.close ?? []).filter((c): c is number => typeof c === "number" && Number.isFinite(c));
+    if (m && closes.length >= 2) m.chartPreviousClose = closes[closes.length - 2];
     if (!m) {
       return {
         ...base, verdict: "not_found", confidence: 0.5,

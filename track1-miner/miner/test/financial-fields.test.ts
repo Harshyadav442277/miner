@@ -101,6 +101,21 @@ test("an equity keeps its share volume", async () => {
   });
 });
 
+test("the previous close is the session before the last bar, not the close before the five-day range", async () => {
+  // MSFT 2026-12-04: closes 3 Dec 467.11 and 4 Dec 450 (-3.66 percent); chartPreviousClose, from before the range, gave -8.69.
+  await withFetch([
+    ["finance/chart/MSFT", () => json({ chart: { result: [{ meta: {
+      instrumentType: "EQUITY", currency: "USD", longName: "Microsoft Corporation", regularMarketPrice: 450,
+      chartPreviousClose: 492.85, regularMarketDayHigh: 462, regularMarketDayLow: 449, regularMarketVolume: 40_000_000,
+      fiftyTwoWeekHigh: 555, fiftyTwoWeekLow: 344 },
+      indicators: { quote: [{ close: [492.85, 480.1, 471, 467.11, 450] }] } }] } })],
+  ], async () => {
+    const r = await getFinancialData("Give me the market data for MSFT");
+    assert.match(r.reason, /a change of -3\.66% against the previous close of 467\.11/);
+    assert.equal(r.data?.previous_close, 467.11);
+  });
+});
+
 function get(path: string): Promise<Record<string, unknown>> {
   return new Promise((resolve) => {
     const req = { method: "GET", url: path } as IncomingMessage;
