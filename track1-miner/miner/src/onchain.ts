@@ -30,6 +30,7 @@
 
 import { abiText, wholeUnits } from "./wallet-tokens";
 import { KNOWN_TOKENS } from "./known-tokens";
+import { blockscoutReceipt } from "./blockscout-receipt";
 
 const RPC_TIMEOUT_MS = Number(process.env.ONCHAIN_RPC_TIMEOUT_MS ?? 4_000);
 
@@ -770,6 +771,22 @@ export async function lookupTransaction(
    * block number and the transfer, and what we lack is the outcome — say both.
    */
   if (tx.blockNumber !== null && !receipt) {
+    // Free public nodes prune old receipts. Blockscout indexes the transaction on its own, so its status, gas and fee
+    // answer what the nodes could not (audit 2026-12-05: a 2015 transfer came back unknown on every other call).
+    const bs = await blockscoutReceipt(searched, hash).catch(() => null);
+    if (bs && bs.status) {
+      const ok = bs.status === "success";
+      const feeText = bs.fee === null ? "" : ` for a fee of ${weiToDecimal(bs.fee)} ${coin}`;
+      return {
+        hash, chain: searched, verdict: ok ? "confirmed" : "reverted", confidence: 0.8,
+        reason:
+          `Transaction ${hash} on ${searched} ${ok ? "was confirmed" : "reverted"} in block ${bs.block}, using ${bs.gas.toLocaleString("en-US")} gas${feeText}. ` +
+          `It sends ${toCoin(BigInt(tx.value), coin)} from ${short(tx.from)}${tx.to ? ` to ${short(tx.to)}` : " to a new contract"}. ` +
+          `The public nodes returned no receipt, so Blockscout's index was read instead (one provider).${note}`,
+        transaction: fields(ok ? "confirmed" : "reverted", { receipt_status: ok ? "success" : "failure", gas_used: bs.gas.toString(),
+          fee_wei: bs.fee === null ? null : bs.fee.toString(), token_transfers: bs.transfers.length }),
+      };
+    }
     return {
       hash, chain: searched, verdict: "unknown", confidence: 0,
       reason:

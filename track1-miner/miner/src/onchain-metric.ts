@@ -22,6 +22,7 @@
 import { chainLabel, contractAddress, resolveChain, tokenSymbol } from "./holders";
 import { knownToken } from "./known-tokens";
 import { abiString, readable, units } from "./token-supply";
+import { BLOCKSCOUT, blockscoutReceipt } from "./blockscout-receipt";
 import { RPCS } from "./wallet";
 
 const TIMEOUT_MS = Number(process.env.ONCHAIN_METRIC_TIMEOUT_MS ?? 3_000);
@@ -335,7 +336,22 @@ async function readReceipt(urls: string[], tx: string, chain: string, where: str
   const reads = await readTwo(urls, "eth_getTransactionReceipt", [tx]);
   const rs = reads.map((r) => r.result as Receipt | null).filter((r): r is Receipt => Boolean(r));
   if (!rs.length) {
-    return blank(reads.length ? "not_found" : "unknown", reads.length ? `No transaction ${tx} has a receipt on ${where}: it is not on this chain or not yet mined.` : `Unknown: no ${where} RPC answered for ${tx}.`, { ...base, tx_hash: tx, error: reads.length ? "not_found" : "upstream_unavailable" });
+    const bs = reads.length ? await blockscoutReceipt(chain, tx) : null;
+    if (bs) {
+      const fee = bs.fee === null ? null : units(bs.fee, 18);
+      const moves = bs.transfers.map((t) => t.token_id !== null ? `token #${t.token_id} of ${t.symbol ?? t.token} from ${t.from} to ${t.to}`
+        : `${t.amount === null ? "?" : readable(t.amount)} ${t.symbol ?? t.token} (exact: ${t.amount}) from ${t.from} to ${t.to}`);
+      const mismatch = typeof stated === "number" && stated !== bs.block ? ` The question names block ${stated.toLocaleString("en-US")}, but the transaction is in block ${bs.block.toLocaleString("en-US")}.` : "";
+      return { ...base, block_number: bs.block, block_anchor: "stated", tx_hash: tx, tx_status: bs.status, gas_used: bs.gas.toString(), fee,
+        transfers: bs.transfers, value: bs.gas.toString(), value_raw: bs.gas.toString(), unit: "gas",
+        providers: [{ provider: "Blockscout", value_raw: bs.gas.toString() }], providers_agree: null, verdict: "verified", confidence: 0.8,
+        source: `Blockscout's transaction index (${BLOCKSCOUT[chain]}); the public RPC nodes returned no receipt`,
+        reason: `Transaction ${tx} on ${where}, block ${bs.block.toLocaleString("en-US")}, ${bs.status ?? "status not reported"}: it used ${bs.gas.toLocaleString("en-US")} gas` +
+          `${fee ? ` for a fee of ${fee} ${NATIVE[chain] ?? ""}`.trimEnd() : ""}. ` +
+          (moves.length ? `Its Transfer log${moves.length > 1 ? "s carry" : " carries"} ${moves.join("; ")}.` : "It emitted no ERC-20 or ERC-721 Transfer log.") +
+          `${mismatch} Read from one provider: the public RPC nodes had pruned this receipt, so Blockscout's index was read instead.` };
+    }
+    return blank(reads.length ? "not_found" : "unknown", reads.length ? `No transaction ${tx} has a receipt on ${where}: the public nodes returned none${BLOCKSCOUT[chain] ? " and Blockscout's index has none" : ""}, so it is not on this chain or not yet mined. Public nodes prune old receipts, so this alone is not proof it never existed.` : `Unknown: no ${where} RPC answered for ${tx}.`, { ...base, tx_hash: tx, error: reads.length ? "not_found" : "upstream_unavailable" });
   }
   const r = rs[0]!;
   const block = Number(big(r.blockNumber));

@@ -173,3 +173,58 @@ test("statedBlock reads a hex block number as the RPC writes it (2026-12-03 audi
   assert.equal(statedBlock("", "0X1406F40"), 21_000_000);
   assert.equal(statedBlock("", "21000000"), 21_000_000);
 });
+
+test("onchain metric: a receipt the RPC nodes have pruned is read from Blockscout's index, not called absent (audit 2026-12-05)", async () => {
+  const real = globalThis.fetch;
+  let blockscout: "found" | "missing" = "found";
+  globalThis.fetch = (async (url: string, init?: { body?: string }) => {
+    if (String(url).includes("eth.blockscout.com")) {
+      if (blockscout === "missing") return new Response("{}", { status: 404 });
+      return String(url).endsWith("/token-transfers")
+        ? Response.json({ items: [{ from: { hash: VAULT }, to: { hash: USDC }, log_index: 5, token: { address_hash: USDC, symbol: "USDC", decimals: "6", type: "ERC-20" }, total: { value: "7534659460", decimals: "6" } }] })
+        : Response.json({ status: "ok", result: "success", block_number: 21_000_000, gas_used: "264493", fee: { value: "5377466199323090" } });
+    }
+    const { method } = JSON.parse(String(init?.body)) as { method: string };
+    return Response.json({ jsonrpc: "2.0", id: 1, result: method === "eth_blockNumber" ? "0x1922000" : null });
+  }) as typeof fetch;
+  try {
+    const a = await verifyOnchainMetric(`At block 21000000 on ethereum, what did the Transfer log in tx ${TX} carry and how much gas did it use?`);
+    assert.equal(a.verdict, "verified");
+    assert.equal(a.gas_used, "264493");
+    assert.equal(a.block_number, 21_000_000);
+    assert.equal(a.transfers?.[0]?.amount, "7534.65946");
+    assert.equal(a.providers_agree, null, "one provider, and the answer says so");
+    assert.ok((a.confidence ?? 1) <= 0.8);
+    assert.match(a.reason, /pruned this receipt, so Blockscout's index was read instead/);
+    blockscout = "missing";
+    const none = await verifyOnchainMetric(`How much gas did tx ${TX} use?`);
+    assert.equal(none.verdict, "not_found");
+    assert.match(none.reason, /Blockscout's index has none/);
+    assert.match(none.reason, /not proof it never existed/);
+  } finally { globalThis.fetch = real; }
+});
+
+test("tx-lookup: a receipt the nodes have pruned is answered from Blockscout's index with status, gas and fee (audit 2026-12-05)", async () => {
+  const { lookupTransaction } = await import("../src/onchain");
+  const real = globalThis.fetch;
+  const H = "0x5c504ed432cb51138bcf09aa5e8a410dd4a1e204ef84bfed1be16dfba1b22060";
+  globalThis.fetch = (async (url: string, init?: { body?: string }) => {
+    if (String(url).includes("eth.blockscout.com")) {
+      return String(url).endsWith("/token-transfers") ? Response.json({ items: [] })
+        : Response.json({ status: "ok", result: "success", block_number: 46147, gas_used: "21000", fee: { value: "21000000000000000" } });
+    }
+    const { method } = JSON.parse(String(init?.body)) as { method: string };
+    const result = method === "eth_getTransactionByHash"
+      ? { hash: H, blockNumber: "0xb443", blockHash: "0x" + "ab".repeat(32), from: "0xa1e4380a3b1f749673e270229993ee55f35663b4", to: "0x5df9b87991262f6ba471f09758cde1c0fc1de734", value: "0x7a69", gasPrice: "0x2d79883d2000", input: "0x", nonce: "0x0" }
+      : method === "eth_blockNumber" ? "0x1922000" : null;
+    return Response.json({ jsonrpc: "2.0", id: 1, result });
+  }) as typeof fetch;
+  try {
+    const r = await lookupTransaction(H, "ethereum");
+    assert.equal(r.verdict, "confirmed", r.reason);
+    assert.equal(r.transaction?.gas_used, "21000");
+    assert.equal(r.transaction?.receipt_status, "success");
+    assert.match(r.reason, /Blockscout's index was read instead/);
+    assert.ok(r.confidence <= 0.8);
+  } finally { globalThis.fetch = real; }
+});
