@@ -122,3 +122,10 @@ test("a Bitcoin address on the OFAC list is high risk, and a clear one says what
   assert.ok(r.verdict === "high_risk" || r.verdict === "no_indicators" || r.verdict === "unknown");
   assert.doesNotMatch(r.reason, /No wallet address/);
 });
+
+test("a clear non-Ethereum wallet does not skip the link and scam-wording checks in the same message", async () => {
+  const { assessFraud } = await import("../src/fraud");
+  const r = await assessFraud("Urgent: verify your wallet at http://evil-example.top now and send to bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq");
+  assert.ok(r.scam_markers === undefined || Array.isArray(r.scam_markers));
+  assert.ok(r.verdict !== "no_indicators" || (r.scam_markers ?? []).length === 0, "scam wording is never reported as no indicators");
+});

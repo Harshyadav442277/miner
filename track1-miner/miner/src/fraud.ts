@@ -250,7 +250,9 @@ export async function assessFraud(text: string): Promise<FraudResult> {
         not_checked: ["this address's on-chain history was not read (only Ethereum-style addresses are)"],
         reason: `This is high risk: ${line}. Assessed on the following: ${line}. Not checked: this address's on-chain history was not read (only Ethereum-style addresses are).` };
     }
-    if (s?.verdict === "no_match") {
+    // A clear wallet ends the assessment only when nothing else in the message is to be checked: a link or scam wording beside it
+    // still goes through the host and marker checks below.
+    if (s?.verdict === "no_match" && hosts.length === 0 && markers.length === 0) {
       const line = `the address ${foreign} is not on the OFAC sanctioned digital-currency address list`;
       return { subject: foreign, verdict: "no_indicators", confidence: 0.5, evidence: [line], sanctioned: false,
         not_checked: ["this address's on-chain history was not read (only Ethereum-style addresses are)"],
