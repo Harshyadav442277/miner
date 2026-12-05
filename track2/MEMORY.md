@@ -8,6 +8,12 @@ and files were deleted on 2026-10-18/23 and its links no longer resolved: `git l
 
 ---
 
+## 2026-12-05 ~06:40 IST — NEW ADAPTERS READY FOR THE OWNER TO REGISTER (root GAPS G420)
+
+- TEXT_SUMMARIZATION and FACT_CHECK rebuilt on foundation `ec915083…`, measured locally and through the engine, hosted at a pinned
+  commit, served through a quick tunnel that passed 3-item and 30 x full-length checks. Values to paste: [REGISTER_REF_2026-12-05.md](REGISTER_REF_2026-12-05.md).
+  Not signed. Keep the laptop on and the executor running until both leave `pending`. Re-read `/api/wasm` for rivals first.
+
 ## 2026-12-04 22:52 UTC — 315 AND 348 SUPERSEDED BY A NODE FOUNDATION UPDATE (root GAPS G419)
 
 - Everything below that says "active champion" is true only until 2026-12-04 20:17:06 UTC. Both registrations are now

@@ -1,5 +1,19 @@
 # GAPS.md — honesty ledger
 
+## 2026-12-05 ~06:35 IST — new evaluator adapters on `ec915083`; G420 new
+
+- **G420 — Two new adapters built and checked locally; NOT registered; the node's verdict is unknown.** TEXT_SUMMARIZATION
+  `0x09af5fb0…256e` and FACT_CHECK `0x72531318…ea43` (foundation `ec915083…`, the organisers' reference-aware fine-tune,
+  release `minicheck-deberta-v3-large-512-with-ref-v1`). Local held-out, foundation alone vs adapter: TS 84.75/86.0/85.5 vs
+  97.75/96.0/100; FC 78.6 vs 89.6; in the reference template (reference = chosen, a measurement stand-in) TS 86.0/83.3/87.5 vs 97.5/96.0/99.5,
+  FC 96.5 vs 99.4. Engine (`adapterexec`): TS 100/100, 119/120, 115/120; FC 133/150. Facts: the weights were rebuilt from the
+  ONNX release (worst score difference 7.4e-6); the kit rejects the manifest's `head` key and lacks both intents in its class table
+  (patched locally, `track2/evidence` not needed: patch is in the evaluator repo); our wallet has 0 rows in both `_GENERAL` pools.
+  **Unknown (G420a):** the template the node renders for adapters, whether the foundation alone is the incumbent (+2 points),
+  and the node's win rate on its ~30 hidden pairs. **Hosting (G420b):** pinned files at `telegraph-factscore` commit
+  `1729c660…` on branch `hosting/minicheck-ref-v1`; the branch must not be deleted. **Runnable URL (G420c):** a quick tunnel from this
+  laptop; ten earlier registrations failed because the tunnel died. Packet: `track2/REGISTER_REF_2026-12-05.md`.
+
 ## 2026-12-04 22:52 UTC (Dec 5 04:22 IST) — evaluators superseded by a foundation update; G419 new
 
 - **G419 — Evaluator adapters 315 and 348 are superseded; the node has no adapter champions. `FACT`, cause of the swap `NOT ESTABLISHED`.**
