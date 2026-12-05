@@ -1,5 +1,18 @@
 # MEMORY.md — session continuity
 
+## 2026-12-06 ~00:20 UTC (05:50 IST): `b30f49ec` LIVE (`miner-cds0v4b5f`); registration 6347 active; two releases today after "improve and deploy, qualitywise"
+
+- Production `dpl_8NxT8vfcVzhChYpWyhzATwqKro49` = `b30f49ec`. Rollback chain: `miner-pokiih6re` (`c799c31c`, the quality release), `miner-3ybj7tnop` (`ad70ab05`, trimmed replies), `miner-kmnm2jgt1`.
+  Unit 1244/1244 in a fresh tree `C:/Users/hyada/tg-deploy/mb30f49ec`.
+- `c799c31c` preflight (the first to finish in one run, `C:/Users/hyada/tg-deploy/preflight-c799c31c.txt`): 5/7. unit+live failed on a paper-fraud test (OpenAlex answers HTTP 429 to this laptop); intent answers
+  42/44, 43/44 when re-run alone: `ONCHAIN_TX_LOOKUP` flaked and `ONCHAIN_METRIC_VERIFY` (a 2024 receipt) failed because the free RPC nodes return null for old receipts.
+- `b30f49ec` fixes that class: `blockscout-receipt.ts` reads Blockscout's index when the nodes have pruned a receipt (`/onchain-metric`, `/tx-lookup`) and before a hash is called nonexistent. The earlier text
+  "not on this chain or not yet mined" was false for a mined transaction. Full preflight against this build was started in the background: `C:/Users/hyada/tg-deploy/preflight-b30f49ec.txt` (read it first).
+- Also live: bare-package security review via the registry's latest version + OSV; research-synthesis finds studies for mainstream questions; UK inflation from ONS; fraud-scenario declared fields.
+- Open (GAPS G429, G431, G432): ten barred-for-resale sources called with the gate off; `crypto-price` `aggregate_price` never served; UK unemployment World Bank annual; the miner form ticks 6126 (live is 6347);
+  X-post links in the pack are placeholders; availability and capacity evidence is from 2026-11-17. 25 commits ahead of `origin/main`, NOT pushed.
+
+(Older: the block below says `c799c31c` is live; `b30f49ec` has replaced it.)
 ## 2026-12-05 ~22:30 UTC (04:00 IST Dec 6): `c799c31c` LIVE (`miner-pokiih6re`); quality-first release; registration 6347 active
 
 - Owner said "improve and deploy, qualitywise". Production `dpl_Djb8dGQuJHq21TMzgYNWHh9qDXiy` = `c799c31c` (preview `miner-13u8vqwas`, probes `C:/Users/hyada/tg-deploy/preview-probes-c799c31c.txt`).
