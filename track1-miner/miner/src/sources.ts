@@ -154,7 +154,7 @@ export const ENDPOINT_SOURCES: Record<string, string[]> = {
   // cve.ts reads the fkie-cad mirror of NVD records from raw.githubusercontent.com, the host registered for
   // "ofac-list", so that id is listed too; the data is the NVD's.
   "/cve": ["cve", "nvd", "ofac-list"],
-  "/news-search": ["endoflife", "google-news", "groq", "openfda", "wikidata"],
+  "/news-search": ["endoflife", "google-news", "groq", "openfda", "wikidata", "wikipedia"],
   "/convert": ["ecb", "frankfurter"],
   "/gas-price": ["chain-rpcs", "drpc", "merkle", "publicnode"],
   "/financial": ["bitstamp", "coinbase", "coingecko", "coinpaprika", "ecb", "frankfurter", "nasdaq", "sec", "yahoo"],
@@ -181,10 +181,10 @@ export const ENDPOINT_SOURCES: Record<string, string[]> = {
   "/answer": ["groq", "wikipedia"],
   "/dns": ["dns-resolvers"],
   "/token-supply": ["1rpc", "blockscout", "chain-rpcs", "coingecko", "drpc", "ensideas", "flashbots", "merkle", "publicnode"],
-  "/chat": ["endoflife", "groq", "openfda", "wikidata"],
-  "/code-review": ["endoflife", "groq", "openfda", "wikidata"],
-  "/contract-audit": ["endoflife", "groq", "openfda", "wikidata"],
-  "/generate": ["endoflife", "groq", "openfda", "wikidata"],
+  "/chat": ["endoflife", "groq", "openfda", "wikidata", "wikipedia"],
+  "/code-review": ["endoflife", "groq", "openfda", "wikidata", "wikipedia"],
+  "/contract-audit": ["endoflife", "groq", "openfda", "wikidata", "wikipedia"],
+  "/generate": ["endoflife", "groq", "openfda", "wikidata", "wikipedia"],
   "/onchain-metric": ["1rpc", "blockscout", "chain-rpcs", "coingecko", "drpc", "ensideas", "flashbots", "merkle", "publicnode"],
 };
 

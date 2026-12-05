@@ -346,3 +346,11 @@ test("genai: every model reply gets plain hyphens before it is cleaned", async (
   assert.equal(plainHyphens("off\u2011by\u2011one and Musk\u2010backed"), "off-by-one and Musk-backed");
   assert.equal(plainHyphens("a \u2212 b"), "a \u2212 b", "a minus sign is not a hyphen");
 });
+
+test("chat: only a message naming a year from 2025 to this one asks for a recent fact (audit 2026-12-05)", async () => {
+  const { recentFact } = await import("../src/genai");
+  const now = new Date("2026-12-05T00:00:00Z");
+  assert.equal(await recentFact("What is 17 times 23?", now), null);
+  assert.equal(await recentFact("Who won the 2018 FIFA World Cup?", now), null);
+  assert.equal(await recentFact("Who will win the 2030 FIFA World Cup?", now), null);
+});
