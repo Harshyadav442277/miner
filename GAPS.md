@@ -1,5 +1,23 @@
 # GAPS.md — honesty ledger
 
+## 2026-12-05 ~06:30 UTC (12:00 IST) — three-agent correctness audit of 40 routes; G423 new
+
+- **G423 — Correctness audit against primary sources (3 Opus agents, read-only, 2026-12-05; scratch under `…\Temp\claude\audit-*`).**
+  **Fixed in code (`f74dbd1c`, on `main`, preview `miner-lxlagulkx` checked, NOT in production yet):** `/storm-alert` ignored the NWS
+  (Monument and Burlington, CO read "no storm" under a Winter Storm Warning; now raised to the alert, advisories stay advisories,
+  NWS timeout 1.5 s to 4 s because it timed out); `/financial` change % used the close before the 5-day range (MSFT -8.69 to -3.66);
+  `/token-supply` read Ethereum for "on Solana"; `/fraud-check` missed non-Ethereum addresses on OFAC (SOUTHFRONT BTC); `/chat`
+  past-event questions of 2025+ now ask the cited-answer path (production-only check: preview has no model key) and forecast verdict
+  words no longer prefix non-forecasts; `/generate` told not to invent names or figures.
+  **Open (audit findings, not fixed):** `/ssl-check` never checks revocation (revoked.badssl.com reads valid) and an expired-cert
+  handshake timed out at 8 s then was cached as unreachable; `/sec-filings` finds only ticker-listed filers (Siemens AG "not found")
+  and misses "What was X total revenue" phrasing; `/event-outcome` matches "close above" questions to "reach by" markets (Bitcoin
+  2025 close read Yes, truth No); `/stock-price` BRK.B; `/transfer-verify` never compares a claimed amount (5 ETH claimed, 3 moved,
+  "confirmed"); nonexistent Polygon hashes read `unknown` not `not_found` (one RPC, 403); `/tx-lookup` does not decode token
+  transfers; `/convert` BTC uses a daily blended rate 12% off spot; `/cve` ignores CISA KEV; `/extract` falls back to the whole
+  sentence; `/fact-check` wrong-article retrieval; `/research` cites irrelevant papers as evidence; `/dns` MX order; `/ip-geolocate`
+  operator; code-review line numbers off by one. None verified by me beyond the agents' curl evidence except the fixed ones.
+
 ## 2026-12-05 ~04:15 UTC (09:45 IST) — sanctions judge changed again; G422 new
 
 - **G422 — The sanctions judge changed a second time: adapter `f9cc146c…` from epoch 119 (2026-12-05 00:43 UTC). `OBSERVED`; adapter not obtained.**
