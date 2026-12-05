@@ -7,9 +7,10 @@ name: LiveCert — Sourced Answers for Agents
 description: >-
   Sourced answers for agents and apps across 44 intents, each read live from a
   named primary source so the caller can check it. Every answer opens with a
-  one-sentence answer, then returns the values as fields, the source and the time
-  it was checked. Compliance: sanctions screening of people, companies and wallets
-  against the OFAC SDN and UN lists with near-match scores; company register
+  one-sentence answer, then returns the values as fields and the time it was
+  checked; detail=full returns any field a route trims by default. Compliance:
+  sanctions screening of names against the OFAC and UN lists (UK and EU from a
+  daily index) with near-match scores, and wallets against OFAC's; company register
   records (status, company number, register, registered address and agent,
   parents) from GLEIF and SEC EDGAR; SEC filings with acceptance times and each
   10-Q or 10-K's own XBRL figures; URL reputation from Cloudflare and Quad9 threat
@@ -835,8 +836,8 @@ endpoints:
     intents: [WEB_SEARCH_GENERAL]
     description: >-
       Example questions: "What is the latest news on the Fed's rate decision?", "Who
-      is the CEO of OpenAI?". Returns answer, verdict, confidence, reason, checked_at
-      and articles, background.
+      is the CEO of OpenAI?". Returns answer, verdict, reason, checked_at, brief,
+      sources and background; detail=full adds confidence and articles.
       Current, externally sourced information for a question that static
       knowledge cannot answer, taken from Google News search and, when no current
       report exists, from Wikipedia. The answer quotes the most relevant reports'
@@ -981,12 +982,12 @@ endpoints:
     description: >-
       Example questions: "Is it true that the Eiffel Tower is in Paris?", "Fact-check:
       water boils at 100 C at sea level". Returns answer, verdict (True, Mostly True,
-      Mixed, Misleading, Mostly False, False or Unverified), confidence, reason,
-      checked_at and claim, source_url, evidence, sources.
+      Mixed, Misleading, Mostly False, False or Unverified), reason, checked_at and
+      claim, source_url, evidence, sources; detail=full adds confidence.
       The claim is looked up on Wikipedia and rated by a language model against the
       article found, quoting the sentence that decides it. A rating the article does
-      not support is labelled as resting on general knowledge, at lower confidence,
-      with the model named as a source. When no model answers, an explicit refutation
+      not support is labelled as resting on general knowledge, with the model named
+      as a source. When no model answers, an explicit refutation
       in the source is reported and anything else is Unverified.
     params:
       query:
@@ -1006,20 +1007,20 @@ endpoints:
     method: GET
     intents: [SANCTIONS_SCREENING_MATCH_GENERAL]
     description: >-
-      Screens a person, company or wallet against the OFAC SDN list and the UN
-      Security Council Consolidated List, read live, including every listed alias
-      and near-matches on spelling or transliteration. Example questions: "Screen
+      Screens a person or company against the OFAC SDN, OFAC non-SDN and UN
+      Security Council lists and, when their daily index is read, the UK
+      Sanctions List and EU consolidated list, including every listed alias and
+      near-matches on spelling or transliteration; a wallet against the OFAC SDN
+      list's digital currency addresses. Example questions: "Screen
       'Ivan Petrov, DOB 1974, Cyprus' against the OFAC SDN list", "Is Viktor But
       sanctioned?", "Is wallet 0x… on a sanctions list?". A birth year in the
-      question is checked against the listed ones. Returns verdict (match,
-      possible_match, no_match or unknown), confidence, matches (up to five, each
-      with list, reference id, listed name, the name or alias that matched,
-      type, programmes, score 0-1, listed birth years, whether the birth year
-      agrees, nationalities, listing date and the OFAC record URL), closest (the
-      nearest entry when nothing matched), lists_checked (each list with its
-      published date and entry count) and lists_not_checked. The EU and UK lists
-      are not screened and the answer says so. A name match alone never
-      establishes identity, and the answer says that too.
+      question is checked against the listed ones. Returns answer, repeated as
+      summary (the listed name, list, programmes and match score, or the lists
+      screened), matched, name, checked_at and, for a name screened against the
+      UK or EU list, attribution (licence notices). detail=full, unknown and error
+      answers add verdict, confidence, matches, closest, lists_checked and
+      lists_not_checked. A name match alone never establishes identity, and the
+      answer says that too.
     params:
       query:
         required:
@@ -1047,15 +1048,15 @@ endpoints:
       incorporation status and registered agent for Tesla, Inc.?", "Is Barclays
       Bank PLC still registered?", "UK company number 01026167", "Look up LEI
       5493001KJTIIGC8Y1R12". Returns verdict (found, not_found or unknown),
-      legal_name, lei, entity_status (ACTIVE or INACTIVE), lei_registration_status,
+      legal_name, lei, entity_status (ACTIVE or INACTIVE),
       jurisdiction, legal_form, company_number and the register that issued it
       (Companies House, a US Secretary of State, …), registered_address,
       registered_agent when the registered address is an agent's, headquarters_address,
-      incorporated, other_names, direct_parent and ultimate_parent (name and LEI),
-      us_filer (CIK, state of incorporation, industry code, addresses and former
-      names from EDGAR), other_candidates with similar names, and sources.
-      Directors and beneficial owners are in neither source, and every answer
-      says so instead of leaving them out silently.
+      incorporated, other_names, direct_parent and ultimate_parent (name and LEI)
+      and sources. detail=full and unknown answers add reason, confidence,
+      lei_registration_status, us_filer (EDGAR),
+      other_candidates and not_in_sources, which says that directors and
+      beneficial owners are in neither source.
     params:
       query:
         required:
