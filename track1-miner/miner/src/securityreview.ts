@@ -31,6 +31,8 @@ export type SecurityVerdict = "Secure" | "Needs changes" | "Insecure";
 export interface SecurityFinding { id: string; severity: "critical" | "high" | "medium" | "low" | "unknown"; title: string; where?: string | null; fix?: string | null }
 
 export interface SecurityReviewResult {
+  /** Set when the version was not named and the registry's latest was checked. */
+  version_checked?: string;
   target: string | null;
   target_kind: "packages" | "site" | "code" | "described" | null;
   verdict: SecurityVerdict | "unknown" | "insufficient_input";
@@ -84,6 +86,37 @@ export function parsePackages(target: string): PackageSpec[] {
     if (!m[1]!.includes(".") || m[1]!.startsWith("@")) add("npm", m[1]!, m[2]!);
   }
   return out.slice(0, MAX_PACKAGES);
+}
+
+/**
+ * A package named with its ecosystem but no version ("the npm package lodash", "pypi package requests"), or null.
+ * Only npm and PyPI, whose registries state the latest version. Pure.
+ */
+export function bareNamedPackage(target: string): { ecosystem: "npm" | "PyPI"; name: string } | null {
+  const text = String(target ?? "").slice(0, 400);
+  const NAME = String.raw`["'\x60]?(@?[A-Za-z0-9][\w.-]*(?:\/[\w.-]+)?)["'\x60]?`;
+  const first = text.match(new RegExp(String.raw`\b(npm|node(?:\.js)?|pypi|pip|python)\s+(?:package|module|library|dependency)\s+${NAME}(?![\w@=:\/.-])`, "i"));
+  const second = first ? null : text.match(new RegExp(String.raw`\b(?:package|module|library)\s+${NAME}\s+(?:on|from|in)\s+(npm|pypi)\b`, "i"));
+  const eco = (first ? first[1] : second?.[2])?.toLowerCase();
+  const name = (first ? first[2] : second?.[1])?.replace(/[.-]+$/, "");
+  if (!eco || !name) return null;
+  return /^(?:npm|node|node\.js)$/.test(eco) ? { ecosystem: "npm", name } : { ecosystem: "PyPI", name };
+}
+
+/** The latest published version of a package, from its registry; null when the registry does not answer or has no such package. */
+export async function latestVersion(pkg: { ecosystem: "npm" | "PyPI"; name: string }): Promise<string | null> {
+  const url = pkg.ecosystem === "npm"
+    ? `https://registry.npmjs.org/${pkg.name.replace("/", "%2F")}/latest`
+    : `https://pypi.org/pypi/${encodeURIComponent(pkg.name)}/json`;
+  try {
+    const r = await fetch(url, { headers: { accept: "application/json" }, signal: AbortSignal.timeout(4_000) });
+    if (!r.ok) return null;
+    const j = (await r.json()) as { version?: unknown; info?: { version?: unknown } };
+    const v = pkg.ecosystem === "npm" ? j.version : j.info?.version;
+    return typeof v === "string" && /^\d/.test(v) ? v : null;
+  } catch {
+    return null;
+  }
 }
 
 /** A URL or bare domain the target names as a whole, or null. Pure. */
@@ -334,6 +367,20 @@ export async function securityReview(question: string, targetParam = ""): Promis
   if (!target) return none;
   const pkgs = looksLikeCode(target) && !/"dependencies"|==/.test(target) ? [] : parsePackages(target);
   if (pkgs.length) return reviewPackages(target, pkgs);
+  // A package named without a version is not left to a model's recall ("lodash: Insecure", audit 2026-12-05): the latest
+  // published version is read from the registry and checked against OSV, and the answer says that is what was checked.
+  const bare = looksLikeCode(target) ? null : bareNamedPackage(target);
+  if (bare) {
+    const version = await latestVersion(bare);
+    if (!version) {
+      return { ...none, target: target.slice(0, 200), target_kind: "packages", error: "package_version_unresolved",
+        reason: `The latest version of ${bare.name} could not be read from the ${bare.ecosystem === "npm" ? "npm registry" : "PyPI"}, so no advisory check was made. Send the version (${bare.name}@1.2.3 or ${bare.name}==1.2.3) to check an exact release.` };
+    }
+    const r = await reviewPackages(target, [{ ecosystem: bare.ecosystem, name: bare.name, version }]);
+    if (r.error) return r;
+    const note = `No version was named, so the latest published version, ${version}, was checked; other releases may have other advisories.`;
+    return { ...r, summary: `${r.summary} ${note}`, reason: `${r.reason} ${note}`, version_checked: version };
+  }
   // A repository link reviewed as a site would grade github.com's own headers, not the repository.
   if (isRepoLink(target)) {
     return { ...none, target: target.slice(0, 200), error: "repository_not_fetched",
