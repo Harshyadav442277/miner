@@ -505,7 +505,7 @@ export function decodeTransfers(logs: RawReceipt["logs"]): Array<{ token: string
 
 /** The first few token transfers with each token's own symbol() and decimals(), within `budgetMs`; an unreadable token has a null amount. */
 async function describeTransfers(chain: string, logs: RawReceipt["logs"], budgetMs: number): Promise<TokenTransfer[]> {
-  const found = decodeTransfers(logs).slice(0, 3);
+  const found = decodeTransfers(logs).slice(0, 40);
   if (!found.length || budgetMs <= 0) return found.map((t) => ({ ...t, symbol: null, amount: null, raw: t.raw.toString() }));
   const deadline = Date.now() + budgetMs;
   const call = async (token: string, data: string): Promise<string | null> => {
@@ -520,13 +520,14 @@ async function describeTransfers(chain: string, logs: RawReceipt["logs"], budget
   };
   const meta = new Map<string, Promise<{ symbol: string | null; decimals: number | null }>>();
   for (const t of found) {
-    if (!meta.has(t.token)) {
+    // Symbol and decimals are read for the first few distinct tokens; the rest stay unread, and a claim about them is not judged.
+    if (!meta.has(t.token) && meta.size < 4) {
       meta.set(t.token, Promise.all([call(t.token, "0x95d89b41"), call(t.token, "0x313ce567")]).then(([s, d]) => ({
         symbol: abiText(s), decimals: d && /^0x[0-9a-f]{64}$/i.test(d) && BigInt(d) <= 77n ? Number(BigInt(d)) : null })));
     }
   }
   return Promise.all(found.map(async (t) => {
-    const m = await meta.get(t.token)!;
+    const m = (await meta.get(t.token)) ?? { symbol: null, decimals: null };
     return { token: t.token, symbol: m.symbol, from: t.from, to: t.to, raw: t.raw.toString(), amount: m.decimals === null ? null : wholeUnits(t.raw, m.decimals) };
   }));
 }
@@ -839,8 +840,8 @@ export async function lookupTransaction(
   const method = methodClause(called);
   // The token transfers as figures: a receipt that "contains 1 token Transfer event" does not say what moved (G423).
   const movedText = moved.length
-    ? ` It transferred ${moved.map((t) => `${t.amount ?? "an unreadable amount of"} ${t.symbol ?? "tokens"} (contract ${t.token}) from ${t.from} to ${t.to}`).join("; ")}` +
-      `${transfers > moved.length ? `; ${transfers - moved.length} further event${transfers - moved.length === 1 ? "" : "s"} not listed` : ""}.` : "";
+    ? ` It transferred ${moved.slice(0, 3).map((t) => `${t.amount ?? "an unreadable amount of"} ${t.symbol ?? "tokens"} (contract ${t.token}) from ${t.from} to ${t.to}`).join("; ")}` +
+      `${transfers > Math.min(moved.length, 3) ? `; ${transfers - Math.min(moved.length, 3)} further event${transfers - Math.min(moved.length, 3) === 1 ? "" : "s"} not listed here (all are in transaction.token_transfer_details)` : ""}.` : "";
   const gasUsed = receipt.gasUsed ? BigInt(receipt.gasUsed) : null;
   const price = receipt.effectiveGasPrice ?? tx.gasPrice;
   // Season II: the scorer no longer decides the wording (SEASON2_PLAN), and

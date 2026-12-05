@@ -13,6 +13,7 @@
 import { createHash } from "node:crypto";
 import * as http from "node:http";
 import { assertPublicHost } from "./guard";
+import { noteRead } from "./receipt";
 
 export interface Revocation {
   /** `unknown` when no source answered: not a finding that the certificate is sound. */
@@ -189,8 +190,17 @@ async function exchange(url: string, body: Buffer | null, ms: number, cap: numbe
   if (u.protocol !== "http:" || (u.port && u.port !== "80")) return null;
   const guard = await assertPublicHost(u.hostname);
   if (!guard.allowed) return null;
+  const started = Date.now();
   return new Promise((resolve) => {
-    const fin = (v: Buffer | null): void => { clearTimeout(timer); resolve(v); };
+    // Every read that decides a status goes in the receipt, with what it said.
+    let settled = false;
+    const fin = (v: Buffer | null, status: number | null = null): void => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      noteRead({ url: u.href, method: body ? "POST" : "GET", status, result: v ? `${v.length} bytes` : "no answer", started_at: new Date(started).toISOString(), ms: Date.now() - started });
+      resolve(v);
+    };
     const req = http.request({
       // The address the guard vetted, not the name: a second lookup could answer with a private address.
       host: guard.address, port: 80, path: `${u.pathname}${u.search}`, method: body ? "POST" : "GET",
@@ -200,7 +210,7 @@ async function exchange(url: string, body: Buffer | null, ms: number, cap: numbe
       const chunks: Buffer[] = [];
       let n = 0;
       res.on("data", (c: Buffer) => { n += c.length; if (n > cap) { req.destroy(); fin(null); } else chunks.push(c); });
-      res.on("end", () => fin(Buffer.concat(chunks)));
+      res.on("end", () => fin(Buffer.concat(chunks), 200));
       res.on("error", () => fin(null));
     });
     const timer = setTimeout(() => { req.destroy(); fin(null); }, ms);

@@ -18,7 +18,7 @@ const CALENDAR = "federalreserve.gov/monetarypolicy/fomccalendars.htm";
 
 /** Decision day (second day) of each scheduled meeting, by the month it falls in. Source: the Board's calendar, 2026-12-05. */
 const DECISION: Record<string, string> = {
-  "2024-01": "2024-01-31", "2024-03": "2024-03-20", "2024-05": "2024-05-01", "2024-06": "2024-06-12", "2024-07": "2024-07-31",
+  "2024-01": "2024-01-31", "2024-03": "2024-03-20", "2024-04": "2024-05-01" /* 30 April to 1 May */, "2024-05": "2024-05-01", "2024-06": "2024-06-12", "2024-07": "2024-07-31",
   "2024-09": "2024-09-18", "2024-11": "2024-11-07", "2024-12": "2024-12-18",
   "2025-01": "2025-01-29", "2025-03": "2025-03-19", "2025-05": "2025-05-07", "2025-06": "2025-06-18", "2025-07": "2025-07-30",
   "2025-09": "2025-09-17", "2025-10": "2025-10-29", "2025-12": "2025-12-10",
@@ -100,8 +100,10 @@ export async function resolveFomc(question: string, now = new Date()): Promise<E
   if (!decided) {
     // The calendar was read for 2024 to 2026: a month without a meeting in that span had no decision.
     if (ask.month < "2024-01" || ask.month > "2026-12") return null;
-    return { verdict: "resolved", confidence: 0.85, outcome: "No", market: null, event: null, venue: "Federal Reserve", play_money: false, source: CALENDAR,
-      reason: `No: the Federal Open Market Committee had no scheduled meeting in ${monthName(ask.month)}, so it made no decision that month (the Board's meeting calendar, ${CALENDAR}).` };
+    // "Did it hold rates?" is not answered No for a month with no meeting: there was no decision to hold.
+    const moveAsked = ask.kind === "cut" || ask.kind === "raise" || ask.kind === "change";
+    return { verdict: "resolved", confidence: 0.85, outcome: moveAsked ? "No" : "No meeting", market: null, event: null, venue: "Federal Reserve", play_money: false, source: CALENDAR,
+      reason: `${moveAsked ? "No: t" : "T"}he Federal Open Market Committee had no scheduled meeting in ${monthName(ask.month)}, so it made no rate decision that month${moveAsked ? "" : ", neither a hold nor a change"} (the Board's meeting calendar, ${CALENDAR}).` };
   }
   if (Date.parse(`${decided}T00:00:00Z`) >= Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())) return null;
   const rows = await targetRange(day(decided, -3), day(decided, 6));

@@ -348,7 +348,7 @@ export async function scanUrl(question: string): Promise<UrlScanResult> {
     literal ? Promise.resolve(null) : dohA(SECURITY_RESOLVER, host),
     literal ? Promise.resolve(null) : openResolve(host),
     redirectChain(url).catch(() => [] as Hop[]),
-    url.protocol === "https:" ? checkCertificate(host, Number(url.port) || 443, 5_000).catch(() => null) : Promise.resolve(null),
+    url.protocol === "https:" ? checkCertificate(host, Number(url.port) || 443, 5_000, { revocation: false }).catch(() => null) : Promise.resolve(null),
     literal ? Promise.resolve(null) : quad9Verdict(host).catch(() => "unavailable" as const),
   ]);
   // An unreachable certificate is not a bad certificate: ssl.ts reports DNS

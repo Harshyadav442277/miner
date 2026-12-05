@@ -183,17 +183,16 @@ function rowsToFilings(cik: number, r: Record<string, Array<string | null>>): Fi
 
 /** Filings from the older index files that end on or after `from` (at most three files). `undefined` when one could not be read. */
 export async function olderFilings(co: EdgarCompany, from: string): Promise<Filing[] | undefined> {
-  const out: Filing[] = [];
-  for (const f of co.older.filter((o) => o.to >= from).slice(0, 3)) {
-    let j: Record<string, Array<string | null>> | null;
+  // Read together, at most two files: each is up to a few MB, and the route has 11 s.
+  const read = await Promise.all(co.older.filter((o) => o.to >= from).slice(0, 2).map(async (f) => {
     try {
-      j = (await getJson(`https://data.sec.gov/submissions/${f.name}`)) as Record<string, Array<string | null>> | null;
+      return (await getJson(`https://data.sec.gov/submissions/${f.name}`)) as Record<string, Array<string | null>> | null;
     } catch {
       return undefined;
     }
-    if (j) out.push(...rowsToFilings(co.cik, j));
-  }
-  return out.sort((a, b) => b.filed.localeCompare(a.filed));
+  }));
+  if (read.includes(undefined)) return undefined;
+  return read.flatMap((j) => (j ? rowsToFilings(co.cik, j) : [])).sort((a, b) => b.filed.localeCompare(a.filed));
 }
 
 /** A filer's identity and its recent filings, newest first. `undefined` is an outage. */

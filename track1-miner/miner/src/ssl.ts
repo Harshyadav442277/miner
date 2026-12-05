@@ -159,6 +159,7 @@ export async function checkCertificate(
   host: string,
   port = 443,
   timeoutMs = DEFAULT_TIMEOUT_MS,
+  options: { revocation?: boolean } = {},
 ): Promise<SslResult> {
   // Never open a socket to a non-public address — see guard.ts.
   const guard = await assertPublicHost(host);
@@ -167,16 +168,20 @@ export async function checkCertificate(
     return unreachable(host, nx ? `${guard.reason} (NXDOMAIN, confirmed by Cloudflare DNS)` : guard.reason, nx);
   }
   // A second try when the first fails slowly or is reset: badssl.com's hosts answered in 1 to 8 s and reset about one
-  // handshake in four (2026-12-05), and a single 8 s try turned that into "unreachable". The route's limit is 15 s.
+  // handshake in four (2026-12-05), and a single 8 s try turned that into "unreachable". Everything, handshakes and
+  // revocation, stays inside 10 s: the handler's watchdog answers at 11.
   const started = Date.now();
+  const left = (): number => 10_000 - (Date.now() - started);
   let got = await handshake(host, port, guard.address, timeoutMs);
   if (got.result.verdict === "unreachable" && TRANSIENT.test(got.result.unreachable_reason ?? "")) {
-    const left = Math.min(timeoutMs, 9_500 - (Date.now() - started));
-    if (left >= 2_000) got = await handshake(host, port, guard.address, left);
+    const again = Math.min(3_500, left() - 1_000);
+    if (again >= 2_000) got = await handshake(host, port, guard.address, again);
   }
   const { result, leaf, issuer } = got;
-  if (result.verdict !== "valid" || !leaf) return result;
-  return withRevocation(result, await revocationStatus(leaf, issuer).catch((): Revocation => ({ status: "unknown", method: null, note: "the check failed" })));
+  if (result.verdict !== "valid" || !leaf || options.revocation === false) return result;
+  const ms = Math.min(3_000, left());
+  if (ms < 1_000) return withRevocation(result, { status: "unknown", method: null, note: "the handshake used the time available" });
+  return withRevocation(result, await revocationStatus(leaf, issuer, ms).catch((): Revocation => ({ status: "unknown", method: null, note: "the check failed" })));
 }
 
 /** The handshake's verdict is "valid"; whether the CA has revoked the certificate is a separate fact, added to it. */

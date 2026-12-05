@@ -3,6 +3,12 @@
  * transaction's own value and the word "confirmed", never with whether 5 ETH was what moved: a 0.44 ETH transfer read
  * as a confirmed 5 ETH one (G423, 2026-12-05 audit). The claim is read from the question, compared with the amounts
  * and addresses the chain shows, and stated first.
+ *
+ * Token transfers are events a contract chooses to emit, so they are trusted only as far as the contract is: a token's
+ * own `symbol()` is whatever it declares (a fake "USDC" is one deployment away), and a Transfer event's parties are
+ * whatever it logs. A claim about a listed token (known-tokens.ts) is matched on that token's canonical contract, never
+ * on its symbol; a claim about an unlisted one, or about parties seen only in a token's events, is reported as not
+ * established rather than as a match. A transfer the answer could not read in full is not judged either way.
  */
 import type { TxResult } from "./onchain";
 import { KNOWN_TOKENS } from "./known-tokens";
@@ -38,61 +44,89 @@ export function claimedTransfer(text: string): TransferClaim | null {
   return claim.amount || claim.from || claim.to ? claim : null;
 }
 
-/** A claimed figure equals the chain's when it agrees to the places it was written with ("0.444678" for 0.4446776923). */
+/**
+ * A claimed figure equals the chain's when it agrees to the places it was written with ("0.444678" for 0.4446776923).
+ * A whole number is exact: 5 ETH is not 4.6 ETH.
+ */
 export function sameAmount(claimed: { value: number; places: number }, actual: string): boolean {
   const a = Number(actual);
-  return Number.isFinite(a) && Math.abs(a - claimed.value) <= 0.5 * 10 ** -claimed.places + 1e-12 * Math.max(1, claimed.value);
+  if (!Number.isFinite(a)) return false;
+  if (claimed.places === 0) return Math.abs(a - claimed.value) <= 1e-9 * Math.max(1, claimed.value);
+  return Math.abs(a - claimed.value) <= 0.5 * 10 ** -claimed.places + 1e-12 * Math.max(1, claimed.value);
 }
 
 export interface ClaimCheck { claimed: string; matches: boolean | null; actual: string }
+type Checked = TxResult & { claim_check?: ClaimCheck; claim_holds?: boolean | null };
+
+/** The canonical contract of a listed token on this chain, lowercased, or null. */
+const canonical = (chain: string | null, symbol: string): string | null => KNOWN_TOKENS[chain ?? ""]?.[symbol]?.toLowerCase() ?? null;
 
 /**
- * The result with the claim compared and stated first. Unchanged when the transaction was not read, and when the
- * claim names nothing the chain shows (a symbol with no transfer of it is a mismatch; an unreadable one is not judged).
+ * The result with the claim compared and stated first; `claim_holds` is true, false, or null when it cannot be
+ * established. Unchanged when the transaction was not read or there is no claim.
  */
-export function applyClaim(r: TxResult, claim: TransferClaim | null): TxResult & { claim_check?: ClaimCheck } {
+export function applyClaim(r: TxResult, claim: TransferClaim | null): Checked {
   const t = r.transaction;
   if (!claim || !t || (r.verdict !== "confirmed" && r.verdict !== "reverted")) return r;
   const claimedText = [claim.amount?.text, claim.from ? `from ${claim.from}` : "", claim.to ? `to ${claim.to}` : ""].filter(Boolean).join(" ");
-  if (r.verdict === "reverted") {
-    return { ...r, claim_check: { claimed: claimedText, matches: false, actual: "reverted: nothing moved" },
-      reason: `No: the transaction reverted, so the claimed transfer (${claimedText}) did not happen. ${r.reason}` };
-  }
-  const details = t.token_transfer_details ?? [];
+  const done = (holds: boolean | null, actual: string, head: string): Checked =>
+    ({ ...r, claim_holds: holds, claim_check: { claimed: claimedText, matches: holds, actual }, reason: `${head} ${r.reason}` });
+  if (r.verdict === "reverted") return done(false, "reverted: nothing moved", `No: the transaction reverted, so the claimed transfer (${claimedText}) did not happen.`);
+
+  const all = t.token_transfer_details ?? [];
+  // Whether every Transfer event was read, with a symbol and an exact amount: only then can "no such transfer" be said.
+  const complete = (t.token_transfers ?? 0) <= all.length && all.every((d) => d.symbol !== null && d.amount !== null);
+  const trusted = all.filter((d) => Object.values(KNOWN_TOKENS[r.chain ?? ""] ?? {}).some((a) => a.toLowerCase() === d.token));
   const problems: string[] = [];
+  const unestablished: string[] = [];
   let actual = `${t.value} ${t.symbol}`;
-  let from = t.from, to = t.to;
+  let from: string = t.from, to: string | null = t.to;
+
   if (claim.amount) {
     const c = claim.amount;
-    const nativeClaim = NATIVE.has(c.symbol);
-    if (nativeClaim) {
-      const wrapped = details.filter((d) => d.symbol?.toUpperCase() === `W${c.symbol === "ETHER" ? "ETH" : c.symbol}`);
-      const chainCoin = t.symbol === c.symbol || (c.symbol === "ETHER" && t.symbol === "ETH") || (c.symbol === "MATIC" && t.symbol === "POL");
-      if (chainCoin && sameAmount(c, t.value)) { actual = `${t.value} ${t.symbol}`; }
-      else if (wrapped.some((d) => d.amount !== null && sameAmount(c, d.amount))) {
-        const d = wrapped.find((x) => x.amount !== null && sameAmount(c, x.amount))!;
-        actual = `${d.amount} ${d.symbol}`; from = d.from; to = d.to;
-      } else {
-        actual = chainCoin ? `${t.value} ${t.symbol}` : `${t.value} ${t.symbol}${details.length ? ` and ${details.map((d) => `${d.amount ?? "?"} ${d.symbol ?? "tokens"}`).join(", ")}` : ""}`;
-        problems.push(chainCoin ? `it moved ${t.value} ${t.symbol}, not ${c.text}` : `it moved no ${c.symbol} (${actual})`);
-      }
+    const chainCoin = t.symbol === c.symbol || (c.symbol === "ETHER" && t.symbol === "ETH") || (c.symbol === "MATIC" && t.symbol === "POL");
+    if (NATIVE.has(c.symbol)) {
+      // The chain's own coin is the transaction's value; a wrapped token is another asset and is not read as it.
+      if (chainCoin && sameAmount(c, t.value)) { /* holds */ }
+      else if (chainCoin) problems.push(`it moved ${t.value} ${t.symbol}, not ${c.text}`);
+      else problems.push(`${r.chain} has no ${c.symbol} coin (its own is ${t.symbol}); the transaction moved ${t.value} ${t.symbol}`);
     } else {
-      const same = details.filter((d) => d.symbol?.toUpperCase() === c.symbol);
-      const hit = same.find((d) => d.amount !== null && sameAmount(c, d.amount));
-      if (hit) { actual = `${hit.amount} ${hit.symbol}`; from = hit.from; to = hit.to; }
-      else if (same.length) { actual = same.map((d) => `${d.amount ?? "?"} ${d.symbol}`).join(", "); problems.push(`it transferred ${actual}, not ${c.text}`); }
-      else if (details.length || (t.token_transfers ?? 0) > 0) { actual = details.map((d) => `${d.amount ?? "?"} ${d.symbol ?? "tokens"}`).join(", ") || "other tokens"; problems.push(`it transferred no ${c.symbol} (${actual})`); }
-      else { actual = `${t.value} ${t.symbol}`; problems.push(`it transferred no ${c.symbol}: it moved ${t.value} ${t.symbol} and no token`); }
+      const canon = canonical(r.chain, c.symbol);
+      const named = all.filter((d) => d.symbol?.toUpperCase() === c.symbol);
+      const real = canon ? all.filter((d) => d.token === canon) : [];
+      const hit = real.find((d) => d.amount !== null && sameAmount(c, d.amount));
+      if (canon) {
+        if (hit) { actual = `${hit.amount} ${c.symbol}`; from = hit.from; to = hit.to; }
+        else if (real.length) { actual = real.map((d) => `${d.amount ?? "an unreadable amount of"} ${c.symbol}`).join(", "); problems.push(`it transferred ${actual}, not ${c.text}`); }
+        else if (complete) {
+          actual = all.length ? all.map((d) => `${d.amount} ${d.symbol} (contract ${d.token})`).join(", ") : `${t.value} ${t.symbol} and no token`;
+          const fake = named.filter((d) => d.token !== canon);
+          problems.push(fake.length ? `the ${c.symbol} in it is a token named ${c.symbol} at contract ${fake[0]!.token}, not the real ${c.symbol} (${canon})` : `it transferred no ${c.symbol} (${actual})`);
+        } else unestablished.push(`not every transfer in the receipt could be read, so a transfer of ${c.symbol} cannot be ruled out`);
+      } else {
+        // An unlisted token: its symbol is only what its contract declares.
+        const same = named.find((d) => d.amount !== null && sameAmount(c, d.amount));
+        if (same) { actual = `${same.amount} ${same.symbol} (contract ${same.token})`; from = same.from; to = same.to;
+          unestablished.push(`${c.symbol} is not a token whose contract this endpoint can authenticate: the transfer is of a token that calls itself ${c.symbol} (contract ${same.token}), which is not proof it is the one meant`); }
+        else if (complete) problems.push(`it transferred no token named ${c.symbol} for ${c.text}`);
+        else unestablished.push(`not every transfer in the receipt could be read, so a transfer of ${c.symbol} cannot be ruled out`);
+      }
     }
   }
-  // With no amount claimed, a party may be the transaction's or any decoded token transfer's.
-  const senders = claim.amount ? [from] : [t.from, ...details.map((d) => d.from)];
-  const recipients = claim.amount ? [to] : [t.to, ...details.map((d) => d.to)];
-  if (claim.from && !senders.includes(claim.from)) problems.push(`the sender was ${from}, not ${claim.from}`);
-  if (claim.to && !recipients.includes(claim.to)) problems.push(`the recipient was ${to ?? "a new contract"}, not ${claim.to}`);
-  const matches = problems.length === 0;
-  return { ...r, claim_check: { claimed: claimedText, matches, actual },
-    reason: matches
-      ? `Yes: the claim holds (${claimedText}): the chain shows ${actual} from ${from} to ${to ?? "a new contract"}. ${r.reason}`
-      : `No: the claim does not hold (${claimedText}): ${problems.join("; ")}. ${r.reason}` };
+  // Parties. With an amount claim they are the matched transfer's (authentic only for a listed token); with none, the
+  // transaction's own, and a token event's only when the token is a listed one.
+  const own = { from: [t.from], to: [t.to].filter((x): x is string => x !== null) };
+  const viaToken = { from: trusted.map((d) => d.from), to: trusted.map((d) => d.to) };
+  const seenOnly = { from: all.filter((d) => !trusted.includes(d)).map((d) => d.from), to: all.filter((d) => !trusted.includes(d)).map((d) => d.to) };
+  for (const side of ["from", "to"] as const) {
+    const want = claim[side];
+    if (!want) continue;
+    const have = claim.amount ? [side === "from" ? from : to].filter((x): x is string => x !== null) : [...own[side], ...viaToken[side]];
+    if (have.includes(want)) continue;
+    if (!claim.amount && seenOnly[side].includes(want)) unestablished.push(`${want} appears as ${side === "from" ? "sender" : "recipient"} only in a Transfer event of a token whose contract is not listed, and an event states only what its contract chooses to log`);
+    else problems.push(`the ${side === "from" ? "sender" : "recipient"} was ${(side === "from" ? from : to) ?? "a new contract"}, not ${want}`);
+  }
+  if (problems.length) return done(false, actual, `No: the claim does not hold (${claimedText}): ${problems.join("; ")}.`);
+  if (unestablished.length) return done(null, actual, `Not established (${claimedText}): ${unestablished.join("; ")}.`);
+  return done(true, actual, `Yes: the claim holds (${claimedText}): the chain shows ${actual} from ${from} to ${to ?? "a new contract"}.`);
 }

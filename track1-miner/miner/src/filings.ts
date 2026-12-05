@@ -105,6 +105,10 @@ function windowStart(w: string, now: Date): string | null {
 // Where a question names the issuer, tried in order. The node's request builder may send only `query`, so
 // "How many filings did Apple make in the last 12 months?" must find Apple on its own (GAPS G257).
 const ISSUER: RegExp[] = [
+  // "What was the revenue of Apple in fiscal 2023?", "What is the net income for Tesla in 2024?"
+  /\b(?:what|how\s+much)\s+(?:was|were|is|are)\s+(?:the\s+)?(?:(?:total|net|annual|operating|gross|reported)\s+)*(?:revenues?|sales|net\s+income|profit|earnings|operating\s+(?:income|profit)|gross\s+(?:margin|profit))\s+(?:of|for|at|by)\s+(.+?)(?:[?,]|\s+(?:in|for|during|over)\b|$)/i,
+  // "How much revenue did Apple report in fiscal 2023?"
+  /\bhow\s+much\s+(?:(?:total|net|annual|operating|gross)\s+)*(?:revenues?|sales|net\s+income|profit|earnings)\s+(?:did|has|have)\s+(.+?)\s+(?:report|earn|make|made|record|post|generate|book|have)\b/i,
   // A figure asked of an issuer: "What was Microsoft total revenue in fiscal 2024?"
   /\b(?:what|how\s+much)\s+(?:was|were|is|are)\s+(?:the\s+)?(.+?)(?:'s|’s)?\s+(?:(?:total|net|annual|operating|gross|reported)\s+)*(?:revenues?|sales|net\s+income|profit|earnings|operating\s+(?:income|profit)|gross\s+(?:margin|profit))\b/i,
   /\b(?:has|have|did|when\s+did|when\s+was)\s+(.+?)\s+(?:filed|file|submit(?:ted)?|publish(?:ed)?|release[sd]?|make|made|had)\b/i,
@@ -308,7 +312,8 @@ export async function monitorFilings(question: string, companyParam = "", formPa
   // deregistered): the one with the newest filing of the form asked is the answer.
   const read = await Promise.all(ciks.map(async (c) => ({ c, co: await submissions(c.cik) })));
   const readable = read.filter((r): r is { c: typeof r.c; co: EdgarCompany } => Boolean(r.co));
-  const chosen = readable.sort((a, b) => (b.co.filings.find(ofForm)?.filed ?? "").localeCompare(a.co.filings.find(ofForm)?.filed ?? ""))[0];
+  // Best name match first; a lower one only when the best has none of the form asked and another does.
+  const chosen = readable.find((r) => r.co.filings.some(ofForm)) ?? readable[0];
   const co: EdgarCompany | null | undefined = chosen?.co;
   if (!co) {
     return { ...base, verdict: "unknown", confidence: 0, error: "upstream_unavailable",
@@ -374,6 +379,8 @@ export async function monitorFilings(question: string, companyParam = "", formPa
       `, operating income of ${money(c.operating_income)} and net income of ${money(c.net_income)}, as tagged in the filing's XBRL.`
     : "";
   const yes = /^\s*(?:has|have|did|is|was|were|does)\b/i.test(String(question ?? "")) ? "Yes: " : "";
+  // A figure asked for a year leads the answer: its first sentence is what a reader takes as the answer.
+  const figureLead = ask.annual && c ? `${co.name} reported revenue of ${money(c.revenue)} and net income of ${money(c.net_income)} for fiscal ${ask.fiscal_year} (${c.period_start} to ${c.period_end}), in its ${f.form} filed on ${f.filed}. ` : "";
   // A window is a count question as well: "how many filings in the last 12 months". The count leads, and it is
   // the same number as `filing_count`.
   const lead = ask.fiscal_year && !ask.since
@@ -388,7 +395,7 @@ export async function monitorFilings(question: string, companyParam = "", formPa
         `${inWindow.length} of them material (10-K, 10-Q, 8-K and the like); the latest material one, ${article(f.form)}, was filed`;
   return {
     ...base, ...ident, verdict: "filed", confidence: 0.95, filing: f, figures: c ?? null, prior_year_figures: p ?? null,
-    reason: `${yes}${lead} on ${f.filed}${accepted}${dated}, accession ${f.accession}.${items}${numbers}` +
+    reason: `${figureLead}${yes}${lead} on ${f.filed}${accepted}${dated}, accession ${f.accession}.${items}${numbers}` +
       ` Filing: ${f.url}${notCovered ? ` ${notCovered}` : ""}`,
   };
 }

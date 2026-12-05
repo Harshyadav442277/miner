@@ -71,3 +71,11 @@ test("a fiscal year asked for is answered as that year, not as the latest filing
   assert.match(r.reason, /annual report for fiscal 2024 is a 10-K, filed on 2024-07-30/);
   assert.doesNotMatch(r.reason, /latest|since null/);
 });
+
+test("revenue questions in other phrasings name the issuer and the year (review, 2026-12-05)", () => {
+  const now = new Date("2026-12-05T00:00:00Z");
+  for (const q of ["What was the revenue of Apple in fiscal 2023?", "How much revenue did Apple report in fiscal 2023?", "What was Apple's net income in 2023?"]) {
+    const a = filingAsk(q, "", "", now);
+    assert.deepEqual([a.company, a.fiscal_year, a.annual], ["Apple", 2023, true], q);
+  }
+});

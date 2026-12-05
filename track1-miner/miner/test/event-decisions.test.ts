@@ -91,3 +91,15 @@ test("a market that says no change cannot answer a question about a change", () 
   assert.equal(directionConflict("Did the Fed hold interest rates at the January 2026 meeting?", "No change in Fed interest rates after January 2026 meeting?"), false);
   assert.equal(directionConflict("Is there no change in rates?", "No change in Fed interest rates after January 2026 meeting?"), false);
 });
+
+test("April 2024's meeting ended on 1 May, and a hold question for a month without a meeting is not answered No (review, 2026-12-05)", async (t) => {
+  const original = globalThis.fetch;
+  t.after(() => { globalThis.fetch = original; });
+  globalThis.fetch = nyFed([["2024-05-01", 5.25, 5.5], ["2024-05-02", 5.25, 5.5], ["2024-05-03", 5.25, 5.5]]);
+  const apr = await resolveFomc("Did the Fed hold rates at its April 2024 meeting?", NOW);
+  assert.equal(apr?.outcome, "Yes");
+  assert.match(apr?.reason ?? "", /decision 2024-05-01/);
+  const feb = await resolveFomc("Did the Fed hold rates at its February 2026 meeting?", NOW);
+  assert.equal(feb?.outcome, "No meeting");
+  assert.match(feb?.reason ?? "", /^The Federal Open Market Committee had no scheduled meeting in February 2026.* neither a hold nor a change/);
+});

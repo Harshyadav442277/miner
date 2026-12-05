@@ -63,6 +63,36 @@ test("a reverted transaction moved nothing, and a token claim is checked against
   assert.equal(applyClaim(token, claimedTransfer(`Was anything sent to ${BOB} in ${HASH}?`))?.claim_check?.matches, true, "a party of a token transfer is a party");
 });
 
+test("a whole-number claim is exact, a fake token is not the real one, and what cannot be read is not judged (review, 2026-12-05)", () => {
+  assert.equal(sameAmount({ value: 5, places: 0 }, "4.6"), false, "5 ETH is not 4.6 ETH");
+  assert.equal(sameAmount({ value: 5, places: 0 }, "5"), true);
+  const FAKE = "0x4444444444444444444444444444444444444444";
+  const detail = (token: string, symbol: string | null, amount: string | null, to = BOB): { token: string; symbol: string | null; from: string; to: string; amount: string | null; raw: string } =>
+    ({ token, symbol, from: ALICE, to, amount, raw: "1" });
+  const base = { value: "0", value_wei: "0", to: FAKE };
+  // A contract that calls itself USDC is not USDC: the claim is matched on the listed contract.
+  const spoof = applyClaim(result({ ...base, token_transfers: 1, token_transfer_details: [detail(FAKE, "USDC", "1250")] }), claimedTransfer(`Did ${HASH} transfer 1,250 USDC?`));
+  assert.equal(spoof.claim_holds, false);
+  assert.match(spoof.reason, /a token named USDC at contract 0x4444444444444444444444444444444444444444, not the real USDC \(0xa0b8/);
+  // A token whose symbol or decimals were not read, or a receipt with more events than were read, is not judged.
+  const unread = applyClaim(result({ ...base, token_transfers: 1, token_transfer_details: [detail(FAKE, null, null)] }), claimedTransfer(`Did ${HASH} transfer 1,250 USDC?`));
+  assert.equal(unread.claim_holds, null);
+  assert.match(unread.reason, /^Not established/);
+  const cut = applyClaim(result({ ...base, token_transfers: 5, token_transfer_details: [detail(FAKE, "DAI", "1")] }), claimedTransfer(`Did ${HASH} transfer 1,250 USDC?`));
+  assert.equal(cut.claim_holds, null, "four events were not read: a USDC transfer among them cannot be ruled out");
+  // A token that is not listed cannot be authenticated, so a matching amount is reported as not established.
+  const onBase = { ...result({ ...base, token_transfers: 1, token_transfer_details: [detail(FAKE, "LINK", "10")] }), chain: "base" };
+  const unlisted = applyClaim(onBase, claimedTransfer(`Did ${HASH} transfer 10 LINK?`));
+  assert.equal(unlisted.claim_holds, null);
+  assert.match(unlisted.reason, /not a token whose contract this endpoint can authenticate/);
+  // A recipient named only by an unlisted token's own event is not proven.
+  const party = applyClaim(result({ ...base, token_transfers: 1, token_transfer_details: [detail(FAKE, "XYZ", "1", "0x5555555555555555555555555555555555555555")] }), claimedTransfer(`Was it sent to 0x5555555555555555555555555555555555555555 in ${HASH}?`));
+  assert.equal(party.claim_holds, null);
+  // Wrapped ether is not ether.
+  const weth = applyClaim(result({ ...base, token_transfers: 1, token_transfer_details: [detail("0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2", "WETH", "5")] }), claimedTransfer(`Did ${HASH} transfer 5 ETH?`));
+  assert.equal(weth.claim_holds, false);
+});
+
 function rpcMock(handlers: Record<string, (method: string, params: unknown[]) => unknown>): typeof globalThis.fetch {
   return (async (url: string, init?: RequestInit) => {
     const body = JSON.parse(String(init?.body)) as { method: string; params: unknown[] };
