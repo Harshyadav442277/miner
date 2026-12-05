@@ -68,13 +68,33 @@ export function writtenTicker(text: string): string | null {
     /\(([A-Z][A-Z.-]{0,6})\)/g,
     /\$([A-Za-z][A-Za-z.-]{0,5})\b/g,
     /\b(?:NASDAQ|NYSE|[Tt][Ii][Cc][Kk][Ee][Rr]|[Ss][Yy][Mm][Bb][Oo][Ll])\s*:?\s*([A-Z][A-Z.-]{0,6})\b/g,
+    // A share class written bare: "BRK.B", "BF-B". "BRK.B" was resolved by name to an unrelated ETF (BRKC), G423.
+    /\b([A-Z]{1,5}[.-][AB])\b/g,
   ];
   for (const re of patterns) {
     for (const m of s.matchAll(re)) {
-      const t = m[1]?.toUpperCase();
+      const t = classTicker(m[1]?.toUpperCase() ?? "");
       if (t && !NOT_TICKER.has(t)) return t;
     }
   }
+  return null;
+}
+
+/** Yahoo writes a share class with a hyphen: BRK.B is BRK-B. Exchange suffixes (.L, .T) are left alone. Pure. */
+export function classTicker(t: string): string {
+  return t.replace(/^([A-Z]{1,5})\.([AB])$/, "$1-$2");
+}
+
+/**
+ * "Berkshire Hathaway Class B": the listing of the named class, derived from the ticker the name resolves to
+ * (BRK-B to BRK-A), or null when it cannot be told. A name that resolved to the other class's price would be the
+ * substituted subject. Pure.
+ */
+export function withShareClass(ticker: string, cls: string): string | null {
+  const c = cls.toUpperCase();
+  const m = ticker.match(/^([A-Z]{1,5})[-.]([A-C])$/);
+  if (m) return `${m[1]}-${c}`;
+  if (ticker === "GOOGL" || ticker === "GOOG") return c === "A" ? "GOOGL" : c === "C" ? "GOOG" : null;
   return null;
 }
 
@@ -109,7 +129,8 @@ export function asksForecast(text: string): boolean {
  * "Sun Pharmaceutical" while "Apple" does not match "Applied".
  */
 export function companyMatches(named: string, listed: string): boolean {
-  const tokens = (s: string): string[] => s.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w && !/^(inc|corp|corporation|co|company|ltd|plc|sa|ag|nv|se|the|and|of)$/.test(w));
+  // A share class ("Class B") is chosen by the ticker, not by the listing's name, which does not carry it.
+  const tokens = (s: string): string[] => s.toLowerCase().replace(/\b(?:class|series)\b(?:\s+[a-c]\b)?/g, " ").split(/[^a-z0-9]+/).filter((w) => w && !/^(inc|corp|corporation|co|company|ltd|plc|sa|ag|nv|se|the|and|of)$/.test(w));
   const have = tokens(listed);
   return tokens(named).every((w) => have.some((h) => h === w || (w.length >= 4 && h.length >= 4 && (h.startsWith(w) || w.startsWith(h)))));
 }
@@ -198,9 +219,15 @@ async function resolve(question: string, symbolParam: string): Promise<{ ticker:
   if (declared) return { ticker: declared, named: declared, outage: false };
   const written = writtenTicker(question);
   if (written) return { ticker: written, named: written, outage: false };
-  const named = symbolParam.trim() || companyName(question);
-  if (!named) return { ticker: null, named: null, outage: false };
+  const full = symbolParam.trim() || companyName(question);
+  if (!full) return { ticker: null, named: null, outage: false };
+  // A named share class is resolved on the company, then switched to that class's listing.
+  // The name extractor can drop a lone "A" as an article ("Berkshire Hathaway Class A" arrives as "... Class"), so the
+  // question is read for the class too.
+  const cls = (full.match(/\b(?:class|series)\s+([A-C])\b/i) ?? question.match(/\b(?:class|series)\s+([A-C])\b/i))?.[1];
+  const named = cls ? full.replace(/\s*\b(?:class|series)\b(?:\s+[A-C]\b)?/i, "").trim() : full;
   const { ticker, outage } = await resolveTickerChecked(named);
+  if (cls && ticker) return { ticker: withShareClass(ticker, cls), named: full, outage };
   return { ticker, named, outage };
 }
 
@@ -211,7 +238,7 @@ async function resolve(question: string, symbolParam: string): Promise<{ ticker:
  */
 function declaredTicker(symbolParam: string): string | null {
   const declared = symbolParam.trim();
-  return /^[A-Z][A-Z.-]{0,6}$/.test(declared) && !NOT_TICKER.has(declared) ? declared : null;
+  return /^[A-Z][A-Z.-]{0,6}$/.test(declared) && !NOT_TICKER.has(declared) ? classTicker(declared) : null;
 }
 
 /**

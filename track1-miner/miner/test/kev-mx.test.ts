@@ -1,0 +1,29 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { lookupCve } from "../src/cve";
+import { readAnswer } from "../src/dns";
+
+// G423, 2026-12-05 audit: CVE-2021-44228's answer never said CISA lists it as exploited; gmail.com's MX records read
+// "10, 20, 30, 40, 5" (a text sort).
+
+test("a record NVD marks as exploited says so, with CISA's dates; one it does not mark is not claimed either way", async (t) => {
+  const original = globalThis.fetch;
+  t.after(() => { globalThis.fetch = original; });
+  const body = (extra: object) => ({ vulnerabilities: [{ cve: { id: "CVE-2021-44228", vulnStatus: "Analyzed", published: "2021-12-10T10:15:09.143",
+    descriptions: [{ lang: "en", value: "Apache Log4j2 JNDI features do not protect against attacker controlled LDAP endpoints." }],
+    metrics: { cvssMetricV31: [{ source: "nvd@nist.gov", type: "Primary", cvssData: { baseScore: 10, baseSeverity: "CRITICAL", version: "3.1" } }] }, ...extra } }] });
+  globalThis.fetch = (async () => Response.json(body({ cisaExploitAdd: "2021-12-10", cisaActionDue: "2021-12-24", cisaVulnerabilityName: "Apache Log4j2 Remote Code Execution Vulnerability" }))) as typeof globalThis.fetch;
+  const kev = await lookupCve("CVE-2021-44228");
+  assert.equal(kev.known_exploited, true);
+  assert.equal(kev.cisa_kev_added, "2021-12-10");
+  assert.match(kev.reason, /CISA lists it in its Known Exploited Vulnerabilities catalog \(added 2021-12-10; federal remediation due 2021-12-24\), so it is known to be exploited in the wild\./);
+  globalThis.fetch = (async () => Response.json(body({}))) as typeof globalThis.fetch;
+  const plain = await lookupCve("CVE-2021-44228");
+  assert.equal(plain.known_exploited, false);
+  assert.doesNotMatch(plain.reason, /exploited/);
+});
+
+test("MX records are listed by preference, lowest first", () => {
+  const body = { Status: 0, Answer: ["10 alt1.example.", "40 alt4.example.", "5 main.example.", "20 alt2.example."].map((d) => ({ name: "example.com.", type: 15, TTL: 60, data: d })) };
+  assert.deepEqual(readAnswer("Cloudflare", "MX", body).records, ["5 main.example", "10 alt1.example", "20 alt2.example", "40 alt4.example"]);
+});

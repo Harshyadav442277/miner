@@ -55,6 +55,11 @@ export interface CveResult {
   description?: string;
   source?: string;
   source_url?: string;
+  /** In CISA's Known Exploited Vulnerabilities catalog, per the NVD record. */
+  known_exploited?: boolean;
+  cisa_kev_added?: string;
+  cisa_action_due?: string | null;
+  cisa_vulnerability_name?: string | null;
 }
 
 /** `CVE-YYYY-NNNN+`, case-insensitive, normalised upper-case. */
@@ -305,6 +310,7 @@ export async function lookupCve(id: string): Promise<CveResult> {
     descriptions?: Array<{ lang: string; value: string }>;
     metrics?: Record<string, Metric[]>; configurations?: unknown;
     weaknesses?: Array<{ description?: Array<{ value?: string }> }>;
+    cisaExploitAdd?: string; cisaActionDue?: string; cisaVulnerabilityName?: string;
   } | undefined;
 
   if (!entry) {
@@ -372,6 +378,12 @@ export async function lookupCve(id: string): Promise<CveResult> {
     description,
     source: mirrored ? "National Vulnerability Database (fkie-cad mirror, synchronised every two hours)" : "National Vulnerability Database",
     source_url: `https://nvd.nist.gov/vuln/detail/${id}`,
-    reason: `${id} ${severityClause}.${versionClause} ${firstSentence(description)}${alsoClause}`,
+    // CISA's Known Exploited Vulnerabilities catalog, as NVD carries it on the record (cisaExploitAdd): a severity
+    // score says how bad a flaw could be, this says it is being exploited. Absent means NVD shows no KEV entry.
+    known_exploited: Boolean(entry.cisaExploitAdd),
+    ...(entry.cisaExploitAdd ? { cisa_kev_added: entry.cisaExploitAdd, cisa_action_due: entry.cisaActionDue ?? null, cisa_vulnerability_name: entry.cisaVulnerabilityName ?? null } : {}),
+    reason: `${id} ${severityClause}.${versionClause} ${firstSentence(description)}${alsoClause}` +
+      (entry.cisaExploitAdd
+        ? ` CISA lists it in its Known Exploited Vulnerabilities catalog (added ${entry.cisaExploitAdd}${entry.cisaActionDue ? `; federal remediation due ${entry.cisaActionDue}` : ""}), so it is known to be exploited in the wild.` : ""),
   };
 }

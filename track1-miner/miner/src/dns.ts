@@ -98,7 +98,8 @@ export function readAnswer(resolver: string, type: string, body: DohBody | null)
   return {
     resolver,
     status: RCODE[body.Status] ?? `RCODE ${body.Status}`,
-    records: [...new Set(wanted.map((a) => cleanData(type, a.data ?? "")))].sort(),
+    // MX by preference, lowest first, as a mail server tries them: a text sort put "5" after "40" (G423).
+    records: [...new Set(wanted.map((a) => cleanData(type, a.data ?? "")))].sort(type === "MX" ? (a, b) => (Number.parseInt(a, 10) - Number.parseInt(b, 10)) || a.localeCompare(b) : undefined),
     ttl: wanted.length ? Math.min(...wanted.map((a) => a.TTL ?? 0)) : null,
     dnssec_validated: typeof body.AD === "boolean" ? body.AD : null,
     cnames,
