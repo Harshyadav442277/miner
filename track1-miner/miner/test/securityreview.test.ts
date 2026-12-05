@@ -163,7 +163,7 @@ test("code: the model's findings set the verdict; the target goes in as JSON dat
     assert.equal(r.vulnerability_count, 1);
     assert.deepEqual(r.issues, ["CWE-89"]);
     assert.match(String(r.summary), /^Insecure: The query is built/);
-    assert.deepEqual(JSON.parse(bodies[0]!.messages[1]!.content), { target: code });
+    assert.deepEqual(JSON.parse(bodies[0]!.messages[1]!.content), { target: code.split("\n").map((l, i) => `${i + 1}: ${l}`).join("\n") });
   } finally {
     globalThis.fetch = real;
     delete process.env.GROQ_API_KEY;

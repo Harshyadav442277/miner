@@ -20,7 +20,7 @@ import { currentFact } from "./currentfacts";
 import { citedAnswer } from "./qa";
 import { fdaApprovalFact } from "./fda";
 import { fallbackAllowed, longAvailable, parseObject, phrase, type PhraseRequest } from "./llm";
-import { reviewLine, reviewProblem } from "./review-validation";
+import { LINE_NOTE, numberLines, reviewLine, reviewProblem } from "./review-validation";
 
 export { parseObject };
 
@@ -249,7 +249,7 @@ export async function reviewCode(question: string, codeParam = ""): Promise<GenA
       reason: "No code was found in the request, and links are not fetched, so nothing was reviewed. Send the code or diff itself as the code parameter." };
   }
   const via: { via?: string; salvaged?: boolean } = {};
-  const raw = await phrase({ report: via, system: REVIEW_SYSTEM, user: code, maxTokens: 1_400, long: true, json: true, clean: (r) => (parseObject(r) ? r : null) });
+  const raw = await phrase({ report: via, system: REVIEW_SYSTEM + LINE_NOTE, user: numberLines(code), maxTokens: 1_400, long: true, json: true, clean: (r) => (parseObject(r) ? r : null) });
   const o = raw ? parseObject(raw) : null;
   const stated = str(o?.summary);
   if (!o || !stated) {

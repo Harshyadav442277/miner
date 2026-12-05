@@ -18,6 +18,7 @@
 import { assertPublicHost } from "./guard";
 import { dataValue, fallbackAllowed, longAvailable, parseObject, phrase, type PhraseRequest } from "./llm";
 import { statusOf } from "./urlscan-net";
+import { LINE_NOTE, numberLines } from "./review-validation";
 
 const OSV = "https://api.osv.dev/v1";
 const TIMEOUT_MS = Number(process.env.SECURITY_REVIEW_TIMEOUT_MS ?? 5_000);
@@ -307,7 +308,7 @@ export function describedTarget(target: string): boolean {
 
 async function reviewCode(target: string, kind: "code" | "described" = "code"): Promise<SecurityReviewResult> {
   const base = { target: target.slice(0, 200), target_kind: kind, source: "Groq-hosted language model review (gpt-oss-120b, falling back to qwen3.8-27b and gpt-oss-20b)" };
-  const req: PhraseRequest = { system: kind === "code" ? CODE_SYSTEM : DESCRIBED_SYSTEM, user: JSON.stringify({ target: target.slice(0, MAX_CODE) }), maxTokens: 1_400, long: true, json: true,
+  const req: PhraseRequest = { system: kind === "code" ? CODE_SYSTEM + LINE_NOTE : DESCRIBED_SYSTEM, user: JSON.stringify({ target: kind === "code" ? numberLines(target.slice(0, MAX_CODE)) : target.slice(0, MAX_CODE) }), maxTokens: 1_400, long: true, json: true,
     clean: (r) => (parseCodeReview(r) ? r : null) };
   const via = longAvailable(req) ? req : fallbackAllowed() ? { ...req, long: false, maxTokens: 900, deadlineMs: 4_500 } : null;
   const raw = via ? await phrase(via) : null;

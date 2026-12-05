@@ -27,3 +27,8 @@ test("MX records are listed by preference, lowest first", () => {
   const body = { Status: 0, Answer: ["10 alt1.example.", "40 alt4.example.", "5 main.example.", "20 alt2.example."].map((d) => ({ name: "example.com.", type: 15, TTL: 60, data: d })) };
   assert.deepEqual(readAnswer("Cloudflare", "MX", body).records, ["5 main.example", "10 alt1.example", "20 alt2.example", "40 alt4.example"]);
 });
+
+test("reviewed code is numbered so the model reads line numbers instead of counting them", async () => {
+  const { numberLines } = await import("../src/review-validation");
+  assert.equal(numberLines("a\nb\r\nc"), "1: a\n2: b\n3: c");
+});

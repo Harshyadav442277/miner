@@ -53,3 +53,15 @@ export function reviewLine(path: string, o: Record<string, unknown> | null, prob
     ` via=${(report.via ?? "none").replace(/^.*\//, "").replace(/[^a-z0-9.-]/gi, "").slice(0, 30) || "none"}` +
     ` salvaged=${report.salvaged ? 1 : 0}`;
 }
+
+/**
+ * The code with each line numbered ("12: code"). A model asked for "the line number" of code that carries none
+ * counts, and miscounts (code-review findings were off by one, G423, 2026-12-05); with the numbers in front of it
+ * the number is read. Pure.
+ */
+export function numberLines(code: string): string {
+  return String(code ?? "").split(/\r?\n/).map((l, i) => `${i + 1}: ${l}`).join("\n");
+}
+
+/** The sentence added to a review prompt that sends numbered code. */
+export const LINE_NOTE = ' Every line of the code is prefixed with its line number and a colon ("12: …"): report that number as "line", and do not copy the prefix into code you quote.';
