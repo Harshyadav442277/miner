@@ -359,3 +359,4 @@ Ordered by rubric points. **Miner weights re-read 2026-11-05:** quality 35, reli
 - 2026-12-04 ~23:05 UTC: sanctions listed-name wording (f4cb20fe) LIVE as production miner-jyx07c4pu; rollback miner-o115ndfj6. Next: read sanctions and chat epochs 118+.
 - 2026-12-05 ~03:47 UTC: sanctions crash fix + attribution (efffa413) LIVE as production miner-60m0zkywq; rollback miner-jyx07c4pu. Branch unpushed. Next: read sanctions and chat epochs 118+; yaml promises need updateMiner (owner signs, G421).
 - 2026-12-05 ~05:10 UTC: 6a460ed4 pushed to origin/main; production miner-3elf7wkc (matcher soft-kind fix); rollback miner-60m0zkywq. YAML update ready for owner (see yaml-update-2026-12-05/README.md).
+- 2026-12-05 ~04:55 UTC: 3bfd1476 LIVE as production miner-it8cfsdvo; registration is now 6347 (6126 superseded): fix the form. Next: read epochs 121+ for 6347.

@@ -1,6 +1,6 @@
 # Track 1 — LiveCert miner
 
-LiveCert answers 44 Telegraph intents (registration 6126) from <https://miner-wine.vercel.app>. Every answer is read from
+LiveCert answers 44 Telegraph intents (registration 6347) from <https://miner-wine.vercel.app>. Every answer is read from
 a named primary source at request time, carries `checked_at`, and says so when the source could not
 answer, rather than filling the gap.
 
@@ -12,12 +12,12 @@ answer, rather than filling the gap.
 |---|---|
 | Slug | `livecert` |
 | Miner ID (catalog id, used by the submission form) | `4433` — not a registration id |
-| Active registration | `6126` — 44 intents, `active`, registered 2026-11-19 08:27 UTC (read from `/api/miners/6126`, 2026-11-30); earlier registrations superseded |
+| Active registration | `6347` — 44 intents, `active`, registered 2026-12-05 04:43 UTC by `updateMiner` (read from `/api/miners/6347`, 2026-12-05); `6126` (2026-11-19) is superseded; earlier ones too |
 | Author wallet | `0xdAd201ef02f5C1FBB8f9e931AE9B7c1bF493A39e` |
 | Production | <https://miner-wine.vercel.app> |
-| Manifest | [`miner.yaml`](miner.yaml); the registered copy's hash is `yaml_hash` in `/api/miners/6126` (`bad6049c…2037` on 2026-11-30) |
+| Manifest | [`miner.yaml`](miner.yaml); the registered copy's hash is `yaml_hash` in `/api/miners/6347` (`9ebdafe5…e769` on 2026-12-05, registration 6347; `bad6049c…2037` was 6126) |
 
-Look a registration up by id (`/api/miners/6126`), never by slug or catalog id: `/api/miners/4433`
+Look a registration up by id (`/api/miners/6347`), never by slug or catalog id: `/api/miners/4433`
 returns a different miner.
 
 ## Registered surface

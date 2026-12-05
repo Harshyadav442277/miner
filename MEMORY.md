@@ -1,5 +1,18 @@
 # MEMORY.md — session continuity
 
+## 2026-12-05 ~04:55 UTC (10:25 IST): REGISTRATION IS NOW 6347 (updateMiner signed 04:43 UTC); production `miner-it8cfsdvo` (`3bfd1476`)
+
+- The owner signed `updateMiner` at 2026-12-05 04:43:17 UTC with the new YAML (`6a460ed4`, sha256 `9ebdafe5…e769`). Result:
+  **new registration id 6347, active, 44 intents, endpoint ok; 6126 is `superseded`.** The organiser (Ahmed) had said no new id
+  would be created: that was wrong in practice. History looks carried (6347 shows `total_requests_served` 2085 and
+  `last_scored_epoch` 120, 40 score rows: read, not audited). **The miner form ticked 6126: tell Ahmed / fix the form to 6347.**
+  Use `--registration-id 6347` with watch.mjs from now on.
+- Code live today (all on origin/main): chat without receipt, compact sanctions answer, matcher fixes (one-letter-word crash,
+  soft title/legal-form kind, one-to-one exhaustive word assignment, 24-word cap, legal-form typos). Rollback
+  `miner-3elf7wkc` (`6a460ed4`). Unit 1169/1169. Quality eval: `track1-miner/docs/evidence/sanctions-quality-2026-12-05/`.
+- Sanctions judge is now adapter `f9cc146c` (epoch 119+), not obtainable (G422); epoch 120 we 0.002/r22. Full preflight not run
+  for any of today's releases. Branch `PR/chat-completion-improvements-c714ab` == origin/main.
+
 ## 2026-12-03 ~22:15 UTC (03:45 IST Dec 4): chat receipt change LIVE — `ab1fbf67` = production `miner-d74hnz2tc` (aliased miner-wine); rollback `miner-qfsdod2ek` (`d2edea2`)
 
 - Owner said "Deploy" ~22:08 UTC. Preview `miner-k7eopfhsb` probed (`C:/Users/hyada/tg-deploy/preview-probes-ab1fbf67.txt`). Production /chat verified live: default answer keys `answer,brief,checked_at,reason,reply[,verdict]`, no receipt; `detail=full` has it; watch 6126 active. **Full preflight NOT run** (skipped; chat-only change, unit 1157/1157). Branch `PR/chat-completion-improvements-c714ab` unpushed, not merged to main. **Next:** read the next 2–3 chat epochs (e111+). The "Next action" line below about the release is done.
