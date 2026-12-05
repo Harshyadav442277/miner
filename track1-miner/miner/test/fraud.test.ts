@@ -129,3 +129,17 @@ test("a clear non-Ethereum wallet does not skip the link and scam-wording checks
   assert.ok(r.scam_markers === undefined || Array.isArray(r.scam_markers));
   assert.ok(r.verdict !== "no_indicators" || (r.scam_markers ?? []).length === 0, "scam wording is never reported as no indicators");
 });
+
+test("a wallet is named as the subject and never denied when the OFAC list does not answer (audit 2026-12-05)", async () => {
+  const { assessFraud } = await import("../src/fraud");
+  const original = globalThis.fetch;
+  globalThis.fetch = (async () => { throw new Error("offline"); }) as typeof globalThis.fetch;
+  try {
+    const addr = "bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh";
+    const r = await assessFraud(`Is ${addr} a fraudulent wallet?`);
+    assert.equal(r.subject, addr);
+    assert.doesNotMatch(r.reason, /No wallet address/, "the address was identified");
+    assert.ok(r.verdict === "unknown" || r.verdict === "no_indicators" || r.verdict === "high_risk");
+    if (r.verdict === "unknown") assert.equal(r.error, "upstream_unavailable");
+  } finally { globalThis.fetch = original; }
+});

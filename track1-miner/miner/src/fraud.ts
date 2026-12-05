@@ -243,6 +243,14 @@ export async function assessFraud(text: string): Promise<FraudResult> {
   const foreign = !address && !hash ? screeningSubject(text, "").wallet : null;
   if (foreign && !/^0x/i.test(foreign)) {
     const s = await screenSanctions("", foreign).catch(() => null);
+    // The list not answering is an outage, not "no address was identified": the address was identified and is named
+    // (audit 2026-12-05: the subject came back null and the reason denied that any address was found).
+    // A link or scam wording beside the wallet still goes through the host and marker checks below.
+    if ((!s || s.error === "list_unavailable" || s.verdict === "unknown") && hosts.length === 0 && markers.length === 0) {
+      const gap = `the OFAC sanctioned digital-currency address list did not answer, so the address ${foreign} was not screened`;
+      return { subject: foreign, verdict: "unknown", confidence: 0, evidence: [], not_checked: [gap], error: "upstream_unavailable",
+        reason: `Fraud risk is unknown: ${gap}. This is an availability problem here, not a finding about the address.` };
+    }
     const listed = s?.verdict === "match" ? s.matches?.[0] : null;
     if (listed) {
       const line = `the address ${foreign} appears on the OFAC sanctioned digital-currency address list as an address of ${listed.name}`;
