@@ -144,3 +144,12 @@ test("the listed words are assigned exhaustively: an early subject word cannot t
   assert.ok(nameScore(["mohammed", "muhammad"], ["mohamed", "mohammed"], true) >= 0.9);
   assert.ok(nameScore(["johnson", "johnson"], ["andre", "johnson"], true) < 0.8);
 });
+
+test("a subject built to tangle the word assignment costs a bounded search and is never cleared", () => {
+  const subject = Array.from({ length: 24 }, () => "mohamed");
+  const listed = Array.from({ length: 24 }, (_, i) => (i % 2 ? "mohamed" : "mohammed"));
+  const t0 = Date.now();
+  for (let i = 0; i < 300; i++) nameScore(subject, listed, true);
+  assert.ok(Date.now() - t0 < 3000, "300 tangled scores stay under 3 s");
+  assert.ok(nameScore(subject, listed, true) > 0, "a tangled name is held as a possible match at most, not cleared");
+});

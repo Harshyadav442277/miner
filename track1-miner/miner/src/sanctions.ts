@@ -67,23 +67,32 @@ export function jaroWinkler(a: string, b: string): number {
  *   possible match for review; anything looser, or a word of 4 letters or
  *   fewer, is not a hit, so Tesla is not TELA and Atlassian is not ATLAS.
  */
+/** Search steps spent on the current screening; screenParties and wordHits start it again. */
+let stepsSpent = 0;
+const STEP_LIMIT = 400_000;
+
 export function nameScore(subject: string[], listed: string[], screening = false): number {
   if (!subject.length || !listed.length) return 0;
   // Each subject word may match a listed word of 0.85 or better, and each listed word answers one subject word:
   // "Johnson & Johnson" was a score-1 match for "ANDRE, Johnson". Which listed word each takes is searched exhaustively
   // (a greedy pass let an early word take the one a later word needed, and a listing became a clearance).
-  const cand = subject.map((s) => {
+  // A word that matches nothing ends the name (as it always did, so most parties cost one word), unless it is a descriptor
+  // the caller added.
+  const cand: [number, number][][] = [];
+  for (const s of subject) {
     const c: [number, number][] = [];
     listed.forEach((l, at) => {
       const v = s.length === 1 ? (l.startsWith(s) ? 0.9 : 0) : jaroWinkler(s, l);
       if (v >= 0.85) c.push([at, v]);
     });
-    return c.sort((x, y) => y[1] - x[1]);
-  });
-  // A word that matches nothing ends the name, unless it is a descriptor the caller added.
-  if (cand.some((c, i) => !c.length && !(screening && DESCRIPTORS.has(subject[i]!)))) return 0;
+    if (!c.length && !(screening && DESCRIPTORS.has(s))) return 0;
+    cand.push(c.sort((x, y) => y[1] - x[1]));
+  }
   let best = 0;
-  let budget = 20_000;
+  // The search is bounded per call and per screening (a request is ~200,000 calls), so a subject built to tangle it costs
+  // a fixed amount; past the bound the loose score, held below a match, answers.
+  const start = Math.min(2_000, Math.max(0, STEP_LIMIT - stepsSpent));
+  let budget = start;
   const finish = (sum: number, used: number, skipped: number, single: [string, string] | null): void => {
     if (!used) return;
     let score = (sum / used) * (0.85 + 0.15 * Math.min(1, used / listed.length));
@@ -110,6 +119,7 @@ export function nameScore(subject: string[], listed: string[], screening = false
     if (!free && screening && DESCRIPTORS.has(s) && subject.length - skipped > 1) go(i + 1, sum, used, skipped + 1, single);
   };
   go(0, 0, 0, 0, null);
+  stepsSpent += start - Math.max(0, budget);
   // A name too tangled to search is never cleared by running out of budget: the old per-word score, held below a match.
   if (budget <= 0) return Math.max(best, Math.min(looseScore(subject, listed, screening), MATCH - 0.01));
   return best;
@@ -216,6 +226,7 @@ let index: { lists: SanctionsLists; tokens: string[][][] } | null = null;
 
 /** The scored candidates, best first. Pure given the lists. */
 export function screenParties(subject: Subject, lists: SanctionsLists): Match[] {
+  stepsSpent = 0;
   if (index?.lists !== lists) index = { lists, tokens: lists.parties.map((p) => [p.name, ...p.aliases].map((n) => nameTokens(n))) };
   // A word mixing scripts is read by sound and by shape, and the better
   // reading counts, so a balanced mix of look-alike letters cannot pick the

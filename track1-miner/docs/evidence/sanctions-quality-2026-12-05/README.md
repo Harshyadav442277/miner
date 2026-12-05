@@ -40,3 +40,10 @@ the listed word a later one needed, so a listed name read as a clearance (for ex
 "mohamed muhammad": greedy 0, now 0.93). `nameScore` now searches the assignments exhaustively (budget 20,000 steps; if it is
 exceeded the old per-word score, held below a match, is used, never a clearance). The eval above is unchanged
 (`after-exhaustive.json`): recall and negatives identical. Unit 1169/1169.
+
+## Follow-up 2 (security review): bounded cost
+The exhaustive search was bounded per `nameScore` call but a screening makes ~200,000 calls, and candidates were built for every
+subject word before giving up. Measured on the real lists: a 24-word subject of `mohamed` took **6,951 ms**. Now the search has a
+per-screening step cap (400,000, reset in `screenParties`), past which the loose score held below a match answers, and
+candidates are built word by word so a party that fails the first word costs one word again: same query **251 ms**, ordinary
+screens ~160 ms. Quality eval identical (`qual3` = `after-exhaustive.json`). Unit 1170/1170.
