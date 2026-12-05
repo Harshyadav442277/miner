@@ -5,6 +5,7 @@ import { promises as dnsPromises } from "node:dns";
 import { extractHostname } from "./extract";
 import { assertPublicHost } from "./guard";
 import { noteRead } from "./receipt";
+import { revokedByCrl } from "./revocation";
 
 /**
  * A live TLS handshake against the host, reporting what the server is actually
@@ -29,6 +30,7 @@ export type Verdict =
   | "hostname_mismatch"
   | "self_signed"
   | "untrusted"
+  | "revoked"
   | "unreachable";
 
 export interface SslResult {
@@ -159,7 +161,8 @@ export async function checkCertificate(
     return unreachable(host, nx ? `${guard.reason} (NXDOMAIN, confirmed by Cloudflare DNS)` : guard.reason, nx);
   }
 
-  return new Promise((resolve) => {
+  let leaf: { raw: Buffer; serial: string } | null = null;
+  const handshake = await new Promise<SslResult>((resolve) => {
     let settled = false;
     const started = Date.now();
     const done = (r: SslResult): void => {
@@ -187,6 +190,11 @@ export async function checkCertificate(
       },
       () => {
         try {
+          // Kept for the revocation read below; the verdict itself does not depend on it.
+          try {
+            const peer = socket.getPeerCertificate(false);
+            if (peer.raw && peer.serialNumber) leaf = { raw: peer.raw, serial: peer.serialNumber };
+          } catch { /* not needed for the verdict */ }
           done(evaluate(host, socket));
         } catch (e) {
           done(unreachable(host, (e as Error).message));
@@ -204,6 +212,19 @@ export async function checkCertificate(
       done(unreachable(host, e.code ?? e.message));
     });
   });
+  // A clean handshake does not show revocation (revoked.badssl.com read valid, audit 2026-12-05). Only a certificate that would
+  // otherwise be called valid is looked up; the CRL read is bounded and an unreadable one leaves the verdict as it was.
+  const held = leaf as { raw: Buffer; serial: string } | null;
+  if (handshake.verdict === "valid" && held) {
+    const rev = await revokedByCrl(held.raw, held.serial).catch(() => ({ revoked: null, url: null }));
+    if (rev.revoked === true) {
+      return { ...handshake, verdict: "revoked", valid: false,
+        reason: `The SSL certificate for ${host} is revoked and not valid${handshake.issuer ? `, issued by ${handshake.issuer}` : ""}. ` +
+          `Its serial number is listed on the issuer's certificate revocation list (${rev.url}), so clients that check revocation reject it, ` +
+          `although it is within its validity dates${handshake.valid_to ? ` (valid to ${handshake.valid_to})` : ""}.` };
+    }
+  }
+  return handshake;
 }
 
 function evaluate(host: string, socket: tls.TLSSocket): SslResult {
@@ -393,6 +414,8 @@ function describe(
         security
       );
     }
+    case "revoked":
+      return `The SSL certificate for ${host} is revoked and not valid${by}.`;
     case "expired":
       return `The SSL certificate for ${host} is expired and not valid${by}. It expired on ${validTo}.${chain}`;
     case "not_yet_valid":

@@ -1876,7 +1876,8 @@ function route(req: IncomingMessage, res: ServerResponse): void {
 
   checkCertificate(target.host, target.port)
     .then((result) => {
-      toCache(key, result);
+      // An unreachable host is not cached: expired.badssl.com timed out once and then answered "unreachable" from the cache (audit 2026-12-05).
+      if (result.verdict !== "unreachable") toCache(key, result);
       sendAnswer(res, question, result);
     })
     .catch(() => upstreamUnavailable(res, "A TLS certificate check", target.host, question));
