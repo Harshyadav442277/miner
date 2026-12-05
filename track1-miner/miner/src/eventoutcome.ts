@@ -26,6 +26,8 @@
 
 
 import { permitted } from "./sources";
+import { priceKindConflict, resolveClose } from "./priceclose";
+import { resolveFomc } from "./fomc";
 import { andList, findEventWinner, type EventWinner } from "./eventwinner";
 import { findGame, gameUrl, subject, type Game } from "./scoreboard";
 import { dataValue, JSON_REPLY_TOKENS, parseObject, phrase } from "./llm";
@@ -127,6 +129,9 @@ export function directions(text: string): Set<"decrease" | "increase" | "hold"> 
 export function directionConflict(question: string, marketText: string): boolean {
   const q = directions(question);
   const m = directions(marketText);
+  // "Did the Fed change rates?" is the opposite of the market "No change in Fed interest rates", and its settlement
+  // read as the answer said Yes for the January 2026 hold (G423, 2026-12-05).
+  if (q.size === 0 && /\bchange[sd]?\b/i.test(question) && !/\b(?:no|not|without)\s+(?:\w+\s+)?change/i.test(question) && m.size > 0 && [...m].every((d) => d === "hold")) return true;
   return q.size > 0 && m.size > 0 && ![...q].some((d) => m.has(d));
 }
 
@@ -198,6 +203,8 @@ export function coverage(questionText: string, marketTextRaw: string): number {
   const want = keywords(question);
   if (!want.length) return 0;
   if (directionConflict(question, marketText)) return 0;
+  // "Close above $100,000 on 31 December" is not "reach $100,000 by 31 December" (G423).
+  if (priceKindConflict(question, marketText)) return 0;
   if (stageConflict(question, marketText)) return 0;
   const have = new Set(keywords(marketText));
   const nums = numbers(marketText);
@@ -497,6 +504,12 @@ export async function resolveEvent(question: string, now = new Date()): Promise<
   // Rams–Chiefs game on another date (2026-12-03 audit). Such a question goes to the event's recorded winner.
   const game = titledEvent(q) ? null : await findGame(asked, now).catch(() => null);
   if (game) return fromGame(q, game);
+  // A day's closing price is read from the price series, not from a market about touching the level.
+  const closed = await resolveClose(q, now).catch(() => null);
+  if (closed) return closed;
+  // A Fed meeting's decision is read from the target range, not from a market about it.
+  const fomc = await resolveFomc(q, now).catch(() => null);
+  if (fomc) return fomc;
   if (asksPrediction(q)) {
     return { verdict: "unknown", confidence: 0, error: "prediction_requested",
       reason: "This asks for a prediction or an opinion, not the resolution of a determinable event, so no outcome is given. Name a specific event whose result can be checked, and its settled outcome will be reported." };
