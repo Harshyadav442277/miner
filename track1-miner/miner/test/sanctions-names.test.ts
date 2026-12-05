@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { parseOfac } from "../src/sanctions-lists";
-import { nameScore, nameTokens, screenParties, screenSanctions } from "../src/sanctions";
+import { kindOfName, nameScore, nameTokens, screenParties, screenSanctions, screeningSubject } from "../src/sanctions";
 
 // The forms paying callers sent on 2026-11-01/02 (GAPS G258), against rows in sdn.csv's format. The listed
 // names and the two websites are copied from the live SDN list of 2026-11-05.
@@ -98,4 +98,15 @@ test("a name token that is an Object.prototype property is an ordinary word, and
   assert.doesNotThrow(() => nameScore(nameTokens("A.P. Moller-Maersk A/S"), listed, true));
   assert.doesNotThrow(() => nameScore(nameTokens("J.P. Morgan"), listed, true));
   assert.equal(nameScore(nameTokens("A. Smith"), nameTokens("Smith"), true) >= 0, true);
+});
+
+test("a title before the name makes it a person and a legal form after it a company, when only `name` is sent", () => {
+  assert.equal(kindOfName("Mr. Smith"), "individual");
+  assert.equal(kindOfName("Dr Ahmed Khan"), "individual");
+  assert.equal(kindOfName("Kestrel Pixel Labs Ltd"), "entity");
+  assert.equal(kindOfName("Acme Holdings LLC."), "entity");
+  assert.equal(kindOfName("Mahan Air"), null);
+  assert.equal(kindOfName("Smith"), null);
+  assert.equal(screeningSubject("", "Mr. Smith").kind, "individual");
+  assert.equal(screeningSubject("Screen the company Kestrel Pixel Labs", "").kind, "entity");
 });

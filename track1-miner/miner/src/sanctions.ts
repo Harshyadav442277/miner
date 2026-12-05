@@ -130,7 +130,18 @@ export function screeningSubject(question: string, nameParam = ""): Subject {
   const dob = (q.match(/\b(?:DOB|born|date\s+of\s+birth)\D{0,15}?((?:19|20)\d{2})\b/i) ?? quoted.match(/\b((?:19|20)\d{2})\b/))?.[1];
   const kind = /\b(?:person|individual|man|woman|mr|mrs|ms|national|citizen)\b/i.test(q) ? "individual"
     : /\b(?:company|entity|corporation|firm|bank|organi[sz]ation|ltd|llc|inc|vessel)\b/i.test(q) ? "entity" : null;
-  return { name, dob_year: dob ? Number(dob) : null, kind, wallet };
+  return { name, dob_year: dob ? Number(dob) : null, kind: kind ?? kindOfName(name), wallet };
+}
+
+/**
+ * What the name itself says it is, for a caller who sends only `name` (the engine does): a title before it is a person,
+ * a legal form after it is a company. "Mr. Smith" was called a match, score 1, for LLC SMITH (review, 2026-12-04).
+ */
+export function kindOfName(name: string): Subject["kind"] {
+  const n = name.trim();
+  if (/^(?:mr|mrs|ms|miss|mx|dr|prof|sir|madam)\b\.?\s+\S/i.test(n)) return "individual";
+  if (/\b(?:ltd|llc|inc|corp|corporation|gmbh|plc|limited|company|pjsc|jsc|ooo|oao|zao)\.?$/i.test(n)) return "entity";
+  return null;
 }
 
 export interface Match {
