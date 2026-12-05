@@ -55,3 +55,11 @@ test("filing_count counts the filings inside a closed window", async (t) => {
   const tenQ = await monitorFilings("How many 10-Q filings did Apple make in 2025?", "", "", now);
   assert.equal(tenQ.filing_count, 2);
 });
+
+test("a financial-figure question names its issuer (audit 2026-12-05)", () => {
+  const now = new Date("2026-12-05T00:00:00Z");
+  assert.equal(filingAsk("What was Microsoft total revenue in fiscal 2024?", "", "", now).company, "Microsoft");
+  assert.equal(filingAsk("What was Apple's net income for fiscal 2023?", "", "", now).company, "Apple");
+  assert.equal(filingAsk("Tesla's total revenue in 2023", "", "", now).company, "Tesla");
+  assert.equal(filingAsk("What was the total revenue in 2024?", "", "", now).company, "");
+});

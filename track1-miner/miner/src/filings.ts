@@ -105,6 +105,10 @@ const ISSUER: RegExp[] = [
   /\b(?:made|filed|submitted|published)\s+by\s+(.+?)(?:[?,]|\s+(?:on|in|with|and|since|this|last|past|over|during|within|between)\b|$)/i,
   // A name in front of the form: "Microsoft 8-K filings in the last 6 months", "How many Tesla filings…".
   /(?:^|\b(?:[Ll]ist|[Ss]how|[Cc]ount|[Gg]et|[Ff]ind|[Hh]ow\s+many)\s+(?:all\s+|the\s+|of\s+)?)(?!(?:SEC|EDGAR|US|U\.S\.|List|Show|Count|Get|Find|How|What|Which|Recent|Latest|New|All|Any|Total|Regulatory|Annual|Quarterly|Current|The)\b)([A-Z][\w&.'-]*(?:,?\s+[A-Z][\w&.'-]*){0,4})\s+(?:SEC\s+|EDGAR\s+|regulatory\s+)?(?:10-K|10-Q|8-K|20-F|6-K|40-F|S-1|DEF\s?14A|filings?|annual\s+reports?|quarterly\s+reports?)/,
+  // A financial figure of a named company: "What was Microsoft total revenue in fiscal 2024?", "Microsoft's net income for 2024"
+  // read no issuer at all (audit 2026-12-05), though `company=Microsoft` answered.
+  /\b(?:[Ww]hat|[Hh]ow\s+much)\s+(?:was|is|were|did)\s+(?:the\s+)?([A-Z][\w&.'-]*(?:\s+[A-Z][\w&.'-]*){0,3}?)(?:'s|’s)?\s+(?:total\s+|net\s+|annual\s+|quarterly\s+|diluted\s+|operating\s+|gross\s+)*(?:revenues?|sales|net\s+income|profit|earnings|EPS|income|cash\s+flow|assets|liabilities)\b/,
+  /\b([A-Z][\w&.'-]*(?:\s+[A-Z][\w&.'-]*){0,3})(?:'s|’s)\s+(?:total\s+|net\s+|annual\s+|quarterly\s+|diluted\s+|operating\s+|gross\s+)*(?:revenues?|sales|net\s+income|profit|earnings|EPS|operating\s+income|cash\s+flow)\b/,
 ];
 
 /**
@@ -322,8 +326,9 @@ export async function monitorFilings(question: string, companyParam = "", formPa
   const f = inWindow[0];
   if (!f) {
     const last = co.filings.find(ofForm);
-    const others = !ask.form && ask.since && counted.length
-      ? `; it made ${counted.length} other EDGAR filing${counted.length === 1 ? "" : "s"} in that window, the latest ${article(counted[0]!.form)} on ${counted[0]!.filed}` : "";
+    // Without a window too: Siemens AG has no 10-K or 8-K but filed a 13F-HR on 2026-11-10, and "filed anything" is yes (audit 2026-12-05).
+    const others = !ask.form && counted.length
+      ? `; it made ${counted.length} other EDGAR filing${counted.length === 1 ? "" : "s"}${ask.since ? " in that window" : " among its recent filings"}, the latest ${article(counted[0]!.form)} on ${counted[0]!.filed}` : "";
     return { ...base, ...ident, verdict: "not_filed", confidence: 0.85, filing: last ?? null,
       reason: `No: ${co.name} has filed no ${what === "material filing" ? "material filing" : what}${fiscal}${ask.since ? ` ${span}` : " among its recent EDGAR filings"}` +
         `${others}${last ? `; its last${ask.form ? "" : " material"} one was filed on ${last.filed}${last.period ? ` for the period ended ${last.period}` : ""}` : ""}.${notCovered ? ` ${notCovered}` : ""}` };

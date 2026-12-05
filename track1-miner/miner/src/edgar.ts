@@ -105,7 +105,35 @@ export async function resolveCik(subject: string): Promise<{ cik: number; title:
     const score = nameScore(want, r.tokens);
     if (score > (best?.score ?? 0)) best = { cik: r.cik, title: r.title, score };
   }
-  return best && best.score >= 0.92 ? { cik: best.cik, title: best.title } : null;
+  if (best && best.score >= 0.92) return { cik: best.cik, title: best.title };
+  // The ticker file lists only filers with a trading symbol. Siemens AG (CIK 940418, 41 filings) and every foreign filer or fund
+  // without one read "not found" (audit 2026-12-05); EDGAR's own entity search names them.
+  return (await entityByName(s, want)) ?? null;
+}
+
+/**
+ * EDGAR's entity suggestions for a name, kept only when one is the same name (0.92, legal forms ignored). The search takes one
+ * word, so the longest word of the name is sent and the answers are matched on the whole name. The first by EDGAR's rank wins a
+ * tie. Null on any failure or no such entity: the answer then stays "no such filer", as before.
+ */
+async function entityByName(name: string, want: string[]): Promise<{ cik: number; title: string } | null> {
+  const key = name.split(/[^A-Za-z0-9]+/).filter((w) => w.length >= 3).sort((a, b) => b.length - a.length)[0];
+  if (!key || !want.length) return null;
+  try {
+    const j = (await getJson(`https://efts.sec.gov/LATEST/search-index?keysTyped=${encodeURIComponent(key)}`)) as
+      { hits?: { hits?: Array<{ _id?: string; _source?: { entity?: string } }> } } | null;
+    let best: { cik: number; title: string; score: number } | null = null;
+    for (const h of j?.hits?.hits ?? []) {
+      const cik = Number(h._id);
+      const title = String(h._source?.entity ?? "").replace(/\s*\([^)]*\)\s*$/, "").replace(/\s+/g, " ").trim();
+      if (!Number.isFinite(cik) || cik <= 0 || !title) continue;
+      const score = nameScore(want, nameTokens(title));
+      if (score > (best?.score ?? 0)) best = { cik, title, score };
+    }
+    return best && best.score >= 0.92 ? { cik: best.cik, title: best.title } : null;
+  } catch {
+    return null;
+  }
 }
 
 const address = (a: Record<string, string | null> | undefined): string | null =>
