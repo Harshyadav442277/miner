@@ -36,3 +36,10 @@ test("ordinary ways of asking about a company name it (G423 audit)", async () =>
   }
   assert.equal(registrySubject("What time is it?").name, "");
 });
+
+test("a geocoder hit named after a word of the question is not the place asked for (G423 audit)", async () => {
+  const { geocode } = await import("../src/weather-upstream");
+  const hit = (name: string) => (async () => Response.json([{ lat: "-25.3", lon: "-57.6", display_name: name }])) as unknown as typeof fetch;
+  assert.equal(await geocode("Weather in Xyzzyville for the next 3 days", 2_000, hit("Weather, Región Oriental, Paraguay")), null);
+  assert.equal((await geocode("Reykjavik", 2_000, hit("Reykjavík, Capital Region, Iceland")))?.name, "Reykjavík, Capital Region, Iceland");
+});

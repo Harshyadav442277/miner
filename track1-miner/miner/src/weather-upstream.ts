@@ -170,6 +170,10 @@ export async function geocode(
   // (routed 2026-10-10 with location=Lagos Nigeria). It is not part of a place name.
   const postcode = (p: string): boolean => /\d/.test(p) && /^[A-Za-z0-9 -]{2,10}$/.test(p);
   const parts = display.split(",").map((p) => p.trim()).filter((p) => p && !postcode(p));
+  // A word of the question that is also a place: "Weather in Xyzzyville for the next 3 days" was answered for Weather,
+  // Paraguay, a hamlet matched on the question's own first word (G423 audit, 2026-12-05). When the hit is named after
+  // such a word and the query says more than that, the place asked for was not found.
+  if (/^(?:weather|forecast|temperature|climate|rain|snow|wind|storm|today|tomorrow|tonight|current|conditions?)$/i.test(parts[0] ?? "") && query.trim().split(/\s+/).length > 1) return null;
   const named = parts.length > 2 ? [parts[0], ...parts.slice(-2)] : parts;
   const name = [...new Set(named)].join(", ");
   return { name: name || query, latitude, longitude, credit: OSM_ATTRIBUTION };
