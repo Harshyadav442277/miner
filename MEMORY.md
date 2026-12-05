@@ -8,6 +8,13 @@
 - Next: finish item 5 (stock BRK.B, CVE KEV, dns MX, ip operator, code-review lines, extract, evidence relevance), audit item 6, preview probes from Vercel,
   then the owner decides the release (`release-miner`). The owner still has to fix the miner form (6126 to 6347).
 
+## 2026-12-05 ~10:22 UTC (15:52 IST): production `miner-kmnm2jgt1` = `45611974` (SSL revocation, SEC non-ticker filers); registration 6347 active
+
+- Live and checked: /ssl-check reads `revoked` for revoked.badssl.com (CA CRL read; unreadable CRL = unchanged verdict), unreachable
+  results no longer cached; /sec-filings finds Siemens AG (CIK 940418) and names the issuer in revenue questions. Rollback
+  `miner-bfpmwkj87` (`f74dbd1c`). Another session was writing a different non-ticker fix (`parseFilerSearch`) into the shared replica
+  wt-chat411: expect a possible edgar.ts conflict. Open defects: GAPS G423.
+
 ## 2026-12-05 ~09:50 UTC (15:20 IST): production `miner-bfpmwkj87` = `f74dbd1c` (audit fixes); registration 6347 active
 
 - Live and checked: storm-alert raised to NWS alerts (Monument, Burlington), financial change % (MSFT -3.66), token-supply refuses
