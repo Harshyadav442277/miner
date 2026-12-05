@@ -54,7 +54,7 @@ NAMES.sort((x, y) => y[0].length - x[0].length);
 /** "EA" for the euro area, else an ISO 3166 alpha-2 code; US when the question names a US statistic. */
 export function macroRegion(text: string): string | null {
   const s = ` ${String(text ?? "").slice(0, 600).toLowerCase()} `;
-  if (/\b(?:euro\s?area|euro\s?zone|ecb|hicp)\b/.test(s)) return "EA";
+  if (/\b(?:euro\s?area|euro\s?zone|ecb|european\s+central\s+bank|hicp)\b/.test(s)) return "EA";
   if (/\b(?:u\.s\.|usa|us|united states|america|american|fed|federal reserve|fomc|federal funds|fed funds)\b/.test(s)) return "US";
   if (/\b(?:uk|u\.k\.|britain|british)\b/.test(s)) return "GB";
   for (const [name, code] of NAMES) if (s.includes(` ${name} `) || s.includes(` ${name}'s `) || s.includes(` ${name}?`) || s.includes(` ${name},`)) return code;

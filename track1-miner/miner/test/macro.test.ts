@@ -8,6 +8,7 @@ test("the statistics and the region are read from the question", () => {
   assert.deepEqual(indicatorsAsked("How fast did Japan's GDP grow last year?"), ["gdp_growth"]);
   assert.equal(macroRegion("What is the unemployment rate in Germany?"), "DE");
   assert.equal(macroRegion("Eurozone inflation"), "EA");
+  assert.equal(macroRegion("What is the European Central Bank's deposit facility rate?"), "EA", "the bank spelled out, not only ECB (audit 2026-12-05)");
   assert.equal(macroRegion("What is the federal funds rate?"), "US");
   assert.equal(macroRegion("Inflation in the United Kingdom?"), "GB");
 });
