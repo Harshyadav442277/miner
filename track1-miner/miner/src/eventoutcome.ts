@@ -295,6 +295,23 @@ export function sideContest(question: string, marketText: string): boolean {
   return m !== undefined && !new RegExp(`\\b${m.replace(/[-\s]+/g, "[-\\s]*")}\\b`, "i").test(question);
 }
 
+/** A question that anchors its event to the day it is asked: "tomorrow", "tonight", "this weekend". */
+export function relativeDayAsked(question: string): boolean {
+  return /\b(?:tomorrow|tonight|today|yesterday|this\s+(?:morning|afternoon|evening|week|weekend)|next\s+(?:week|weekend)|right\s+now)\b/i.test(question);
+}
+
+/**
+ * Whether a market can be about the event asked. A question anchored to the day it is asked ("Will it rain in London
+ * tomorrow?") matches a market with the same words from any earlier day: a settled Manifold market of that title answered
+ * "Resolved Yes" for a day that had not happened (production audit, 2026-12-05). Such a question keeps only a market whose
+ * closing time is within two days of now. Pure.
+ */
+export function datesAgree(question: string, c: Candidate, now: Date): boolean {
+  if (!relativeDayAsked(question)) return true;
+  const t = c.closes ? Date.parse(c.closes) : NaN;
+  return Number.isFinite(t) && Math.abs(t - now.getTime()) <= 2 * 86_400_000;
+}
+
 /** The best-covering candidate; a settled one wins a tie, since a mutually exclusive event has one winner. */
 export function bestMatch(question: string, candidates: Candidate[]): { c: Candidate; score: number } | null {
   let best: { c: Candidate; score: number } | null = null;
@@ -543,7 +560,7 @@ export async function resolveEvent(question: string, now = new Date()): Promise<
   // answer it: once "prediction market" stopped being refused (report F9), "who
   // won the 2022 FIFA World Cup?" settled against Manifold's "Will a previous host
   // of the FIFA World Cup win the 2022 FIFA World Cup?" and reported Yes.
-  const pool = [...(pm ?? []), ...(mf ?? [])].filter((c) => !who || namedWinner(c) !== null);
+  const pool = [...(pm ?? []), ...(mf ?? [])].filter((c) => (!who || namedWinner(c) !== null) && datesAgree(q, c, now));
   const best = bestMatch(q, pool);
   // A finished event with no settled market still has a recorded result.
   if (who && (!best || !best.c.settled)) {

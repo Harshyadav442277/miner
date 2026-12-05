@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  asksPrediction, bestMatch, coverage, directionConflict, foldCountries, keywords, manifoldCandidates, namedWinner, names, namesEvent, numbers, polymarketCandidates, resolveEvent, stripVenueNote, titledEvent,
+  asksPrediction, bestMatch, coverage, datesAgree, directionConflict, foldCountries, relativeDayAsked, keywords, manifoldCandidates, namedWinner, names, namesEvent, numbers, polymarketCandidates, resolveEvent, stripVenueNote, titledEvent,
 } from "../src/eventoutcome";
 
 /** Trimmed from Gamma /public-search on 2026-09-12 ("Fed decision in September?"). */
@@ -134,9 +134,9 @@ test("(live) an answer never reports odds as an outcome", async () => {
   const r = await resolveEvent("Did the Fed cut rates by 25 bps at its September 2025 meeting? Resolve this market.");
   if (r.verdict === "unknown") return;
   // A settled Fed decision states the outcome first and may quote the rate range it moved between ("4.25%–4.50%"):
-  // that is a level, not odds. Odds are named by words.
+  // a level, not odds, so ranges are removed before looking for any other percentage or an odds word.
   if (r.verdict === "resolved") assert.match(r.reason, /^(Resolved )?(Yes|No): /);
-  assert.doesNotMatch(r.reason, /\b(probability|odds|chance)\b|implied/i);
+  assert.doesNotMatch(r.reason.replace(/\d+(\.\d+)?%\s*[–-]\s*\d+(\.\d+)?%/g, ""), /\d+(\.\d+)?%|\b(probability|odds|chance)\b|implied/i);
 });
 
 test("a who-question is answered only by a market that names the winner", async () => {
@@ -189,4 +189,17 @@ test("titledEvent: a dated question is one game on that day, left to the scorebo
   assert.equal(titledEvent("Did Liverpool win the Premier League on December 1?"), false);
   assert.equal(titledEvent("Did the Lakers win last night in the NBA Cup?"), false);
   assert.equal(titledEvent("Did the Kansas City Chiefs win Super Bowl LX?"), true);
+});
+
+test("a question anchored to today only matches a market that closes around now (production audit 2026-12-05)", () => {
+  const now = new Date("2026-12-05T18:00:00Z");
+  const old = { venue: "Manifold" as const, question: "Will it rain in London tomorrow?", context: "", settled: true, outcome: "Yes", closes: "2023-04-02T00:00:00.000Z" };
+  const live = { ...old, settled: false, outcome: null, closes: "2026-12-06T23:00:00.000Z" };
+  const noClose = { ...old, closes: null };
+  assert.equal(relativeDayAsked("Will it rain in London tomorrow?"), true);
+  assert.equal(relativeDayAsked("Did the Fed cut rates in December 2024?"), false);
+  assert.equal(datesAgree("Will it rain in London tomorrow?", old, now), false, "a settled market from 2023 is not tomorrow");
+  assert.equal(datesAgree("Will it rain in London tomorrow?", noClose, now), false, "no closing time: the day cannot be shown to agree");
+  assert.equal(datesAgree("Will it rain in London tomorrow?", live, now), true);
+  assert.equal(datesAgree("Did the Fed cut rates in December 2024?", old, now), true, "a question with a stated date is not filtered");
 });
