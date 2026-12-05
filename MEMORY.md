@@ -4,7 +4,8 @@
 
 - Production is still `ad70ab05` (`miner-3ybj7tnop`, trimmed replies on six routes). The working tree adds: the LEAN table deleted (every route serves every field,
   receipt and licensing; `detail=full` is a no-op superset), ten defects fixed from a 54-query held-out audit, KEYLESS_ONLY_MARGIN 4, two stale test regexes updated.
-  Unit+live 1359 pass, 0 fail (deploy tree outside OneDrive). Ledger: GAPS G426-G430. Evidence: `track1-miner/docs/evidence/quality-audit-2026-12-05/`.
+  Unit 1234/1234. Live suite 1359 pass; the last run had 2 failures (paperfraud, `assessFraud` routed question) because OpenAlex answers HTTP 429 to this laptop (checked 2026-12-05 ~19:50 UTC);
+  both passed in the earlier run and no changed code is on their path. 15 commits since `ad70ab05`, tree clean, NOT pushed. Ledger: GAPS G426-G432, `RUBRIC_GAPS.md` in the evidence folder. Evidence: `track1-miner/docs/evidence/quality-audit-2026-12-05/`.
 - NEXT: the owner's yes to `release-miner` for the head commit; then the FULL preflight on production (never completed in one piece: the 17:15 run timed out and the
   gates were run alone), then `track1-miner/tools/unseen-audit.mjs` against production and read the default shapes. Expect judge scores to fall on six routes.
 - Owner decisions open: G429 (ten barred-for-resale sources called with LICENCE_GATE off); whether to re-sign the YAML (not recommended: a new registration id);
