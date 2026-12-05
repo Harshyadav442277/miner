@@ -202,7 +202,7 @@ export function figuresFor(facts: Record<string, Fact[]>, accession: string, per
 /** "an 8-K", "an S-1", "a 10-Q". */
 /** "Form 4" for a form type that is only a number (insider reports 3, 4 and 5, notices 144). */
 const formName = (form: string): string => (/^\d+(?:\/A)?$/.test(form) ? `Form ${form}` : form);
-const article = (form: string): string => /^(?:8|11|18|S|F)/.test(form) ? `an ${form}` : `a ${formName(form)}`;
+const article = (form: string): string => /^(?:8|11|18|S(?!CHEDULE)|F)/i.test(form) ? `an ${form}` : `a ${formName(form)}`;
 
 const money = (v: number | null): string =>
   v === null ? "not tagged" : `${v < 0 ? "-" : ""}$${(Math.abs(v) / 1e9 >= 1 ? `${(Math.abs(v) / 1e9).toFixed(2)} billion` : `${(Math.abs(v) / 1e6).toFixed(1)} million`)}`;

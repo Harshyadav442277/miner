@@ -9,9 +9,15 @@
   `/token-supply` read Ethereum for "on Solana"; `/fraud-check` missed non-Ethereum addresses on OFAC (SOUTHFRONT BTC); `/chat`
   past-event questions of 2025+ now ask the cited-answer path (production-only check: preview has no model key) and forecast verdict
   words no longer prefix non-forecasts; `/generate` told not to invent names or figures.
-  **Open (audit findings, not fixed):** `/ssl-check` never checks revocation (revoked.badssl.com reads valid) and an expired-cert
-  handshake timed out at 8 s then was cached as unreachable; `/sec-filings` finds only ticker-listed filers (Siemens AG "not found")
-  and misses "What was X total revenue" phrasing; `/event-outcome` matches "close above" questions to "reach by" markets (Bitcoin
+  **Fixed later the same day (`29c199e8` and `080b9b4a`, on `main`, preview checked, NOT in production):** `/ssl-check` now reads
+  the CA's CRL for a certificate that would read valid (new `src/revocation.ts`: only CA CRL hosts are fetched, 6 MB cap, 3 s;
+  revoked.badssl.com reads `revoked` on the preview 4 of 4; the serial lookup also checked against the real Let's Encrypt CRL; a
+  CRL that cannot be read leaves the verdict unchanged, "not checked", never "not revoked"; only the CAs in `CA_HOSTS` are
+  covered, others are unchecked) and no longer caches an unreachable result; `/sec-filings` finds filers without a ticker through
+  EDGAR's entity search (Siemens AG CIK 940418), reads the issuer from "What was X total revenue…", and reports other filings when no
+  material one exists. **Another session was writing `filings-nonticker.test.ts` and `edgar.ts` (a company-search-page approach,
+  `parseFilerSearch`) into the shared replica `wt-chat411` at 15:22 IST: two fixes for the same bug may collide on `edgar.ts`.**
+  **Open (audit findings, not fixed):** `/event-outcome` matches "close above" questions to "reach by" markets (Bitcoin
   2025 close read Yes, truth No); `/stock-price` BRK.B; `/transfer-verify` never compares a claimed amount (5 ETH claimed, 3 moved,
   "confirmed"); nonexistent Polygon hashes read `unknown` not `not_found` (one RPC, 403); `/tx-lookup` does not decode token
   transfers; `/convert` BTC uses a daily blended rate 12% off spot; `/cve` ignores CISA KEV; `/extract` falls back to the whole
