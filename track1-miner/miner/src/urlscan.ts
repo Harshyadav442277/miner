@@ -206,7 +206,7 @@ export interface Evidence {
   quad9?: "blocked" | "passed" | "unavailable" | null;
 }
 
-const BAD_TLS = new Set(["expired", "not_yet_valid", "hostname_mismatch", "self_signed", "untrusted"]);
+const BAD_TLS = new Set(["expired", "not_yet_valid", "hostname_mismatch", "self_signed", "untrusted", "revoked"]);
 
 /** The verdict and the checks behind it. Pure, so every branch is testable offline. */
 export function classify(e: Evidence): UrlScanResult {

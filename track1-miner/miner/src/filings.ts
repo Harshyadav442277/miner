@@ -9,7 +9,7 @@
  * it disclose about margins" is answered from the filing, not from a feed.
  * Only EDGAR is read; exchange disclosures elsewhere are named as not covered.
  */
-import { resolveCik, submissions, type EdgarCompany, type Filing } from "./edgar";
+import { olderFilings, resolveCiks, submissions, type EdgarCompany, type Filing } from "./edgar";
 import { federalRegisterFilings } from "./fedreg-filings";
 
 const UA = "livecert-miner/1.0 (+https://miner-wine.vercel.app)";
@@ -21,7 +21,8 @@ const OTHER_REGULATOR = /\b(?:FCA|RNS|SEDAR|SEBI|BSE|NSE|LSE|ASX|HKEX|ESMA|Compa
  * fiscal_year is set only when the question or period names one: "its 10-K for fiscal 2026", "FY2026". `until`
  * closes a window that has an end: a calendar year ("2025") or quarter ("Q3 2025").
  */
-export interface FilingAsk { company: string; form: string | null; since: string | null; until?: string; latest: boolean; fiscal_year?: number }
+export interface FilingAsk { company: string; form: string | null; since: string | null; until?: string; latest: boolean; fiscal_year?: number;
+  /** A figure was asked for a year ("total revenue in fiscal 2024"): the annual report is the filing. */ annual?: boolean }
 
 const QUARTER: Record<string, number> = { first: 1, second: 2, third: 3, fourth: 4 };
 const QUARTER_END = ["03-31", "06-30", "09-30", "12-31"];
@@ -63,6 +64,11 @@ export function namedPeriod(text: string, bare: boolean): { since: string; until
   return y ? { since: `${y[1]}-01-01`, until: `${y[1]}-12-31` } : null;
 }
 
+/** A figure from an annual report. */
+const METRIC = /\b(?:revenues?|net\s+sales|net\s+income|profit|earnings|operating\s+(?:income|profit)|gross\s+(?:margin|profit))\b/i;
+/** A captured "issuer" that is really a period: "for fiscal 2022", "in the last year", "2025". */
+const PERIODISH = /^(?:(?:the\s+)?(?:fiscal|FY|year|quarter|last|past|period|calendar|first|second|third|fourth)\b|\d{4}\b|Q[1-4]\b)/i;
+
 const FORM = /\b(10-K|10-Q|8-K|20-F|6-K|40-F|S-1|S-3|S-4|F-1|DEF\s?14A|13F-HR|11-K|10-KT)(\/A)?\b/i;
 const FORM_D = /\bform\s+D(\/A)?(?![\w-])/i;
 /** A filing of the form asked. Form D counts its amendments: a fund files one D, then a D/A each year. Pure. */
@@ -99,12 +105,14 @@ function windowStart(w: string, now: Date): string | null {
 // Where a question names the issuer, tried in order. The node's request builder may send only `query`, so
 // "How many filings did Apple make in the last 12 months?" must find Apple on its own (GAPS G257).
 const ISSUER: RegExp[] = [
+  // A figure asked of an issuer: "What was Microsoft total revenue in fiscal 2024?"
+  /\b(?:what|how\s+much)\s+(?:was|were|is|are)\s+(?:the\s+)?(.+?)(?:'s|’s)?\s+(?:(?:total|net|annual|operating|gross|reported)\s+)*(?:revenues?|sales|net\s+income|profit|earnings|operating\s+(?:income|profit)|gross\s+(?:margin|profit))\b/i,
   /\b(?:has|have|did|when\s+did|when\s+was)\s+(.+?)\s+(?:filed|file|submit(?:ted)?|publish(?:ed)?|release[sd]?|make|made|had)\b/i,
   /\b(?:filings?|10-K|10-Q|8-K|20-F|6-K|annual\s+report|quarterly\s+report|current\s+report)s?\s+(?:made\s+|filed\s+|submitted\s+)?(?:for|from|of|by)\s+(.+?)(?:[?,]|\s+(?:on|in|with|and|since|this|last|past|filed|over|during|within|between)\b|$)/i,
   /\b([A-Z][\w&.'-]*(?:,?\s+[A-Z][\w&.'-]*){0,4})(?:'s|’s)\s+(?:latest|last|most\s+recent|recent|newest|new)?\s*(?:10-K|10-Q|8-K|20-F|6-K|annual|quarterly|current|filing)/,
   /\b(?:made|filed|submitted|published)\s+by\s+(.+?)(?:[?,]|\s+(?:on|in|with|and|since|this|last|past|over|during|within|between)\b|$)/i,
   // A name in front of the form: "Microsoft 8-K filings in the last 6 months", "How many Tesla filings…".
-  /(?:^|\b(?:[Ll]ist|[Ss]how|[Cc]ount|[Gg]et|[Ff]ind|[Hh]ow\s+many)\s+(?:all\s+|the\s+|of\s+)?)(?!(?:SEC|EDGAR|US|U\.S\.|List|Show|Count|Get|Find|How|What|Which|Recent|Latest|New|All|Any|Total|Regulatory|Annual|Quarterly|Current|The)\b)([A-Z][\w&.'-]*(?:,?\s+[A-Z][\w&.'-]*){0,4})\s+(?:SEC\s+|EDGAR\s+|regulatory\s+)?(?:10-K|10-Q|8-K|20-F|6-K|40-F|S-1|DEF\s?14A|filings?|annual\s+reports?|quarterly\s+reports?)/,
+  /(?:^|\b(?:[Ll]ist|[Ss]how|[Cc]ount|[Gg]et|[Ff]ind|[Hh]ow\s+many)\s+(?:all\s+|the\s+|of\s+)?)(?!(?:SEC|EDGAR|US|U\.S\.|List|Show|Count|Get|Find|How|What|Which|Recent|Latest|New|All|Any|Total|Regulatory|Annual|Quarterly|Current|The)\b)([A-Z][\w&.'-]*(?:,?\s+[A-Z][\w&.'-]*){0,4})\s+(?:(?:latest|last|most\s+recent|recent|newest)\s+)?(?:SEC\s+|EDGAR\s+|regulatory\s+)?(?:10-K|10-Q|8-K|20-F|6-K|40-F|S-1|DEF\s?14A|filings?|annual\s+reports?|quarterly\s+reports?)/,
 ];
 
 /**
@@ -127,15 +135,18 @@ export function filingAsk(question: string, companyParam = "", formParam = "", n
   const qRel = periodRel || (periodSpan && "since" in periodSpan) ? null : windowStart(q, now);
   const qSpan = namedPeriod(q, false);
   const span = periodSpan ?? (qRel && qSpan && "since" in qSpan ? null : qSpan);
-  const since = periodRel || qRel || (span && "since" in span ? span.since : null);
-  const until = !periodRel && !qRel && span && "until" in span ? span.until : undefined;
-  const fy = span && "fiscal_year" in span ? span.fiscal_year : undefined;
+  let since = periodRel || qRel || (span && "since" in span ? span.since : null);
+  let until = !periodRel && !qRel && span && "until" in span ? span.until : undefined;
+  let fy = span && "fiscal_year" in span ? span.fiscal_year : undefined;
+  // "Total revenue in 2024" asks for the year's figure, not for filings made in 2024.
+  const annual = !form && METRIC.test(q) && !/\b(?:file|filed|filing|filings)\b/i.test(q);
+  if (annual && !fy && since && until && since.endsWith("-01-01") && until === `${since.slice(0, 4)}-12-31`) { fy = Number(since.slice(0, 4)); since = null; until = undefined; }
   let m: RegExpMatchArray | null = null;
-  for (const re of ISSUER) if ((m = q.match(re))) break;
+  for (const re of ISSUER) { const hit = q.match(re); if (hit && !PERIODISH.test((hit[1] ?? "").trim())) { m = hit; break; } }
   const company = (companyParam.trim() || (m?.[1] ?? "")).replace(/\s*\bform\s+(?:D|10-K|10-Q|8-K|20-F|6-K|40-F|S-[134]|F-1|DEF\s?14A|13F-HR|11-K|10-KT)(?:\/A)?(?![\w-])/i, "")
     .replace(/^(?:the|a)\s+/i, "").replace(/(?:'s|’s)$/, "")
     .replace(/[?!]+$/, "").replace(/\s*\([^)]*\)$/, "").trim();
-  return { company, form, since, ...(until ? { until } : {}), latest: !since, ...(fy ? { fiscal_year: fy } : {}) };
+  return { company, form, since, ...(until ? { until } : {}), latest: !since && !fy, ...(fy ? { fiscal_year: fy } : {}), ...(annual && fy ? { annual: true } : {}) };
 }
 
 export interface Figures {
@@ -278,12 +289,12 @@ export async function monitorFilings(question: string, companyParam = "", formPa
     return { ...base, verdict: "unknown", confidence: 0, error: "no_subject",
       reason: "No issuer was named, so no filing was looked up. Name the company or ticker, for example: Has Tesla filed its latest 10-Q on SEC EDGAR?" };
   }
-  const cik = await resolveCik(ask.company);
-  if (cik === undefined) {
+  const ciks = await resolveCiks(ask.company, true);
+  if (ciks === undefined) {
     return { ...base, verdict: "unknown", confidence: 0, error: "upstream_unavailable",
       reason: `${ask.company}'s filings could not be checked because SEC EDGAR did not answer. This is an availability problem, not a finding that nothing was filed.` };
   }
-  if (cik === null) {
+  if (ciks === null) {
     // A product, drug or concern rather than an SEC registrant: count the Federal Register documents that name it.
     const fr = ask.form ? undefined : await federalRegisterFilings(ask, other);
     if (fr) return { ...base, ...fr };
@@ -291,16 +302,33 @@ export async function monitorFilings(question: string, companyParam = "", formPa
     return { ...base, verdict: "not_found", confidence: 0.6, filings: [], urls: [], counted_since: ask.since,
       reason: `No SEC registrant matching ${ask.company} was found, so it has no EDGAR filings to report.${notCovered ? ` ${notCovered}` : " Issuers that file only with regulators outside the US are not covered."}` };
   }
-  const co: EdgarCompany | null | undefined = await submissions(cik.cik);
+  const ANNUAL = ["10-K", "20-F", "40-F", "10-KT"];
+  const ofForm = (f: Filing): boolean => ask.form ? isForm(f.form, ask.form) : ask.annual ? ANNUAL.includes(f.form) : MATERIAL.has(f.form);
+  // A name can be two registrants ("Siemens AG": an investor filing 13Fs, and the issuer that filed 20-Fs until it
+  // deregistered): the one with the newest filing of the form asked is the answer.
+  const read = await Promise.all(ciks.map(async (c) => ({ c, co: await submissions(c.cik) })));
+  const readable = read.filter((r): r is { c: typeof r.c; co: EdgarCompany } => Boolean(r.co));
+  const chosen = readable.sort((a, b) => (b.co.filings.find(ofForm)?.filed ?? "").localeCompare(a.co.filings.find(ofForm)?.filed ?? ""))[0];
+  const co: EdgarCompany | null | undefined = chosen?.co;
   if (!co) {
     return { ...base, verdict: "unknown", confidence: 0, error: "upstream_unavailable",
-      reason: `${cik.title}'s filing index could not be read from SEC EDGAR. This is an availability problem, not a finding that nothing was filed.` };
+      reason: `${ciks[0]!.title}'s filing index could not be read from SEC EDGAR. This is an availability problem, not a finding that nothing was filed.` };
+  }
+  // The recent index holds at least a year or 1,000 filings; a fiscal year or window older than its oldest entry is
+  // read from the older index files, so an old year is not "not filed" for being out of range.
+  const windowStart = ask.since ?? (ask.fiscal_year ? `${ask.fiscal_year}-01-01` : null);
+  if (windowStart && co.filings.length >= INDEX_CAP && windowStart < (co.filings.at(-1)?.filed ?? "")) {
+    const older = await olderFilings(co, windowStart);
+    if (older === undefined) {
+      return { ...base, verdict: "unknown", confidence: 0, error: "upstream_unavailable",
+        reason: `${co.name}'s older EDGAR filing index could not be read, so ${windowStart.slice(0, 4)} could not be checked. This is an availability problem, not a finding that nothing was filed.` };
+    }
+    co.filings = [...co.filings, ...older];
   }
   // A fiscal year is matched on the period the filing covers, which ends inside
   // that year for every issuer (Apple's FY2026 ends in September 2026, NVIDIA's
   // in January 2026). Apple's FY2025 10-K was answered "Yes" to "Has Apple
   // filed its 10-K for fiscal 2026?" on 2026-10-21.
-  const ofForm = (f: Filing): boolean => ask.form ? isForm(f.form, ask.form) : MATERIAL.has(f.form);
   const inYear = (f: Filing): boolean => !ask.fiscal_year || (f.period ?? "").startsWith(String(ask.fiscal_year));
   const all = co.filings.filter((f) => ofForm(f) && inYear(f));
   const fiscal = ask.fiscal_year ? ` for fiscal ${ask.fiscal_year}` : "";
@@ -348,8 +376,11 @@ export async function monitorFilings(question: string, companyParam = "", formPa
   const yes = /^\s*(?:has|have|did|is|was|were|does)\b/i.test(String(question ?? "")) ? "Yes: " : "";
   // A window is a count question as well: "how many filings in the last 12 months". The count leads, and it is
   // the same number as `filing_count`.
-  const lead = ask.latest
-    ? `${co.name}'s latest ${ask.form ? `${ask.form} was filed` : `filing is ${article(f.form)}, filed`}`
+  const lead = ask.fiscal_year && !ask.since
+    ? ask.form ? `${co.name}'s ${ask.form} for fiscal ${ask.fiscal_year} was filed`
+      : `${co.name}'s ${ask.annual ? "annual report" : "latest filing"} for fiscal ${ask.fiscal_year} is ${article(f.form)}, filed`
+    : ask.latest
+    ?`${co.name}'s latest ${ask.form ? `${ask.form} was filed` : `filing is ${article(f.form)}, filed`}`
     : ask.form
       ? inWindow.length === 1 ? `${co.name} has filed ${article(f.form)} ${span}; the latest was filed`
         : `${co.name} has filed ${inWindow.length} ${ask.form}s ${span}; the latest was filed`

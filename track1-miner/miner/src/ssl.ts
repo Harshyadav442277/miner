@@ -5,6 +5,7 @@ import { promises as dnsPromises } from "node:dns";
 import { extractHostname } from "./extract";
 import { assertPublicHost } from "./guard";
 import { noteRead } from "./receipt";
+import { revocationStatus, type Revocation } from "./revocation";
 
 /**
  * A live TLS handshake against the host, reporting what the server is actually
@@ -29,6 +30,7 @@ export type Verdict =
   | "hostname_mismatch"
   | "self_signed"
   | "untrusted"
+  | "revoked"
   | "unreachable";
 
 export interface SslResult {
@@ -41,6 +43,9 @@ export interface SslResult {
   chain_complete: boolean | null;
   /** Why the host could not be reached, when it could not be. */
   unreachable_reason?: string;
+  /** What the CA's own OCSP responder or CRL says, for a certificate whose dates, chain and hostname pass. */
+  revocation?: "not_revoked" | "revoked" | "unchecked";
+  revocation_source?: string;
 
   issuer: string | null;
   valid_to: string | null;
@@ -50,7 +55,7 @@ export interface SslResult {
   checked_at: string;
 }
 
-const DEFAULT_TIMEOUT_MS = 8000;
+const DEFAULT_TIMEOUT_MS = 6000;
 
 /** Accepts "example.com", "https://example.com/path", "example.com:8443". */
 export function normalizeTarget(raw: string): { host: string; port: number } | null {
@@ -147,6 +152,9 @@ function unreachable(domain: string, why: string, nxdomain = false): SslResult {
   };
 }
 
+/** A failure that a second try can clear: a slow or resetting server, not a missing name or a refused port. */
+const TRANSIENT = /timed out|ECONNRESET|ETIMEDOUT|EPIPE|ECONNABORTED/;
+
 export async function checkCertificate(
   host: string,
   port = 443,
@@ -158,9 +166,43 @@ export async function checkCertificate(
     const nx = guard.reason.startsWith("DNS lookup failed") && (await nonexistent(host));
     return unreachable(host, nx ? `${guard.reason} (NXDOMAIN, confirmed by Cloudflare DNS)` : guard.reason, nx);
   }
+  // A second try when the first fails slowly or is reset: badssl.com's hosts answered in 1 to 8 s and reset about one
+  // handshake in four (2026-12-05), and a single 8 s try turned that into "unreachable". The route's limit is 15 s.
+  const started = Date.now();
+  let got = await handshake(host, port, guard.address, timeoutMs);
+  if (got.result.verdict === "unreachable" && TRANSIENT.test(got.result.unreachable_reason ?? "")) {
+    const left = Math.min(timeoutMs, 9_500 - (Date.now() - started));
+    if (left >= 2_000) got = await handshake(host, port, guard.address, left);
+  }
+  const { result, leaf, issuer } = got;
+  if (result.verdict !== "valid" || !leaf) return result;
+  return withRevocation(result, await revocationStatus(leaf, issuer).catch((): Revocation => ({ status: "unknown", method: null, note: "the check failed" })));
+}
 
+/** The handshake's verdict is "valid"; whether the CA has revoked the certificate is a separate fact, added to it. */
+export function withRevocation(r: SslResult, rev: Revocation): SslResult {
+  if (rev.status === "revoked") {
+    const by = r.issuer ? ` by ${r.issuer}` : "";
+    const at = rev.revoked_at ? ` on ${rev.revoked_at.slice(0, 10)}` : "";
+    return { ...r, verdict: "revoked", valid: false, revocation: "revoked", revocation_source: `${rev.method} ${rev.source ?? ""}`.trim(),
+      reason: `The SSL certificate for ${r.domain} has been revoked${by}${at}, so it is not valid although its dates, chain and hostname are fine. ` +
+        `Revocation: listed as revoked by the CA's ${rev.method} (${rev.source}).` };
+  }
+  const line = rev.status === "good"
+    ? ` Revocation: not revoked, according to the CA's ${rev.method} (${rev.source}).`
+    : ` Revocation: not checked (${rev.note ?? "no answer"}), so this verdict covers dates, chain and hostname only.`;
+  return { ...r, revocation: rev.status === "good" ? "not_revoked" : "unchecked",
+    ...(rev.status === "good" ? { revocation_source: `${rev.method} ${rev.source ?? ""}`.trim() } : {}), reason: r.reason + line };
+}
+
+interface Handshake { result: SslResult; leaf: Buffer | null; issuer: Buffer | null }
+
+function handshake(host: string, port: number, address: string, timeoutMs: number): Promise<Handshake> {
+  const guard = { address };
   return new Promise((resolve) => {
     let settled = false;
+    let leaf: Buffer | null = null;
+    let issuer: Buffer | null = null;
     const started = Date.now();
     const done = (r: SslResult): void => {
       if (!settled) {
@@ -168,7 +210,7 @@ export async function checkCertificate(
         // The handshake is this intent's only upstream read; it goes in the receipt.
         noteRead({ url: `tls://${host}:${port}`, method: "TLS", status: null, result: r.verdict,
           started_at: new Date(started).toISOString(), ms: Date.now() - started });
-        resolve(r);
+        resolve({ result: r, leaf, issuer });
       }
     };
 
@@ -187,6 +229,9 @@ export async function checkCertificate(
       },
       () => {
         try {
+          const peer = socket.getPeerCertificate(true);
+          leaf = peer?.raw ?? null;
+          issuer = peer?.issuerCertificate && peer.issuerCertificate !== peer ? peer.issuerCertificate.raw ?? null : null;
           done(evaluate(host, socket));
         } catch (e) {
           done(unreachable(host, (e as Error).message));
@@ -204,6 +249,16 @@ export async function checkCertificate(
       done(unreachable(host, e.code ?? e.message));
     });
   });
+}
+
+/** The subject alternative name that covers the host: an exact name, or a wildcard of one label ("DNS:*.example.com"). Pure. */
+export function matchingSan(host: string, sans: string[]): string | null {
+  const h = host.toLowerCase();
+  const names = sans.map((s) => ({ s, v: s.replace(/^(?:DNS|IP Address):/i, "").toLowerCase() }));
+  const exact = names.find((n) => n.v === h);
+  if (exact) return exact.s;
+  const dot = h.indexOf(".");
+  return dot > 0 ? names.find((n) => n.v === `*${h.slice(dot)}`)?.s ?? null : null;
 }
 
 function evaluate(host: string, socket: tls.TLSSocket): SslResult {
@@ -371,7 +426,9 @@ function describe(
   // facts and the most expensive in characters, and the conversion budget is
   // better spent on validity, chain and hostname.
   const security = protocol === null ? "" : ` The connection negotiated ${protocol}.`;
-  const namecheck = sans?.length ? ` passes against ${sans[0]}.` : "";
+  const namecheck = sans?.length ? ` passes against ${matchingSan(host, sans) ?? sans[0]}.` : "";
+  // The expiry date goes in every answer that has one: a failing verdict is still asked "until when".
+  const ends = validTo ? ` The certificate's validity period ends on ${validTo}.` : "";
 
   switch (verdict) {
     case "valid": {
@@ -386,7 +443,7 @@ function describe(
             ? `expiring on ${validTo}`
             : "currently valid";
       return (
-        `The TLS/SSL certificate configuration for ${host} is valid. ` +
+        `The TLS/SSL certificate configuration for ${host} is valid${validTo ? ` and expires on ${validTo}` : ""}. ` +
         `Certificate validity: the certificate is currently valid, ${when}${by}. ` +
         `Chain trust:${trustedChain || " the chain was not inspected."} ` +
         `Hostname verification:${namecheck || " not established."}` +
@@ -400,17 +457,17 @@ function describe(
     case "self_signed":
       return (
         `The SSL certificate for ${host} is self-signed and not trusted. No certificate authority ` +
-        `vouches for it, so the trust path is incomplete.${namecheck}`
+        `vouches for it, so the trust path is incomplete.${namecheck}${ends}`
       );
     case "hostname_mismatch":
       return (
         `The SSL certificate for ${host} is not valid for that hostname${by}. Hostname validation ` +
-        `fails${sans?.length ? ` because the certificate covers ${sans.slice(0, 3).join(", ")} instead` : ""}.${chain}`
+        `fails${sans?.length ? ` because the certificate covers ${sans.slice(0, 3).join(", ")} instead` : ""}.${chain}${ends}`
       );
     case "untrusted":
       return (
         `The SSL certificate for ${host} is not trusted${by}. The chain does not reach a trusted ` +
-        `root${authCode ? ` (${authCode})` : ""}.${chain}`
+        `root${authCode ? ` (${authCode})` : ""}.${chain}${ends}`
       );
     default:
       return `No SSL certificate could be retrieved for ${host}.`;

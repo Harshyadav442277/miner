@@ -1876,7 +1876,7 @@ function route(req: IncomingMessage, res: ServerResponse): void {
 
   checkCertificate(target.host, target.port)
     .then((result) => {
-      toCache(key, result);
+      if (result.verdict !== "unreachable") toCache(key, result); // a timeout is not a finding to keep for a minute (2026-12-05)
       sendAnswer(res, question, result);
     })
     .catch(() => upstreamUnavailable(res, "A TLS certificate check", target.host, question));

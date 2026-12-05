@@ -182,7 +182,7 @@ export interface RegistryResult {
   other_names?: string[];
   direct_parent?: Party | null;
   ultimate_parent?: Party | null;
-  us_filer?: Omit<EdgarCompany, "filings"> | null;
+  us_filer?: Omit<EdgarCompany, "filings" | "older"> | null;
   other_candidates?: Array<Party & { jurisdiction: string | null; status: string }>;
   not_in_sources: string[];
   sources: string[];
@@ -252,7 +252,7 @@ export async function lookupRegistry(question: string, companyParam = "", number
     usFiler ? resolveCik(s.name).catch(() => undefined) : Promise.resolve(null),
   ]);
   const edgar = cik ? await submissions(cik.cik).catch(() => undefined) : null;
-  const us = edgar ? (({ filings: _f, ...rest }) => rest)(edgar) : null;
+  const us = edgar ? (({ filings: _f, older: _o, ...rest }) => rest)(edgar) : null;
   if (found === undefined && !us) {
     return { ...base, verdict: "unknown", confidence: 0, error: "upstream_unavailable",
       reason: `The register record for ${subject} could not be read because the GLEIF register did not answer. This is an availability problem, not a finding that the company does not exist.` };

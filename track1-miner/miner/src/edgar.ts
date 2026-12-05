@@ -39,6 +39,8 @@ export interface EdgarCompany {
   lei: string | null;
   filer_category: string | null;
   filings: Filing[];
+  /** Index files holding the filings older than `filings` (the recent index keeps at least a year or 1,000). */
+  older: Array<{ name: string; from: string; to: string }>;
   source_url: string;
 }
 
@@ -67,16 +69,58 @@ async function getJson(url: string): Promise<unknown | null> {
 type TickerRow = { cik: number; ticker: string; title: string; tokens: string[] };
 let tickers: Promise<TickerRow[]> | null = null;
 
+/** A filer's name as tokens; German "Aktiengesellschaft" is the legal form "AG" (SIEMENS AG and SIEMENS AKTIENGESELLSCHAFT). */
+const filerTokens = (name: string): string[] => nameTokens(name.replace(/\baktiengesellschaft\b/gi, "AG"));
+
+const decode =(t: string): string => t.replace(/<[^>]*>/g, " ").replace(/&amp;/g, "&").replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim();
+
+/**
+ * EDGAR's own company-name search, for filers that have no ticker and so are not in company_tickers.json (foreign
+ * issuers and ADR sponsors such as SIEMENS AG, CIK 940418; funds; private registrants). A name with several
+ * matches comes back as a list, a single match as the filer's page. `undefined` is an outage. Pure of state.
+ */
+export async function searchFilers(name: string): Promise<Array<{ cik: number; title: string }> | undefined> {
+  let html: string;
+  try {
+    const r = await fetch(`https://www.sec.gov/cgi-bin/browse-edgar?company=${encodeURIComponent(name.slice(0, 120))}&owner=include&count=40&action=getcompany`,
+      { headers: { accept: "text/html", "user-agent": UA }, signal: AbortSignal.timeout(TIMEOUT_MS) });
+    if (!r.ok) return undefined;
+    html = await r.text();
+  } catch {
+    return undefined;
+  }
+  return parseFilerSearch(html);
+}
+
+/** The filers on EDGAR's company search page: a list of rows, or the one filer a unique match opens. Pure. */
+export function parseFilerSearch(html: string): Array<{ cik: number; title: string }> {
+  const out: Array<{ cik: number; title: string }> = [];
+  for (const m of html.matchAll(/<a href="[^"]*[?&;]CIK=(\d{10})[^"]*"[^>]*>\d{10}<\/a><\/td>\s*<td[^>]*>([\s\S]*?)(?:<br\s*\/?>|<\/td>)/g)) {
+    const title = decode(m[2]!);
+    if (title) out.push({ cik: Number(m[1]), title });
+  }
+  if (out.length) return out;
+  const one = html.match(/<span class="companyName">([\s\S]*?)\s*<acronym[^>]*>CIK<\/acronym>#:\s*<a [^>]*CIK=(\d{10})/);
+  return one ? [{ cik: Number(one[2]), title: decode(one[1]!) }] : [];
+}
+
 /**
  * A ticker or a company name to its CIK. A ticker is taken as given; a name
  * must match a filer's title closely (0.92, legal forms ignored). `undefined`
- * is an outage, `null` is no such filer.
+ * is an outage, `null` is no such filer. With `search`, a name the ticker file does not hold is looked up on EDGAR's
+ * company search, so non-ticker filers resolve.
  */
-export async function resolveCik(subject: string): Promise<{ cik: number; title: string } | null | undefined> {
+export async function resolveCik(subject: string, search = false): Promise<{ cik: number; title: string } | null | undefined> {
+  const all = await resolveCiks(subject, search);
+  return all === undefined ? undefined : all?.[0] ?? null;
+}
+
+/** Every filer the subject names, best match first (at most three): "Siemens AG" is two EDGAR registrants. */
+export async function resolveCiks(subject: string, search = false): Promise<Array<{ cik: number; title: string }> | null | undefined> {
   tickers ??= getJson("https://www.sec.gov/files/company_tickers.json").then((j) => {
     const rows = Object.values((j ?? {}) as Record<string, { cik_str?: number; ticker?: string; title?: string }>)
       .filter((r) => r.ticker && Number.isFinite(r.cik_str))
-      .map((r) => ({ cik: Number(r.cik_str), ticker: String(r.ticker).toUpperCase(), title: String(r.title ?? ""), tokens: nameTokens(String(r.title ?? "")) }));
+      .map((r) => ({ cik: Number(r.cik_str), ticker: String(r.ticker).toUpperCase(), title: String(r.title ?? ""), tokens: filerTokens(String(r.title ?? "")) }));
     if (rows.length < 1_000) throw new Error("ticker file unreadable");
     return rows;
   });
@@ -93,36 +137,36 @@ export async function resolveCik(subject: string): Promise<{ cik: number; title:
   const ck = s.match(/^(?:CIK\s*:?\s*(\d{1,10})|(\d{10}))$/i);
   if (ck) {
     const cik = Number(ck[1] ?? ck[2]);
-    if (cik > 0) return { cik, title: rows.find((r) => r.cik === cik)?.title ?? `CIK ${String(cik).padStart(10, "0")}` };
+    if (cik > 0) return [{ cik, title: rows.find((r) => r.cik === cik)?.title ?? `CIK ${String(cik).padStart(10, "0")}` }];
   }
   if (/^[A-Z]{1,5}(?:[.-][A-Z])?$/.test(s)) {
     const t = rows.find((r) => r.ticker === s.replace(".", "-"));
-    if (t) return { cik: t.cik, title: t.title };
+    if (t) return [{ cik: t.cik, title: t.title }];
   }
-  const want = nameTokens(s);
-  let best: { cik: number; title: string; score: number } | null = null;
-  for (const r of rows) {
-    const score = nameScore(want, r.tokens);
-    if (score > (best?.score ?? 0)) best = { cik: r.cik, title: r.title, score };
-  }
-  return best && best.score >= 0.92 ? { cik: best.cik, title: best.title } : null;
+  const want = filerTokens(s);
+  const best = (list: Array<{ cik: number; title: string; tokens: string[] }>): Array<{ cik: number; title: string }> => {
+    const seen = new Set<number>();
+    return list.map((r) => ({ cik: r.cik, title: r.title, score: nameScore(want, r.tokens) }))
+      .filter((r) => r.score >= 0.92 && !seen.has(r.cik) && seen.add(r.cik))
+      .sort((a, b) => b.score - a.score).slice(0, 3).map(({ cik, title }) => ({ cik, title }));
+  };
+  const listed = best(rows);
+  if (listed.length || !search || want.length === 0) return listed.length ? listed : null;
+  // Searched without the legal form: EDGAR matches the text, and "siemens ag" misses SIEMENS AKTIENGESELLSCHAFT.
+  const found = await searchFilers(want.join(" "));
+  // The search being down leaves the ticker file's answer (no match), as before this fallback existed: a product or
+  // drug name still reaches the Federal Register, and the SEC outage case is the ticker file's own.
+  if (found === undefined) return null;
+  const hit = best(found.map((r) => ({ ...r, tokens: filerTokens(r.title) })));
+  return hit.length ? hit : null;
 }
 
 const address = (a: Record<string, string | null> | undefined): string | null =>
   a ? [a.street1, a.street2, a.city, a.stateOrCountryDescription, a.zipCode].filter(Boolean).join(", ") || null : null;
 
-/** A filer's identity and its recent filings, newest first. `undefined` is an outage. */
-export async function submissions(cik: number): Promise<EdgarCompany | null | undefined> {
-  const id = String(cik).padStart(10, "0");
-  let j: Record<string, unknown> | null;
-  try {
-    j = (await getJson(`https://data.sec.gov/submissions/CIK${id}.json`)) as Record<string, unknown> | null;
-  } catch {
-    return undefined;
-  }
-  if (!j) return null;
-  const r = ((j.filings as { recent?: Record<string, unknown[]> } | undefined)?.recent ?? {}) as Record<string, Array<string | null>>;
-  const filings: Filing[] = (r.form ?? []).map((form, i) => {
+/** Parallel arrays of EDGAR's submissions index to filings, in the order given. */
+function rowsToFilings(cik: number, r: Record<string, Array<string | null>>): Filing[] {
+  return (r.form ?? []).map((form, i) => {
     const accession = String(r.accessionNumber?.[i] ?? "");
     const doc = r.primaryDocument?.[i] ?? "";
     return {
@@ -135,6 +179,36 @@ export async function submissions(cik: number): Promise<EdgarCompany | null | un
       url: `https://www.sec.gov/Archives/edgar/data/${cik}/${accession.replace(/-/g, "")}/${doc}`,
     };
   });
+}
+
+/** Filings from the older index files that end on or after `from` (at most three files). `undefined` when one could not be read. */
+export async function olderFilings(co: EdgarCompany, from: string): Promise<Filing[] | undefined> {
+  const out: Filing[] = [];
+  for (const f of co.older.filter((o) => o.to >= from).slice(0, 3)) {
+    let j: Record<string, Array<string | null>> | null;
+    try {
+      j = (await getJson(`https://data.sec.gov/submissions/${f.name}`)) as Record<string, Array<string | null>> | null;
+    } catch {
+      return undefined;
+    }
+    if (j) out.push(...rowsToFilings(co.cik, j));
+  }
+  return out.sort((a, b) => b.filed.localeCompare(a.filed));
+}
+
+/** A filer's identity and its recent filings, newest first. `undefined` is an outage. */
+export async function submissions(cik: number): Promise<EdgarCompany | null | undefined> {
+  const id = String(cik).padStart(10, "0");
+  let j: Record<string, unknown> | null;
+  try {
+    j = (await getJson(`https://data.sec.gov/submissions/CIK${id}.json`)) as Record<string, unknown> | null;
+  } catch {
+    return undefined;
+  }
+  if (!j) return null;
+  const files = ((j.filings as { files?: Array<{ name?: string; filingFrom?: string; filingTo?: string }> } | undefined)?.files ?? [])
+    .filter((f) => f.name && f.filingTo).map((f) => ({ name: String(f.name), from: String(f.filingFrom ?? ""), to: String(f.filingTo) }));
+  const filings = rowsToFilings(cik, ((j.filings as { recent?: Record<string, unknown[]> } | undefined)?.recent ?? {}) as Record<string, Array<string | null>>);
   const addresses = j.addresses as Record<string, Record<string, string | null>> | undefined;
   return {
     cik,
@@ -151,6 +225,7 @@ export async function submissions(cik: number): Promise<EdgarCompany | null | un
     lei: (j.lei as string) || null,
     filer_category: (j.category as string) || null,
     filings,
+    older: files,
     source_url: `https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${id}`,
   };
 }
