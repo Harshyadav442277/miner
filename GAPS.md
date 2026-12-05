@@ -10,6 +10,15 @@
   (3,196 rows, active snapshot). Whether a judge can tell a listed name from an unlisted one without the list is the open question; the 15 ModernBERT
   versions before this topped out near 0.70. Pre-swap best rival 0.793 (`0x8b2247`, 28 entries); family class `judgment` per `/engine/v1/intents/`.
 
+- **G421 update (2026-12-05 ~11:10 IST) — generic rebuild learned NOTHING; sanctions adapter KILLED for this event.** New pairs from the 5 public lists
+  (`sanctions_multilist/index.json`, 33,902 parties; builder `mc/train/build_sanctions_generic.py`): 4,000 train, 400 val, 600 held-out,
+  400 held-out in two answer styles never trained on; 8 training styles, none LiveCert's schema; listed and unlisted names share one format menu,
+  unlisted names recombine real name tokens and are checked absent. Foundation alone 48.8% / 58.3% (unseen styles). Training (500 steps,
+  4,000 pairs, 43 min) stayed at **49.7–52.7% validation throughout**, loss fell to 0.70 (= ln 2): a constant scorer. Same trainer learned the other
+  families, so this is the data, not the pipeline. Reading: from the text alone a judge cannot tell a listed name from an unlisted one without
+  the list, and the 84.2% above was the LiveCert-schema pairs leaking a surface cue. Not tried: pairs whose answers carry checkable evidence the
+  prompt also contains; the pool's real rows are unreadable (row content is never shown back). Do not register a sanctions adapter.
+
 ## 2026-12-05 ~06:35 IST — new evaluator adapters on `ec915083`; G420 new
 
 - **G420 — Two new adapters built and checked locally; NOT registered; the node's verdict is unknown.** TEXT_SUMMARIZATION
