@@ -26,7 +26,8 @@
  */
 import type { StormResult, StormVerdict } from "./storm";
 
-const NWS_TIMEOUT_MS = Number(process.env.NWS_TIMEOUT_MS ?? 1_500);
+// api.weather.gov answers a point query in 1 to 3 seconds; 1.5 s timed out on most calls (audit re-check 2026-12-05) and the alert read nothing.
+const NWS_TIMEOUT_MS = Number(process.env.NWS_TIMEOUT_MS ?? 4_000);
 const NWS = "https://api.weather.gov/alerts/active";
 
 export interface AlertCheckResult {
@@ -87,7 +88,8 @@ export function withOfficialAlerts(r: StormResult, alerts: OfficialAlert[] | nul
   const verdict = ORDER.indexOf(grade) > ORDER.indexOf(r.verdict) ? grade : r.verdict;
   const first = alerts[0]!;
   const lead = `The U.S. National Weather Service has an active ${first.event} for ${r.location}${until(first)}${alerts.length > 1 ? `, and ${alerts.length - 1} other active alert${alerts.length > 2 ? "s" : ""}` : ""}.`;
-  const rest = String(r.reason ?? "").replace(/^.*?[.!?](?=\s|$)\s*/, "").replace(/This grade is computed from the forecast; it is not an official weather warning\.?/, "The grade is computed from the forecast and raised to the level of the official alert.");
+  const rest = String(r.reason ?? "").replace(/^.*?[.!?](?=\s|$)\s*/, "").replace(/This grade is computed from the forecast; it is not an official weather warning\.?/, "The grade is computed from the forecast and raised to the level of the official alert.")
+    .replace(/Overall risk: [\d.]+ on a scale of 0 to 1, graded \w+\./, `Overall risk: ${risk_score.toFixed(2)} on a scale of 0 to 1, graded ${verdict}.`);
   return { ...r, verdict, risk_score: Number(risk_score.toFixed(2)), official_alerts: alerts,
     reason: `${lead} ${rest}`.trim() };
 }

@@ -124,6 +124,7 @@ test("a storm-risk answer is raised to an active official warning, never lowered
   assert.equal(r.verdict, "high");
   assert.ok(r.risk_score >= 0.65);
   assert.doesNotMatch(r.reason, /No storm conditions are forecast|not an official weather warning/);
+  assert.match(r.reason, /Overall risk: 0\.65 on a scale of 0 to 1, graded high\./, "the stated risk is the raised one");
   // never lowered
   assert.equal(withOfficialAlerts({ ...calm, verdict: "severe", risk_score: 0.9 }, [{ event: "Dense Fog Advisory", severity: "Minor", headline: null, ends: null }]).risk_score, 0.9);
   assert.equal(alertGrade({ event: "Dense Fog Advisory", severity: "Minor", headline: null, ends: null }), "low");
