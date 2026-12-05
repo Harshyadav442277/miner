@@ -76,3 +76,9 @@ answers in the new wording, `/chat` answers, watch 6126 active. Full preflight n
   the matcher calls "Mr. Smith" a match for LLC SMITH and "Wei Zhang", "Mohammed Ali", "Maria Garcia" possible matches on name
   alone (the individual/entity hint reads the question text, not the `name` parameter); the evidence rows are mostly our own
   repeated synthetic wallet queries; no full preflight was run for any of the three releases.
+
+## Release 3 (owner: "Yes, deploy", 2026-12-05 ~03:47 UTC)
+Build `efffa413`. Preview `miner-3x6al03cf` (`preview-probes-efffa413.txt`). Production `miner-60m0zkywq-wukong4.vercel.app`
+(the alias lagged a few seconds; promote answered 409 "already current"). Rollback `miner-jyx07c4pu` (`f4cb20fe`). Live check:
+"A.P. Moller-Maersk A/S" and "J.P. Morgan" now answer `matched: false` with `attribution` (were `unknown`); `/chat` answers;
+watch 6126 active. Full preflight not run. Not pushed.
