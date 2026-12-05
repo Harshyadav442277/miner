@@ -100,6 +100,7 @@ export const SOURCES: Source[] = [
   { id: "datamuse", name: "Datamuse", hosts: ["api.datamuse.com"], status: "licensed", licence: "Free use to 100,000 requests a day", terms: "https://www.datamuse.com/api/", read: R, basis: "Usable without restriction and without a key up to 100,000 requests a day, until 1 January 2027." },
   // Search, news and models
   { id: "google-news", name: "Google News RSS", hosts: ["news.google.com"], status: "barred", licence: "Google Terms", terms: "https://policies.google.com/terms", read: "2026-10-14", basis: "Non-commercial feed (GAPS G189)." },
+  { id: "ons", name: "UK Office for National Statistics", hosts: ["www.ons.gov.uk"], status: "conditional", licence: "Open Government Licence v3.0", terms: "https://www.ons.gov.uk/help/termsandconditions", read: "2026-12-05", basis: "The terms page says most ONS content is published under the Open Government Licence and some content is exempt; the CPI series page states no exemption. Attribution is required.", condition: { text: "Name the Office for National Statistics in each answer", met: "yes" } },
   { id: "npm-registry", name: "npm registry", hosts: ["registry.npmjs.org"], status: "unread", licence: "Unknown", terms: "https://docs.npmjs.com/policies/terms", read: null, basis: "Read only for a package's latest version number; terms not read." },
   { id: "pypi", name: "PyPI", hosts: ["pypi.org"], status: "unread", licence: "Unknown", terms: "https://pypi.org/policy/terms-of-use/", read: null, basis: "Read only for a package's latest version number; terms not read." },
   { id: "osv", name: "OSV.dev", hosts: ["api.osv.dev"], status: "conditional", licence: "Each source's own: CC-BY 4.0 (GitHub, PyPI, Go, PSF), CC0 (RustSec), MIT, Apache 2.0, CC-BY-SA 4.0 (Ubuntu)", terms: "https://google.github.io/osv.dev/data/", read: "2026-11-16", basis: "Open licences per source; CC-BY needs attribution. The API states no rate limit (FAQ, 2026-11-16).", condition: { text: "Name OSV.dev and the advisory databases in each answer", met: "yes" } },
@@ -178,7 +179,7 @@ export const ENDPOINT_SOURCES: Record<string, string[]> = {
   "/sanctions-screen": ["eu-sanctions", "ofac", "ofac-list", "uk-sanctions", "un-sanctions"],
   "/company-registry": ["eu-sanctions", "gleif", "ofac", "ofac-list", "sec", "uk-sanctions", "un-sanctions"],
   "/sec-filings": ["eu-sanctions", "federal-register", "ofac", "ofac-list", "sec", "uk-sanctions", "un-sanctions"],
-  "/macro": ["bls", "ecb", "eurostat", "nyfed", "worldbank"],
+  "/macro": ["bls", "ecb", "eurostat", "nyfed", "ons", "worldbank"],
   "/url-reputation": ["dns-resolvers"],
   "/answer": ["endoflife", "groq", "wikidata", "wikipedia"],
   "/dns": ["dns-resolvers"],

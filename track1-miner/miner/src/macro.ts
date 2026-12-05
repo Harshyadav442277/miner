@@ -152,6 +152,28 @@ async function eurostat(dataset: string, query: string, indicator: Indicator, re
     source: "Eurostat", source_url: `https://ec.europa.eu/eurostat/databrowser/view/${dataset}/default/table` };
 }
 
+/**
+ * The Office for National Statistics' CPI annual rate (series D7G7, dataset MM23): the latest month with a value, or the
+ * month asked ("2026-10"). The series lists `months` oldest first, each with a "2026 OCT" date and a string value. Pure.
+ */
+export function onsReading(body: unknown, ym?: string): { value: number; period: string } | null {
+  const rows = ((body as { months?: Array<{ date?: string; value?: string }> }).months ?? []).flatMap((m) => {
+    const d = String(m.date ?? "").match(/^(\d{4})\s+([A-Z]{3})$/i);
+    const mi = d ? MONTH_WORDS.indexOf(d[2]!.toLowerCase()) : -1;
+    const v = String(m.value ?? "").trim();
+    return d && mi >= 0 && /^-?\d+(?:\.\d+)?$/.test(v) ? [{ period: `${d[1]}-${String(mi + 1).padStart(2, "0")}`, value: Number(v) }] : [];
+  });
+  const row = ym ? rows.find((r) => r.period === ym) : rows[rows.length - 1];
+  return row ?? null;
+}
+
+async function ons(ym?: string): Promise<Reading | null> {
+  const body = await getJson("https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7g7/mm23/data");
+  const r = onsReading(body, ym);
+  return r && { indicator: "cpi", region: "GB", value: r.value, unit: "%", period: r.period, frequency: "monthly", series: "D7G7 (MM23)",
+    source: "UK Office for National Statistics", source_url: "https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7g7/mm23" };
+}
+
 async function ecbRate(key: string): Promise<{ value: number; period: string } | null> {
   const j = (await getJson(`https://data-api.ecb.europa.eu/service/data/FM/${key}?lastNObservations=1&format=jsondata`)) as {
     dataSets?: Array<{ series?: Record<string, { observations?: Record<string, number[]> }> }>;
@@ -239,6 +261,11 @@ export async function readIndicator(indicator: Indicator, region: string, ym?: s
   }
   if (eu && indicator === "cpi") return eurostat("prc_hicp_minr", `geo=${geo}&unit=RCH_A&coicop18=TOTAL`, "cpi", region, ym);
   if (eu && indicator === "unemployment") return eurostat("une_rt_m", `geo=${region === "EA" ? "EA21" : geo}&s_adj=SA&age=TOTAL&sex=T&unit=PC_ACT`, "unemployment", region, ym);
+  // UK inflation is the ONS monthly rate; the World Bank annual figure below answers only when the ONS does not.
+  if (region === "GB" && indicator === "cpi") {
+    const r = await ons(ym).catch(() => null);
+    if (r || ym) return r;
+  }
   // No monthly series for a policy rate or for the World Bank's annual statistics: a month asked is not answered by one.
   if (ym) return null;
   if ((region === "EA" || EURO_AREA.has(region)) && indicator === "policy_rate") {

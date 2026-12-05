@@ -146,3 +146,13 @@ test("the latest World Bank value keeps four decimal places, as the year path do
   assert.equal(za.indicators[0]!.value, 3.2055);
   assert.match(za.reason, /^Consumer price inflation in South Africa was 3\.2% in 2025 \(World Bank/);
 });
+
+test("the ONS monthly CPI rate is read: the latest month, or the month asked, never another (audit 2026-12-05)", async () => {
+  const { onsReading } = await import("../src/macro");
+  const body = { months: [{ date: "2026 AUG", value: "3.4" }, { date: "2026 SEP", value: "3.5" }, { date: "2026 OCT", value: "3.6" }, { date: "2026 NOV", value: "" }] };
+  assert.deepEqual(onsReading(body), { value: 3.6, period: "2026-10" }, "an unpublished month is skipped");
+  assert.deepEqual(onsReading(body, "2026-09"), { value: 3.5, period: "2026-09" });
+  assert.equal(onsReading(body, "2026-11"), null, "a month asked is that month or nothing");
+  assert.equal(onsReading({ months: [{ date: "garbage", value: "1" }] }), null);
+  assert.equal(onsReading({}), null);
+});
