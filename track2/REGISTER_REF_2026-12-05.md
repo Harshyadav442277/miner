@@ -17,8 +17,17 @@ Entries close **Tue 2026-12-08 08:00 UTC (13:30 IST)**; the node decides a regis
 
 The runnable URLs are a Cloudflare quick tunnel from this laptop. **They live only while the laptop is on, awake, online and the
 executor supervisor runs.** If `executor.ps1 -Action status` shows a process not running, the URL is dead and a new one is
-printed on restart; tell Claude and use the new one. Ten of our 40 earlier registrations were rejected because the URL was
-unreachable at the node's check. Do not sleep, restart or log off until both registrations have left `pending`.
+printed on restart; tell Claude and use the new one. Of our 40 earlier registrations, 14 were rejected citing an unreachable tunnel (counted from the
+full rejection reasons in `evidence/registry-2026-12-04/api-wasm.json`), and 5 more failed the node's 70% floor on 15 public pairs
+at the runnable URL. Do not sleep, restart or log off until both registrations have left `pending`.
+
+## Route, and what to do if the form differs
+
+The build guide (updated Dec 2) says the dashboard form has **no** runnable-URL field and tells authors to call `registerWasm` directly; a
+Nov 1 note says step 3 of `dashboard/eval` has one. Which is true today was **not verified** (this session cannot sign in). If step 3 shows
+no "Runnable endpoint URL" field, **do not publish**: tell Claude, and use the direct call in `SIGN_S2.md` (`registerWasm(bytes32 hash, string url,
+string family, address fee, string runnableUrl)` on the Diamond, after approving the bond). A registration without a runnable URL reverts.
+The bond is shown next to the MACHINA balance on the page; two registrations need two bonds. A dry-run `eth_call` was not possible (no `cast` here).
 
 ## What was checked (2026-12-05)
 
@@ -28,6 +37,7 @@ unreachable at the node's check. Do not sleep, restart or log off until both reg
   TEXT_SUMMARIZATION, 511 FACT_CHECK), both PASS. Full-length batches take about 3 minutes on this laptop; real pairs are much shorter.
 - Local win rates on held-out pairs, foundation alone vs this adapter, in both templates: `season2/minicheck-ref/README.md` in the
   evaluator repo (branch `hosting/minicheck-ref-v1`). TEXT_SUMMARIZATION 97.75/96.0/100 vs 84.75/86.0/85.5. FACT_CHECK 89.6 vs 78.6.
+- Held-out overlap: 0 prompts of the 800 FACT_CHECK test pairs and 0 of the 1,000 TEXT_SUMMARIZATION test pairs appear in the train or validation files (normalised prompt match).
 - The node's pre-check scores public pairs through the runnable URL and rejects below 70% (seen on rejected 314 and 347). Our local
   numbers are far above that on our own pairs; the node's pairs are other contributors'.
 

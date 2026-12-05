@@ -12,7 +12,8 @@
   **Unknown (G420a):** the template the node renders for adapters, whether the foundation alone is the incumbent (+2 points),
   and the node's win rate on its ~30 hidden pairs. **Hosting (G420b):** pinned files at `telegraph-factscore` commit
   `1729c660…` on branch `hosting/minicheck-ref-v1`; the branch must not be deleted. **Runnable URL (G420c):** a quick tunnel from this
-  laptop; ten earlier registrations failed because the tunnel died. Packet: `track2/REGISTER_REF_2026-12-05.md`.
+  laptop; 14 of our 40 earlier rejections cite an unreachable tunnel and 5 failed the 70% public-pair floor (recounted from full reasons).
+  **Route (G420d), not verified:** whether `dashboard/eval` step 3 has a runnable-URL field (guide of Dec 2 says no); no dry-run was possible. Packet: `track2/REGISTER_REF_2026-12-05.md`.
 
 ## 2026-12-04 22:52 UTC (Dec 5 04:22 IST) — evaluators superseded by a foundation update; G419 new
 
