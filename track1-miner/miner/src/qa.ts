@@ -12,12 +12,13 @@
  */
 import { phrase } from "./llm";
 import { endsDangling } from "./dangling";
+import { currentFact } from "./currentfacts";
 
 const UA = "livecert-miner/1.0 (+https://miner-wine.vercel.app)";
 const WIKI = "https://en.wikipedia.org";
 const TIMEOUT_MS = Number(process.env.QA_TIMEOUT_MS ?? 4_000);
 
-export interface Source { n: number; title: string; url: string | null; kind: "supplied text" | "Wikipedia"; text: string }
+export interface Source { n: number; title: string; url: string | null; kind: "supplied text" | "Wikipedia" | "Wikidata"; text: string }
 
 export interface QaResult {
   question: string | null;
@@ -26,7 +27,7 @@ export interface QaResult {
   reason: string;
   error?: string;
   /** How the answer was written: phrased by a model from the sources, or quoted from them. */
-  method?: "model_phrased_from_sources" | "extracted_from_sources" | "model_general_knowledge";
+  method?: "model_phrased_from_sources" | "extracted_from_sources" | "model_general_knowledge" | "structured_record";
   citations?: Array<Omit<Source, "text">>;
 }
 
@@ -289,8 +290,20 @@ export async function citedAnswer(text: string, contextParam = ""): Promise<QaRe
     return { question: null, verdict: "unknown", confidence: 0, error: "no_question",
       reason: "No question was supplied, so nothing was answered. Ask it in the query, optionally with the passage to answer from." };
   }
+  // "Who is the current CEO of Apple?" is answered from the office's own record. Wikipedia's introduction names whoever
+  // held it when the article was last edited (it said Tim Cook; Wikidata's current holder is John Ternus), and a
+  // definition is not a holder (G423 audit, 2026-12-05). A miss leaves the cited-answer path unchanged.
+  if (!supplied && /\b(?:current(?:ly)?|incumbent|reigning)\b/i.test(question)) {
+    const fact = await currentFact(question).catch(() => null);
+    if (fact) {
+      const text = fact.replace(/\s*Source:\s*Wikidata\.?\s*$/i, "").trim();
+      return { question, verdict: "answered", confidence: 0.85, method: "structured_record",
+        citations: [{ n: 1, title: "Wikidata", url: "https://www.wikidata.org", kind: "Wikidata" }],
+        reason: `${text} [1] Sources: [1] Wikidata, the office's own record.` };
+    }
+  }
   const sources: Source[] | undefined = supplied
-    ? [{ n: 1, title: "The text supplied with the question", url: null, kind: "supplied text", text: supplied.context }]
+    ?[{ n: 1, title: "The text supplied with the question", url: null, kind: "supplied text", text: supplied.context }]
     : await wikipediaSources(question);
   if (!sources) {
     return { question, verdict: "unknown", confidence: 0, error: "upstream_unavailable",

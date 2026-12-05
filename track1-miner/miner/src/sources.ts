@@ -178,7 +178,7 @@ export const ENDPOINT_SOURCES: Record<string, string[]> = {
   "/sec-filings": ["eu-sanctions", "federal-register", "ofac", "ofac-list", "sec", "uk-sanctions", "un-sanctions"],
   "/macro": ["bls", "ecb", "eurostat", "nyfed", "worldbank"],
   "/url-reputation": ["dns-resolvers"],
-  "/answer": ["groq", "wikipedia"],
+  "/answer": ["endoflife", "groq", "wikidata", "wikipedia"],
   "/dns": ["dns-resolvers"],
   "/token-supply": ["1rpc", "blockscout", "chain-rpcs", "coingecko", "drpc", "ensideas", "flashbots", "merkle", "publicnode"],
   "/chat": ["endoflife", "groq", "openfda", "wikidata", "wikipedia"],
