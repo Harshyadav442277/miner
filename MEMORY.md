@@ -1,5 +1,13 @@
 # MEMORY.md — session continuity
 
+## 2026-12-05 ~09:50 UTC (15:20 IST): production `miner-bfpmwkj87` = `f74dbd1c` (audit fixes); registration 6347 active
+
+- Live and checked: storm-alert raised to NWS alerts (Monument, Burlington), financial change % (MSFT -3.66), token-supply refuses
+  Solana, fraud-check reads non-EVM OFAC wallets, chat past events (2026 World Cup now Spain), no forecast verdict on non-forecasts,
+  generate no longer invents laureates. Known miss: chat/answer still say the 2025 Nobel Physics laureates are not announced
+  (retrieval does not find them). Rollback `miner-4o6fhcpva` (`bc2d245e`). Open defects: GAPS G423. Opus limit reset 14:10 IST.
+- The miner form still ticks superseded 6126; the live id is 6347 (owner to fix or tell the organiser).
+
 ## 2026-12-05 ~04:55 UTC (10:25 IST): REGISTRATION IS NOW 6347 (updateMiner signed 04:43 UTC); production `miner-it8cfsdvo` (`3bfd1476`)
 
 - The owner signed `updateMiner` at 2026-12-05 04:43:17 UTC with the new YAML (`6a460ed4`, sha256 `9ebdafe5…e769`). Result:

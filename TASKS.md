@@ -362,3 +362,4 @@ Ordered by rubric points. **Miner weights re-read 2026-11-05:** quality 35, reli
 - 2026-12-05 ~04:55 UTC: 3bfd1476 LIVE as production miner-it8cfsdvo; registration is now 6347 (6126 superseded): fix the form. Next: read epochs 121+ for 6347.
 - 2026-12-05 ~05:07 UTC: c7816836 LIVE as production miner-6f4ub2ctw (bounded matcher cost, exhaustive assignment); rollback miner-it8cfsdvo (3bfd1476). Registration 6347 active.
 - 2026-12-05 ~05:12 UTC: bc2d245e LIVE as production miner-4o6fhcpva (matcher fails closed when its search budget is spent); rollback miner-6f4ub2ctw (c7816836). Registration 6347 active.
+- 2026-12-05 ~09:50 UTC: f74dbd1c LIVE as production miner-bfpmwkj87 (audit fixes, G423); rollback miner-4o6fhcpva.
