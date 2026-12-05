@@ -15,6 +15,7 @@
  * model answer is an honest `unknown`, never an invented one.
  */
 import { clauseBrief, DANGLING } from "./clause";
+import { endsDangling } from "./dangling";
 export { clauseBrief };
 import { currentFact } from "./currentfacts";
 import { citedAnswer } from "./qa";
@@ -112,7 +113,7 @@ export const plainHyphens = (t: string): string => t.replace(/[‐‑−]/g, "-"
  * brief of "Uncertain" alone was served as the scored field (comparison with the top miners, 2026-11-08). Pure.
  */
 export function usableBrief(brief: string, verdict: string | null): boolean {
-  if (brief.split(/\s+/).filter(Boolean).length < 4) return false;
+  if (brief.split(/\s+/).filter(Boolean).length < 4 || endsDangling(brief)) return false;
   const bare = brief.replace(/[^A-Za-z]+/g, "").toLowerCase();
   return !verdict || bare !== verdict.toLowerCase();
 }

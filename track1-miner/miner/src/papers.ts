@@ -504,13 +504,23 @@ export async function findPapers(query: string, limit?: number, timeoutMs = DEFA
   const exact = title ? ranked.filter((w) => titleKey(cleanTitle(w["title"])) === titleKey(title)) : [];
   if (exact.length) ranked = [...exact, ...ranked.filter((w) => !exact.includes(w))];
   const papers: Paper[] = [];
-  for (const w of ranked.slice(0, want)) {
+  for (const w of ranked) {
+    if (papers.length >= want) break;
+    // One work indexed twice (a preprint and its journal version) is one paper: the first record stays, with the
+    // higher citation count, rather than listing "MATE: Multi-view Attention…" twice (G423 audit, 2026-12-05).
+    const dup = papers.find((p) => titleKey(p.title) === titleKey(cleanTitle(w["title"])));
+    if (dup) {
+      const c = typeof w["cited_by_count"] === "number" ? (w["cited_by_count"] as number) : null;
+      if (c !== null && (dup.citations === null || c > dup.citations)) dup.citations = c;
+      continue;
+    }
     const authorships = (w["authorships"] as Array<{ author?: { display_name?: string } }> | undefined) ?? [];
     const loc = w["primary_location"] as { source?: { display_name?: string } } | undefined;
     papers.push({
       title: cleanTitle(w["title"]),
       year: typeof w["publication_year"] === "number" ? (w["publication_year"] as number) : null,
-      authors: authorships.map((a) => a.author?.display_name).filter((x): x is string => Boolean(x)).slice(0, 4),
+      // A paper asked for by its title lists all its authors, not the first few: "Who wrote …?" is answered whole.
+      authors: authorships.map((a) => a.author?.display_name).filter((x): x is string => Boolean(x)).slice(0, exact.includes(w) ? 12 : 4),
       citations: typeof w["cited_by_count"] === "number" ? (w["cited_by_count"] as number) : null,
       venue: loc?.source?.display_name ?? null,
       doi: (w["doi"] as string | undefined) ?? null,

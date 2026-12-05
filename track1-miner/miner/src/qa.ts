@@ -11,6 +11,7 @@
  * best matches the question, quoted with its citation. Nothing uncited ships.
  */
 import { phrase } from "./llm";
+import { endsDangling } from "./dangling";
 
 const UA = "livecert-miner/1.0 (+https://miner-wine.vercel.app)";
 const WIKI = "https://en.wikipedia.org";
@@ -305,7 +306,8 @@ export async function citedAnswer(text: string, contextParam = ""): Promise<QaRe
   const tidy = reply === null ? null : normaliseCitations(reply);
   const phrased = tidy && !/[.!?]$/.test(tidy) ? `${tidy}.` : tidy;
   const where = (n: number): string => sources[n - 1]!.kind === "Wikipedia" ? `Wikipedia's "${sources[n - 1]!.title}"` : "the supplied text";
-  if (phrased && citedEverywhere(phrased, sources.length)) {
+  // A reply cut off mid-clause ("…decreases with altitude, giving.") is not an answer: the extractive path follows.
+  if (phrased && !endsDangling(phrased) && citedEverywhere(phrased, sources.length)) {
     const none = /^The sources do not say\.?$/.test(phrased);
     return { question, verdict: none ? "not_in_sources" : "answered", confidence: none ? 0.4 : 0.8, method: "model_phrased_from_sources", citations,
       reason: `${phrased}${none ? "" : ` Sources: ${[...new Set([...phrased.matchAll(/\[(\d+)\]/g)].map((m) => Number(m[1])))].map((n) => `[${n}] ${where(n)}`).join("; ")}.`}` };

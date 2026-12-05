@@ -39,3 +39,11 @@ test("a sentence-opening verb is not part of a person's name (G423)", async () =
   assert.match(r.summary, /Name: Jane Doe\./);
   assert.doesNotMatch(r.summary, /Contact Jane/);
 });
+
+test("a reply that stops mid-clause is not an answer (G423 audit)", async () => {
+  const { endsDangling } = await import("../src/dangling");
+  assert.equal(endsDangling("The Zorblax effect is not a recognized concept in cognitive science or any."), true);
+  assert.equal(endsDangling("Water's boiling point decreases with altitude, giving. [3]"), true);
+  assert.equal(endsDangling("Mars has two moons: Phobos and Deimos [1]."), false);
+  assert.equal(endsDangling("It boils at about 71 °C."), false);
+});

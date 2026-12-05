@@ -233,7 +233,8 @@ export async function getHeadlines(
   // "top 5 technology headlines from Japan", numbered like a person would list
   // them — the questions ask "top N ... from <place> as of today" in exactly
   // those words, and the answer should read as directly addressing each one.
-  const subject = topic ? `${topic} ` : "";
+  // No article of its own: "latest news about the Federal Reserve" read "The top the Federal Reserve headlines".
+  const subject = topic ? `${topic.replace(/^(?:the|a|an)\s+/i, "")} ` : "";
   const where = region ? ` from ${region}` : "";
   const countWord = wantN ? `${headlines.length} ` : "";
   // An undated question gets no period word: "headlines from Japan available" is not English.
