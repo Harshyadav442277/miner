@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { parseOfac } from "../src/sanctions-lists";
-import { kindOfName, nameScore, nameTokens, screenParties, screenSanctions, screeningSubject } from "../src/sanctions";
+import { kindOfName, nameScore, resetScoreBudget, nameTokens, screenParties, screenSanctions, screeningSubject } from "../src/sanctions";
 
 // The forms paying callers sent on 2026-11-01/02 (GAPS G258), against rows in sdn.csv's format. The listed
 // names and the two websites are copied from the live SDN list of 2026-11-05.
@@ -152,4 +152,16 @@ test("a subject built to tangle the word assignment costs a bounded search and i
   for (let i = 0; i < 300; i++) nameScore(subject, listed, true);
   assert.ok(Date.now() - t0 < 3000, "300 tangled scores stay under 3 s");
   assert.ok(nameScore(subject, listed, true) > 0, "a tangled name is held as a possible match at most, not cleared");
+});
+
+test("when the shared search budget is spent a party is held for review, never cleared", () => {
+  resetScoreBudget();
+  const subject = Array.from({ length: 24 }, () => "mohamed");
+  const listed = Array.from({ length: 24 }, (_, i) => (i % 2 ? "mohamed" : "mohammed"));
+  for (let i = 0; i < 400; i++) nameScore(subject, listed, true); // 400 x 2,000 steps: past the 400,000 cap
+  // A descriptor the caller added ("Grinex Exchange" for GRINEX) is skipped by the search; the fallback must not clear it.
+  assert.ok(nameScore(["grinex", "exchange"], ["grinex"], true) >= 0.9);
+  resetScoreBudget();
+  assert.ok(nameScore(["johnson", "johnson"], ["andre", "johnson"], true) < 0.8, "with a fresh budget the exact search decides");
+  assert.ok(nameScore(["grinex", "exchange"], ["grinex"], true) >= 0.9 && nameScore(["grinex", "exchange"], ["grinex"], true) <= 0.94);
 });

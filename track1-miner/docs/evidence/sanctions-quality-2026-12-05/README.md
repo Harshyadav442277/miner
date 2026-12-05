@@ -47,3 +47,10 @@ subject word before giving up. Measured on the real lists: a 24-word subject of 
 per-screening step cap (400,000, reset in `screenParties`), past which the loose score held below a match answers, and
 candidates are built word by word so a party that fails the first word costs one word again: same query **251 ms**, ordinary
 screens ~160 ms. Quality eval identical (`qual3` = `after-exhaustive.json`). Unit 1170/1170.
+
+## Follow-up 3 (security review): exhaustion fails closed
+When the search budget ran out, the fallback (`looseScore`) returned 0 for a descriptor word the exact search would have skipped
+("Grinex Exchange" for GRINEX), so a tangled earlier subject could starve later parties into a clearance. The fallback is removed:
+on exhaustion every party whose words all have a candidate is held at 0.94 (possible match, for review). Only a deliberately
+tangled subject reaches it (normal screens use a few hundred steps of the 400,000). Test: after spending the budget,
+"grinex exchange" against GRINEX is still >= 0.9. Quality eval identical. Unit 1171/1171.

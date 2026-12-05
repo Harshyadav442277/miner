@@ -69,6 +69,8 @@ export function jaroWinkler(a: string, b: string): number {
  */
 /** Search steps spent on the current screening; screenParties and wordHits start it again. */
 let stepsSpent = 0;
+/** Start a screening with a fresh search budget (screenParties does; tests that call nameScore directly may too). */
+export const resetScoreBudget = (): void => { stepsSpent = 0; };
 const STEP_LIMIT = 400_000;
 
 export function nameScore(subject: string[], listed: string[], screening = false): number {
@@ -120,32 +122,10 @@ export function nameScore(subject: string[], listed: string[], screening = false
   };
   go(0, 0, 0, 0, null);
   stepsSpent += start - Math.max(0, budget);
-  // A name too tangled to search is never cleared by running out of budget: the old per-word score, held below a match.
-  if (budget <= 0) return Math.max(best, Math.min(looseScore(subject, listed, screening), MATCH - 0.01));
+  // A name too tangled to search is never cleared by running out of budget. Every word has a candidate here (a word without
+  // one returned 0 above), so the party is held at the top of the possible-match range for review: fail closed.
+  if (budget <= 0) return Math.max(best, MATCH - 0.01);
   return best;
-}
-
-/** The earlier per-word score, in which one listed word may answer several subject words. Only the over-budget fallback. */
-function looseScore(subject: string[], listed: string[], screening: boolean): number {
-  let sum = 0;
-  let used = 0;
-  let single: [string, string] | null = null;
-  for (const s of subject) {
-    let best = 0;
-    let bestWord = "";
-    for (const l of listed) {
-      const v = s.length === 1 ? (l.startsWith(s) ? 0.9 : 0) : jaroWinkler(s, l);
-      if (v > best) { best = v; bestWord = l; }
-    }
-    if (best < 0.85) return 0;
-    sum += best;
-    used++;
-    single = [s, bestWord];
-  }
-  let score = (sum / used) * (0.85 + 0.15 * Math.min(1, used / listed.length));
-  if (used === 1 && listed.length > 1) score = Math.min(score, 0.85);
-  if (screening && used === 1 && single) score = Math.min(score, oneWordCap(...single));
-  return score;
 }
 
 /** The highest score a name deciding on one word can reach (see nameScore). */
