@@ -1,5 +1,17 @@
 # GAPS.md — honesty ledger
 
+## 2026-12-05 ~04:15 UTC (09:45 IST) — sanctions judge changed again; G422 new
+
+- **G422 — The sanctions judge changed a second time: adapter `f9cc146c…` from epoch 119 (2026-12-05 00:43 UTC). `OBSERVED`; adapter not obtained.**
+  `https://tga1.zkasuran.dev/_pkg/f9cc146c….safetensors` answers 404 and `/api/wasm` does not list it, so it cannot be run
+  locally and the local-judge numbers of G420 no longer apply to it. Epoch 119: every miner 0.000–0.011 (we had no row).
+  Epoch 120: zk-sanctions 0.576 (rank 1, its answer is a bare field object with `as_of`, `limits`, `snapshot_sha256`),
+  chainsight-oracle 0.084, all others ≤ 0.017, we 0.002 (rank 22) with the compact layout live. txlens fell from 0.97–0.995
+  (e114–117) to 0.002–0.004. Earlier sanctions adapters (reg 780, 739, 662, 396) share one author address (0x8b2247…, host
+  tga1.zkasuran.dev, read in `/api/wasm`); that the zk-sanctions miner is the same party is INFERRED from the name, not
+  checked. If it is, a judge whose author also competes is worth raising with the organisers. Not tuning the layout further until the adapter or more epochs show what it
+  rewards. Fixed meanwhile (real quality, judge-independent): `Mr. Smith` was a score-1 "match" for LLC SMITH (`a13255ef`).
+
 ## 2026-12-04 ~23:30 UTC (Dec 5 05:00 IST) — sanctions under the live judge; G420 new
 
 - **G421 — Opus review of the sanctions change (2026-12-04 ~23:35 UTC). `PARTLY FIXED`.** Fixed: initials crash (G420's sibling;
