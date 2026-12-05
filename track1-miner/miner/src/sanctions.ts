@@ -103,7 +103,11 @@ function oneWordCap(a: string, b: string): number {
   return shorter >= 5 && d <= 1 ? 0.94 : 0.85;
 }
 
-export interface Subject { name: string; dob_year: number | null; kind: "individual" | "entity" | null; wallet: string | null }
+export interface Subject {
+  name: string; dob_year: number | null; kind: "individual" | "entity" | null; wallet: string | null;
+  /** What the name alone suggests (a title, a legal form). Soft: it caps a mismatched hit below MATCH, it never skips one. */
+  softKind?: "individual" | "entity" | null;
+}
 
 const WALLET = /\b(0x[a-fA-F0-9]{40}|bc1[a-z0-9]{25,60}|[13][a-km-zA-HJ-NP-Z1-9]{25,34}|T[a-km-zA-HJ-NP-Z1-9]{33})\b/;
 
@@ -130,7 +134,7 @@ export function screeningSubject(question: string, nameParam = ""): Subject {
   const dob = (q.match(/\b(?:DOB|born|date\s+of\s+birth)\D{0,15}?((?:19|20)\d{2})\b/i) ?? quoted.match(/\b((?:19|20)\d{2})\b/))?.[1];
   const kind = /\b(?:person|individual|man|woman|mr|mrs|ms|national|citizen)\b/i.test(q) ? "individual"
     : /\b(?:company|entity|corporation|firm|bank|organi[sz]ation|ltd|llc|inc|vessel)\b/i.test(q) ? "entity" : null;
-  return { name, dob_year: dob ? Number(dob) : null, kind: kind ?? kindOfName(name), wallet };
+  return { name, dob_year: dob ? Number(dob) : null, kind, wallet, ...(kind ? {} : (s => (s ? { softKind: s } : {}))(kindOfName(name))) };
 }
 
 /**
@@ -181,6 +185,7 @@ export function screenParties(subject: Subject, lists: SanctionsLists): Match[] 
   lists.parties.forEach((p: ListedParty, i) => {
     if (subject.kind === "individual" && p.type !== "individual") return;
     if (subject.kind === "entity" && p.type === "individual") return;
+    const crossType = subject.softKind != null && p.type !== subject.softKind && (subject.softKind === "individual" || p.type === "individual");
     let score = 0;
     let matched = p.name;
     index!.tokens[i]!.forEach((t, k) => {
@@ -189,6 +194,9 @@ export function screenParties(subject: Subject, lists: SanctionsLists): Match[] 
         if (v > score) { score = v; matched = k === 0 ? p.name : p.aliases[k - 1]!; }
       }
     });
+    // A title or legal form is typed by the caller, so it must not hide a listing (security review, 2026-12-05): a hit of the
+    // other type stays, capped below MATCH, and is reported as a possible match.
+    if (crossType) score = Math.min(score, MATCH - 0.01);
     if (score < 0.8) return;
     const dob_check = subject.dob_year === null ? "not_given" : p.dob_years.length === 0 ? "not_listed"
       : p.dob_years.some((y) => Math.abs(y - subject.dob_year!) <= 1) ? "agrees" : "differs";

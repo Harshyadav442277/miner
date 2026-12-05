@@ -107,6 +107,19 @@ test("a title before the name makes it a person and a legal form after it a comp
   assert.equal(kindOfName("Acme Holdings LLC."), "entity");
   assert.equal(kindOfName("Mahan Air"), null);
   assert.equal(kindOfName("Smith"), null);
-  assert.equal(screeningSubject("", "Mr. Smith").kind, "individual");
+  assert.equal(screeningSubject("", "Mr. Smith").softKind, "individual");
   assert.equal(screeningSubject("Screen the company Kestrel Pixel Labs", "").kind, "entity");
+});
+
+test("a title or legal form never hides a listing: a hit of the other type stays, capped below a match", () => {
+  const party = (type: "individual" | "entity") => ({ list: "OFAC SDN" as const, id: "1", name: "SMITH TRADING", aliases: [], type, programs: ["X"], dob_years: [], nationalities: [], listed_on: null, url: "u" });
+  const L = (type: "individual" | "entity") => ({ parties: [party(type)], editions: [], unavailable: [], not_screened: [] }) as never;
+  const sub = (name: string) => ({ name, dob_year: null, kind: null, softKind: kindOfName(name), wallet: null });
+  const plain = screenParties(sub("Smith Trading"), L("entity"))[0]!;
+  assert.equal(plain.score, 1);
+  const titled = screenParties(sub("Mr. Smith Trading"), L("entity"))[0];
+  assert.ok(titled && titled.score < 0.95 && titled.score >= 0.9, "an entity under a title is still returned, as a possible match");
+  const suffixed = screenParties(sub("Smith Trading Ltd"), L("individual"))[0];
+  assert.ok(suffixed && suffixed.score < 0.95, "an individual under a legal form is still returned");
+  assert.equal(screenParties(sub("Mr. Smith Trading"), L("individual"))[0]!.score, 1);
 });
