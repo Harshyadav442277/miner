@@ -284,6 +284,15 @@ export async function assessFraud(text: string): Promise<FraudResult> {
         verdict: scenario.verdict === "insufficient_evidence" ? "unknown" : scenario.verdict,
         confidence: scenario.confidence,
         red_flags: scenario.flags,
+        // The manifest declares these four for every answer. A described scenario has no address or link checked, and the
+        // answer says so instead of leaving the fields out (audit 2026-12-05).
+        evidence: scenario.flags,
+        not_checked: [hosts.length
+          ? "links in the description were treated as part of the story and were not checked against a threat-intelligence feed"
+          : "no address, transaction hash or link was supplied, so no sanctions-list or threat-feed check was made"],
+        sanctioned: null,
+        flagged_hosts: [],
+        scam_markers: markers,
         reason: scenario.reason,
       };
     }

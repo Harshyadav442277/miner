@@ -143,3 +143,14 @@ test("a wallet is named as the subject and never denied when the OFAC list does 
     if (r.verdict === "unknown") assert.equal(r.error, "upstream_unavailable");
   } finally { globalThis.fetch = original; }
 });
+
+test("a described scenario carries the declared evidence, not_checked, flagged_hosts and scam_markers fields (audit 2026-12-05)", async () => {
+  const { assessFraud } = await import("../src/fraud");
+  const r = await assessFraud("Assess this credit account activity: ten purchases in five minutes from two countries, followed by a request to increase the credit limit.");
+  assert.ok(Array.isArray(r.evidence) && r.evidence.length > 0, "the scenario's stated red flags are the evidence");
+  assert.deepEqual(r.evidence, r.red_flags);
+  assert.ok(Array.isArray(r.not_checked) && /no address, transaction hash or link was supplied/.test(r.not_checked[0] ?? ""));
+  assert.deepEqual(r.flagged_hosts, []);
+  assert.ok(Array.isArray(r.scam_markers));
+  assert.equal(r.sanctioned, null);
+});
