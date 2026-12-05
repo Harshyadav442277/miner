@@ -100,3 +100,12 @@ test("a token parameter written as a phrase is read for its token and chain (Dae
     assert.equal((await verifyTokenSupply("", "USD Coin")).verdict, "verified");
   });
 });
+
+test("a named non-EVM chain is refused, not read as Ethereum", async () => {
+  const r = await verifyTokenSupply("What is the total supply of USDC on Solana?", "USDC", "");
+  assert.equal(r.error, "unsupported_chain");
+  assert.match(r.reason, /Solana is not an EVM chain/);
+  assert.doesNotMatch(r.reason, /Ethereum was read/);
+  const viaParam = await verifyTokenSupply("What is the total supply of USDC?", "USDC", "solana");
+  assert.equal(viaParam.error, "unsupported_chain");
+});

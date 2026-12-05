@@ -202,6 +202,12 @@ export async function verifyTokenSupply(question: string, tokenParam = "", chain
   const text = `${tokenParam} ${question}`;
   const phrase = /\s/.test(tokenParam.trim()) ? tokenPhrase(tokenParam) : { symbol: null, chain: null };
   const named = resolveChain(chainParam, question) ?? phrase.chain;
+  // A chain that is named and is not EVM is not Ethereum: "total supply of USDC on Solana" read Ethereum's USDC and said no
+  // chain was named (audit 2026-12-05).
+  const foreign = `${chainParam} ${question}`.match(/\b(solana|tron|bitcoin|cardano|aptos|algorand|stellar|xrp|polkadot|dogecoin|litecoin)\b/i)?.[1];
+  if (!named && foreign) {
+    return empty("unknown", `${foreign[0]!.toUpperCase()}${foreign.slice(1).toLowerCase()} is not an EVM chain. Only EVM chains (Ethereum, Base, Arbitrum, Optimism, Polygon and the like) are read here, so no supply is given for it and Ethereum was not read instead.`, { error: "unsupported_chain" });
+  }
   const chain = named ?? "ethereum";
   const urls = (RPCS[chain] ?? []).slice(0, 2);
   const token = contractAddress(text);
