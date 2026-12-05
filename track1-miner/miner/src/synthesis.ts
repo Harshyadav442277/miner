@@ -218,7 +218,11 @@ const DEFINITION = /^[A-Z][\w\s()'’-]{0,60}?\s(?:is|are)\s+(?:an?|the)?\s*(?:\
 export function hasWord(text: string, word: string): boolean {
   const singular = word.length > 4 ? word.replace(/s$/i, "") : word;
   const esc = (x: string): string => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return new RegExp(String.raw`(?:^|[^\p{L}\p{N}])(?:${esc(word)}|${esc(singular)})(?:s|es)?(?![\p{L}\p{N}])`, "iu").test(String(text ?? ""));
+  // A word of eight or more letters also matches its own derived forms, up to six more letters: "supplements" is "vitamin D
+  // supplementation" in an abstract, and "fractures" is "fractured". It still starts a word, so "com" never matches
+  // "computational", and a shorter word keeps the exact form, so "coffee" is not "coffeehouse" (audit 2026-12-05: mainstream questions found no study).
+  const derived = singular.length >= 8 ? String.raw`\p{L}{0,6}` : "(?:s|es)?";
+  return new RegExp(String.raw`(?:^|[^\p{L}\p{N}])(?:${esc(word)}|${esc(singular)})${derived}(?![\p{L}\p{N}])`, "iu").test(String(text ?? ""));
 }
 
 /** The abstract sentence that best states a finding about the topic, or null. */

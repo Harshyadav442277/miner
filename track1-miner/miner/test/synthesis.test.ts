@@ -210,3 +210,12 @@ test("the lead names a real topic but never echoes the raw question (production,
   assert.equal(topicLabel("Is intermittent fasting effective for weight loss"), "");
   assert.equal(topicLabel(""), "");
 });
+
+test("a long topic word also matches its derived forms, and a short one does not (audit 2026-12-05)", () => {
+  assert.ok(hasWord("Vitamin D supplementation reduced the risk of hip fracture", "supplements"));
+  assert.ok(hasWord("Hip fractures were fewer", "fractures"));
+  assert.ok(hasWord("a randomised trial of statin therapy", "statins"));
+  assert.ok(!hasWord("decoupleR: ensemble of computational methods", "com"), "a short word stays exact");
+  assert.ok(!hasWord("The supplier delivered", "supplements"), "a different word that shares letters is not a match");
+  assert.ok(!hasWord("Attackers", "attacks"), "stems are not guessed past the word's own forms");
+});
