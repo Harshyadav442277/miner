@@ -32,3 +32,10 @@ test("reviewed code is numbered so the model reads line numbers instead of count
   const { numberLines } = await import("../src/review-validation");
   assert.equal(numberLines("a\nb\r\nc"), "1: a\n2: b\n3: c");
 });
+
+test("a sentence-opening verb is not part of a person's name (G423)", async () => {
+  const { extractContent } = await import("../src/content");
+  const r = extractContent("Extract the name, email and phone from: Contact Jane Doe at jane.doe@example.com or +1 415 555 0132 about invoice 8841.");
+  assert.match(r.summary, /Name: Jane Doe\./);
+  assert.doesNotMatch(r.summary, /Contact Jane/);
+});

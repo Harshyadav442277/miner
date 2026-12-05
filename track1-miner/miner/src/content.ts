@@ -178,11 +178,13 @@ function properNounSpans(s: string): Array<{ text: string; before: string; start
   const out: Array<{ text: string; before: string; start: boolean; titled: boolean }> = [];
   const re = /\b([A-Z][A-Za-z0-9&'-]*[A-Za-z0-9]|[A-Z])(?:\s+(?:[A-Z][A-Za-z0-9&'-]*[A-Za-z0-9]))*\b(?!\s*:)/g;
   for (const m of s.matchAll(re)) {
-    const text = m[0];
-    if (text.length < 2) continue;
     const head = s.slice(0, m.index);
     const before = head.match(/([A-Za-z]+)\s*$/)?.[1]?.toLowerCase() ?? "";
     const start = /(?:^|[.!?:"“]\s*)$/.test(head);
+    // A sentence-opening verb or greeting is not part of the name after it: "Contact Jane Doe at …" listed the
+    // person as "Contact Jane Doe" (G423, 2026-12-05).
+    const text = start ? m[0].replace(/^(?:Contact|Call|Email|E-mail|Text|Message|Dear|Hello|Hi|Hey|Thanks|Regards|Attn|Attention|Ask|Notify|Sincerely|Cc)\s+(?=[A-Z])/, "") : m[0];
+    if (text.length < 2) continue;
     // The run continues a title: a capitalised word, then "from", "for" or
     // "of", then this run ("Bank of America", "Representations from Transformers").
     const titled = /[A-Z][A-Za-z]+\s+(?:from|for|of)\s+$/.test(head);
