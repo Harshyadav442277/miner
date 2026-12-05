@@ -1,5 +1,18 @@
 # MEMORY.md — session continuity
 
+## 2026-12-05 ~22:30 UTC (04:00 IST Dec 6): `c799c31c` LIVE (`miner-pokiih6re`); quality-first release; registration 6347 active
+
+- Owner said "improve and deploy, qualitywise". Production `dpl_Djb8dGQuJHq21TMzgYNWHh9qDXiy` = `c799c31c` (preview `miner-13u8vqwas`, probes `C:/Users/hyada/tg-deploy/preview-probes-c799c31c.txt`).
+  Rollback: `miner-3ybj7tnop` (`ad70ab05`, the trimmed replies), then `miner-kmnm2jgt1`. Unit 1241/1241 in a fresh tree `C:/Users/hyada/tg-deploy/mc799c31c`.
+- Contents: every route serves every field (G426); 11 defects from the held-out audit fixed (G427); bare-package security review from the registry's latest version and OSV; research-synthesis finds
+  studies for mainstream questions; UK inflation from ONS monthly; fraud-scenario declared fields. 75/75 held-out queries answered 200 on production; fixed cases read in
+  `track1-miner/docs/evidence/quality-audit-2026-12-05/unseen-production-c799c31c.json`. Watch 6347 active, endpoint ok 472 ms.
+- Full preflight started in the background against production (`C:/Users/hyada/tg-deploy/preflight-c799c31c.txt`): result NOT yet recorded here; read that file first, then re-run any failing gate alone.
+  OpenAlex answers HTTP 429 to this laptop, which fails two paper-fraud live tests locally regardless of the code.
+- Still open (GAPS G429, G431, G432): barred-for-resale sources called with the gate off; `crypto-price` `aggregate_price` never served; UK unemployment is World Bank annual; the miner form ticks 6126; X-post
+  links in the pack are placeholders; availability and capacity evidence is from 2026-11-17. Not pushed: the branch is 20 commits ahead of `origin/main`.
+
+(The block below is superseded by the one above: it was written before the deploy.)
 ## 2026-12-05 ~19:15 UTC (00:45 IST Dec 6): quality-first audit DONE IN CODE, NOT DEPLOYED (owner: best provider by the rubric, not leaderboard)
 
 - Production is still `ad70ab05` (`miner-3ybj7tnop`, trimmed replies on six routes). The working tree adds: the LEAN table deleted (every route serves every field,

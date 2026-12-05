@@ -44,10 +44,17 @@ restore useful fields, remove evaluator-specific shaping, test on unseen queries
   geolocation). The answer's `licensing` block says so per call (it was hidden on four routes until G426). Turning `LICENCE_GATE=on` would make those routes
   answer `not_licensed`. Season II payments are testnet, so this is allowed there; a real business could not sell these answers. Options: licensed feeds,
   or keep the gate off and state it plainly. Not changed here. Thirteen more sources have terms not read (`UNREAD`).
-- **G431 — Manifest declares fields the code does not serve.** Triage of `field-audit-local-new.json`: most "declared-missing" entries are enum values or nested (transfer-verify's `transaction`, macro's `indicators`); real ones are
+- **G431 (updated 2026-12-06) — Manifest declares fields the code does not serve.** `/fraud-check` for a described scenario now serves `evidence`, `not_checked`, `flagged_hosts`, `scam_markers` and `sanctioned` (live in `miner-pokiih6re`); the rest below still stands.
+- **G431 (original) — Manifest declares fields the code does not serve.** Triage of `field-audit-local-new.json`: most "declared-missing" entries are enum values or nested (transfer-verify's `transaction`, macro's `indicators`); real ones are
   `/crypto-price` `aggregate_price` (never produced; the semantics are unknown) and `/fraud-check` `evidence`, `not_checked`, `flagged_hosts`, `scam_markers` for a message or scenario input (served as `red_flags`, `signals`).
   `/cross-chain` message fields were not exercised with a real message. Not fixed; the manifest cannot change without an `updateMiner` signature.
-- **G432 — Open quality issues from the held-out set, not fixed.** `/security-review` calls the npm package lodash "Insecure" from model recall with no version or advisory read; `/research-synthesis` finds no studies for the
+- **G432 (updated 2026-12-06) — three of these are fixed and live in `miner-pokiih6re` (`c799c31c`).** (a) `/security-review` for "the npm package lodash" now reads the registry's latest version
+  (lodash 4.18.1 per registry.npmjs.org), checks OSV for that version, and says which version it checked; a registry that does not answer gives `package_version_unresolved`, never a model verdict.
+  (b) `/research-synthesis` matched topic words too literally ("supplements" did not match "supplementation"), so mainstream questions found no study; long words now match their own derived forms. "Do vitamin D
+  supplements prevent fractures?" now quotes a 2026 review ("little to no benefits") and the 2022 VITAL trial (no significantly lower risk); "statins reduce heart attacks" finds two studies but one quote is background
+  ("High cholesterol raises the risk..."), so precision is lower than recall now. The recalled-knowledge brief is told to say unclear when large trials disagree; not testable without a model key beyond that. (c) `/macro` UK inflation
+  is the ONS monthly series (D7G7: October 2026 3.6%, read from ons.gov.uk; ONS terms page read 2026-12-05). UK unemployment is still the World Bank annual figure.
+- **G432 (original) — Open quality issues from the held-out set, not fixed.** `/security-review` calls the npm package lodash "Insecure" from model recall with no version or advisory read; `/research-synthesis` finds no studies for the
   vitamin D and fractures question and states a recalled effect more confidently than the large trials support; `/macro` UK inflation is a World Bank annual 2025 figure; ECB's API took 3.7 s from this laptop and one cold call
   timed out; availability and capacity evidence is dated 2026-11-17. See `RUBRIC_GAPS.md`.
 - **G430 — "Unit" suite is not offline.** `fraud.test.ts` "a Bitcoin address on the OFAC list ..." calls the live OFAC list; it failed once under load and passed twice
