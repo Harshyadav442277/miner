@@ -29,6 +29,7 @@
  */
 
 import { abiText, wholeUnits } from "./wallet-tokens";
+import { KNOWN_TOKENS } from "./known-tokens";
 
 const RPC_TIMEOUT_MS = Number(process.env.ONCHAIN_RPC_TIMEOUT_MS ?? 4_000);
 
@@ -519,7 +520,9 @@ async function describeTransfers(chain: string, logs: RawReceipt["logs"], budget
     return null;
   };
   const meta = new Map<string, Promise<{ symbol: string | null; decimals: number | null }>>();
-  for (const t of found) {
+  // Listed tokens first, so the canonical contract is never the one left unread behind unlisted ones.
+  const listed = new Set(Object.values(KNOWN_TOKENS[chain] ?? {}).map((a) => a.toLowerCase()));
+  for (const t of [...found].sort((a, b) => Number(listed.has(b.token)) - Number(listed.has(a.token)))) {
     // Symbol and decimals are read for the first few distinct tokens; the rest stay unread, and a claim about them is not judged.
     if (!meta.has(t.token) && meta.size < 4) {
       meta.set(t.token, Promise.all([call(t.token, "0x95d89b41"), call(t.token, "0x313ce567")]).then(([s, d]) => ({

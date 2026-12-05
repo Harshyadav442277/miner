@@ -43,7 +43,7 @@ const ENTRY: Record<string, string[]> = {
   "/ip-geolocate": ["geo"], "/translate": ["translate"], "/papers": ["papers", "answer-brief"], "/extract": ["content", "extract-model"], "/headlines": ["news"],
   "/wallet-balance": ["wallet"], "/fact-check": ["factcheck"], "/tx-lookup": ["onchain", "contractactivity"],
   "/transfer-verify": ["onchain", "contractactivity"], "/cve": ["cve", "cvesurvey", "cvekeyword"], "/news-search": ["newssearch"],
-  "/convert": ["currency"], "/gas-price": ["gas"], "/financial": ["financial"], "/fraud-check": ["fraud"], "/token-holders": ["holders"],
+  "/convert": ["currency", "convert-crypto"], "/gas-price": ["gas"], "/financial": ["financial"], "/fraud-check": ["fraud"], "/token-holders": ["holders"],
   "/research": ["research", "answer-brief"], "/crypto-price": ["cryptoprice"], "/stock-price": ["stockprice"], "/cross-chain": ["crosschain"],
   "/event-outcome": ["eventoutcome"], "/url-scan": ["urlscan"], "/web-search": ["websearch"], "/sentiment": ["sentiment", "prose-phrase"],
   "/classify": ["classify"], "/research-synthesis": ["synthesis", "answer-brief"], "/sanctions-screen": ["sanctions"], "/company-registry": ["registry"],

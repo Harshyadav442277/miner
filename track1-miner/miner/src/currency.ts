@@ -59,7 +59,7 @@ const FRANKFURTER = "https://api.frankfurter.dev/v2/rates";
 const FRANKFURTER_PAIR = "https://api.frankfurter.dev/v2/rate/";
 const UA = "livecert-miner/1.0 (+https://miner-wine.vercel.app)";
 
-export type RateKind = "ecb_reference" | "blended_reference";
+export type RateKind = "ecb_reference" | "blended_reference" | "crypto_spot" | "crypto_close";
 
 export interface CurrencyResult {
   from: string | null;
@@ -472,8 +472,20 @@ function computedNote(from: string): string {
   return from === "EUR" ? "" : ` The ECB publishes rates against the euro, so the ${from} rate here is computed from them.`;
 }
 
-const money = (n: number): string =>
-  n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+/**
+ * An amount for the sentence: two decimals for ordinary sums, more for a small one. 0.0000224 BTC was written "0.00"
+ * (G423, 2026-12-05), which is a different number.
+ */
+export function amountText(n: number): string {
+  if (!Number.isFinite(n)) return String(n);
+  const a = Math.abs(n);
+  if (a === 0) return "0.00";
+  if (a >= 1000) return n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  if (a >= 0.01) return n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 6 });
+  return n.toFixed(Math.min(12, 3 - Math.floor(Math.log10(a)))).replace(/0+$/, "");
+}
+
+const money = (n: number): string => (Math.abs(n) < 0.01 && n !== 0 ? amountText(n) : n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 
 export async function convert(
   from: string | null,

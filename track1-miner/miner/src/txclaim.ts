@@ -97,7 +97,12 @@ export function applyClaim(r: TxResult, claim: TransferClaim | null): Checked {
       const hit = real.find((d) => d.amount !== null && sameAmount(c, d.amount));
       if (canon) {
         if (hit) { actual = `${hit.amount} ${c.symbol}`; from = hit.from; to = hit.to; }
-        else if (real.length) { actual = real.map((d) => `${d.amount ?? "an unreadable amount of"} ${c.symbol}`).join(", "); problems.push(`it transferred ${actual}, not ${c.text}`); }
+        else if (real.length) {
+          actual = real.map((d) => `${d.amount ?? "an unreadable amount of"} ${c.symbol}`).join(", ");
+          // An amount that could not be read is not a different amount (review, 2026-12-05).
+          if (real.some((d) => d.amount === null)) unestablished.push(`a transfer of ${c.symbol} in it could not be read in full`);
+          else problems.push(`it transferred ${actual}, not ${c.text}`);
+        }
         else if (complete) {
           actual = all.length ? all.map((d) => `${d.amount} ${d.symbol} (contract ${d.token})`).join(", ") : `${t.value} ${t.symbol} and no token`;
           const fake = named.filter((d) => d.token !== canon);

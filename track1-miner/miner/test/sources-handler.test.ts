@@ -42,9 +42,11 @@ test("an answer carries its endpoint's licensing, after the route's own fields",
   assert.equal(lic.ledger, "/sources");
   // The per-source list is in the ledger, not in every answer: it sat ahead of the scored fields for a 512-token judge.
   assert.equal(lic.upstreams, undefined);
-  assert.deepEqual(licensingFor("/convert")!.upstreams.map((u) => u.source).sort(), ["European Central Bank", "Frankfurter"]);
-  assert.equal(lic.endpoint_status, "licensed", "the ECB's condition is met by the notice and the computed-rate sentence");
-  assert.deepEqual(lic.notices, ["European Central Bank data are available free of charge at https://www.ecb.europa.eu."]);
+  assert.deepEqual(licensingFor("/convert")!.upstreams.map((u) => u.source).sort(), ["Bitstamp", "Coinbase", "European Central Bank", "Frankfurter"]);
+  // A cryptocurrency conversion reads Bitstamp (convert-crypto.ts), whose condition, a signed Data License Agreement, is
+  // unmet: the endpoint is conditional as a whole, as /crypto-price is, though a fiat answer reads only the ECB.
+  assert.equal(lic.endpoint_status, "conditional", "Bitstamp's unmet agreement; the ECB's own condition is met by the notice and the computed-rate sentence");
+  assert.ok(lic.notices?.includes("European Central Bank data are available free of charge at https://www.ecb.europa.eu."));
   assert.match(String(body.reason), /computed from them/);
   assert.equal(Object.keys(body).at(-1), "licensing");
 });

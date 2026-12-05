@@ -20,6 +20,7 @@ import { modelFieldValues } from "./extract-model";
 import { getHeadlines } from "./news";
 import { searchNews, type NewsSearchResult } from "./newssearch";
 import { convert, normalizeCurrency, notAnFxQuestion, parseDate as parseFxDate, parseQuery as parseCurrency, type CurrencyResult } from "./currency";
+import { convertCrypto } from "./convert-crypto";
 import { asksForFees, getGasPrice, notAFeeQuestion, resolveChain as resolveGasChain, type GasResult } from "./gas";
 import { getFinancialData, type FinancialResult } from "./financial";
 import { assessFraud, type FraudResult } from "./fraud";
@@ -1233,7 +1234,7 @@ function route(req: IncomingMessage, res: ServerResponse): void {
       sendAnswer(res, q, hit);
       return;
     }
-    convert(from, to, amount, date)
+    convertCrypto(from, to, amount, date).then((c) => c ?? convert(from, to, amount, date))
       .then((r) => {
         if (r.verdict === "converted" || r.verdict === "rate") toCache(key, r);
         sendAnswer(res, q, r);

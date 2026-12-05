@@ -155,7 +155,7 @@ export const ENDPOINT_SOURCES: Record<string, string[]> = {
   // "ofac-list", so that id is listed too; the data is the NVD's.
   "/cve": ["cve", "nvd", "ofac-list"],
   "/news-search": ["endoflife", "google-news", "groq", "openfda", "wikidata", "wikipedia"],
-  "/convert": ["ecb", "frankfurter"],
+  "/convert": ["bitstamp", "coinbase", "ecb", "frankfurter"],
   "/gas-price": ["chain-rpcs", "drpc", "merkle", "publicnode"],
   "/financial": ["bitstamp", "coinbase", "coingecko", "coinpaprika", "ecb", "frankfurter", "nasdaq", "sec", "yahoo"],
   "/fraud-check": ["4byte", "chain-rpcs", "dns-resolvers", "doaj", "drpc", "eu-sanctions", "merkle", "ofac", "ofac-list", "openalex", "openchain", "publicnode", "uk-sanctions", "un-sanctions"],
