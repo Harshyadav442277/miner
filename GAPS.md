@@ -20,9 +20,30 @@
   is kept: `revocation.ts` reads OCSP and CRL from any public host at a vetted address (theirs: CRL only, eight CA hosts), `edgar.ts` resolves through the
   company-search page (theirs: the efts typeahead, flaky from the laptop: EBUSY), and their other-filings sentence and possessive-issuer tests are kept. Two
   sessions were fixing the same G423 list: check the branch and `git log origin/main` before starting a G423 item.
-  **Owner decision:** `/convert` now reaches Bitstamp in the ledger, so its licensing status is conditional (the unmet Bitstamp agreement), as `/crypto-price` already is.
-  **Still open from G423:** `/stock-price` BRK.B, `/cve` KEV, `/extract` fallback, `/fact-check` and `/research` evidence relevance, `/dns` MX order, `/ip-geolocate`
-  operator, code-review line numbers, chat's Nobel retrieval; then the new audit of the remaining routes. The NY Fed terms (ledger entry `nyfed`) are still unread.
+  **Also fixed, same branch (item 5 of the brief):** `/stock-price` BRK.B (was the ETF BRKC) and "Berkshire Hathaway Class A/B"; `/cve` carries CISA's
+  Known Exploited flag (`known_exploited`, `cisa_kev_added`, from the NVD record; log4shell added 2021-12-10, checked); `/dns` MX by preference; code-review
+  and security-review prompts carry numbered lines (a model asked for a line number of unnumbered code counts, and miscounts: NOT measured live, preview has
+  no model key); `/extract` no longer calls "Contact Jane Doe" the person; `/fact-check` no longer cites an article that never mentions what the claim
+  names ("Albert Einstein failed math in school" cited Landon School). **Not reproduced:** `/ip-geolocate` operator (1.1.1.1, 20.42.65.92, 151.101.1.69 all
+  matched RDAP; 93.184.216.34 reads EDGECAST with no ASN), `/research` irrelevant evidence (two queries read relevant).
+- **G425 — New audit of the routes not yet audited (2026-12-05, 2 batches of ~55 questions, production `miner-kmnm2jgt1`, judged by me against the source).**
+  **Fixed in code (branch, not deployed):** `/macro` ignored the period asked (unemployment "October 2026" answered with November's, CPI "September 2025" with
+  September 2026's, "March 2031" and "Q2 2025" with the latest print): a named month is now that month's BLS or Eurostat reading, or nothing; a quarter or a
+  future period is refused; `/company-registry` found no subject in "Tell me about Tata Consultancy Services Limited", "Look up Volkswagen AG", "Details of
+  Barclays PLC"; `/weather-forecast` answered "Weather in Xyzzyville" for a hamlet called Weather in Paraguay; `/answer` named Tim Cook as Apple's current
+  CEO from Wikipedia's introduction (Wikidata: John Ternus since 2026) and defined the UK prime minister instead of naming one (now answered from the office's
+  Wikidata record, cited to it); `/answer` and the research brief served replies cut mid-clause ("…boiling point decreases with altitude, giving."; "…or any."),
+  now dropped; `/headlines` read "The top the Federal Reserve headlines"; `/papers` listed one work twice and gave "Vaswani and colleagues" for the full
+  author list of a titled paper. **Open:** `/research-synthesis` quotes whatever abstract sentence matches, including a fringe paper (Breggin 2021 on vaccines
+  and autism: "extremely likely … more neurological damage") as a finding, so a synthesis can carry a quote its own conclusion contradicts; `/onchain-metric`
+  answered `no_metric` to TVL, gas price, transactions per block and circulating supply (other intents' questions: left); quarterly GDP is not read;
+  bare "Ford" reads no registrant in `/sec-filings`; every audit line above was a probe of production, not a unit test of the question set.
+- **Owner decisions and open items from this branch (G424, G425):** `/convert` now reaches Bitstamp in the ledger, so its licensing status is conditional (the
+  unmet Bitstamp agreement), as `/crypto-price` already is; `/answer` now reaches Wikidata and endoflife.date through `currentfacts.ts`. Still open from G423:
+  chat's Nobel retrieval (the 2025 Physics laureates), and the NY Fed terms (ledger entry `nyfed`, status unread). Nothing here was run from Vercel (no
+  preview deployed: a deploy needs the owner's yes under `release-miner`); the other session's production `miner-kmnm2jgt1` already proves outbound HTTP on
+  port 80 to a CA's CRL host and the NY Fed API from Vercel, but not EDGAR's `browse-edgar` company search, OCSP POSTs, Bitstamp daily candles, Wikidata
+  from `/answer`, or BLS and Eurostat month queries.
 
 ## 2026-12-05 ~06:30 UTC (12:00 IST) — three-agent correctness audit of 40 routes; G423 new
 

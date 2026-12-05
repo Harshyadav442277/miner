@@ -5,8 +5,10 @@
 - Production is `miner-kmnm2jgt1` (`45611974`, the other session's ssl/filer fixes); this branch is merged with it and supersedes those two. Branch commits: sec-filings + ssl-check, event-outcome, transfer claims, hardening after the
   advisor and security review, crypto convert (GAPS G424). Test replica: `C:\Users\hyada\tg-deploy\wt-livecert-audit` (its own copy: `wt-chat411` is
   overwritten by other sessions). The scratchpad `run-tests.sh` copies src, test, api, miner.yaml and the intent-mapping evidence, compiles, runs the suite.
-- Next: finish item 5 (stock BRK.B, CVE KEV, dns MX, ip operator, code-review lines, extract, evidence relevance), audit item 6, preview probes from Vercel,
-  then the owner decides the release (`release-miner`). The owner still has to fix the miner form (6126 to 6347).
+- Done on the branch (GAPS G424, G425): all of the G423 list except chat's Nobel retrieval, plus the new audit's macro period, registry subject, weather
+  geocoder, current-holder answers, truncated replies, papers duplicates. Unit 1222/1222. Not deployed, nothing run from Vercel yet.
+- Next: the owner's yes to `release-miner` for the branch head (preview probes first: sec-filings, ssl-check, event-outcome, transfer-verify, convert, macro,
+  company-registry, answer, stock-price, cve, dns); watch that `/convert` now reads conditional in the ledger. The owner still has to fix the miner form (6126 to 6347).
 
 ## 2026-12-05 ~10:22 UTC (15:52 IST): production `miner-kmnm2jgt1` = `45611974` (SSL revocation, SEC non-ticker filers); registration 6347 active
 

@@ -5,6 +5,12 @@ Season II (H2): Nov 1 00:00 UTC – **Dec 1 23:59 UTC** 2026, every track (`RULE
 items were cut on 2026-10-17 and 2026-10-29; they are in `git log -p -- TASKS.md`. One task = one change = one
 commit.
 
+## 2026-12-05 — correctness fixes (G424, G425), branch merged to main, not deployed
+
+- [x] sec-filings, ssl-check, event-outcome, transfer-verify, convert, stock, cve, dns, macro, registry, answer, papers fixes with tests (unit 1222/1222).
+- [ ] Owner: yes to `release-miner` for the main head; preview probes first; then read the next epochs for the changed intents.
+- [ ] Chat: the 2025 Nobel Physics laureates (retrieval); `/research-synthesis` fringe-quote filter; NY Fed terms (ledger `nyfed`, unread).
+
 ## 2026-12-05 — sanctions under adapter 48dc5cc9 (G420, branch `PR/chat-completion-improvements-c714ab`, not deployed)
 
 - [x] Run the sanctions adapter locally; compact default `/sanctions-screen` answer.
