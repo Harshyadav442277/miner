@@ -26,3 +26,10 @@ test("an article about the subject stays cited even when it does not state the c
   assert.match(out.source_url ?? "", /Artificial_structures_visible_from_space/);
   assert.match(out.reason, /Wikipedia's article "Artificial structures visible from space"/);
 });
+
+test("an article that shares only one of the claim's names is not its reference (audit 2026-12-05)", () => {
+  const claim = "Sydney is the capital of Australia";
+  assert.equal(aboutClaim(claim, "Capital punishment in Australia Capital punishment in Australia was abolished in 1985."), false);
+  assert.equal(aboutClaim(claim, "Canberra Canberra is the capital of Australia. Sydney is the largest city."), true);
+  assert.equal(aboutClaim("The Great Wall of China is visible from space", "Artificial structures visible from space The Great Wall of China is often cited."), true);
+});

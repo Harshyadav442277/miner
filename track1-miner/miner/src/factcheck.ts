@@ -207,14 +207,17 @@ export function parseJudged(raw: string | null, evidence: string): Judged | null
 const NOT_NAMES = new Set(["the", "a", "an", "is", "are", "was", "were", "do", "does", "did", "it", "this", "that", "there", "in", "on", "at", "of", "all", "some", "most", "every", "no", "can", "has", "have", "humans", "people"]);
 
 /**
- * Whether a reference text is about what the claim names: some capitalised word of the claim (a name, a place) appears
- * in it. A claim that names nothing is not gated. Pure.
+ * Whether a reference text is about what the claim names: every capitalised word of the claim (a name, a place) appears
+ * in it. "Sydney is the capital of Australia" was rated False from general knowledge but cited Wikipedia's "Capital
+ * punishment in Australia", which shares one name with it (production audit, 2026-12-05). Applied only where no quoted
+ * sentence decided the rating, so a deciding quote is still cited. A claim that names nothing is not gated. Pure.
  */
 export function aboutClaim(claim: string, text: string): boolean {
   const names = [...new Set((claim.match(/\b[A-Z][a-zA-Z'-]{2,}\b/g) ?? []).map((w) => w.toLowerCase()).filter((w) => !NOT_NAMES.has(w)))];
   if (!names.length) return true;
   const hay = text.toLowerCase();
-  return names.some((n) => hay.includes(n));
+  // A Title Case headline capitalises every word, so many "names" are ordinary words: those keep the looser rule.
+  return names.length <= 4 ? names.every((n) => hay.includes(n)) : names.some((n) => hay.includes(n));
 }
 
 /** The route's coarse verdict for a rating. Pure. */
