@@ -43,6 +43,8 @@ export interface DnsResult {
   confidence: number;
   reason: string;
   source: string;
+  /** Set when the question asked about DNSSEC: what the resolvers' authenticated-data bit said. */
+  dnssec?: "validated" | "not_validated" | "disagree";
   error?: string;
 }
 
@@ -171,5 +173,23 @@ export async function lookupDns(question: string, nameParam = "", typeParam = ""
   const type = asked ?? "A";
   const bodies = await Promise.all(RESOLVERS.map((r) => ask(r.url, name, type)));
   const result = compare(name, type, bodies.map((b, i) => readAnswer(RESOLVERS[i]!.name, type, b)));
+  // "Does cloudflare.com have DNSSEC?" was answered with the A records and nothing about DNSSEC (audit, 2026-12-05).
+  if (!typeParam && /\bdnssec\b/i.test(question) && !asked) return withDnssec(result);
   return asked ? result : { ...result, reason: `${result.reason} No record type was named, so A records were looked up.` };
+}
+
+/**
+ * The DNSSEC reading of a result: what the two resolvers reported in the AD (authenticated data) bit. Set means the
+ * resolver validated the signature chain for this answer. Clear means the zone is unsigned or its chain did not
+ * validate, which this check cannot tell apart, and it says so. Pure.
+ */
+export function withDnssec(r: DnsResult): DnsResult {
+  const flags = r.resolvers.map((x) => x.dnssec_validated).filter((f): f is boolean => f !== null);
+  if (!flags.length || r.verdict === "unknown" || r.verdict === "nxdomain") return r;
+  const all = flags.every(Boolean), none = flags.every((f) => !f);
+  const who = flags.length === r.resolvers.length ? "both resolvers" : "the resolver that answered";
+  const lead = all ? `${r.name} answers validate under DNSSEC: ${who} reported them authenticated (AD bit set), so the zone is signed and its chain of trust checks out.`
+    : none ? `${r.name} answers did not validate under DNSSEC: ${who} did not set the authenticated-data bit. The zone is unsigned or its signatures do not validate; this check cannot tell which.`
+    : `The resolvers disagree on whether ${r.name} validates under DNSSEC: one reported the answer authenticated and the other did not.`;
+  return { ...r, dnssec: all ? "validated" : none ? "not_validated" : "disagree", reason: `${lead} ${r.reason}` };
 }
