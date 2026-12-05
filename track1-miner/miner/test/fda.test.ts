@@ -47,3 +47,15 @@ test("ties go to the brand named exactly, then the first approval; a new use get
   assert.equal(approvalAsk("Will semaglutide pills be approved for Alzheimer's?"), null);
   assert.equal(approvalAsk("Will Merck's Keytruda be approved in early-stage head and neck cancer?"), null);
 });
+
+test("one short ordinary word is not a drug: a question about human lifespan is not answered with an insulin approval (audit 2026-12-05)", () => {
+  const HUMULIN = { application_number: "BLA018780", sponsor_name: "LILLY",
+    submissions: [{ submission_type: "ORIG", submission_status: "AP", submission_status_date: "19821028" }],
+    products: [{ brand_name: "HUMULIN R PEN", marketing_status: "Over-the-counter", active_ingredients: [{ name: "INSULIN HUMAN" }] }] };
+  assert.equal(approvalFact([HUMULIN], ["intermittent", "fasting", "extend", "human"]), null);
+  // A brand named exactly, or a name long enough to be specific, still reads from a single word.
+  assert.match(approvalFact([OZEMPIC], ["ozempic"]) ?? "", /OZEMPIC by NOVO/);
+  assert.match(approvalFact([OZEMPIC], ["semaglutide"]) ?? "", /OZEMPIC by NOVO/);
+  assert.equal(approvalFact([OZEMPIC], ["sema"]), null);
+  assert.match(approvalFact([HUMULIN], ["humulin"]) ?? "", /HUMULIN R PEN by LILLY/, "a brand named by its first word still reads");
+});

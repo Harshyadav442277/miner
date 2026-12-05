@@ -44,8 +44,15 @@ export function approvalFact(apps: Application[], words: string[]): string | nul
     if (!orig.length) return [];
     const names = (a.products ?? []).flatMap((p) => [p.brand_name ?? "", ...(p.active_ingredients ?? []).map((i) => i.name ?? "")]).join(" ").toLowerCase();
     const sponsor = (a.sponsor_name ?? "").toLowerCase();
-    const named = words.filter((w) => names.includes(w)).length;
+    const hit = words.filter((w) => names.includes(w));
+    const named = hit.length;
     if (!named) return [];
+    // One short ordinary word is not a drug: "intermittent fasting extend human lifespan" matched the ingredient of
+    // HUMULIN ("insulin human") and answered with an insulin approval (production audit, 2026-12-05). A single word
+    // counts only as a brand named exactly, or as a name long enough to be specific (an INN such as "belantamab").
+    // A brand is named by its first word too: "Humulin" is the brand of "HUMULIN R PEN".
+    const brandExact = (a.products ?? []).some((p) => hit.includes((p.brand_name ?? "").toLowerCase().split(/\s+/)[0] ?? ""));
+    if (named < 2 && !brandExact && !hit.some((w) => w.length >= 8)) return [];
     const score = named + (words.some((w) => sponsor.includes(w)) ? 2 : 0);
     return [{ a, names, sponsor, orig: orig.map((x) => x.submission_status_date!).sort()[0]!, score }];
   });
