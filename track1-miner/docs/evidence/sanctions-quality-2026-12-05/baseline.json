@@ -1,0 +1,569 @@
+{
+ "rec": {
+  "exact": {
+   "n": 207,
+   "match": 201,
+   "possible": 0,
+   "clear": 0,
+   "other": 6
+  },
+  "lower_nopunct": {
+   "n": 207,
+   "match": 188,
+   "possible": 5,
+   "clear": 8,
+   "other": 6
+  },
+  "first_last": {
+   "n": 45,
+   "match": 45,
+   "possible": 0,
+   "clear": 0,
+   "other": 0
+  },
+  "alias": {
+   "n": 114,
+   "match": 113,
+   "possible": 0,
+   "clear": 0,
+   "other": 1
+  },
+  "typo_swap": {
+   "n": 182,
+   "match": 153,
+   "possible": 2,
+   "clear": 21,
+   "other": 6
+  },
+  "drop_middle": {
+   "n": 74,
+   "match": 65,
+   "possible": 2,
+   "clear": 3,
+   "other": 4
+  }
+ },
+ "misses": [
+  {
+   "kind": "lower_nopunct",
+   "q": "nrodn ztovac depozitr nsd",
+   "list": "EU Financial Sanctions Consolidated List",
+   "type": "entity",
+   "listed": "Národný  zúčtovací depozitár, NSD",
+   "verdict": "no_match"
+  },
+  {
+   "kind": "drop_middle",
+   "q": "OBSHCHESTVO S OGRANICHENNOI FILAKSKOM",
+   "list": "OFAC SDN",
+   "type": "entity",
+   "listed": "OBSHCHESTVO S OGRANICHENNOI OTVETSTVENNOSTYU FILAKSKOM",
+   "verdict": "no_match"
+  },
+  {
+   "kind": "typo_swap",
+   "q": "MAGICAL EAGLE LIIMTED",
+   "list": "OFAC SDN",
+   "type": "entity",
+   "listed": "MAGICAL EAGLE LIMITED",
+   "verdict": "no_match"
+  },
+  {
+   "kind": "lower_nopunct",
+   "q": "epicf",
+   "list": "OFAC SDN",
+   "type": "aircraft",
+   "listed": "EP-ICF",
+   "verdict": "no_match"
+  },
+  {
+   "kind": "typo_swap",
+   "q": "BEST SPORT CMOPANY",
+   "list": "OFAC SDN",
+   "type": "entity",
+   "listed": "BEST SPORT COMPANY",
+   "verdict": "no_match"
+  },
+  {
+   "kind": "typo_swap",
+   "q": "LIMITED LIABILITY COMPNAY FATTURA",
+   "list": "OFAC SDN",
+   "type": "entity",
+   "listed": "LIMITED LIABILITY COMPANY FATTURA",
+   "verdict": "no_match"
+  },
+  {
+   "kind": "lower_nopunct",
+   "q": "omskiy103",
+   "list": "OFAC SDN",
+   "type": "vessel",
+   "listed": "OMSKIY-103",
+   "verdict": "no_match"
+  },
+  {
+   "kind": "typo_swap",
+   "q": "OMSKIY1-03",
+   "list": "OFAC SDN",
+   "type": "vessel",
+   "listed": "OMSKIY-103",
+   "verdict": "no_match"
+  },
+  {
+   "kind": "exact",
+   "q": "Islamic Revolutionary Guard Corps (IRGC) Al Ghadir Missile Command",
+   "list": "UK Sanctions List",
+   "type": "entity",
+   "listed": "Islamic Revolutionary Guard Corps (IRGC) Al Ghadir Missile Command",
+   "verdict": "unknown",
+   "err": "subject_too_long"
+  },
+  {
+   "kind": "lower_nopunct",
+   "q": "islamic revolutionary guard corps irgc al ghadir missile command",
+   "list": "UK Sanctions List",
+   "type": "entity",
+   "listed": "Islamic Revolutionary Guard Corps (IRGC) Al Ghadir Missile Command",
+   "verdict": "unknown",
+   "err": "subject_too_long"
+  },
+  {
+   "kind": "typo_swap",
+   "q": "Islamic Revolutoinary Guard Corps (IRGC) Al Ghadir Missile Command",
+   "list": "UK Sanctions List",
+   "type": "entity",
+   "listed": "Islamic Revolutionary Guard Corps (IRGC) Al Ghadir Missile Command",
+   "verdict": "unknown",
+   "err": "subject_too_long"
+  },
+  {
+   "kind": "typo_swap",
+   "q": "LIMIETD LIABILITY COMPANY KRDV KAMCHATKA",
+   "list": "OFAC SDN",
+   "type": "entity",
+   "listed": "LIMITED LIABILITY COMPANY KRDV KAMCHATKA",
+   "verdict": "no_match"
+  },
+  {
+   "kind": "typo_swap",
+   "q": "LIMIETD LIABILITY COMPANY COMFORT MAX",
+   "list": "OFAC SDN",
+   "type": "entity",
+   "listed": "LIMITED LIABILITY COMPANY COMFORT MAX",
+   "verdict": "no_match"
+  },
+  {
+   "kind": "drop_middle",
+   "q": "LIMITED LIABILITY COMPANY MAX",
+   "list": "OFAC SDN",
+   "type": "entity",
+   "listed": "LIMITED LIABILITY COMPANY COMFORT MAX",
+   "verdict": "no_match"
+  },
+  {
+   "kind": "exact",
+   "q": "CLUB DEPORTIVO DE FORMACION AL FUTBOL GMX, S.DE R.L. DE C.V.",
+   "list": "OFAC SDN",
+   "type": "entity",
+   "listed": "CLUB DEPORTIVO DE FORMACION AL FUTBOL GMX, S.DE R.L. DE C.V.",
+   "verdict": "unknown",
+   "err": "subject_too_long"
+  },
+  {
+   "kind": "lower_nopunct",
+   "q": "club deportivo de formacion al futbol gmx sde rl de cv",
+   "list": "OFAC SDN",
+   "type": "entity",
+   "listed": "CLUB DEPORTIVO DE FORMACION AL FUTBOL GMX, S.DE R.L. DE C.V.",
+   "verdict": "unknown",
+   "err": "subject_too_long"
+  },
+  {
+   "kind": "typo_swap",
+   "q": "CLUB DEPORITVO DE FORMACION AL FUTBOL GMX, S.DE R.L. DE C.V.",
+   "list": "OFAC SDN",
+   "type": "entity",
+   "listed": "CLUB DEPORTIVO DE FORMACION AL FUTBOL GMX, S.DE R.L. DE C.V.",
+   "verdict": "unknown",
+   "err": "subject_too_long"
+  },
+  {
+   "kind": "drop_middle",
+   "q": "CLUB DEPORTIVO DE AL FUTBOL GMX, S.DE R.L. DE C.V.",
+   "list": "OFAC SDN",
+   "type": "entity",
+   "listed": "CLUB DEPORTIVO DE FORMACION AL FUTBOL GMX, S.DE R.L. DE C.V.",
+   "verdict": "unknown",
+   "err": "subject_too_long"
+  },
+  {
+   "kind": "typo_swap",
+   "q": "LIMITED LIABIILTY COMPANY GULFWIND",
+   "list": "OFAC SDN",
+   "type": "entity",
+   "listed": "LIMITED LIABILITY COMPANY GULFWIND",
+   "verdict": "no_match"
+  },
+  {
+   "kind": "typo_swap",
+   "q": "SAHAND ALUMINUM PARTS INDUSTRIAL COMAPNY (SAPICO)",
+   "list": "UN Security Council Consolidated",
+   "type": "entity",
+   "listed": "SAHAND ALUMINUM PARTS INDUSTRIAL COMPANY (SAPICO)",
+   "verdict": "no_match"
+  },
+  {
+   "kind": "exact",
+   "q": "RESEARCH AND PRODUCTION CENTER FOR AUTOMATION AND INSTRUMENTATION NAMED AFTER ACADEMIC NA PILYUGIN",
+   "list": "OFAC SDN",
+   "type": "entity",
+   "listed": "RESEARCH AND PRODUCTION CENTER FOR AUTOMATION AND INSTRUMENTATION NAMED AFTER ACADEMIC NA PILYUGIN",
+   "verdict": "unknown",
+   "err": "subject_too_long"
+  },
+  {
+   "kind": "lower_nopunct",
+   "q": "research and production center for automation and instrumentation named after academic na pilyugin",
+   "list": "OFAC SDN",
+   "type": "entity",
+   "listed": "RESEARCH AND PRODUCTION CENTER FOR AUTOMATION AND INSTRUMENTATION NAMED AFTER ACADEMIC NA PILYUGIN",
+   "verdict": "unknown",
+   "err": "subject_too_long"
+  },
+  {
+   "kind": "typo_swap",
+   "q": "RESEARCH AND PRODUCTION CENETR FOR AUTOMATION AND INSTRUMENTATION NAMED AFTER ACADEMIC NA PILYUGIN",
+   "list": "OFAC SDN",
+   "type": "entity",
+   "listed": "RESEARCH AND PRODUCTION CENTER FOR AUTOMATION AND INSTRUMENTATION NAMED AFTER ACADEMIC NA PILYUGIN",
+   "verdict": "unknown",
+   "err": "subject_too_long"
+  },
+  {
+   "kind": "drop_middle",
+   "q": "RESEARCH AND PRODUCTION FOR AUTOMATION AND INSTRUMENTATION NAMED AFTER ACADEMIC NA PILYUGIN",
+   "list": "OFAC SDN",
+   "type": "entity",
+   "listed": "RESEARCH AND PRODUCTION CENTER FOR AUTOMATION AND INSTRUMENTATION NAMED AFTER ACADEMIC NA PILYUGIN",
+   "verdict": "unknown",
+   "err": "subject_too_long"
+  },
+  {
+   "kind": "typo_swap",
+   "q": "LUSTRO INDUSTRY LIIMTED",
+   "list": "OFAC SDN",
+   "type": "entity",
+   "listed": "LUSTRO INDUSTRY LIMITED",
+   "verdict": "no_match"
+  },
+  {
+   "kind": "typo_swap",
+   "q": "SAI WAN SHIPPING LIIMTED",
+   "list": "OFAC SDN",
+   "type": "entity",
+   "listed": "SAI WAN SHIPPING LIMITED",
+   "verdict": "no_match"
+  },
+  {
+   "kind": "lower_nopunct",
+   "q": "  i",
+   "list": "EU Financial Sanctions Consolidated List",
+   "type": "individual",
+   "listed": "Олена Миколаївна ШИШКIНА",
+   "verdict": "no_match"
+  },
+  {
+   "kind": "typo_swap",
+   "q": "JOINT STOCK COPMANY DUKS",
+   "list": "OFAC SDN",
+   "type": "entity",
+   "listed": "JOINT STOCK COMPANY DUKS",
+   "verdict": "no_match"
+  },
+  {
+   "kind": "lower_nopunct",
+   "q": "krasnozawodskie zakady chemiczne spka akcyjna",
+   "list": "EU Financial Sanctions Consolidated List",
+   "type": "entity",
+   "listed": "Krasnozawodskie  Zakłady Chemiczne Spółka  Akcyjna",
+   "verdict": "no_match"
+  },
+  {
+   "kind": "lower_nopunct",
+   "q": "mohammad hamdi mohammad sadiq alahdal",
+   "list": "UN Security Council Consolidated",
+   "type": "individual",
+   "listed": "MOHAMMAD HAMDI MOHAMMAD SADIQ AL-AHDAL",
+   "verdict": "no_match"
+  },
+  {
+   "kind": "typo_swap",
+   "q": "LIMITED LIABILTIY COMPANY ELGA TRANS",
+   "list": "OFAC SDN",
+   "type": "entity",
+   "listed": "LIMITED LIABILITY COMPANY ELGA TRANS",
+   "verdict": "no_match"
+  },
+  {
+   "kind": "typo_swap",
+   "q": "3K GROUP LIMIETD",
+   "list": "OFAC SDN",
+   "type": "entity",
+   "listed": "3K GROUP LIMITED",
+   "verdict": "no_match"
+  },
+  {
+   "kind": "lower_nopunct",
+   "q": "almarkaziya lisiarafa",
+   "list": "OFAC SDN",
+   "type": "entity",
+   "listed": "AL-MARKAZIYA LI-SIARAFA",
+   "verdict": "no_match"
+  },
+  {
+   "kind": "typo_swap",
+   "q": "AKTSIONENROE OBSHCHESTVO NAVIS GRUPP",
+   "list": "OFAC SDN",
+   "type": "entity",
+   "listed": "AKTSIONERNOE OBSHCHESTVO NAVIS GRUPP",
+   "verdict": "no_match"
+  },
+  {
+   "kind": "drop_middle",
+   "q": "AKTSIONERNOE OBSHCHESTVO GRUPP",
+   "list": "OFAC SDN",
+   "type": "entity",
+   "listed": "AKTSIONERNOE OBSHCHESTVO NAVIS GRUPP",
+   "verdict": "no_match"
+  },
+  {
+   "kind": "typo_swap",
+   "q": "KB INVESTMENTS LIMTIED",
+   "list": "OFAC SDN",
+   "type": "entity",
+   "listed": "KB INVESTMENTS LIMITED",
+   "verdict": "no_match"
+  },
+  {
+   "kind": "exact",
+   "q": "Úřad pro veřejnou bezpečnost při sin-ťiangském sboru pro produkci a budování",
+   "list": "EU Financial Sanctions Consolidated List",
+   "type": "entity",
+   "listed": "Úřad pro veřejnou bezpečnost při sin-ťiangském sboru pro produkci a budování",
+   "verdict": "unknown",
+   "err": "subject_too_long"
+  },
+  {
+   "kind": "lower_nopunct",
+   "q": "ad pro veejnou bezpenost pi siniangskm sboru pro produkci a budovn",
+   "list": "EU Financial Sanctions Consolidated List",
+   "type": "entity",
+   "listed": "Úřad pro veřejnou bezpečnost při sin-ťiangském sboru pro produkci a budování",
+   "verdict": "unknown",
+   "err": "subject_too_long"
+  },
+  {
+   "kind": "alias",
+   "q": "Oficina de Seguridad Pública del Cuerpo de Producción y Construcción de Xinjiang",
+   "list": "EU Financial Sanctions Consolidated List",
+   "type": "entity",
+   "listed": "Úřad pro veřejnou bezpečnost při sin-ťiangském sboru pro produkci a budování",
+   "verdict": "unknown",
+   "err": "subject_too_long"
+  },
+  {
+   "kind": "typo_swap",
+   "q": "Úřad pro veřenjou bezpečnost při sin-ťiangském sboru pro produkci a budování",
+   "list": "EU Financial Sanctions Consolidated List",
+   "type": "entity",
+   "listed": "Úřad pro veřejnou bezpečnost při sin-ťiangském sboru pro produkci a budování",
+   "verdict": "unknown",
+   "err": "subject_too_long"
+  },
+  {
+   "kind": "drop_middle",
+   "q": "Úřad pro veřejnou bezpečnost při sin-ťiangském sboru pro a budování",
+   "list": "EU Financial Sanctions Consolidated List",
+   "type": "entity",
+   "listed": "Úřad pro veřejnou bezpečnost při sin-ťiangském sboru pro produkci a budování",
+   "verdict": "unknown",
+   "err": "subject_too_long"
+  },
+  {
+   "kind": "typo_swap",
+   "q": "OPEN JOINT STOCK COPMANY SAMUSSKIY SUDOSTROITELNO SUDOREMONTNIY ZAVOD",
+   "list": "OFAC SDN",
+   "type": "entity",
+   "listed": "OPEN JOINT STOCK COMPANY SAMUSSKIY SUDOSTROITELNO SUDOREMONTNIY ZAVOD",
+   "verdict": "no_match"
+  },
+  {
+   "kind": "typo_swap",
+   "q": "LIMITED LIABILITY COMAPNY INKOR",
+   "list": "OFAC SDN",
+   "type": "entity",
+   "listed": "LIMITED LIABILITY COMPANY INKOR",
+   "verdict": "no_match"
+  },
+  {
+   "kind": "exact",
+   "q": "ROYAL YAPI INSAAT EMLAK GIDA VE TEKSTIL URUNLERI TURIZM SANAYI DIS TICARET LIMITED SIRKETI",
+   "list": "OFAC SDN",
+   "type": "entity",
+   "listed": "ROYAL YAPI INSAAT EMLAK GIDA VE TEKSTIL URUNLERI TURIZM SANAYI DIS TICARET LIMITED SIRKETI",
+   "verdict": "unknown",
+   "err": "subject_too_long"
+  },
+  {
+   "kind": "lower_nopunct",
+   "q": "royal yapi insaat emlak gida ve tekstil urunleri turizm sanayi dis ticaret limited sirketi",
+   "list": "OFAC SDN",
+   "type": "entity",
+   "listed": "ROYAL YAPI INSAAT EMLAK GIDA VE TEKSTIL URUNLERI TURIZM SANAYI DIS TICARET LIMITED SIRKETI",
+   "verdict": "unknown",
+   "err": "subject_too_long"
+  },
+  {
+   "kind": "typo_swap",
+   "q": "ROYAL YAPI INSAAT EMLAK GIDA VE TEKSTIL URULNERI TURIZM SANAYI DIS TICARET LIMITED SIRKETI",
+   "list": "OFAC SDN",
+   "type": "entity",
+   "listed": "ROYAL YAPI INSAAT EMLAK GIDA VE TEKSTIL URUNLERI TURIZM SANAYI DIS TICARET LIMITED SIRKETI",
+   "verdict": "unknown",
+   "err": "subject_too_long"
+  },
+  {
+   "kind": "drop_middle",
+   "q": "ROYAL YAPI INSAAT GIDA VE TEKSTIL URUNLERI TURIZM SANAYI DIS TICARET LIMITED SIRKETI",
+   "list": "OFAC SDN",
+   "type": "entity",
+   "listed": "ROYAL YAPI INSAAT EMLAK GIDA VE TEKSTIL URUNLERI TURIZM SANAYI DIS TICARET LIMITED SIRKETI",
+   "verdict": "unknown",
+   "err": "subject_too_long"
+  },
+  {
+   "kind": "typo_swap",
+   "q": "LIMITED LIABILITY CMOPANY NOVELCO",
+   "list": "OFAC SDN",
+   "type": "entity",
+   "listed": "LIMITED LIABILITY COMPANY NOVELCO",
+   "verdict": "no_match"
+  },
+  {
+   "kind": "lower_nopunct",
+   "q": "ilan or",
+   "list": "EU Financial Sanctions Consolidated List",
+   "type": "individual",
+   "listed": "Ilan Šor",
+   "verdict": "no_match"
+  },
+  {
+   "kind": "typo_swap",
+   "q": "CHINA TELECOMMUNICATIONS CORPORATOIN",
+   "list": "OFAC Consolidated (non-SDN)",
+   "type": "entity",
+   "listed": "CHINA TELECOMMUNICATIONS CORPORATION",
+   "verdict": "no_match"
+  },
+  {
+   "kind": "exact",
+   "q": "RESEARCH AND PRODUCTION ENTERPRISE KALUGA BASED INSTRUMENT MAKING PLANT TYPHOON JOINT STOCK COMPANY",
+   "list": "OFAC SDN",
+   "type": "entity",
+   "listed": "RESEARCH AND PRODUCTION ENTERPRISE KALUGA BASED INSTRUMENT MAKING PLANT TYPHOON JOINT STOCK COMPANY",
+   "verdict": "unknown",
+   "err": "subject_too_long"
+  },
+  {
+   "kind": "lower_nopunct",
+   "q": "research and production enterprise kaluga based instrument making plant typhoon joint stock company",
+   "list": "OFAC SDN",
+   "type": "entity",
+   "listed": "RESEARCH AND PRODUCTION ENTERPRISE KALUGA BASED INSTRUMENT MAKING PLANT TYPHOON JOINT STOCK COMPANY",
+   "verdict": "unknown",
+   "err": "subject_too_long"
+  },
+  {
+   "kind": "typo_swap",
+   "q": "RESEARCH AND PROUDCTION ENTERPRISE KALUGA BASED INSTRUMENT MAKING PLANT TYPHOON JOINT STOCK COMPANY",
+   "list": "OFAC SDN",
+   "type": "entity",
+   "listed": "RESEARCH AND PRODUCTION ENTERPRISE KALUGA BASED INSTRUMENT MAKING PLANT TYPHOON JOINT STOCK COMPANY",
+   "verdict": "unknown",
+   "err": "subject_too_long"
+  },
+  {
+   "kind": "typo_swap",
+   "q": "LIMITED LIABILTIY COMPANY BAZTUBE",
+   "list": "OFAC SDN",
+   "type": "entity",
+   "listed": "LIMITED LIABILITY COMPANY BAZTUBE",
+   "verdict": "no_match"
+  },
+  {
+   "kind": "typo_swap",
+   "q": "LIMITED LIABILITY COMAPNY HS INVESTMENTS",
+   "list": "OFAC SDN",
+   "type": "entity",
+   "listed": "LIMITED LIABILITY COMPANY HS INVESTMENTS",
+   "verdict": "no_match"
+  }
+ ],
+ "neg": {
+  "match": [
+   [
+    "Johnson & Johnson",
+    "ANDRE, Johnson",
+    1
+   ],
+   [
+    "Wei Zhang",
+    "WEI, Zhao",
+    1
+   ],
+   [
+    "Ahmed Mohamed",
+    "HARUN, Ahmad Muhammed",
+    0.95
+   ],
+   [
+    "Mohammed Ali",
+    "ALI KONY",
+    1
+   ]
+  ],
+  "possible": [
+   [
+    "Alphabet Inc.",
+    "ALPHABET INTERNATIONAL DMCC",
+    0.85
+   ],
+   [
+    "Coca-Cola Company",
+    "UGOLNYE TEKHNOLOGII, OOO",
+    0.9
+   ],
+   [
+    "Maria Garcia",
+    "GAXIOLA GARCIA, Maria Elena",
+    0.925
+   ],
+   [
+    "Carlos Rodriguez",
+    "GUZMAN LOERA, Joaquin",
+    0.913
+   ],
+   [
+    "Olga Ivanova",
+    "KULYGINA, Olga Ivanovna",
+    0.938
+   ],
+   [
+    "Chen Li",
+    "LI, Cheng Yu",
+    0.931
+   ]
+  ],
+  "clear": 77,
+  "other": []
+ }
+}

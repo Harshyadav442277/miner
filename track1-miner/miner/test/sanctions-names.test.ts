@@ -123,3 +123,16 @@ test("a title or legal form never hides a listing: a hit of the other type stays
   assert.ok(suffixed && suffixed.score < 0.95, "an individual under a legal form is still returned");
   assert.equal(screenParties(sub("Mr. Smith Trading"), L("individual"))[0]!.score, 1);
 });
+
+test("one listed word answers one subject word, so Johnson & Johnson is not ANDRE, Johnson", () => {
+  assert.ok(nameScore(nameTokens("Johnson & Johnson"), nameTokens("ANDRE, Johnson"), true) < 0.8);
+  assert.equal(nameScore(nameTokens("Andre Johnson"), nameTokens("ANDRE, Johnson"), true), 1);
+});
+
+test("a slip in a legal-form word is as much noise as the word, and a long listed name is screened", () => {
+  assert.deepEqual(nameTokens("MAGICAL EAGLE LIIMTED"), nameTokens("MAGICAL EAGLE LIMITED"));
+  assert.deepEqual(nameTokens("BEST SPORT CMOPANY"), ["best", "sport"]);
+  assert.deepEqual(nameTokens("Limited Liability Company Compnay Fattura"), ["fattura"]);
+  const long = Array.from({ length: 14 }, (_, i) => `Word${String.fromCharCode(97 + i)}${i}`).join(" ");
+  assert.equal(nameScore(nameTokens(long), nameTokens(long), true), 1);
+});

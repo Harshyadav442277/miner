@@ -1,0 +1,35 @@
+# Sanctions screening quality: recall and false positives on the real lists (judge-independent)
+
+2026-12-05. `qualEval.js` runs `screenSanctions` end to end on the live lists (33,902 records: OFAC SDN, OFAC non-SDN, UN, UK, EU).
+Recall: 220 random listed parties (fixed seed), each perturbed 4-6 ways. Precision: 87 innocent names (large companies, common
+person names, public figures, crypto firms, NGOs). A listed name should come back `match` or `possible_match`; an innocent one
+`no_match`. `baseline.json` is before, `after.json` after.
+
+| Perturbation | n | hit before | hit after |
+|---|---|---|---|
+| exact primary name | 207 | 97.1% (6 `unknown`: names over 8 words refused) | 100.0% |
+| alias | 114 | 99.1% | 100.0% |
+| typo (two adjacent letters swapped) | 182 | 85.2% | 99.5% |
+| lowercase, punctuation removed | 207 | 93.2% | 95.2% |
+| middle word dropped | 74 | 90.5% | 95.9% |
+| "Last, First" reordered | 45 | 100% | 100% |
+
+Innocent names (87): clear 77 -> 79; false `match` 4 -> 3; possible 6 -> 5.
+
+## Defects fixed
+1. **A subject word could match the same listed word twice.** "Johnson & Johnson" was a score-1 `match` for "ANDRE, Johnson".
+   Each listed word now answers one subject word (`nameScore`).
+2. **Listed names of nine words or more could not be screened** (`subject_too_long`, `unknown`), for example an exact IRGC unit
+   name. `MAX_WORDS` 8 -> 24; longer subjects are still refused.
+3. **A slip in a legal-form word zeroed the score** ("LIIMTED", "CMOPANY", "COMPNAY"): such a word, one edit from a
+   legal-form word of 6+ letters, is noise like the word itself (`typoOfNoise`).
+
+## Left as is, and why
+- The 3 remaining false `match` results are exact hits on listed **aliases** of common names ("WEI, Zhang", "Ali Mohammed",
+  "HAROUN, Ahmed Mohamed"). They are real list entries; the answer says a name match alone does not establish identity.
+- Possible matches for common names ("Maria Garcia", "Olga Ivanova", "Chen Li") are the correct, reviewable outcome without a
+  date of birth.
+- Misses left: names with punctuation joined into one word ("OMSKIY-103" -> "omskiy103"), a distinctive middle word dropped.
+## Limits
+Perturbations are synthetic and the sample is 220 of 33,902 parties; the negatives are hand-picked. This measures the matcher,
+not the live judge. Unit 1168/1168. Not deployed at the time of writing.

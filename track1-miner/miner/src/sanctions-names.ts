@@ -51,6 +51,9 @@ const NOISE = new Set(["mr", "mrs", "ms", "dr", "the", "ltd", "llc", "inc", "co"
   "sa", "srl", "sro", "ou", "bv", "nv", "llp", "lp", "fzc", "fze", "fzco", "sal", "pte", "bhd", "sdn", "spa", "sarl",
   "public", "joint", "stock", "liability", "obshchestvo", "aktsionernoe", "publichnoe", "zakrytoe", "otkrytoe",
   "of", "and", "dot"]);
+const LONG_NOISE = [...NOISE].filter((w) => w.length >= 6);
+/** A legal-form word with a slip in it ("LIIMTED", "CMOPANY", "COMPNAY") is as much noise as the word: one edit, 6+ letters. */
+const typoOfNoise = (t: string): boolean => t.length >= 6 && LONG_NOISE.some((n) => Math.abs(n.length - t.length) <= 1 && editDistance(t, n) <= 1);
 const ABBREVIATIONS: Record<string, string> = {
   grp: "group", mkt: "market", intl: "international", hldg: "holding", hldgs: "holdings", svc: "service",
   svcs: "services", mgmt: "management", assn: "association", natl: "national", mfg: "manufacturing", bros: "brothers",
@@ -73,7 +76,7 @@ export function nameTokens(s: string, fold: Fold = "auto"): string[] {
     let j = i;
     while (j < words.length && words[j]!.length === 1) j++;
     if (j - i > 1 && NOISE.has(words.slice(i, j).join(""))) { i = j - 1; continue; }
-    if (!NOISE.has(words[i]!)) out.push(words[i]!);
+    if (!NOISE.has(words[i]!) && !typoOfNoise(words[i]!)) out.push(words[i]!);
   }
   return out;
 }

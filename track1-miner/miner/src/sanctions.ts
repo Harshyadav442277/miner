@@ -19,7 +19,8 @@ const MATCH = 0.95;
 // "Ivan Petrov" reached 0.887 against "IVANOV, Victor Petrovich" through the
 // prefix bonus; 0.90 keeps it out and keeps "Viktor But" for Bout (0.914).
 const POSSIBLE = 0.9;
-const MAX_WORDS = 8;
+// 8 refused listed names of nine words or more as "too long" (an exact IRGC unit name returned unknown, eval 2026-12-05).
+const MAX_WORDS = 24;
 const SHORT: Partial<Record<ListName, string>> = { "UK Sanctions List": "UK", "EU Financial Sanctions Consolidated List": "EU" };
 
 export function jaroWinkler(a: string, b: string): number {
@@ -72,17 +73,22 @@ export function nameScore(subject: string[], listed: string[], screening = false
   let used = 0;
   let skipped = 0;
   let single: [string, string] | null = null;
+  // Each listed word answers one subject word: "Johnson & Johnson" was a score-1 match for "ANDRE, Johnson".
+  const taken = new Set<number>();
   for (const s of subject) {
     let best = 0;
     let bestWord = "";
-    for (const l of listed) {
+    let bestAt = -1;
+    listed.forEach((l, at) => {
+      if (taken.has(at)) return;
       const v = s.length === 1 ? (l.startsWith(s) ? 0.9 : 0) : jaroWinkler(s, l);
-      if (v > best) { best = v; bestWord = l; }
-    }
+      if (v > best) { best = v; bestWord = l; bestAt = at; }
+    });
     if (best < 0.85) {
       if (screening && DESCRIPTORS.has(s) && subject.length - skipped > 1) { skipped++; continue; }
       return 0;
     }
+    taken.add(bestAt);
     sum += best;
     used++;
     single = [s, bestWord];
