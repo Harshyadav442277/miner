@@ -1,5 +1,15 @@
 # GAPS.md — honesty ledger
 
+## 2026-12-05 ~15:10 IST — SANCTIONS_SCREENING_MATCH pilot; G421 new
+
+- **G421 — Sanctions adapter pilot on `ec915083`: 84.2% on our own held-out pairs, NOT shippable as is. `OPEN`.** Foundation alone 53.8% (chance) on
+  500 held-out pairs (`pairs/sanctions_v15_representations/test.jsonl`); LoRA r8 trained 3,000 pairs, 375 steps, 33 min, checkpoint step 300
+  (val 84.5%): 421/500 = 84.2% (not engine-checked, not hosted, not registered). Package `mc/train/runs/SANCTIONS/ft1/pkg/`, local only.
+  **Why not shippable:** the pairs are rendered in LiveCert's own answer schema (`evidence`, `reference`, `limitations` keys), which breaks track2
+  hard rule 2 if the adapter learns that schema, and nothing shows it transfers to the 17 contributors' rows in `SANCTIONS_SCREENING_MATCH_GENERAL`
+  (3,196 rows, active snapshot). Whether a judge can tell a listed name from an unlisted one without the list is the open question; the 15 ModernBERT
+  versions before this topped out near 0.70. Pre-swap best rival 0.793 (`0x8b2247`, 28 entries); family class `judgment` per `/engine/v1/intents/`.
+
 ## 2026-12-05 ~06:35 IST — new evaluator adapters on `ec915083`; G420 new
 
 - **G420 — Two new adapters built and checked locally; NOT registered; the node's verdict is unknown.** TEXT_SUMMARIZATION
