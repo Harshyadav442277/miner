@@ -729,16 +729,24 @@ export async function getFinancialData(query: string, addressParam = "", symbolP
  * Every stock answer carries its market cap: FINANCIAL_DATA scores `market_cap_usd`, and the node sends the asset
  * alone, never the words "market cap". Null when none was found and none was asked for.
  */
+/** The market-cap sentence placed in a reason: first when the market cap was the question, else after the statistics. Pure. */
+export function placeCap(reason: string, capText: string, asked: boolean, who: string): string {
+  return asked ? `${capText.replace(/^Its /, `${who}'s `)} ${reason}` : `${reason} ${capText}`;
+}
+
 async function withMarketCap(eq: FinancialResult, ticker: string, query: string): Promise<FinancialResult | null> {
   const price = Number(eq.data?.["price"]);
   const cap = await marketCapValue(ticker, price, String(eq.data?.["currency"] ?? "")).catch(() => null);
   const asked = /\bmarket\s*cap(?:itali[sz]ation)?\b/i.test(query);
-  if (cap) return { ...eq, data: { ...(eq.data ?? {}), market_cap: cap.usd }, reason: `${eq.reason} ${cap.text}` };
+  // The answer is the reason's first sentence. Asked for the market capitalisation, the figure leads; it used to follow the
+  // day range and volume, so "What is Nvidia's market capitalisation?" was answered with a day range (audit, 2026-12-05).
+  const join = (text: string): string => placeCap(eq.reason, text, asked, String(eq.name ?? ticker));
+  if (cap) return { ...eq, data: { ...(eq.data ?? {}), market_cap: cap.usd }, reason: join(cap.text) };
   // Alphabet, Meta and Visa tag their shares by class only, so the SEC cover has no current total (2026-11-22).
   const nq = await nasdaqCap(ticker);
-  if (nq) return { ...eq, data: { ...(eq.data ?? {}), market_cap: nq }, reason: `${eq.reason} Its market capitalisation is about ${human(nq)} (${money(nq)}), as Nasdaq's quote summary states it.` };
+  if (nq) return { ...eq, data: { ...(eq.data ?? {}), market_cap: nq }, reason: join(`Its market capitalisation is about ${human(nq)} (${money(nq)}), as Nasdaq's quote summary states it.`) };
   const dil = await dilutedCapValue(ticker, price, String(eq.data?.["currency"] ?? "")).catch(() => null);
-  if (dil) return { ...eq, data: { ...(eq.data ?? {}), market_cap: dil.usd }, reason: `${eq.reason} ${dil.text}` };
+  if (dil) return { ...eq, data: { ...(eq.data ?? {}), market_cap: dil.usd }, reason: join(dil.text) };
   if (asked) return { ...eq, reason: `${eq.reason} The market capitalisation was not retrieved: the shares outstanding could not be read from its SEC filings.` };
   return null;
 }

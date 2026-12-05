@@ -249,3 +249,13 @@ test("/financial carries metrics in the HTTP answer, and a net loss reads as a l
     assert.match(String(body.reason), /reported a net loss of \$18\.76 billion|reported net loss of \$18\.76 billion/);
   });
 });
+
+test("asked for the market capitalisation, the figure is the answer's first sentence (production audit 2026-12-05)", async () => {
+  const { placeCap } = await import("../src/financial");
+  const { leadSentence } = await import("../src/envelope");
+  const reason = "NVIDIA Corporation (NVDA) has a day range of 136.51 to 141.18 USD, volume of 334,956,173 shares. It last traded at 138.81 USD.";
+  const cap = "Its market capitalisation is about $3.35 trillion, computed from 24,300,000,000 shares.";
+  assert.equal(leadSentence(placeCap(reason, cap, true, "NVIDIA Corporation")),
+    "NVIDIA Corporation's market capitalisation is about $3.35 trillion, computed from 24,300,000,000 shares.");
+  assert.equal(placeCap(reason, cap, false, "NVIDIA Corporation"), `${reason} ${cap}`, "not asked: the statistics lead as before");
+});
