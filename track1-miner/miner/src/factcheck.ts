@@ -204,6 +204,19 @@ export function parseJudged(raw: string | null, evidence: string): Judged | null
   return { rating, basis, quote, reasoning };
 }
 
+const NOT_NAMES = new Set(["the", "a", "an", "is", "are", "was", "were", "do", "does", "did", "it", "this", "that", "there", "in", "on", "at", "of", "all", "some", "most", "every", "no", "can", "has", "have", "humans", "people"]);
+
+/**
+ * Whether a reference text is about what the claim names: some capitalised word of the claim (a name, a place) appears
+ * in it. A claim that names nothing is not gated. Pure.
+ */
+export function aboutClaim(claim: string, text: string): boolean {
+  const names = [...new Set((claim.match(/\b[A-Z][a-zA-Z'-]{2,}\b/g) ?? []).map((w) => w.toLowerCase()).filter((w) => !NOT_NAMES.has(w)))];
+  if (!names.length) return true;
+  const hay = text.toLowerCase();
+  return names.some((n) => hay.includes(n));
+}
+
 /** The route's coarse verdict for a rating. Pure. */
 export function coarse(rating: Rating): FactCheckResult["verdict"] {
   return rating === "True" || rating === "Mostly True" ? "supported"
@@ -226,6 +239,13 @@ async function modelJudge(claim: string, title: string | null, evidence: string,
  */
 export function withRating(r: FactCheckResult, j: Judged | null, title: string | null): FactCheckResult {
   if (!j) return r;
+  // An article that is about something else is not a reference for this claim: "Albert Einstein failed math in
+  // school" cited Wikipedia's "Landon School" (G423, 2026-12-05). When no sentence of it decided the rating and it
+  // does not mention what the claim names, it is not cited.
+  if (title && j.basis !== "evidence" && !aboutClaim(r.claim ?? "", `${title} ${r.evidence_full ?? r.evidence ?? ""}`)) {
+    const dropped = withRating({ ...r, source: null, source_url: null, evidence: null, evidence_full: undefined }, j, null);
+    return { ...dropped, source: null, source_url: null };
+  }
   const src = title ? `Wikipedia's article "${title}"` : "no reference article";
   const basis = j.basis === "evidence" ? `According to ${src}: "${j.quote}"`
     : j.rating === "Unverified" ? `The reference consulted (${src}) does not settle it.`
