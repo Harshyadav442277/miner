@@ -67,6 +67,8 @@ export function namedPeriod(text: string, bare: boolean): { since: string; until
 /** A figure from an annual report. */
 const METRIC = /\b(?:revenues?|net\s+sales|net\s+income|profit|earnings|operating\s+(?:income|profit)|gross\s+(?:margin|profit))\b/i;
 /** A captured "issuer" that is really a period: "for fiscal 2022", "in the last year", "2025". */
+/** A captured "issuer" that is a figure word ("the", "total"), as in "What was the total revenue in 2024?". */
+const METRIC_WORD = /^(?:the|a|total|net|annual|operating|gross|reported|quarterly|diluted)$/i;
 const PERIODISH = /^(?:(?:the\s+)?(?:fiscal|FY|year|quarter|last|past|period|calendar|first|second|third|fourth)\b|\d{4}\b|Q[1-4]\b)/i;
 
 const FORM = /\b(10-K|10-Q|8-K|20-F|6-K|40-F|S-1|S-3|S-4|F-1|DEF\s?14A|13F-HR|11-K|10-KT)(\/A)?\b/i;
@@ -117,6 +119,8 @@ const ISSUER: RegExp[] = [
   /\b(?:made|filed|submitted|published)\s+by\s+(.+?)(?:[?,]|\s+(?:on|in|with|and|since|this|last|past|over|during|within|between)\b|$)/i,
   // A name in front of the form: "Microsoft 8-K filings in the last 6 months", "How many Tesla filings…".
   /(?:^|\b(?:[Ll]ist|[Ss]how|[Cc]ount|[Gg]et|[Ff]ind|[Hh]ow\s+many)\s+(?:all\s+|the\s+|of\s+)?)(?!(?:SEC|EDGAR|US|U\.S\.|List|Show|Count|Get|Find|How|What|Which|Recent|Latest|New|All|Any|Total|Regulatory|Annual|Quarterly|Current|The)\b)([A-Z][\w&.'-]*(?:,?\s+[A-Z][\w&.'-]*){0,4})\s+(?:(?:latest|last|most\s+recent|recent|newest)\s+)?(?:SEC\s+|EDGAR\s+|regulatory\s+)?(?:10-K|10-Q|8-K|20-F|6-K|40-F|S-1|DEF\s?14A|filings?|annual\s+reports?|quarterly\s+reports?)/,
+  // "Tesla's total revenue in 2023", "Microsoft's net income for 2024": the possessive names the issuer (audit 2026-12-05).
+  /\b([A-Z][\w&.'-]*(?:\s+[A-Z][\w&.'-]*){0,3})(?:'s|’s)\s+(?:total\s+|net\s+|annual\s+|quarterly\s+|diluted\s+|operating\s+|gross\s+)*(?:revenues?|sales|net\s+income|profit|earnings|EPS|operating\s+income|cash\s+flow)\b/,
 ];
 
 /**
@@ -146,7 +150,7 @@ export function filingAsk(question: string, companyParam = "", formParam = "", n
   const annual = !form && METRIC.test(q) && !/\b(?:file|filed|filing|filings)\b/i.test(q);
   if (annual && !fy && since && until && since.endsWith("-01-01") && until === `${since.slice(0, 4)}-12-31`) { fy = Number(since.slice(0, 4)); since = null; until = undefined; }
   let m: RegExpMatchArray | null = null;
-  for (const re of ISSUER) { const hit = q.match(re); if (hit && !PERIODISH.test((hit[1] ?? "").trim())) { m = hit; break; } }
+  for (const re of ISSUER) { const hit = q.match(re); if (hit && !PERIODISH.test((hit[1] ?? "").trim()) && !METRIC_WORD.test((hit[1] ?? "").trim())) { m = hit; break; } }
   const company = (companyParam.trim() || (m?.[1] ?? "")).replace(/\s*\bform\s+(?:D|10-K|10-Q|8-K|20-F|6-K|40-F|S-[134]|F-1|DEF\s?14A|13F-HR|11-K|10-KT)(?:\/A)?(?![\w-])/i, "")
     .replace(/^(?:the|a)\s+/i, "").replace(/(?:'s|’s)$/, "")
     .replace(/[?!]+$/, "").replace(/\s*\([^)]*\)$/, "").trim();
@@ -355,8 +359,9 @@ export async function monitorFilings(question: string, companyParam = "", formPa
   const f = inWindow[0];
   if (!f) {
     const last = co.filings.find(ofForm);
-    const others = !ask.form && ask.since && counted.length
-      ? `; it made ${counted.length} other EDGAR filing${counted.length === 1 ? "" : "s"} in that window, the latest ${article(counted[0]!.form)} on ${counted[0]!.filed}` : "";
+    // Without a window too: Siemens AG has no 10-K or 8-K but filed a 13F-HR on 2026-11-10, and "filed anything" is yes (audit 2026-12-05).
+    const others = !ask.form && counted.length
+      ? `; it made ${counted.length} other EDGAR filing${counted.length === 1 ? "" : "s"}${ask.since ? " in that window" : " among its recent filings"}, the latest ${article(counted[0]!.form)} on ${counted[0]!.filed}` : "";
     return { ...base, ...ident, verdict: "not_filed", confidence: 0.85, filing: last ?? null,
       reason: `No: ${co.name} has filed no ${what === "material filing" ? "material filing" : what}${fiscal}${ask.since ? ` ${span}` : " among its recent EDGAR filings"}` +
         `${others}${last ? `; its last${ask.form ? "" : " material"} one was filed on ${last.filed}${last.period ? ` for the period ended ${last.period}` : ""}` : ""}.${notCovered ? ` ${notCovered}` : ""}` };

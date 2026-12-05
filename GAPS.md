@@ -16,6 +16,10 @@
   a listed token matches on its canonical contract, never its symbol; an unlisted token, an unread or truncated receipt, and a party seen only in an
   unlisted token's event are "not established"; ERC-20 transfers are decoded; a hash on no chain reads not_found when a chain's first endpoint
   refuses. `/convert`: a cryptocurrency reads the Bitstamp quote, not Frankfurter (1 BTC was 50,158 USD against a quote of 44,691).
+  **Merged with the other session's `29c199e8` and `080b9b4a` (same bugs, fixed in parallel, 2026-12-05 ~16:30 IST):** where they overlap this branch's version
+  is kept: `revocation.ts` reads OCSP and CRL from any public host at a vetted address (theirs: CRL only, eight CA hosts), `edgar.ts` resolves through the
+  company-search page (theirs: the efts typeahead, flaky from the laptop: EBUSY), and their other-filings sentence and possessive-issuer tests are kept. Two
+  sessions were fixing the same G423 list: check the branch and `git log origin/main` before starting a G423 item.
   **Owner decision:** `/convert` now reaches Bitstamp in the ledger, so its licensing status is conditional (the unmet Bitstamp agreement), as `/crypto-price` already is.
   **Still open from G423:** `/stock-price` BRK.B, `/cve` KEV, `/extract` fallback, `/fact-check` and `/research` evidence relevance, `/dns` MX order, `/ip-geolocate`
   operator, code-review line numbers, chat's Nobel retrieval; then the new audit of the remaining routes. The NY Fed terms (ledger entry `nyfed`) are still unread.
@@ -29,9 +33,15 @@
   `/token-supply` read Ethereum for "on Solana"; `/fraud-check` missed non-Ethereum addresses on OFAC (SOUTHFRONT BTC); `/chat`
   past-event questions of 2025+ now ask the cited-answer path (production-only check: preview has no model key) and forecast verdict
   words no longer prefix non-forecasts; `/generate` told not to invent names or figures.
-  **Open (audit findings, not fixed):** `/ssl-check` never checks revocation (revoked.badssl.com reads valid) and an expired-cert
-  handshake timed out at 8 s then was cached as unreachable; `/sec-filings` finds only ticker-listed filers (Siemens AG "not found")
-  and misses "What was X total revenue" phrasing; `/event-outcome` matches "close above" questions to "reach by" markets (Bitcoin
+  **Fixed later the same day (`29c199e8` and `080b9b4a`, on `main`, preview checked, NOT in production):** `/ssl-check` now reads
+  the CA's CRL for a certificate that would read valid (new `src/revocation.ts`: only CA CRL hosts are fetched, 6 MB cap, 3 s;
+  revoked.badssl.com reads `revoked` on the preview 4 of 4; the serial lookup also checked against the real Let's Encrypt CRL; a
+  CRL that cannot be read leaves the verdict unchanged, "not checked", never "not revoked"; only the CAs in `CA_HOSTS` are
+  covered, others are unchecked) and no longer caches an unreachable result; `/sec-filings` finds filers without a ticker through
+  EDGAR's entity search (Siemens AG CIK 940418), reads the issuer from "What was X total revenue…", and reports other filings when no
+  material one exists. **Another session was writing `filings-nonticker.test.ts` and `edgar.ts` (a company-search-page approach,
+  `parseFilerSearch`) into the shared replica `wt-chat411` at 15:22 IST: two fixes for the same bug may collide on `edgar.ts`.**
+  **Open (audit findings, not fixed):** `/event-outcome` matches "close above" questions to "reach by" markets (Bitcoin
   2025 close read Yes, truth No); `/stock-price` BRK.B; `/transfer-verify` never compares a claimed amount (5 ETH claimed, 3 moved,
   "confirmed"); nonexistent Polygon hashes read `unknown` not `not_found` (one RPC, 403); `/tx-lookup` does not decode token
   transfers; `/convert` BTC uses a daily blended rate 12% off spot; `/cve` ignores CISA KEV; `/extract` falls back to the whole
