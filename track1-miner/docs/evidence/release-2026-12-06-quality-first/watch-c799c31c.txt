@@ -1,0 +1,1 @@
+[2026-12-05 22:23:32] endpoint=ok 472ms (verdict=valid)  activation=active

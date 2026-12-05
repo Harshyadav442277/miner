@@ -1,0 +1,48 @@
+== /sanctions-screen?query=Is+Bashar+al-Assad+on+a+sanctions+list%3F
+{"answer":"\"Bashar al-Assad\" is a match for \"AL-ASSAD, Bashar\" (individual) on the US Treasury OFAC Specially Designated Nationals (SDN) list under the program PAARSSR-EO13894, screened against 33902 records, match score 1. A name match alon","verdict":"match","confidence":0.97,"keys":20,"hasReceipt":true,"hasLicensing":true}
+
+== /company-registry?query=Look+up+Toyota+Motor+Corporation
+{"answer":"Toyota Motor Corporation (トヨタ自動車株式会社) is active, registered with Legal Affairs Bureau under company number 1803-01-018771 in JP, incorporated 1937-08-26.","verdict":"found","confidence":0.92,"keys":29,"hasReceipt":true,"hasLicensing":true}
+
+== /company-registry?query=Is+Barclays+Bank+PLC+still+registered%3F
+{"answer":"BARCLAYS BANK PLC is active, registered with Companies House under company number 01026167 in GB, incorporated 1971-10-04.","verdict":"found","confidence":0.92,"keys":29,"hasReceipt":true,"hasLicensing":true}
+
+== /fact-check?query=Fact-check%3A+Sydney+is+the+capital+of+Australia.
+{"answer":"Unverified. The claim \"Sydney is the capital of Australia.\" was checked against the reference source consulted, which does not settle it either way.","verdict":"Unverified","confidence":0.3,"keys":14,"hasReceipt":true,"hasLicensing":true}
+
+== /financial?query=What+is+Nvidia%27s+market+capitalisation%3F
+{"answer":"NVIDIA Corporation's market capitalisation is about $3.35 trillion, computed from 24,100,000,000 shares outstanding on 21 August 2026, as stated on the cover of its 10-Q filed 2026-08-26, times the last traded price of 138.81 USD.","verdict":"financial_data","confidence":0.9,"keys":16,"hasReceipt":true,"hasLicensing":true}
+
+== /macro?query=What+is+the+European+Central+Bank%27s+deposit+facility+rate%3F
+{"answer":"The ECB deposit facility rate is 2.50% and its main refinancing rate 2.65%, as of 2026-12-05 (European Central Bank).","verdict":"reported","confidence":0.95,"keys":12,"hasReceipt":true,"hasLicensing":true}
+
+== /macro?query=What+is+the+UK+inflation+rate%3F
+{"answer":"Consumer price inflation in United Kingdom was 3.6% year on year in October 2026 (UK Office for National Statistics).","verdict":"reported","confidence":0.95,"keys":12,"hasReceipt":true,"hasLicensing":true}
+
+== /dns?query=Does+cloudflare.com+have+DNSSEC%3F
+{"answer":"cloudflare.com answers validate under DNSSEC: both resolvers reported them authenticated (AD bit set), so the zone is signed and its chain of trust checks out. cloudflare.com has 2 A records: 104.16.132.229, 104.16.133.229.","verdict":"resolved","confidence":1,"keys":17,"hasReceipt":true,"hasLicensing":true,"dnssec":"validated"}
+
+== /security-review?query=Review+the+security+of+the+npm+package+lodash
+{"answer":"Secure: OSV.dev lists no known vulnerability for lodash@4.18.1.","verdict":"Secure","confidence":0.9,"keys":15,"hasReceipt":true,"hasLicensing":true,"version_checked":"4.18.1"}
+
+== /research-synthesis?query=Do+vitamin+D+supplements+prevent+fractures%3F
+{"answer":"Across three studies, the findings are: Massé et al. (2026, PMID 42161415): \"Based on absolute risk reductions and thresholds considered clinically meaningful, this review found little to no benefits from use of calcium, vitamin D","verdict":"synthesis","confidence":0.75,"keys":10,"hasReceipt":true,"hasLicensing":true}
+
+== /event-outcome?query=Will+it+rain+in+London+tomorrow%3F
+{"answer":"No prediction market matching this event was found on Polymarket or Manifold, so no outcome is reported and none is guessed.","verdict":"no_market_found","confidence":0.4,"keys":10,"hasReceipt":true,"hasLicensing":true}
+
+== /web-search?query=latest+news+on+the+Ethereum+ETF
+{"answer":"The most relevant current reports are \"Tom Lee Tested as Bitmine and BMNP Stocks Drop and Ethereum ETF Outflows Jump\" (Benzinga, 5 December 2026) and \"Ethereum Price Forecast — ETH-USD ($1,666) $1,880 Upside Target on ETF Outflows","verdict":"answered","confidence":0.8,"keys":12,"hasReceipt":true,"hasLicensing":true}
+
+== /papers?query=Find+papers+on+CRISPR+base+editing
+{"answer":"Here are 5 open-access articles on CRISPR base editing: 1) BEstimate: a computational tool for the design and interpretation of CRISPR base editing experiments by Cansu Dinçer, Bo Fussing, Mathew J. Garnett, Matthew A. Coelho (202","verdict":"papers","confidence":0.85,"keys":16,"hasReceipt":true,"hasLicensing":true}
+
+== /fraud-check?query=Assess+this+credit+account+activity%3A+ten+purchases+in+five+min
+{"answer":"High fraud risk: this is a likely card compromise (anomalous credit-account activity).","verdict":"HIGH","confidence":0.85,"keys":19,"hasReceipt":true,"hasLicensing":true}
+
+== /ssl-check?domain=github.com
+{"answer":"The TLS/SSL certificate configuration for github.com is valid and expires on 2027-01-27.","verdict":"valid","confidence":1,"keys":16,"hasReceipt":true,"hasLicensing":true}
+
+== /health?
+{"answer":"undefined","keys":3,"hasReceipt":false,"hasLicensing":false}
+
