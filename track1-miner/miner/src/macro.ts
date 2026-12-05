@@ -109,14 +109,17 @@ const monthName = (ym: string): string => `${MONTHS[Number(ym.slice(5, 7)) - 1]}
  * answered "US CPI was NaN% year on year" (2026-11-25). Such a month is skipped for the latest one that can be
  * computed, and its own period is reported. Pure.
  */
-export function blsReading(body: unknown, yoy: boolean): { value: number; period: string } | null {
+export function blsReading(body: unknown, yoy: boolean, ym?: string): { value: number; period: string } | null {
   const rows = ((body as { Results?: { series?: Array<{ data?: Array<{ year: string; period: string; value: string }> }> } })
     .Results?.series?.[0]?.data ?? []).filter((r) => /^M(0[1-9]|1[0-2])$/.test(r.period));
+  // A month asked for is that month's reading or nothing: never the latest in its place.
+  if (ym && !rows.some((r) => `${r.year}-${r.period.slice(1)}` === ym)) return null;
   const num = (v: string): number | null => (/^\s*-?\d+(?:\.\d+)?\s*$/.test(String(v)) ? Number(v) : null);
   for (const latest of rows) {
     const now = num(latest.value);
     if (now === null) continue;
     const period = `${latest.year}-${latest.period.slice(1)}`;
+    if (ym && period !== ym) continue;
     if (!yoy) return { value: now, period };
     const prior = rows.find((r) => Number(r.year) === Number(latest.year) - 1 && r.period === latest.period);
     const then = prior ? num(prior.value) : null;
@@ -126,9 +129,10 @@ export function blsReading(body: unknown, yoy: boolean): { value: number; period
   return null;
 }
 
-async function bls(series: string, indicator: Indicator, yoy: boolean): Promise<Reading | null> {
-  const body = await getJson(`https://api.bls.gov/publicAPI/v1/timeseries/data/${series}`);
-  const r = blsReading(body, yoy);
+async function bls(series: string, indicator: Indicator, yoy: boolean, ym?: string): Promise<Reading | null> {
+  const y = ym ? Number(ym.slice(0, 4)) : 0;
+  const body = await getJson(`https://api.bls.gov/publicAPI/v1/timeseries/data/${series}${ym ? `?startyear=${y - 1}&endyear=${y}` : ""}`);
+  const r = blsReading(body, yoy, ym);
   return r && { indicator, region: "US", value: r.value, unit: "%", period: r.period, frequency: "monthly", series,
     source: "US Bureau of Labor Statistics", source_url: `https://data.bls.gov/timeseries/${series}` };
 }
@@ -141,8 +145,8 @@ export function eurostatReading(body: unknown): { value: number; period: string 
   return null;
 }
 
-async function eurostat(dataset: string, query: string, indicator: Indicator, region: string): Promise<Reading | null> {
-  const body = await getJson(`https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/${dataset}?${query}&lastTimePeriod=3`);
+async function eurostat(dataset: string, query: string, indicator: Indicator, region: string, ym?: string): Promise<Reading | null> {
+  const body = await getJson(`https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/${dataset}?${query}&${ym ? `time=${ym}` : "lastTimePeriod=3"}`);
   const r = eurostatReading(body);
   return r && { indicator, region, value: r.value, unit: "%", period: r.period, frequency: "monthly", series: `${dataset}?${query}`,
     source: "Eurostat", source_url: `https://ec.europa.eu/eurostat/databrowser/view/${dataset}/default/table` };
@@ -195,14 +199,35 @@ export function yearAsked(question: string, yearParam = "", now = new Date()): n
   return Number.isInteger(y) && y >= 1960 && y <= now.getUTCFullYear() ? y : null;
 }
 
+const MONTH_WORDS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+
+/**
+ * A period the question names that the latest print would silently replace: a month ("October 2026", "2025-09"), a
+ * quarter ("Q2 2025") or a year after this one. "Unemployment in October 2026" was answered with November's, and "March
+ * 2031" with November 2026's (G423, 2026-12-05). Pure.
+ */
+export function periodAsked(question: string, now = new Date()): { kind: "month"; ym: string } | { kind: "quarter"; label: string } | { kind: "future"; label: string } | null {
+  const s = String(question ?? "");
+  const mon = s.match(/\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+(?:of\s+)?((?:19|20)\d{2})\b/i);
+  const iso = s.match(/\b((?:19|20)\d{2})-(0[1-9]|1[0-2])\b(?!-)/);
+  const ym = mon ? `${mon[2]}-${String(MONTH_WORDS.indexOf(mon[1]!.toLowerCase().slice(0, 3)) + 1).padStart(2, "0")}` : iso ? `${iso[1]}-${iso[2]}` : null;
+  const cur = `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, "0")}`;
+  if (ym) return ym > cur ? { kind: "future", label: ym } : { kind: "month", ym };
+  const q = s.match(/\bQ([1-4])\s*(?:of\s+)?((?:19|20)\d{2})\b|\b((?:19|20)\d{2})\s*Q([1-4])\b|\b(first|second|third|fourth)\s+quarter\s+(?:of\s+)?((?:19|20)\d{2})\b/i);
+  if (q) return { kind: "quarter", label: q[0]! };
+  const fy = s.match(/\b(?:in|for|during|of|year)\s+((?:19|20)\d{2})\b/i)?.[1];
+  return fy && Number(fy) > now.getUTCFullYear() ? { kind: "future", label: fy } : null;
+}
+
 /** The reading for one indicator in one region, from its publisher; null when not covered. */
-export async function readIndicator(indicator: Indicator, region: string): Promise<Reading | null> {
+export async function readIndicator(indicator: Indicator, region: string, ym?: string): Promise<Reading | null> {
   const eu = region === "EA" || EURO_AREA.has(region) || EU_OTHER.has(region);
   const geo = region === "GR" ? "EL" : region;
   if (region === "US") {
-    if (indicator === "cpi") return bls("CUUR0000SA0", "cpi", true);
-    if (indicator === "core_cpi") return bls("CUUR0000SA0L1E", "core_cpi", true);
-    if (indicator === "unemployment") return bls("LNS14000000", "unemployment", false);
+    if (indicator === "cpi") return bls("CUUR0000SA0", "cpi", true, ym);
+    if (indicator === "core_cpi") return bls("CUUR0000SA0L1E", "core_cpi", true, ym);
+    if (indicator === "unemployment") return bls("LNS14000000", "unemployment", false, ym);
+    if (ym) return null;
     if (indicator === "policy_rate") {
       const j = (await getJson("https://markets.newyorkfed.org/api/rates/unsecured/effr/last/1.json")) as {
         refRates?: Array<{ effectiveDate: string; percentRate: number; targetRateFrom: number; targetRateTo: number }>;
@@ -212,8 +237,10 @@ export async function readIndicator(indicator: Indicator, region: string): Promi
         frequency: "daily", series: "EFFR", source: "Federal Reserve Bank of New York", source_url: "https://www.newyorkfed.org/markets/reference-rates/effr" } : null;
     }
   }
-  if (eu && indicator === "cpi") return eurostat("prc_hicp_minr", `geo=${geo}&unit=RCH_A&coicop18=TOTAL`, "cpi", region);
-  if (eu && indicator === "unemployment") return eurostat("une_rt_m", `geo=${region === "EA" ? "EA21" : geo}&s_adj=SA&age=TOTAL&sex=T&unit=PC_ACT`, "unemployment", region);
+  if (eu && indicator === "cpi") return eurostat("prc_hicp_minr", `geo=${geo}&unit=RCH_A&coicop18=TOTAL`, "cpi", region, ym);
+  if (eu && indicator === "unemployment") return eurostat("une_rt_m", `geo=${region === "EA" ? "EA21" : geo}&s_adj=SA&age=TOTAL&sex=T&unit=PC_ACT`, "unemployment", region, ym);
+  // No monthly series for a policy rate or for the World Bank's annual statistics: a month asked is not answered by one.
+  if (ym) return null;
   if ((region === "EA" || EURO_AREA.has(region)) && indicator === "policy_rate") {
     const [dfr, mro] = await Promise.all([ecbRate("D.U2.EUR.4F.KR.DFR.LEV"), ecbRate("D.U2.EUR.4F.KR.MRR_FR.LEV")]);
     return dfr ? { indicator, region: "EA", value: dfr.value, value_high: mro?.value ?? null, unit: "%", period: dfr.period, frequency: "daily",
@@ -267,16 +294,24 @@ export async function macroIndicators(question: string, indicatorParam = "", cou
   }
   // A stated past year is that year's annual WDI value, never the latest print substituted for it. The current
   // year has no annual value yet, and its latest print is a reading in that year, so it keeps the latest path.
-  const past = year !== null && year < new Date().getUTCFullYear() ? year : null;
-  const read = (i: Indicator): Promise<Reading | null> => (past ? worldBankYear(i, region, past) : readIndicator(i, region));
+  const per = periodAsked(question);
+  if (per && per.kind !== "month") {
+    const what = per.kind === "quarter" ? `The quarter "${per.label}" is not read here: only monthly and annual series are` : `${per.label} has not been published yet`;
+    return { region, year, verdict: "not_covered", confidence: 0.9, error: "period_not_available", indicators: [], not_covered: [per.label],
+      reason: `No figure is reported for ${per.label}. ${what}, and the latest figure is not given in place of the period asked.` };
+  }
+  const month = per?.kind === "month" ? per.ym : undefined;
+  const past = !month && year !== null && year < new Date().getUTCFullYear() ? year : null;
+  const read = (i: Indicator): Promise<Reading | null> => (month ? readIndicator(i, region, month) : past ? worldBankYear(i, region, past) : readIndicator(i, region));
   // A reading with no finite value counts as not retrieved: it printed "US CPI was NaN% year on year" (2026-11-25).
   const results = await Promise.all(asked.map((i) => read(i).then(
     (r) => ({ i, r: r && !Number.isFinite(r.value) ? undefined : r }), () => ({ i, r: undefined }))));
   const readings = results.flatMap((x) => (x.r ? [x.r] : []));
   const where = region === "EA" ? "the euro area" : regionNames.of(region) ?? region;
-  const notCovered = results.filter((x) => x.r === null).map((x) => `${LABEL[x.i]} for ${where}${past ? ` in ${past}` : ""}`);
+  const notCovered = results.filter((x) => x.r === null).map((x) => `${LABEL[x.i]} for ${where}${past ? ` in ${past}` : month ? ` in ${monthName(month)}` : ""}`);
   const down = results.filter((x) => x.r === undefined).map((x) => `${LABEL[x.i]} for ${where}`);
-  const missing = past ? "has no annual World Bank figure here (none is published yet, or the statistic has no annual WDI series)" : "is not read here";
+  const missing = month ? "has no monthly figure here (it was not published for that month, or this source has no monthly series for it)"
+    : past ? "has no annual World Bank figure here (none is published yet, or the statistic has no annual WDI series)" : "is not read here";
   const tail = (notCovered.length ? ` The ${notCovered.join(" and ")} ${missing}.` : "") +
     (down.length ? ` The ${down.join(" and ")} could not be retrieved because its publisher did not answer.` : "");
   if (!readings.length) {
