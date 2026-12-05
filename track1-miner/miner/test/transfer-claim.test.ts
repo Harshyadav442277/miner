@@ -1,0 +1,113 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { decodeTransfers, lookupTransaction } from "../src/onchain";
+import { applyClaim, claimedTransfer, sameAmount } from "../src/txclaim";
+
+// G423, 2026-12-05 audit: "Did transaction 0x… transfer 5 ETH?" read "confirmed" for a transfer of 0.44 ETH; a receipt
+// "contains 1 token Transfer event" without saying what moved; a nonexistent Polygon hash read `unknown` because the
+// first of its two endpoints refused.
+
+const HASH = `0x${"ab".repeat(32)}`;
+const ALICE = "0x1111111111111111111111111111111111111111";
+const BOB = "0x2222222222222222222222222222222222222222";
+const USDC = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48";
+const TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
+const pad = (a: string): string => `0x${"0".repeat(24)}${a.slice(2)}`;
+const word = (n: bigint): string => `0x${n.toString(16).padStart(64, "0")}`;
+
+test("an ERC-20 Transfer log is decoded and an ERC-721 one is not", () => {
+  const logs = [
+    { address: USDC, topics: [TRANSFER, pad(ALICE), pad(BOB)], data: word(1_250_000_000n) },
+    { address: "0x3333333333333333333333333333333333333333", topics: [TRANSFER, pad(ALICE), pad(BOB), word(7n)], data: "0x" },
+    { address: USDC, topics: ["0xdeadbeef"], data: "0x" },
+  ];
+  assert.deepEqual(decodeTransfers(logs), [{ token: USDC, from: ALICE, to: BOB, raw: 1_250_000_000n }]);
+});
+
+test("a claim is read as an amount, a symbol and parties", () => {
+  assert.deepEqual(claimedTransfer(`Did transaction ${HASH} transfer 5 ETH?`)?.amount, { text: "5 ETH", value: 5, places: 0, symbol: "ETH" });
+  assert.deepEqual(claimedTransfer("Was 1,250.50 USDC sent to " + BOB + "?"), { amount: { text: "1,250.50 USDC", value: 1250.5, places: 2, symbol: "USDC" }, to: BOB });
+  assert.equal(claimedTransfer(`What is the status of ${HASH}? It needs 12 confirmations.`), null, "a number that is not an amount of a coin");
+  assert.equal(sameAmount({ value: 0.444678, places: 6 }, "0.444677692333635"), true, "agreement to the places written");
+  assert.equal(sameAmount({ value: 5, places: 0 }, "0.444677692333635"), false);
+});
+
+function result(over: Partial<NonNullable<Parameters<typeof applyClaim>[0]["transaction"]>> = {}, verdict: "confirmed" | "reverted" = "confirmed"): Parameters<typeof applyClaim>[0] {
+  return { hash: HASH, chain: "ethereum", verdict, confidence: 0.99, reason: "Transaction succeeded in block 1.",
+    transaction: { status: verdict, from: ALICE, to: BOB, value_wei: "444677692333635000", value: "0.444677692333635", symbol: "ETH", block_number: 1, block_hash: null,
+      receipt_status: "success", method: null, method_selector: null, contract_created: null, token_transfers: 0, token_transfer_details: null, gas_used: null,
+      fee_wei: null, confirmations: 6, base_fee_wei: null, base_fee_burned: null, ...over } };
+}
+
+test("5 ETH claimed, 0.44 ETH moved: the claim does not hold, and the answer says so first", () => {
+  const r = applyClaim(result(), claimedTransfer(`Did transaction ${HASH} transfer 5 ETH?`));
+  assert.equal(r.claim_check?.matches, false);
+  assert.match(r.reason, /^No: the claim does not hold \(5 ETH\): it moved 0\.444677692333635 ETH, not 5 ETH\. Transaction succeeded/);
+  const ok = applyClaim(result(), claimedTransfer(`Verify that 0.444678 ETH was sent from ${ALICE} to ${BOB} in ${HASH}`));
+  assert.equal(ok.claim_check?.matches, true);
+  assert.match(ok.reason, /^Yes: the claim holds/);
+  const wrongTo = applyClaim(result(), claimedTransfer(`Did ${HASH} send 0.444678 ETH to ${ALICE}?`));
+  assert.match(wrongTo.reason, /the recipient was 0x2222222222222222222222222222222222222222, not 0x1111/);
+  assert.equal(applyClaim(result(), null).reason, "Transaction succeeded in block 1.", "no claim, no change");
+});
+
+test("a reverted transaction moved nothing, and a token claim is checked against the decoded transfer", () => {
+  assert.match(applyClaim(result({}, "reverted"), claimedTransfer("Did it transfer 1 ETH?")).reason, /^No: the transaction reverted/);
+  const token = result({ value: "0", value_wei: "0", to: USDC, token_transfers: 1,
+    token_transfer_details: [{ token: USDC, symbol: "USDC", from: ALICE, to: BOB, amount: "1250", raw: "1250000000" }] });
+  assert.equal(applyClaim(token, claimedTransfer(`Did ${HASH} transfer 1,250 USDC to ${BOB}?`)).claim_check?.matches, true);
+  const wrong = applyClaim(token, claimedTransfer(`Did ${HASH} transfer 2,000 USDC?`));
+  assert.equal(wrong.claim_check?.matches, false);
+  assert.match(wrong.reason, /it transferred 1250 USDC, not 2,000 USDC/);
+  assert.equal(applyClaim(token, claimedTransfer(`Did ${HASH} transfer 5 ETH?`)).claim_check?.matches, false, "no ETH moved, only a token");
+  assert.equal(applyClaim(token, claimedTransfer(`Was anything sent to ${BOB} in ${HASH}?`))?.claim_check?.matches, true, "a party of a token transfer is a party");
+});
+
+function rpcMock(handlers: Record<string, (method: string, params: unknown[]) => unknown>): typeof globalThis.fetch {
+  return (async (url: string, init?: RequestInit) => {
+    const body = JSON.parse(String(init?.body)) as { method: string; params: unknown[] };
+    const h = handlers[new URL(String(url)).hostname];
+    if (!h) throw new Error(`unexpected ${url}`);
+    const out = h(body.method, body.params);
+    if (out instanceof Response) return out;
+    return Response.json({ jsonrpc: "2.0", id: 1, result: out });
+  }) as typeof globalThis.fetch;
+}
+
+test("a receipt's token transfer is stated as an amount of a named token", async (t) => {
+  const original = globalThis.fetch;
+  t.after(() => { globalThis.fetch = original; });
+  const tx = { from: ALICE, to: USDC, value: "0x0", blockNumber: "0x10", blockHash: "0xbb", gasPrice: "0x1", input: "0xa9059cbb" + "0".repeat(128) };
+  const receipt = { status: "0x1", gasUsed: "0x5208", effectiveGasPrice: "0x1", logs: [{ address: USDC, topics: [TRANSFER, pad(ALICE), pad(BOB)], data: word(1_250_000_000n) }] };
+  const abiSymbol = `0x${"20".padStart(64, "0")}${"4".padStart(64, "0")}${Buffer.from("USDC").toString("hex").padEnd(64, "0")}`;
+  const h = (method: string, params: unknown[]): unknown => {
+    if (method === "eth_getTransactionByHash") return tx;
+    if (method === "eth_getTransactionReceipt") return receipt;
+    if (method === "eth_blockNumber") return "0x20";
+    if (method === "eth_getBlockByNumber") return { baseFeePerGas: "0x1" };
+    if (method === "eth_call") return (params[0] as { data: string }).data === "0x313ce567" ? word(6n) : (params[0] as { data: string }).data === "0x95d89b41" ? abiSymbol : "0x";
+    return null;
+  };
+  globalThis.fetch = rpcMock({ "ethereum-rpc.publicnode.com": h, "eth.drpc.org": h, "eth.merkle.io": h });
+  const r = await lookupTransaction(HASH, "ethereum");
+  assert.equal(r.verdict, "confirmed");
+  assert.match(r.reason, /The receipt contains 1 token Transfer event\. It transferred 1250 USDC \(contract 0xa0b8[0-9a-f]+\) from 0x1111111111111111111111111111111111111111 to 0x2222222222222222222222222222222222222222\./);
+  assert.deepEqual(r.transaction?.token_transfer_details, [{ token: USDC, symbol: "USDC", from: ALICE, to: BOB, amount: "1250", raw: "1250000000" }]);
+});
+
+test("a hash on no chain is not found even when a chain's first endpoint refuses", async (t) => {
+  const original = globalThis.fetch;
+  t.after(() => { globalThis.fetch = original; });
+  const none = (method: string): unknown => (method === "eth_getTransactionByHash" ? null : null);
+  const refuse = (): Response => new Response("forbidden", { status: 403 });
+  globalThis.fetch = rpcMock({
+    "ethereum-rpc.publicnode.com": none, "eth.drpc.org": none, "eth.merkle.io": none,
+    "mainnet.base.org": none, "base-rpc.publicnode.com": none, "arb1.arbitrum.io": none, "arbitrum-one-rpc.publicnode.com": none,
+    "mainnet.optimism.io": none, "optimism-rpc.publicnode.com": none,
+    "polygon-bor-rpc.publicnode.com": refuse, "polygon.drpc.org": none,
+    "bsc-rpc.publicnode.com": none, "bsc-dataseed.binance.org": none, "api.avax.network": none, "avalanche-c-chain-rpc.publicnode.com": none,
+  });
+  const r = await lookupTransaction(HASH, "ethereum", null, false);
+  assert.notEqual(r.error, "rpc_unavailable", r.reason);
+  assert.equal(r.verdict, "not_found");
+});

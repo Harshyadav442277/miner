@@ -28,6 +28,8 @@
  * about the chain and is only ever made when a healthy endpoint said so.
  */
 
+import { abiText, wholeUnits } from "./wallet-tokens";
+
 const RPC_TIMEOUT_MS = Number(process.env.ONCHAIN_RPC_TIMEOUT_MS ?? 4_000);
 
 /**
@@ -244,6 +246,8 @@ export interface TxFields {
   method_selector: string | null;
   contract_created: string | null;
   token_transfers: number | null;
+  /** The first token transfers decoded from the receipt's logs: token, symbol, sender, recipient, exact amount. */
+  token_transfer_details: Array<{ token: string; symbol: string | null; from: string; to: string; amount: string | null; raw: string }> | null;
   gas_used: string | null;
   fee_wei: string | null;
   /** Blocks on top of the transaction's, its own included; null when the head could not be read. */
@@ -480,7 +484,51 @@ interface RawTx {
 }
 interface RawReceipt {
   status?: string; root?: string; gasUsed: string; effectiveGasPrice?: string;
-  contractAddress?: string | null; logs: Array<{ topics: string[]; address: string }>;
+  contractAddress?: string | null; logs: Array<{ topics: string[]; address: string; data?: string }>;
+}
+
+/** One ERC-20 Transfer event of a receipt, decoded: who sent how much of which token to whom. */
+export interface TokenTransfer { token: string; symbol: string | null; from: string; to: string; amount: string | null; raw: string }
+
+/**
+ * The ERC-20 Transfer events of a receipt (topic0 Transfer, two indexed addresses, a 32-byte amount; an ERC-721
+ * transfer has a third indexed topic and is not one). Pure.
+ */
+export function decodeTransfers(logs: RawReceipt["logs"]): Array<{ token: string; from: string; to: string; raw: bigint }> {
+  const out: Array<{ token: string; from: string; to: string; raw: bigint }> = [];
+  for (const l of logs) {
+    if (l.topics?.length !== 3 || l.topics[0] !== TRANSFER_TOPIC || !/^0x[0-9a-f]{64}$/i.test(l.data ?? "")) continue;
+    out.push({ token: l.address.toLowerCase(), from: `0x${l.topics[1]!.slice(-40)}`.toLowerCase(), to: `0x${l.topics[2]!.slice(-40)}`.toLowerCase(), raw: BigInt(l.data!) });
+  }
+  return out;
+}
+
+/** The first few token transfers with each token's own symbol() and decimals(), within `budgetMs`; an unreadable token has a null amount. */
+async function describeTransfers(chain: string, logs: RawReceipt["logs"], budgetMs: number): Promise<TokenTransfer[]> {
+  const found = decodeTransfers(logs).slice(0, 3);
+  if (!found.length || budgetMs <= 0) return found.map((t) => ({ ...t, symbol: null, amount: null, raw: t.raw.toString() }));
+  const deadline = Date.now() + budgetMs;
+  const call = async (token: string, data: string): Promise<string | null> => {
+    for (const url of (RPCS[chain] ?? []).slice(0, 2)) {
+      if (Date.now() >= deadline) return null;
+      try {
+        const r = await rpc(url, "eth_call", [{ to: token, data }, "latest"]);
+        if (typeof r === "string" && r.length > 2) return r;
+      } catch { /* the next endpoint */ }
+    }
+    return null;
+  };
+  const meta = new Map<string, Promise<{ symbol: string | null; decimals: number | null }>>();
+  for (const t of found) {
+    if (!meta.has(t.token)) {
+      meta.set(t.token, Promise.all([call(t.token, "0x95d89b41"), call(t.token, "0x313ce567")]).then(([s, d]) => ({
+        symbol: abiText(s), decimals: d && /^0x[0-9a-f]{64}$/i.test(d) && BigInt(d) <= 77n ? Number(BigInt(d)) : null })));
+    }
+  }
+  return Promise.all(found.map(async (t) => {
+    const m = await meta.get(t.token)!;
+    return { token: t.token, symbol: m.symbol, from: t.from, to: t.to, raw: t.raw.toString(), amount: m.decimals === null ? null : wholeUnits(t.raw, m.decimals) };
+  }));
 }
 
 /**
@@ -544,15 +592,16 @@ async function searchChains(hash: string, exclude: string): Promise<{ chain: str
   const others = Object.keys(RPCS).filter((c) => c !== exclude);
   const unavailable: string[] = [];
   const probes = others.map(async (chain) => {
-    const url = RPCS[chain]?.[0];
-    if (!url) return null;
-    try {
-      const tx = (await rpc(url, "eth_getTransactionByHash", [hash])) as RawTx | null;
-      return tx ? chain : null;
-    } catch {
-      unavailable.push(chain);
-      return null;
+    // The chain's next endpoint when one refuses: a nonexistent hash on Polygon read "unknown" because its first
+    // endpoint answered 403 while the second would have said null (G423, 2026-12-05).
+    for (const url of RPCS[chain] ?? []) {
+      try {
+        const tx = (await rpc(url, "eth_getTransactionByHash", [hash])) as RawTx | null;
+        return tx ? chain : null;
+      } catch { /* the next endpoint */ }
     }
+    if (RPCS[chain]?.length) unavailable.push(chain);
+    return null;
   });
   const found = (await Promise.all(probes)).filter((c): c is string => c !== null);
   return { chain: found[0] ?? null, unavailable };
@@ -684,7 +733,7 @@ export async function lookupTransaction(
       value_wei: wei.toString(), value: weiToDecimal(wei), symbol: coin,
       block_number: tx!.blockNumber === null ? null : Number(BigInt(tx!.blockNumber)),
       block_hash: tx!.blockHash ?? null, receipt_status: null, method: null, method_selector: null,
-      contract_created: null, token_transfers: null, gas_used: null, fee_wei: null,
+      contract_created: null, token_transfers: null, token_transfer_details: null, gas_used: null, fee_wei: null,
       confirmations: null, base_fee_wei: null, base_fee_burned: null, ...rest,
     };
   };
@@ -785,8 +834,13 @@ export async function lookupTransaction(
   // candidates were it cannot push the answer into the handler's 11 s watchdog;
   // a non-positive budget skips the lookup and writes the selector instead.
   const budget = Math.min(SELECTOR_BUDGET_MS, SELECTOR_DEADLINE_MS - (Date.now() - started));
-  const [called, chainState] = await Promise.all([methodOf(tx, budget), headAndBaseFee(searched, tx.blockNumber, budget)]);
+  const [called, chainState, moved] = await Promise.all([methodOf(tx, budget), headAndBaseFee(searched, tx.blockNumber, budget),
+    describeTransfers(searched, receipt.logs, budget).catch((): TokenTransfer[] => [])]);
   const method = methodClause(called);
+  // The token transfers as figures: a receipt that "contains 1 token Transfer event" does not say what moved (G423).
+  const movedText = moved.length
+    ? ` It transferred ${moved.map((t) => `${t.amount ?? "an unreadable amount of"} ${t.symbol ?? "tokens"} (contract ${t.token}) from ${t.from} to ${t.to}`).join("; ")}` +
+      `${transfers > moved.length ? `; ${transfers - moved.length} further event${transfers - moved.length === 1 ? "" : "s"} not listed` : ""}.` : "";
   const gasUsed = receipt.gasUsed ? BigInt(receipt.gasUsed) : null;
   const price = receipt.effectiveGasPrice ?? tx.gasPrice;
   // Season II: the scorer no longer decides the wording (SEASON2_PLAN), and
@@ -847,7 +901,7 @@ export async function lookupTransaction(
       `${succeeded ? "succeeded" : "failed and was reverted"} in block ${block}. ` +
       `It ${succeeded ? "moved" : "attempted to move"} ${value} from ${short(tx.from)}` +
       `${tx.to ? ` to ${short(tx.to)}` : " to a new contract"}${method}.` +
-      `${created}${erc20}${settlement}` +
+      `${created}${erc20}${movedText}${settlement}` +
       `${statusNote}` +
       `${succeeded ? "" : " A reverted transaction still consumes its gas; the value transfer did not occur."}` +
       `${note}`,
@@ -857,6 +911,7 @@ export async function lookupTransaction(
       method: called.name, method_selector: called.selector,
       contract_created: receipt.contractAddress?.toLowerCase() ?? null,
       token_transfers: transfers,
+      token_transfer_details: moved.length ? moved : null,
       gas_used: gasUsed === null ? null : gasUsed.toString(),
       fee_wei: fee === null ? null : fee.toString(),
       confirmations,

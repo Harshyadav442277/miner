@@ -48,7 +48,7 @@ test("a confirmed contract call returns its facts as fields", async () => {
   assert.deepEqual(r.transaction, {
     status: "confirmed", from: FROM.toLowerCase(), to: TO, value_wei: "1500000000000000000", value: "1.5",
     symbol: "ETH", block_number: 25700000, block_hash: BLOCK_HASH, receipt_status: "success",
-    method: "settleFields", method_selector: "0x1a2b3c4d", contract_created: null, token_transfers: 1,
+    method: "settleFields", method_selector: "0x1a2b3c4d", contract_created: null, token_transfers: 1, token_transfer_details: null,
     gas_used: "650475", fee_wei: (650475n * 0x7a86ba0n).toString(),
     // The stub answers no head or block read, and a miss is null, never zero.
     confirmations: null, base_fee_wei: null, base_fee_burned: null,

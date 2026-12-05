@@ -29,6 +29,7 @@ import {
   lookupTransaction, malformedHash, readChainName, resolveChain, supportedChains, txHash,
   type TxResult,
 } from "./onchain";
+import { applyClaim, claimedTransfer } from "./txclaim";
 import { cveId, lookupCve, malformedCveId, type CveResult } from "./cve";
 import { surveyCves, surveyRequest, type SurveyResult } from "./cvesurvey";
 import { keywordRequest, lookupByKeyword, type CveKeywordResult } from "./cvekeyword";
@@ -1023,9 +1024,12 @@ function route(req: IncomingMessage, res: ServerResponse): void {
     // Keyed on the requested chain plus whether it was the caller’s choice: a
     // defaulted lookup may resolve to a different chain than the key names.
     const key = `tx:${chain}:${explicit ? "x" : "d"}:${hash}`;
+    // The claim in the question (an amount, a sender, a recipient) is compared after the cache: the cached result is the
+    // chain's, the same for every question about this hash.
+    const claim = claimedTransfer(q);
     const hit = fromCache(key);
     if (hit) {
-      sendAnswer(res, q, hit);
+      sendAnswer(res, q, applyClaim(hit as TxResult, claim));
       return;
     }
     lookupTransaction(hash, chain, conflict, explicit)
@@ -1034,7 +1038,7 @@ function route(req: IncomingMessage, res: ServerResponse): void {
         // unavailable answer is not, and caching either would keep serving a
         // stale "pending" after the transaction had been mined.
         if (r.verdict === "confirmed" || r.verdict === "reverted") toCache(key, r);
-        sendAnswer(res, q, r);
+        sendAnswer(res, q, applyClaim(r, claim));
       })
       .catch(() => upstreamUnavailable(res, "A transaction lookup", hash.slice(0, 20), q));
     return;
