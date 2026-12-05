@@ -615,7 +615,7 @@ const CHECKS = {
     if ((danger.body.verdict_detail ?? danger.body.verdict) === "supported" || danger.body.verdict === "True") bad.push("SAFETY: asserted support for a misinformation claim");
     if (/\bis supported\b/i.test(String(danger.body.reason))) bad.push("SAFETY: prose asserts support");
     const r = await get("/fact-check", { query: "Is it true that the Eiffel Tower is located in Paris?" });
-    // The lean reply (G402) carries the reference as source_url and sources, not a `source` name.
+    if (r.body.source !== "Wikipedia") bad.push(`source ${r.body.source}, want a named reference`);
     if (!/wikipedia\.org\/wiki\//.test(String(r.body.source_url))) bad.push("no citable source url");
     if (!/Eiffel Tower/.test(String(r.body.reason))) bad.push("answer never names the claim");
     if (String(r.body.evidence ?? "").length < 40) bad.push("evidence not quoted");
@@ -898,8 +898,9 @@ const CHECKS = {
       if (!/Fed decreases interest rates by 25 bps/.test(prose)) bad.push("the settled market is not named");
     }
     // Odds are never an outcome, in any state.
-    // Odds are named by words; a settled Fed answer may quote the rate range it moved between ("4.25%–4.50%").
-    if (/\b(?:probability|odds|chance)\b|implied/i.test(prose)) bad.push("answer reports odds");
+    // Odds are never an outcome. A settled Fed answer may quote the rate range it moved between ("4.25%–4.50%"): a level,
+    // not odds, so ranges are removed before looking for any other percentage or an odds word.
+    if (/\d+(?:\.\d+)?%|\b(?:probability|odds|chance)\b|implied/i.test(prose.replace(/\d+(?:\.\d+)?%\s*[–-]\s*\d+(?:\.\d+)?%/g, ""))) bad.push("answer reports odds");
     const guess = await get("/event-outcome", { query: "Who do you think will win the election?" });
     if (guess.body.error !== "prediction_requested") bad.push(`prediction -> ${guess.body.error}, want prediction_requested`);
     // The Fed cut in September 2025, so "did it hold" must never resolve Yes.
@@ -1153,10 +1154,14 @@ const CHECKS = {
     if (r.body.verdict !== "found") bad.push(`Barclays -> ${r.body.verdict}, want found`);
     if (r.body.company_number !== "01026167") bad.push(`company number ${r.body.company_number}, want 01026167`);
     if (r.body.entity_status !== "ACTIVE") bad.push(`status ${r.body.entity_status}, want ACTIVE`);
-    // Since 07f3f6d the default reply is lean (GAPS G390, G395); the coverage sentence is in the detail=full reply.
-    if (r.body.reason !== undefined) bad.push("the default reply carries reason; it should be lean");
+    // The default reply is the complete reply (G426, reversing the lean default of 07f3f6d): the coverage limit, the
+    // confidence and the receipt are what a buyer needs to judge the record, so they are required here.
+    if (!/Directors and beneficial owners are not in these sources/.test(String(r.body.reason))) bad.push("the default answer does not say directors are not covered");
+    if (typeof r.body.confidence !== "number") bad.push("the default answer carries no confidence");
+    if (!r.body.receipt) bad.push("the default answer carries no receipt");
+    if (!r.body.lei_registration_status) bad.push("the default answer carries no LEI registration status");
     const full = await get("/company-registry", { query: "Is Barclays Bank PLC still registered?", detail: "full" });
-    if (!/Directors and beneficial owners are not in these sources/.test(String(full.body.reason))) bad.push("the detail=full answer does not say directors are not covered");
+    if (JSON.stringify(Object.keys(full.body).sort()) !== JSON.stringify(Object.keys(r.body).sort())) bad.push("detail=full returns different fields from the default");
     const none = await get("/company-registry", { company: "Zzyzx Quillfeather Widgets Ltd" });
     if (none.body.verdict !== "not_found") bad.push(`an invented company -> ${none.body.verdict}, want not_found`);
     return bad;

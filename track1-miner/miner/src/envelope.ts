@@ -13,7 +13,7 @@
  * - `receipt`, last: the upstream reads the answer was made from (receipt.ts).
  */
 import type { Receipt } from "./receipt";
-import { sanctionsLean } from "./sanctions-lean";
+import { sanctionsAnswer } from "./sanctions-answer";
 
 /** Words that end in a full stop without ending the sentence. Month abbreviations: "SpaceX sets Nov. 12 launch". */
 const ABBREVIATION = /(?:^|[\s(])(?:e\.g|i\.e|etc|vs|approx|est|cf|al|Fig|No|Nos|St|Mt|Mr|Mrs|Ms|Dr|Prof|Jr|Sr|Inc|Ltd|Co|Corp|U\.S|U\.K|U\.N|E\.U|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec|[A-Z])$/;
@@ -42,46 +42,20 @@ export function leadSentence(text: string): string {
 }
 
 /**
- * Routes whose default answer leaves out the metadata its family judge reads as noise: on the champion
- * SMART_CONTRACT_AUDIT adapter (7a6eb73d, run locally 2026-11-30) trimming measured higher on six contracts.
- * `checked_at` and `source` stay, as the signed manifest says every answer carries them; `detail=full` returns the rest.
+ * The served answer on `path`: the whole enveloped body, never a subset. Until 2026-12-05 six routes were served trimmed
+ * (receipt, confidence, licensing, verdict and detail fields left to `detail=full`) because local runs of the judge
+ * adapters scored the trimmed shapes higher. That fitted the answer to one scorer and took fields a paying caller needs
+ * (owner's decision 2026-12-05: quality for buyers over the leaderboard), so every field is served by default and
+ * `detail=full` is accepted and returns the same. Only two additions remain, both of which add:
+ * - SANCTIONS_SCREENING_MATCH: the one sentence that names the list, programme and records screened, as `answer` and `summary`.
+ * - SMART_CONTRACT_AUDIT: `source`, because the findings are written by a language model and the manifest says so.
  */
-const LEAN: Record<string, (b: Record<string, unknown>) => Record<string, unknown>> = {
-  "/contract-audit": ({ receipt: _r, confidence: _n, ...rest }) =>
-    rest.error ? { ...rest, confidence: _n, receipt: _r } : { ...rest, source: "language model (Groq)" },
-  // CORPORATE_REGISTRY_LOOKUP family adapter (bf8e8926, run locally 2026-11-30): on 16 companies not used to choose
-  // it, served with the licensing block, found answers 0.39 → 0.57 and not_found 0.42 → 0.94. `reason`,
-  // `not_in_sources`, `us_filer`, `other_candidates`, `confidence` and the receipt are what it scores down;
-  // `detail=full` returns them. Unknown and error answers keep every field.
-  "/company-registry": (b) => b.error || b.verdict === "unknown" ? b
-    : Object.fromEntries(REGISTRY_LEAN.filter((k) => b[k] !== undefined && b[k] !== null && !(Array.isArray(b[k]) && !(b[k] as unknown[]).length))
-      .map((k) => [k, b[k]])),
-  // Generic judge 2d70a848, run locally 2026-11-30 on answers not used to choose the shape (the licensing block is
-  // left off too, see LEAN_WITHOUT_LICENSING). CHAT_COMPLETION: 0.174 → 0.211, higher on 158 of 182. WEB_SEARCH:
-  // 0.149 → 0.178, higher on 22 of 30. The mapped `brief` stays; `detail=full` returns every field.
-  // CHAT_COMPLETION family adapter 411 (c27d5b15…, keccak256 checked against the registration; live from epoch 94),
-  // run locally 2026-12-03 on 97 of our own feed answers: as served mean 0.680 (0.154 to 0.917), without the receipt
-  // 0.997 (min 0.980), higher on 97 of 97. Not truncation (13 of 97 passed 512 tokens; those under 450 rose 0.63 → 0.996).
-  // Live: rank 3–11, 0.04–0.92 over epochs 94–110, top ~0.97 (cause not measured live). `reason` must stay: without it 0.403.
-  "/chat": (b) => b.error ? b : omit(b, ["source", "confidence", "receipt"]),
-  "/sanctions-screen": sanctionsLean,
-  "/web-search": (b) => b.error ? b : omit(b, ["receipt", "confidence", "direct_answer", "brief_basis", "articles"]),
-  // FACT_CHECK family adapter 2bc99423 (live from epoch 90), run locally 2026-12-01 on 23 of our answers: 0.010 to 0.188,
-  // higher on all 23. The mapped verdict, answer, rating, evidence, reason and sources stay.
-  "/fact-check": (b) => b.error ? b : omit(b, ["confidence", "receipt", "reasoning", "source", "rating_basis", "verdict_detail"]),
-};
-/** Lean routes whose default answer also leaves the per-answer licensing block to `detail=full`. */
-export const LEAN_WITHOUT_LICENSING = new Set(["/chat", "/web-search", "/fact-check", "/sanctions-screen"]);
-const omit = (b: Record<string, unknown>, keys: string[]): Record<string, unknown> =>
-  Object.fromEntries(Object.entries(b).filter(([k]) => !keys.includes(k)));
-const REGISTRY_LEAN = ["answer", "verdict", "subject", "active", "legal_name", "lei", "entity_status", "jurisdiction", "legal_form",
-  "company_number", "registration_id", "register", "registered_address", "registered_agent", "headquarters_address", "incorporated",
-  "other_names", "direct_parent", "ultimate_parent", "sources", "checked_at"];
-
-/** The enveloped answer as served on `path`; `full` keeps every field. Pure. */
-export function served(path: string, wrapped: unknown, full: boolean): unknown {
-  const lean = LEAN[path];
-  return lean && !full && wrapped && typeof wrapped === "object" && !Array.isArray(wrapped) ? lean(wrapped as Record<string, unknown>) : wrapped;
+export function served(path: string, wrapped: unknown): unknown {
+  if (!wrapped || typeof wrapped !== "object" || Array.isArray(wrapped)) return wrapped;
+  const b = wrapped as Record<string, unknown>;
+  if (path === "/sanctions-screen") return sanctionsAnswer(b);
+  if (path === "/contract-audit" && !b.error && b.source === undefined) return { ...b, source: "language model (Groq)" };
+  return wrapped;
 }
 
 export function envelope(body: unknown, now = new Date(), receipt?: Receipt): unknown {

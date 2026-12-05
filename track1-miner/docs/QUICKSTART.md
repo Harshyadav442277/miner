@@ -70,8 +70,8 @@ Add `detail=full` to any call:
 curl "https://miner-wine.vercel.app/company-registry?company=Maersk&jurisdiction=DK&detail=full"
 ```
 
-The full answer adds the `receipt`: every upstream URL the miner read, its HTTP status and timing, plus the
-licensing block. Some routes (registry, contract audit, chat, web search) leave these out of the default answer.
+Every answer carries the `receipt` (every upstream URL the miner read, its HTTP status and timing) and the licensing
+block. `detail=full` is accepted and returns the same complete answer; it is kept so existing callers keep working.
 
 ## Every route, and the terms of every source
 

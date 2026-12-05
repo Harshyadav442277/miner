@@ -1,13 +1,10 @@
 /**
- * SANCTIONS_SCREENING_MATCH default answer: one sentence, the scored `matched`, the name, and when it was checked.
+ * SANCTIONS_SCREENING_MATCH answer sentence: what matched what, on which list and programme, against how many records.
  *
- * Family adapter 48dc5cc9 (registration 780, live from epoch 110), run locally 2026-12-04 on 116 of our answers (58 from the
- * Daemon feed, 58 fresh from production): as served 0.105, this layout 0.78 before the listed-name wording below, which took listed names 0.51 to 0.85 (0.90 without `checked_at`, which the signed
- * manifest says every answer carries). The adapter reads the whole sorted JSON through a 512-token window; as served the
- * answer ran to ~1,000 tokens (licensing, lists_checked, reason, receipt, matches), so the verdict was cut off. The
- * sentence is repeated as `summary`, the way the top miner's is: without it 0.598, with it 0.865 on the feed rows.
- * `detail=full` returns every field and the original sentence; unknown and error answers are served whole.
- * Record: track1-miner/docs/evidence/release-2026-12-05-sanctions-lean/.
+ * Until 2026-12-05 the default reply was cut to this sentence, `matched`, the name and the time, because a judge adapter
+ * (48dc5cc9) read only the first 512 tokens. That hid `verdict`, `confidence`, `matches` and the lists that were not read
+ * from callers who need them (owner's decision 2026-12-05: quality for buyers over the leaderboard). The sentence stays
+ * because it is the more informative one; the fields are all served again (see `sanctionsAnswer`).
  */
 const str = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
 const CAVEAT_NO = "This does not rule out other sanctions or watch lists.";
@@ -65,8 +62,14 @@ export function sanctionsSentence(b: Record<string, unknown>): string | null {
     + `${records ? `, screened against ${records} records` : ""}${score === null ? "" : `, match score ${score}`}${why}. ${CAVEAT_MATCH} ${CAVEAT_NO}`;
 }
 
-/** The default served answer; the original body when it has no screening result to restate. Pure. */
-export function sanctionsLean(b: Record<string, unknown>): Record<string, unknown> {
+/**
+ * The served answer: the whole body, with `answer` replaced by the one sentence that names the list, the programme, the
+ * records screened and the identity caveat, repeated as `summary` (the signed manifest says so), and the UK and EU licence
+ * notices as `attribution`. Nothing is removed: `verdict`, `confidence`, `match_score`, `matches`, `lists_checked` and
+ * `lists_not_checked` are what a compliance caller acts on, and a screen that hides which lists were not read is unsafe.
+ * The body itself when it has no screening result to restate. Pure.
+ */
+export function sanctionsAnswer(b: Record<string, unknown>): Record<string, unknown> {
   if (b.error || typeof b.matched !== "boolean" || typeof b.checked_at !== "string") return b;
   // A wallet match keeps its own sentence, which already names the listed owner.
   const sentence = sanctionsSentence(b) ?? (b.subject_type === "wallet" && b.matched ? str(b.answer) : null);
@@ -74,5 +77,5 @@ export function sanctionsLean(b: Record<string, unknown>): Record<string, unknow
   const lists = Array.isArray(b.lists) ? (b.lists as unknown[]).map(str) : [];
   // A wallet screen reads the OFAC wallet list only, so the UK and EU notices do not apply to it.
   const licensed = b.subject_type !== "wallet" && lists.some((l) => /^(UK|EU) /.test(l));
-  return { answer: sentence, ...(licensed ? { attribution: ATTRIBUTION } : {}), checked_at: b.checked_at, matched: b.matched, name: b.name, summary: sentence };
+  return { ...b, answer: sentence, summary: sentence, ...(licensed ? { attribution: ATTRIBUTION } : {}) };
 }

@@ -18,9 +18,10 @@ State at 2026-12-01 07:45 UTC:
   miner-or0ouds3b (e7674d3, before the fact-check trim) → miner-ab8y57rz8 (05ad74a) → miner-cjwu8g73z (07f3f6d, before
   the chat/web trim) → miner-lhkfeonmh (d47c308, before the registry trim). Roll back with
   `npx vercel promote <url> --scope wukong4` from track1-miner/miner, only on two bad epochs in a row.
-- Default replies on /company-registry, /contract-audit, /chat, /web-search, /fact-check are lean; detail=full returns
-  every field. Each was chosen with the local copy of its judge on held-out answers (records under
-  track1-miner/docs/evidence/release-2026-11-30-*). The signed manifest's wording now overstates these defaults (G395).
+- Every route answers with every field. Until 2026-12-05 six routes (/company-registry, /contract-audit, /chat, /web-search,
+  /fact-check, /sanctions-screen) were trimmed to fit judge adapters; the owner reversed that (quality for buyers over the
+  leaderboard) and `detail=full` now returns the same as the default. The signed manifest's prose still describes the old
+  trimmed defaults, so it understates what is served (every declared field is present); do not re-sign for that alone.
 - FACT_CHECK is judged by OUR OWN evaluator (adapter 348) since epoch 90; disclose it in the submission (G402).
 - Epochs 89–93: registry 0.41–0.94 (rank 1–5 except one 0.19), chat rank 1–5, web rank 3–17, audit swings by contract.
 

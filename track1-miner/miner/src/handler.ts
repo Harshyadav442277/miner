@@ -6,7 +6,7 @@ import { checkStorm, type StormResult } from "./storm";
 import { alertAnswer, asksAlert, officialAlertAnswer, officialAlerts, withOfficialAlerts, type AlertCheckResult } from "./alertcheck";
 import { translate, type TranslationResult } from "./translate";
 import { academicAnswer, findPapers, type PaperResult } from "./papers";
-import { envelope, LEAN_WITHOUT_LICENSING, leadSentence, served } from "./envelope";
+import { envelope, leadSentence, served } from "./envelope";
 import { OPENAPI } from "./openapi-spec";
 import { fitPairs, scoredFields } from "./intent-fields";
 import { currentReceipt, installRecorder, readsSoFar, replayFromCache, withReceipt, type UpstreamRead } from "./receipt";
@@ -156,8 +156,6 @@ const pending = new WeakMap<ServerResponse, ReturnType<typeof setTimeout>>();
 const answered = new WeakSet<ServerResponse>();
 /** The endpoint each response answers, set at dispatch, so every answer can carry its licensing. */
 const pathOf = new WeakMap<ServerResponse, string>();
-/** Responses whose caller asked for every field (`detail=full`) on a route that answers lean by default. */
-const wantsFull = new WeakSet<ServerResponse>();
 const inflight = new Inflight<ServerResponse>();
 
 /** What each route is fetching, for the watchdog's sentence. */
@@ -288,9 +286,8 @@ function sendAnswer(res: ServerResponse, _question: string, body: unknown): void
   const path = pathOf.get(res) ?? "";
   const scored = scoredFields(path, body);
   if (process.env.LOG_QUERY === "on") process.stdout.write(`${resultLine(path, { ...(body as object), ...scored })}\n`);
-  const wrapped = served(path, envelope(Object.keys(scored).length ? { ...(body as object), ...scored } : body, now, currentReceipt(now)), wantsFull.has(res));
-  const lean = LEAN_WITHOUT_LICENSING.has(path) && !wantsFull.has(res) && !(wrapped as { error?: unknown } | null)?.error;
-  const licensing = lean ? null : answerLicensing(path);
+  const wrapped = served(path, envelope(Object.keys(scored).length ? { ...(body as object), ...scored } : body, now, currentReceipt(now)));
+  const licensing = answerLicensing(path);
   send(res, 200, licensing && wrapped && typeof wrapped === "object" && !Array.isArray(wrapped) ? { ...wrapped, licensing } : wrapped);
 }
 
@@ -607,7 +604,6 @@ function route(req: IncomingMessage, res: ServerResponse): void {
   // through `send`.
   if (ENDPOINTS.includes(path)) {
     pathOf.set(res, path);
-    if (url.searchParams.get("detail") === "full") wantsFull.add(res);
     if (captureEnabled()) {
       const ua = req.headers["user-agent"];
       requestOf.set(res, { path, params: new URLSearchParams(url.searchParams), ua: typeof ua === "string" ? ua : null, started: Date.now() });

@@ -1,18 +1,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { served } from "../src/envelope";
-import { sanctionsSentence } from "../src/sanctions-lean";
+import { sanctionsSentence } from "../src/sanctions-answer";
 
 const LISTS = [{ list: "OFAC SDN", entries: 19630 }, { list: "UK Sanctions List", entries: 6475 }];
 const base = { checked_at: "t", licensing: { x: 1 }, receipt: { id: "r" }, reason: "long", confidence: 0.85, lists: ["OFAC SDN"], lists_checked: LISTS };
 
-test("a name that is not listed is one sentence, matched, name and checked_at", () => {
+test("a name that is not listed is served whole, with the sentence as answer and summary", () => {
   const b = { ...base, answer: "No match: ...", matched: false, name: "Kraken", subject: "Kraken", subject_type: "company", verdict: "no_match", matches: [] };
-  assert.deepEqual(served("/sanctions-screen", b, false), {
-    answer: 'No match for "Kraken" was found on the OFAC SDN, UK Sanctions List lists, screened against 26105 records. This does not rule out other sanctions or watch lists.',
-    checked_at: "t", matched: false, name: "Kraken",
-    summary: 'No match for "Kraken" was found on the OFAC SDN, UK Sanctions List lists, screened against 26105 records. This does not rule out other sanctions or watch lists.' });
-  assert.deepEqual(served("/sanctions-screen", b, true), b);
+  const sentence = 'No match for "Kraken" was found on the OFAC SDN, UK Sanctions List lists, screened against 26105 records. This does not rule out other sanctions or watch lists.';
+  assert.deepEqual(served("/sanctions-screen", b), { ...b, answer: sentence, summary: sentence });
 });
 
 test("an exact hit is a match and a fuzzy one a possible match, with the identity caveat", () => {
@@ -26,15 +23,15 @@ test("an exact hit is a match and a fuzzy one a possible match, with the identit
 
 test("a wallet match keeps its own sentence and a clear wallet gets the OFAC wording", () => {
   const w = { ...base, answer: "Match: wallet 0xabc is listed by OFAC as a digital currency address of LAZARUS GROUP.", matched: true, name: "0xabc", subject: "0xabc", subject_type: "wallet", verdict: "match", matches: [{ list: "OFAC SDN" }] };
-  assert.equal((served("/sanctions-screen", w, false) as { answer: string }).answer, w.answer);
+  assert.equal((served("/sanctions-screen", w) as { answer: string }).answer, w.answer);
   assert.match(sanctionsSentence({ ...w, matched: false, verdict: "no_match", matches: [] }) ?? "", /^No match for wallet 0xabc was found among the digital currency addresses on the OFAC SDN list\./);
 });
 
 test("error and unknown answers, and bodies without a result, are served whole", () => {
   const e = { ...base, answer: "x", matched: false, name: "n", verdict: "unknown", error: "list_unavailable" };
-  assert.deepEqual(served("/sanctions-screen", e, false), e);
+  assert.deepEqual(served("/sanctions-screen", e), e);
   const odd = { ...base, answer: "x", matched: true, name: "n", subject: "n", verdict: "match", matches: [] };
-  assert.deepEqual(served("/sanctions-screen", odd, false), odd);
+  assert.deepEqual(served("/sanctions-screen", odd), odd);
 });
 
 test("a possible match says why: a differing birth year, or a partial name; several programs are plural", () => {
@@ -49,8 +46,8 @@ test("a possible match says why: a differing birth year, or a partial name; seve
 
 test("a name screen over the UK and EU lists carries their licence notices; a wallet screen does not", () => {
   const b = { ...base, answer: "x", matched: false, name: "Kraken", subject: "Kraken", subject_type: "company", verdict: "no_match", matches: [], lists: ["OFAC SDN", "UK Sanctions List", "EU Financial Sanctions Consolidated List"] };
-  const lean = served("/sanctions-screen", b, false) as { attribution?: string };
+  const lean = served("/sanctions-screen", b) as { attribution?: string };
   assert.match(lean.attribution ?? "", /Open Government Licence v3\.0.*CC BY 4\.0/);
   const w = { ...b, subject_type: "wallet", name: "0xabc", subject: "0xabc" };
-  assert.equal((served("/sanctions-screen", w, false) as { attribution?: string }).attribution, undefined);
+  assert.equal((served("/sanctions-screen", w) as { attribution?: string }).attribution, undefined);
 });
