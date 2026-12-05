@@ -1,12 +1,22 @@
 # MEMORY.md — session continuity
 
+## 2026-12-05 ~19:15 UTC (00:45 IST Dec 6): quality-first audit DONE IN CODE, NOT DEPLOYED (owner: best provider by the rubric, not leaderboard)
+
+- Production is still `ad70ab05` (`miner-3ybj7tnop`, trimmed replies on six routes). The working tree adds: the LEAN table deleted (every route serves every field,
+  receipt and licensing; `detail=full` is a no-op superset), ten defects fixed from a 54-query held-out audit, KEYLESS_ONLY_MARGIN 4, two stale test regexes updated.
+  Unit+live 1359 pass, 0 fail (deploy tree outside OneDrive). Ledger: GAPS G426-G430. Evidence: `track1-miner/docs/evidence/quality-audit-2026-12-05/`.
+- NEXT: the owner's yes to `release-miner` for the head commit; then the FULL preflight on production (never completed in one piece: the 17:15 run timed out and the
+  gates were run alone), then `track1-miner/tools/unseen-audit.mjs` against production and read the default shapes. Expect judge scores to fall on six routes.
+- Owner decisions open: G429 (ten barred-for-resale sources called with LICENCE_GATE off); whether to re-sign the YAML (not recommended: a new registration id);
+  the miner form still ticks 6126 (live is 6347).
+
 ## 2026-12-05 ~17:35 UTC (23:05 IST): `ad70ab05` LIVE (`miner-3ybj7tnop`); registration 6347 active
 
 - Owner said "deploy". Production `dpl_GS9VVP22Rpak4YcHaLqvVUcNYWhN`, preview probes 17/17 answered. Rollback `miner-kmnm2jgt1`
   (`45611974`), then `miner-bfpmwkj87`. Unit 1223/1223; gates run alone (full preflight did not finish in one run): verify-deploy,
   param shapes, hostile 162/0, upstream 0 primary failing, no-regression 8/0, watch active. Intent answers 40/44: four stale checks
   or an upstream, none a wrong answer. Record: `track1-miner/docs/evidence/release-2026-12-05-correctness-audit/`.
-- Checks fixed after the release (uncommitted until the next commit): event-outcome odds regex, fact-check `source` name. NOT fixed: the
+- Checks changed after the release (SUPERSEDED by the 19:15 UTC block above: the `source` relaxation was undone, the odds guard made stricter, see GAPS G428): event-outcome odds regex, fact-check `source` name. NOT fixed: the
   sanctions checker still reads fields the compact answer dropped (route is correct); ONCHAIN_METRIC old-block receipt (pruned RPCs).
 - Owner raised: are we tuning to the leaderboard or to the rubric (quality 35, correct against the primary source, WINNING.md D1)? The
   chat `receipt` removal (G419) and the lean registry/audit/fact-check/sanctions replies were fitted to measured judge adapters.

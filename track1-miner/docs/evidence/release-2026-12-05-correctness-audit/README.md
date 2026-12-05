@@ -27,8 +27,8 @@ Full `preflight.mjs` did not complete in one run (killed at 500 s). Each gate wa
 
 ## The four intent-answer failures
 
-- **EVENT_OUTCOME**: the check read "4.25%-4.50%" in the new NY Fed answer as odds. Check and live test fixed (words name odds, not a percent sign).
-- **FACT_CHECK**: the check wants a `source` name; the lean reply (G402) carries `source_url` and `sources`. Check fixed; the citable-URL check stays.
+- **EVENT_OUTCOME**: the check read "4.25%-4.50%" in the new NY Fed answer as odds. **Superseded:** I first loosened the guard to odds words only; it is now stricter than before: a rate range is removed, then any other percentage or odds word fails (GAPS G428).
+- **FACT_CHECK**: the check wants a `source` name; the lean reply (G402) carried only `source_url` and `sources`. **Superseded:** I relaxed that check on the day, then restored it when the owner reversed the lean replies (GAPS G426, G428); `source` is served again.
 - **SANCTIONS_SCREENING_MATCH**: the checker reads fields the compact answer (live since 2026-12-05 04:43 UTC, code not in this diff) no longer has. The route answers correctly (Kim Jong Un: SDN match, score 1). **Checker NOT fixed.** Open.
 - **ONCHAIN_METRIC_VERIFY**: the 2024 block-21000000 receipt returns null from publicnode and flashbots (HTTP 200), drpc and merkle answer 429. A fresh transaction reads fine on production (block 26,565,436, 29,022 gas). Upstream pruning, not this diff.
 

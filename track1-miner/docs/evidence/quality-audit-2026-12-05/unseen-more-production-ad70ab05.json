@@ -1,0 +1,1359 @@
+[
+ {
+  "route": "/code-review",
+  "params": "{\"code\":\"def avg(xs):\\n    return sum(xs) / len(xs)\\n\",\"query\":\"Review this Python function for bugs.\"}",
+  "expect": "flags the empty-list ZeroDivisionError; verdict consistent with findings",
+  "status": 200,
+  "ms": 1196,
+  "body": {
+   "answer": "Request changes: The code is not correct.",
+   "verdict": "Request changes",
+   "summary": "The code is not correct. It lacks a guard against division by zero, which can raise a ZeroDivisionError at runtime when an empty list is passed. This is a runtime error issue located at line 2. Adding a check for an empty input and returning a sensible default (e.g., 0 or None) resolves the problem. Additionally, the function does not validate that all elements are numeric, which could cause a TypeError; a simple type check can improve robustness. Implementing these fixes will make the function safer and clearer.",
+   "findings": [
+    {
+     "severity": "medium",
+     "line": 2,
+     "issue": "Potential ZeroDivisionError when xs is empty",
+     "fix": "def avg(xs):\n    if not xs:\n        return 0  # or raise ValueError('Empty list')\n    return sum(xs) / len(xs)"
+    }
+   ],
+   "finding_count": 1,
+   "confidence": 0.8,
+   "source": "Groq (gpt-oss-120b, falling back to qwen3.8-27b and gpt-oss-20b)",
+   "reason": "Request changes: The code is not correct. It lacks a guard against division by zero, which can raise a ZeroDivisionError at runtime when an empty list is passed. This is a runtime error issue located at line 2. Adding a check for an empty input and returning a sensible default (e.g., 0 or None) resolves the problem. Additionally, the function does not validate that all elements are numeric, which could cause a TypeError; a simple type check can improve robustness. Implementing these fixes will make the function safer and clearer. Findings: 1) medium, line 2: Potential ZeroDivisionError when xs is empty Fix: def avg(xs):\n    if not xs:\n        return 0  # or raise ValueError('Empty list')\n    return sum(xs) / len(xs)",
+   "checked_at": "2026-12-05T18:13:08.288Z",
+   "receipt": {
+    "id": "9b403089-8ff9-4d8c-9d26-ea067dc10989",
+    "deployment": "miner-3ybj7tnop-wukong4.vercel.app",
+    "answered_at": "2026-12-05T18:13:08.288Z",
+    "upstream": [
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-05T18:13:07.552Z",
+      "ms": 735
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources"
+   }
+  }
+ },
+ {
+  "route": "/code-review",
+  "params": "{\"code\":\"def add(a: int, b: int) -> int:\\n    return a + b\\n\",\"query\":\"Review this function.\"}",
+  "expect": "approve or comment; no invented bug",
+  "status": 200,
+  "ms": 829,
+  "body": {
+   "answer": "Approve: The code is correct.",
+   "verdict": "Approve",
+   "summary": "The code is correct. It defines a simple function with proper type hints and returns the sum of two integers. The implementation follows Python conventions and is clear and concise. No security, performance, or correctness issues were found. The code is ready for use.",
+   "findings": [],
+   "finding_count": 0,
+   "confidence": 0.8,
+   "source": "Groq (gpt-oss-120b, falling back to qwen3.8-27b and gpt-oss-20b)",
+   "reason": "Approve: The code is correct. It defines a simple function with proper type hints and returns the sum of two integers. The implementation follows Python conventions and is clear and concise. No security, performance, or correctness issues were found. The code is ready for use.",
+   "checked_at": "2026-12-05T18:13:09.130Z",
+   "receipt": {
+    "id": "3beee8a1-893f-44ba-ae18-47d5e4bc3011",
+    "deployment": "miner-3ybj7tnop-wukong4.vercel.app",
+    "answered_at": "2026-12-05T18:13:09.130Z",
+    "upstream": [
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-05T18:13:08.578Z",
+      "ms": 551
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources"
+   }
+  }
+ },
+ {
+  "route": "/security-review",
+  "params": "{\"query\":\"Review the security of the npm package lodash\"}",
+  "expect": "names a real, checkable finding or says what was and was not checked",
+  "status": 200,
+  "ms": 918,
+  "body": {
+   "answer": "Insecure: Lodash has known prototype pollution vulnerabilities; severity depends on version used.",
+   "target": "Review the security of the npm package lodash",
+   "target_kind": "described",
+   "source": "Groq-hosted language model review (gpt-oss-120b, falling back to qwen3.8-27b and gpt-oss-20b)",
+   "verdict": "Insecure",
+   "vulnerability_count": 1,
+   "issues": [
+    "CWE-1321"
+   ],
+   "findings": [
+    {
+     "id": "CWE-1321",
+     "severity": "high",
+     "title": "Prototype Pollution in lodash functions",
+     "where": null,
+     "fix": "Upgrade to a version where prototype pollution issues are patched"
+    }
+   ],
+   "summary": "Insecure: Lodash has known prototype pollution vulnerabilities; severity depends on version used.",
+   "confidence": 0.75,
+   "reason": "Insecure: Lodash has known prototype pollution vulnerabilities; severity depends on version used. Findings: 1) high CWE-1321: Prototype Pollution in lodash functions Fix: Upgrade to a version where prototype pollution issues are patched This is a model's assessment of the target as named or described, not a scan of it.",
+   "checked_at": "2026-12-05T18:13:10.057Z",
+   "receipt": {
+    "id": "d50c7ede-7347-4407-b173-0b9bcff59740",
+    "deployment": "miner-3ybj7tnop-wukong4.vercel.app",
+    "answered_at": "2026-12-05T18:13:10.057Z",
+    "upstream": [
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-05T18:13:09.403Z",
+      "ms": 653
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources"
+   }
+  }
+ },
+ {
+  "route": "/contract-audit",
+  "params": "{\"query\":\"Audit this contract: pragma solidity ^0.8.0; contract V { mapping(address=>uint) b; function w() public { (bool ok,)=msg.sender.call{value:b[msg.sende",
+  "expect": "reentrancy, high or critical, with the fix",
+  "status": 200,
+  "ms": 967,
+  "body": {
+   "answer": "Overall risk: High. Reentrancy in w() (high): The contract sends ether to msg.sender before resetting their balance, allowing a malicious caller to re-enter w and drain funds multiple times. Fix: Move the line that sets b[msg.sender] to 0 before the external call, or use a Checks-Effects-Interactions pattern.",
+   "verdict": "High",
+   "summary": "Overall risk: High. Reentrancy in w() (high): The contract sends ether to msg.sender before resetting their balance, allowing a malicious caller to re-enter w and drain funds multiple times. Fix: Move the line that sets b[msg.sender] to 0 before the external call, or use a Checks-Effects-Interactions pattern.",
+   "findings": [
+    {
+     "class": "reentrancy",
+     "function": "w",
+     "severity": "high",
+     "issue": "The contract sends ether to msg.sender before resetting their balance, allowing a malicious caller to re-enter w and drain funds multiple times.",
+     "fix": "Move the line that sets b[msg.sender] to 0 before the external call, or use a Checks-Effects-Interactions pattern."
+    }
+   ],
+   "finding_count": 1,
+   "source": "language model (Groq)",
+   "reason": "Overall risk: High. Reentrancy in w() (high): The contract sends ether to msg.sender before resetting their balance, allowing a malicious caller to re-enter w and drain funds multiple times. Fix: Move the line that sets b[msg.sender] to 0 before the external call, or use a Checks-Effects-Interactions pattern.",
+   "checked_at": "2026-12-05T18:13:10.981Z",
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources"
+   }
+  }
+ },
+ {
+  "route": "/generate",
+  "params": "{\"query\":\"Write two sentences explaining what a DNS record is.\"}",
+  "expect": "two accurate sentences",
+  "status": 200,
+  "ms": 753,
+  "body": {
+   "answer": "A DNS record is a data entry in the Domain Name System that maps a domain name to specific information, such as an IP address or mail server.",
+   "text": "A DNS record is a data entry in the Domain Name System that maps a domain name to specific information, such as an IP address or mail server. It enables computers to locate and connect to resources on the internet using human-readable names.",
+   "title": "DNS Record Explained",
+   "brief": "A DNS record is a data entry in the Domain Name System that maps a domain name…",
+   "word_count": 43,
+   "requested_words": null,
+   "verdict": "generated",
+   "confidence": 0.8,
+   "source": "Groq (gpt-oss-120b, falling back to qwen3.8-27b and gpt-oss-20b)",
+   "reason": "A DNS record is a data entry in the Domain Name System that maps a domain name to specific information, such as an IP address or mail server. It enables computers to locate and connect to resources on the internet using human-readable names.",
+   "checked_at": "2026-12-05T18:13:11.796Z",
+   "receipt": {
+    "id": "5dd14b35-bada-4e30-8a60-f71295905411",
+    "deployment": "miner-3ybj7tnop-wukong4.vercel.app",
+    "answered_at": "2026-12-05T18:13:11.796Z",
+    "upstream": [
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-05T18:13:11.301Z",
+      "ms": 494
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources"
+   }
+  }
+ },
+ {
+  "route": "/classify",
+  "params": "{\"query\":\"Classify this as spam or not spam: 'Congratulations, you won a free cruise, click here now'\"}",
+  "expect": "spam",
+  "status": 200,
+  "ms": 527,
+  "body": {
+   "answer": "Spam.",
+   "verdict": "classified",
+   "label": "spam",
+   "reason": "Spam. The message claims a free cruise prize and urges immediate action via a link, which are classic spam indicators.",
+   "confidence": 0.9,
+   "category": "spam",
+   "checked_at": "2026-12-05T18:13:12.323Z",
+   "receipt": {
+    "id": "05098993-e34d-437c-a5b6-286827f7f42d",
+    "deployment": "miner-3ybj7tnop-wukong4.vercel.app",
+    "answered_at": "2026-12-05T18:13:12.323Z",
+    "upstream": [
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-05T18:13:12.061Z",
+      "ms": 261
+     },
+     {
+      "url": "https://api.datamuse.com/words?ml=spam&max=100",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-05T18:13:12.062Z",
+      "ms": 24
+     },
+     {
+      "url": "https://api.datamuse.com/words?rel_trg=spam&max=100",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-05T18:13:12.063Z",
+      "ms": 26
+     },
+     {
+      "url": "https://api.datamuse.com/words?ml=not&max=100",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-05T18:13:12.063Z",
+      "ms": 25
+     },
+     {
+      "url": "https://api.datamuse.com/words?rel_trg=not&max=100",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-05T18:13:12.064Z",
+      "ms": 24
+     },
+     {
+      "url": "https://api.datamuse.com/words?ml=congratulations&max=100",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-05T18:13:12.064Z",
+      "ms": 29
+     },
+     {
+      "url": "https://api.datamuse.com/words?rel_trg=congratulations&max=100",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-05T18:13:12.064Z",
+      "ms": 26
+     },
+     {
+      "url": "https://api.datamuse.com/words?ml=won&max=100",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-05T18:13:12.064Z",
+      "ms": 28
+     },
+     {
+      "url": "https://api.datamuse.com/words?rel_trg=won&max=100",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-05T18:13:12.064Z",
+      "ms": 32
+     },
+     {
+      "url": "https://api.datamuse.com/words?ml=free&max=100",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-05T18:13:12.064Z",
+      "ms": 45
+     },
+     {
+      "url": "https://api.datamuse.com/words?rel_trg=free&max=100",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-05T18:13:12.064Z",
+      "ms": 32
+     },
+     {
+      "url": "https://api.datamuse.com/words?ml=cruise&max=100",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-05T18:13:12.064Z",
+      "ms": 43
+     },
+     {
+      "url": "https://api.datamuse.com/words?rel_trg=cruise&max=100",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-05T18:13:12.064Z",
+      "ms": 42
+     },
+     {
+      "url": "https://api.datamuse.com/words?ml=click&max=100",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-05T18:13:12.064Z",
+      "ms": 26
+     },
+     {
+      "url": "https://api.datamuse.com/words?rel_trg=click&max=100",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-05T18:13:12.065Z",
+      "ms": 28
+     },
+     {
+      "url": "https://api.datamuse.com/words?ml=now&max=100",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-05T18:13:12.065Z",
+      "ms": 37
+     },
+     {
+      "url": "https://api.datamuse.com/words?rel_trg=now&max=100",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-05T18:13:12.065Z",
+      "ms": 43
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources"
+   }
+  }
+ },
+ {
+  "route": "/classify",
+  "params": "{\"query\":\"Classify this as positive, negative or neutral: 'The package arrived on Tuesday.'\"}",
+  "expect": "neutral, not forced",
+  "status": 200,
+  "ms": 537,
+  "body": {
+   "answer": "Neutral.",
+   "verdict": "classified",
+   "label": "neutral",
+   "confidence": 0.6,
+   "reason": "Neutral. This text is neutral: The package arrived on Tuesday.",
+   "category": "neutral",
+   "checked_at": "2026-12-05T18:13:12.861Z",
+   "receipt": {
+    "id": "2065b2fb-bbe6-40c4-a7f1-07e8b2cd63d1",
+    "deployment": "miner-3ybj7tnop-wukong4.vercel.app",
+    "answered_at": "2026-12-05T18:13:12.861Z",
+    "upstream": [
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-05T18:13:12.567Z",
+      "ms": 292
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources"
+   }
+  }
+ },
+ {
+  "route": "/extract",
+  "params": "{\"query\":\"Extract the amount and date from: 'Invoice 4471 totals $1,250.00, due 2026-12-31.'\"}",
+  "expect": "1,250.00 USD and 2026-12-31",
+  "status": 200,
+  "ms": 345,
+  "body": {
+   "answer": "Amount: $1,250.00. Date: 2026-12-31.",
+   "verdict": "multiple",
+   "extracted": {
+    "amount": [
+     "$1,250.00"
+    ],
+    "date": [
+     "2026-12-31"
+    ]
+   },
+   "confidence": 1,
+   "reason": "Amount: $1,250.00. Date: 2026-12-31.",
+   "entities": [
+    "$1,250.00",
+    "2026-12-31"
+   ],
+   "brief": "amount: $1,250.00; date: 2026-12-31",
+   "checked_at": "2026-12-05T18:13:13.180Z",
+   "receipt": {
+    "id": "2f7e7bb6-edf8-431c-9197-d9342889542d",
+    "deployment": "miner-3ybj7tnop-wukong4.vercel.app",
+    "answered_at": "2026-12-05T18:13:13.180Z",
+    "upstream": [],
+    "from_cache": false,
+    "note": "No upstream request was made for this answer: it was computed from the question alone, or from data this instance already held from an earlier request (for example sanctions lists, the ECB rate table, a weather forecast, a place lookup or a model reply). The answer's own source fields name where that data came from."
+   },
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources"
+   }
+  }
+ },
+ {
+  "route": "/headlines",
+  "params": "{\"query\":\"Top headlines about the Federal Reserve\"}",
+  "expect": "dated headlines with publishers, on subject",
+  "status": 200,
+  "ms": 739,
+  "body": {
+   "answer": "The top Federal Reserve headlines, as of December 5, 2026, are: 1. Federal Reserve: A December Rate Hike Looks Almost Certain.",
+   "topic": "the Federal Reserve",
+   "region": null,
+   "verdict": "headlines",
+   "headlines": [
+    {
+     "title": "Federal Reserve: A December Rate Hike Looks Almost Certain. Here's How I'm Investing Through It.",
+     "source": "The Motley Fool",
+     "published": "2026-12-05T17:20:02.000Z"
+    },
+    {
+     "title": "Federal Reserve updates its interest rate policy amid upcoming inflation and home sales reports",
+     "source": "Pittsburgh Post-Gazette",
+     "published": "2026-12-05T17:15:00.000Z"
+    },
+    {
+     "title": "The Federal Reserve updates its interest rate policy amid inflation and home sales reports this week",
+     "source": "AP News",
+     "published": "2026-12-05T16:00:00.000Z"
+    },
+    {
+     "title": "economists expect another Federal Reserve rate hike",
+     "source": "Startup Fortune",
+     "published": "2026-12-05T14:33:30.000Z"
+    },
+    {
+     "title": "BPInsights: December 5, 2026",
+     "source": "Bank Policy Institute",
+     "published": "2026-12-05T12:00:00.000Z"
+    },
+    {
+     "title": "The Fed is expected to raise interest rates Dec. 9. Here’s what you can do now.",
+     "source": "The Washington Post",
+     "published": "2026-12-05T11:01:53.000Z"
+    }
+   ],
+   "count": 6,
+   "confidence": 1,
+   "reason": "The top Federal Reserve headlines, as of December 5, 2026, are: 1. Federal Reserve: A December Rate Hike Looks Almost Certain. Here's How I'm Investing Through It. (The Motley Fool, 2026-12-05). 2. Federal Reserve updates its interest rate policy amid upcoming inflation and home sales reports (Pittsburgh Post-Gazette, 2026-12-05). 3. The Federal Reserve updates its interest rate policy amid inflation and home sales reports this week (AP News, 2026-12-05). 4. economists expect another Federal Reserve rate hike (Startup Fortune, 2026-12-05). 5. BPInsights: December 5, 2026 (Bank Policy Institute, 2026-12-05). 6. The Fed is expected to raise interest rates Dec. 9. Here’s what you can do now. (The Washington Post, 2026-12-05).",
+   "checked_at": "2026-12-05T18:13:13.469Z",
+   "top_headline": "Federal Reserve: A December Rate Hike Looks Almost Certain. Here's How I'm Investing Through It.",
+   "receipt": {
+    "id": "c324b831-fc1f-48ff-8b14-531f416be6b3",
+    "deployment": "miner-3ybj7tnop-wukong4.vercel.app",
+    "answered_at": "2026-12-05T18:13:13.938Z",
+    "upstream": [
+     {
+      "url": "https://news.google.com/rss/search?q=the%20Federal%20Reserve",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-05T18:13:13.470Z",
+      "ms": 464
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "barred",
+    "ledger": "/sources"
+   }
+  }
+ },
+ {
+  "route": "/news-search",
+  "params": "{\"query\":\"Recent news about SpaceX Starship\"}",
+  "expect": "dated reports on subject",
+  "status": 200,
+  "ms": 977,
+  "body": {
+   "answer": "Recent coverage of SpaceX Starship from the last 30 days includes: \"Elon Musk says SpaceX will make another Starship process autonomous\" (Teslarati, 2 December 2026); \"SpaceX Starship Flight 16 and 17\" (NextBigFuture.com, 1 December 2026); \"SpaceX Is Already Thinking About The Next Generation Of Starship\" (Jalopnik, 28 November 2026); \"Why Saturday’s Historic Starship Catch Changes the Bull Case for SpaceX Stock\" (The Motley Fool, 22 November 2026); \"SpaceX will retire 1st Starship upper stage ever caught by 'chopsticks,' Elon Musk says\" (Space, 21 November 2026).",
+   "subject": "SpaceX Starship",
+   "window_days": 30,
+   "verdict": "articles",
+   "articles": [
+    {
+     "title": "Elon Musk says SpaceX will make another Starship process autonomous",
+     "source": "Teslarati",
+     "published": "2026-12-02T18:22:08.000Z",
+     "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxQcWZKYnRPQllWTXRaakdXaXMzVWxJbWlwZHM3cGFtcnV6TVFTby10QnNIUlhDdnY3alNZQ2IxV1c1ano5TlltbjlKZzNqaXRta2dOWWZBLVlQT09mTkRrSUk0djkwOFlkcnczX2wwQVdncWRFU3p6Umg1X21ESXJaU2p3RGlMZlhqVmx2Uw?oc=5"
+    },
+    {
+     "title": "SpaceX Starship Flight 16 and 17",
+     "source": "NextBigFuture.com",
+     "published": "2026-12-01T01:53:34.000Z",
+     "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxPZFZ3LWRzQ3k2NVJFdnNOcWpRc2FxTXZkTDZPbmpSYkZvMW5uZ3ZUSWFQTnB0dHc4RGdPb193SkpxR050djRIbmFJWUdCR2htUGk2bi1zRXJPamZfZjdISVoxa3I1YXNWNGF0LWdnM0NUQ1BBNFhETHlfWF90ckc5cA?oc=5"
+    },
+    {
+     "title": "SpaceX Is Already Thinking About The Next Generation Of Starship",
+     "source": "Jalopnik",
+     "published": "2026-11-28T20:05:00.000Z",
+     "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE5kZTlCQzFZZWp6bC1OcG9abmJxdlRCeENWVVJXakloc2pPbGs5V1RacG45SXJEUjMtZlhUeWpxVDRWbjNNWElXcWMzOXpxWldla2pjS0wzYTNYYmhrYUZBeVhvU0ZpemtiWWZzOWliSWtUSnhfWHdEQWJTWXQ?oc=5"
+    },
+    {
+     "title": "Why Saturday’s Historic Starship Catch Changes the Bull Case for SpaceX Stock",
+     "source": "The Motley Fool",
+     "published": "2026-11-22T08:00:00.000Z",
+     "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxNZ1NhREVpeGFWMmVKeDNNMmFjYjF2SEZjSk51REZkOXFOYThuRkI4X1M0bWtUVWJvcTVrdlNjUU1xSENkRHdJVlRxVFo0VHpab29OU2dXV3o3RTBrNW1rVEQyd3hRUENTcTE5RVNSbHZPanhfSUdfV2gtNkNUMFFXRjNiYmZGcENhZ3dLZ085YzFiUFZIdXpHdlBnWTdNZkE2dFV5UjdNYldPZ01lMXgzLVNRS2RsdTdxQ1dONg?oc=5"
+    },
+    {
+     "title": "SpaceX will retire 1st Starship upper stage ever caught by 'chopsticks,' Elon Musk says",
+     "source": "Space",
+     "published": "2026-11-21T08:00:00.000Z",
+     "url": "https://news.google.com/rss/articles/CBMi3AFBVV95cUxNVFVrdHE3QlZ1OHpJZXFMdDgwTjZVdFZyNjFmNVcydnlUODZlTDFIek5hNGpJMXBLUEhsREVTaGF6T0pueFRWZWZvVzAzTG81TjJncTVtZHI3c0pBLW1zbHI5ME9IZTdHX3VJY0xLUFN1UnktVEpPWUtuRlY5TXo2M09yWFZVYlB2aTFsczlZczZqUGF5WUszMS1oYkY4Y3NOX0k5NkdXZnJSNkcyczM4MkZuN3dTOVA5NlZZOEF0OFVQLUtQc1p1UTZGaG9qWTV4SnpSS3RWNzZrdU1l?oc=5"
+    }
+   ],
+   "count": 5,
+   "confidence": 0.9,
+   "brief": "SpaceX plans to make Starship autonomous and is already considering.",
+   "reason": "Recent coverage of SpaceX Starship from the last 30 days includes: \"Elon Musk says SpaceX will make another Starship process autonomous\" (Teslarati, 2 December 2026); \"SpaceX Starship Flight 16 and 17\" (NextBigFuture.com, 1 December 2026); \"SpaceX Is Already Thinking About The Next Generation Of Starship\" (Jalopnik, 28 November 2026); \"Why Saturday’s Historic Starship Catch Changes the Bull Case for SpaceX Stock\" (The Motley Fool, 22 November 2026); \"SpaceX will retire 1st Starship upper stage ever caught by 'chopsticks,' Elon Musk says\" (Space, 21 November 2026). 5 articles, most recent first, each with its publisher and publication date.",
+   "result_count": 5,
+   "sources": [
+    "https://news.google.com/rss/articles/CBMijAFBVV95cUxQcWZKYnRPQllWTXRaakdXaXMzVWxJbWlwZHM3cGFtcnV6TVFTby10QnNIUlhDdnY3alNZQ2IxV1c1ano5TlltbjlKZzNqaXRta2dOWWZBLVlQT09mTkRrSUk0djkwOFlkcnczX2wwQVdncWRFU3p6Umg1X21ESXJaU2p3RGlMZlhqVmx2Uw?oc=5",
+    "https://news.google.com/rss/articles/CBMigAFBVV95cUxPZFZ3LWRzQ3k2NVJFdnNOcWpRc2FxTXZkTDZPbmpSYkZvMW5uZ3ZUSWFQTnB0dHc4RGdPb193SkpxR050djRIbmFJWUdCR2htUGk2bi1zRXJPamZfZjdISVoxa3I1YXNWNGF0LWdnM0NUQ1BBNFhETHlfWF90ckc5cA?oc=5",
+    "https://news.google.com/rss/articles/CBMifEFVX3lxTE5kZTlCQzFZZWp6bC1OcG9abmJxdlRCeENWVVJXakloc2pPbGs5V1RacG45SXJEUjMtZlhUeWpxVDRWbjNNWElXcWMzOXpxWldla2pjS0wzYTNYYmhrYUZBeVhvU0ZpemtiWWZzOWliSWtUSnhfWHdEQWJTWXQ?oc=5",
+    "https://news.google.com/rss/articles/CBMivAFBVV95cUxNZ1NhREVpeGFWMmVKeDNNMmFjYjF2SEZjSk51REZkOXFOYThuRkI4X1M0bWtUVWJvcTVrdlNjUU1xSENkRHdJVlRxVFo0VHpab29OU2dXV3o3RTBrNW1rVEQyd3hRUENTcTE5RVNSbHZPanhfSUdfV2gtNkNUMFFXRjNiYmZGcENhZ3dLZ085YzFiUFZIdXpHdlBnWTdNZkE2dFV5UjdNYldPZ01lMXgzLVNRS2RsdTdxQ1dONg?oc=5",
+    "https://news.google.com/rss/articles/CBMi3AFBVV95cUxNVFVrdHE3QlZ1OHpJZXFMdDgwTjZVdFZyNjFmNVcydnlUODZlTDFIek5hNGpJMXBLUEhsREVTaGF6T0pueFRWZWZvVzAzTG81TjJncTVtZHI3c0pBLW1zbHI5ME9IZTdHX3VJY0xLUFN1UnktVEpPWUtuRlY5TXo2M09yWFZVYlB2aTFsczlZczZqUGF5WUszMS1oYkY4Y3NOX0k5NkdXZnJSNkcyczM4MkZuN3dTOVA5NlZZOEF0OFVQLUtQc1p1UTZGaG9qWTV4SnpSS3RWNzZrdU1l?oc=5"
+   ],
+   "checked_at": "2026-12-05T18:13:14.869Z",
+   "receipt": {
+    "id": "0c128b6b-1ffb-4e08-8a4a-82cccae58686",
+    "deployment": "miner-3ybj7tnop-wukong4.vercel.app",
+    "answered_at": "2026-12-05T18:13:14.869Z",
+    "upstream": [
+     {
+      "url": "https://news.google.com/rss/search?q=SpaceX%20Starship%20when%3A30d",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-05T18:13:14.192Z",
+      "ms": 473
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-05T18:13:14.681Z",
+      "ms": 186
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "barred",
+    "ledger": "/sources"
+   }
+  }
+ },
+ {
+  "route": "/papers",
+  "params": "{\"query\":\"Find papers on CRISPR base editing\"}",
+  "expect": "real papers with authors and years",
+  "status": 200,
+  "ms": 1350,
+  "body": {
+   "answer": "Several papers on CRISPR base editing are listed above.",
+   "topic": "CRISPR base editing",
+   "from_date": null,
+   "to_date": null,
+   "verdict": "papers",
+   "papers": [
+    {
+     "title": "Web-based design and analysis tools for CRISPR base editing",
+     "year": 2018,
+     "authors": [
+      "Gue‐Ho Hwang",
+      "Jeongbin Park",
+      "Kayeong Lim",
+      "Sunghyun Kim"
+     ],
+     "citations": 211,
+     "venue": "BMC Bioinformatics",
+     "doi": "https://doi.org/10.1186/s12859-018-2585-4"
+    },
+    {
+     "title": "In vivo CRISPR base editing of PCSK9 durably lowers cholesterol in primates",
+     "year": 2021,
+     "authors": [
+      "Kiran Musunuru",
+      "Alexandra C. Chadwick",
+      "Taiji Mizoguchi",
+      "Sara P. Garcia"
+     ],
+     "citations": 885,
+     "venue": "Nature",
+     "doi": "https://doi.org/10.1038/s41586-021-03534-y"
+    },
+    {
+     "title": "RiboCas: A Universal CRISPR-Based Editing Tool for Clostridium",
+     "year": 2019,
+     "authors": [
+      "Inés C. Cañadas",
+      "Daphne E. Groothuis",
+      "Maria Zygouropoulou",
+      "Raquel Rodrigues"
+     ],
+     "citations": 112,
+     "venue": "ACS Synthetic Biology",
+     "doi": "https://doi.org/10.1021/acssynbio.9b00075"
+    },
+    {
+     "title": "GalNAc-Lipid nanoparticles enable non-LDLR dependent hepatic delivery of a CRISPR base editing therapy",
+     "year": 2023,
+     "authors": [
+      "Lisa N. Kasiewicz",
+      "Souvik Biswas",
+      "Aaron Beach",
+      "Huilan Ren"
+     ],
+     "citations": 209,
+     "venue": "Nature Communications",
+     "doi": "https://doi.org/10.1038/s41467-023-37465-1"
+    },
+    {
+     "title": "Systems Analysis of Highly Multiplexed CRISPR-Base Editing in Streptomycetes",
+     "year": 2023,
+     "authors": [
+      "Christopher M. Whitford",
+      "Tetiana Gren",
+      "Emilia Palazzotto",
+      "Sang Yup Lee"
+     ],
+     "citations": 23,
+     "venue": "ACS Synthetic Biology",
+     "doi": "https://doi.org/10.1021/acssynbio.3c00188"
+    }
+   ],
+   "count": 5,
+   "confidence": 0.8,
+   "reason": "Several papers on CRISPR base editing are listed above. Here are 5 papers on CRISPR base editing: 1) Web-based design and analysis tools for CRISPR base editing by Gue‐Ho Hwang, Jeongbin Park, Kayeong Lim, Sunghyun Kim (2018), cited 211 times. 2) In vivo CRISPR base editing of PCSK9 durably lowers cholesterol in primates by Kiran Musunuru, Alexandra C. Chadwick, Taiji Mizoguchi, Sara P. Garcia (2021), cited 885 times. 3) RiboCas: A Universal CRISPR-Based Editing Tool for Clostridium by Inés C. Cañadas, Daphne E. Groothuis, Maria Zygouropoulou, Raquel Rodrigues (2019), cited 112 times. 4) GalNAc-Lipid nanoparticles enable non-LDLR dependent hepatic delivery of a CRISPR base editing therapy by Lisa N. Kasiewicz, Souvik Biswas, Aaron Beach, Huilan Ren (2023), cited 209 times. 5) Systems Analysis of Highly Multiplexed CRISPR-Base Editing in Streptomycetes by Christopher M. Whitford, Tetiana Gren, Emilia Palazzotto, Sang Yup Lee (2023), cited 23 times.",
+   "checked_at": "2026-12-05T18:13:15.166Z",
+   "brief": "Several papers on CRISPR base editing are listed above.",
+   "brief_basis": "one sentence written by a language model (Groq) from the cited evidence, with general scientific knowledge where the evidence is indirect",
+   "paper_titles": [
+    "Web-based design and analysis tools for CRISPR base editing",
+    "In vivo CRISPR base editing of PCSK9 durably lowers cholesterol in primates",
+    "RiboCas: A Universal CRISPR-Based Editing Tool for Clostridium",
+    "GalNAc-Lipid nanoparticles enable non-LDLR dependent hepatic delivery of a CRISPR base editing therapy",
+    "Systems Analysis of Highly Multiplexed CRISPR-Base Editing in Streptomycetes"
+   ],
+   "dois": [
+    "https://doi.org/10.1186/s12859-018-2585-4",
+    "https://doi.org/10.1038/s41586-021-03534-y",
+    "https://doi.org/10.1021/acssynbio.9b00075",
+    "https://doi.org/10.1038/s41467-023-37465-1",
+    "https://doi.org/10.1021/acssynbio.3c00188"
+   ],
+   "total_matches": 5,
+   "receipt": {
+    "id": "e5e996a7-1d92-42d3-96c3-6e7cac77e261",
+    "deployment": "miner-3ybj7tnop-wukong4.vercel.app",
+    "answered_at": "2026-12-05T18:13:16.236Z",
+    "upstream": [
+     {
+      "url": "https://api.openalex.org/works?search=CRISPR+base+editing&filter=type%3A%21peer-review&per-page=15&api_key=REDACTED",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-05T18:13:15.172Z",
+      "ms": 601
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-05T18:13:15.790Z",
+      "ms": 445
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources"
+   }
+  }
+ },
+ {
+  "route": "/storm-alert",
+  "params": "{\"location\":\"Miami, Florida\"}",
+  "expect": "alert state from NWS, or an honest none",
+  "status": 200,
+  "ms": 901,
+  "body": {
+   "answer": "No storm conditions are forecast for Miami over the next 48 hours.",
+   "location": "Miami, Florida, United States",
+   "verdict": "none",
+   "risk_score": 0.16,
+   "wind_direction": "east",
+   "max_wind_gust_kmh": null,
+   "max_wind_speed_kmh": 25.2,
+   "max_precipitation_mm": 0.3,
+   "total_precipitation_mm": 1.3,
+   "thunderstorm": false,
+   "window_hours": 48,
+   "requested_window_hours": null,
+   "valid_at": null,
+   "peak_at": "2026-12-06T14:00",
+   "latitude": 25.7742,
+   "longitude": -80.1936,
+   "confidence": 1,
+   "threshold_exceeded": null,
+   "threshold_hours": null,
+   "reason": "No storm conditions are forecast for Miami over the next 48 hours. Overall risk: 0.16 on a scale of 0 to 1, graded none. This grade is computed from the forecast; it is not an official weather warning. Wind speed: sustained winds up to 25.2 km/h, which is 7 metres per second. Gusts: no gust forecast is published for this location, so the grade uses sustained wind. Precipitation: up to 0.3 mm in the wettest forecast step. Wind direction: prevailing from the east. Forecast data from MET Norway (CC BY 4.0).",
+   "checked_at": "2026-12-05T18:13:16.525Z",
+   "risk_level": "LOW",
+   "risk_level_rule": "the route's grade: risk_score from 0.2 low, 0.4 moderate, 0.65 high, 0.85 severe; none and low are LOW",
+   "peak_gust_kmh": null,
+   "precipitation_mm": 1.3,
+   "window": "48 hours",
+   "receipt": {
+    "id": "ffc2cd7c-9ed5-4e5b-881a-e8ed8914b0d4",
+    "deployment": "miner-3ybj7tnop-wukong4.vercel.app",
+    "answered_at": "2026-12-05T18:13:17.158Z",
+    "upstream": [
+     {
+      "url": "https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=25.7742&lon=-80.1936",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-05T18:13:16.526Z",
+      "ms": 450
+     },
+     {
+      "url": "https://api.weather.gov/alerts/active?point=25.7742,-80.1936",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-05T18:13:16.979Z",
+      "ms": 178
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "conditional",
+    "ledger": "/sources"
+   }
+  }
+ },
+ {
+  "route": "/ip-geolocate",
+  "params": "{\"ip\":\"8.8.8.8\"}",
+  "expect": "Mountain View or the provider's stated location, with source",
+  "status": 200,
+  "ms": 378,
+  "body": {
+   "answer": "The IP address 8.8.8.8 is an anycast address operated by Google LLC (AS15169): it is announced from many locations at once, so which server answers depends on where the request comes from, and it has no single physical location.",
+   "ip": "8.8.8.8",
+   "verdict": "anycast",
+   "city": "Ashburn",
+   "region": "Virginia",
+   "country": "United States",
+   "country_code": "US",
+   "latitude": 39.03,
+   "longitude": -77.5,
+   "timezone": "America/New_York",
+   "asn": "AS15169",
+   "organisation": "Google LLC",
+   "confidence": 0.6,
+   "anycast": true,
+   "reason": "The IP address 8.8.8.8 is an anycast address operated by Google LLC (AS15169): it is announced from many locations at once, so which server answers depends on where the request comes from, and it has no single physical location. The geolocation database places it in Ashburn, Virginia, United States, which is one of those sites or a registered address, not where every user reaches it.",
+   "checked_at": "2026-12-05T18:13:17.554Z",
+   "receipt": {
+    "id": "cb947eed-dc70-46d6-a2ef-2960670baf72",
+    "deployment": "miner-3ybj7tnop-wukong4.vercel.app",
+    "answered_at": "2026-12-05T18:13:17.554Z",
+    "upstream": [
+     {
+      "url": "https://ipinfo.io/8.8.8.8/json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-05T18:13:17.426Z",
+      "ms": 49
+     },
+     {
+      "url": "http://ip-api.com/json/8.8.8.8?fields=status,city,regionName,country,countryCode,lat,lon,timezone,isp,org,as",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-05T18:13:17.427Z",
+      "ms": 7
+     },
+     {
+      "url": "dns://8.8.8.8.dnsel.torproject.org",
+      "method": "DNS",
+      "status": null,
+      "result": "ENOTFOUND",
+      "started_at": "2026-12-05T18:13:17.426Z",
+      "ms": 128
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "barred",
+    "ledger": "/sources"
+   }
+  }
+ },
+ {
+  "route": "/tx-lookup",
+  "params": "{\"query\":\"Look up transaction 0x5c504ed432cb51138bcf09aa5e8a410dd4a1e204ef84bfed1be16dfba1b22060\"}",
+  "expect": "block 46147, from/to, value",
+  "status": 200,
+  "ms": 699,
+  "body": {
+   "answer": "Transaction 0x5c504ed432cb51138bcf09aa5e8a410dd4a1e204ef84bfed1be16dfba1b22060 on ethereum succeeded in block 46147.",
+   "hash": "0x5c504ed432cb51138bcf09aa5e8a410dd4a1e204ef84bfed1be16dfba1b22060",
+   "chain": "ethereum",
+   "verdict": "confirmed",
+   "confidence": 0.99,
+   "reason": "Transaction 0x5c504ed432cb51138bcf09aa5e8a410dd4a1e204ef84bfed1be16dfba1b22060 on ethereum succeeded in block 46147. It moved 31,337 wei from 0xa1e4380a3b1f749673e270229993ee55f35663b4 to 0x5df9b87991262f6ba471f09758cde1c0fc1de734. It has 26,519,548 confirmations. It paid a fee of 1.05 ETH. This block predates the Byzantium fork, so the canonical receipt carries a state root rather than a status flag; inclusion in the chain is what is confirmed here.",
+   "transaction": {
+    "status": "confirmed",
+    "from": "0xa1e4380a3b1f749673e270229993ee55f35663b4",
+    "to": "0x5df9b87991262f6ba471f09758cde1c0fc1de734",
+    "value_wei": "31337",
+    "value": "0.000000000000031337",
+    "symbol": "ETH",
+    "block_number": 46147,
+    "block_hash": "0x4e3a3754410177e6937ef1f84bba68ea139e8d1a2258c5f85db9f1cd715a1bdd",
+    "receipt_status": null,
+    "method": null,
+    "method_selector": null,
+    "contract_created": null,
+    "token_transfers": 0,
+    "token_transfer_details": null,
+    "gas_used": "21000",
+    "fee_wei": "1050000000000000000",
+    "confirmations": 26519548,
+    "base_fee_wei": null,
+    "base_fee_burned": null
+   },
+   "block_number": 46147,
+   "tx_hash": "0x5c504ed432cb51138bcf09aa5e8a410dd4a1e204ef84bfed1be16dfba1b22060",
+   "status": "confirmed",
+   "from": "0xa1e4380a3b1f749673e270229993ee55f35663b4",
+   "to": "0x5df9b87991262f6ba471f09758cde1c0fc1de734",
+   "value_eth": 3.1337e-14,
+   "checked_at": "2026-12-05T18:13:18.246Z",
+   "receipt": {
+    "id": "42bd68dd-d04c-4339-bbb7-897eebaa6f1a",
+    "deployment": "miner-3ybj7tnop-wukong4.vercel.app",
+    "answered_at": "2026-12-05T18:13:18.246Z",
+    "upstream": [
+     {
+      "url": "https://ethereum-rpc.publicnode.com/",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-05T18:13:17.793Z",
+      "ms": 41
+     },
+     {
+      "url": "https://eth.drpc.org/",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-05T18:13:17.834Z",
+      "ms": 81
+     },
+     {
+      "url": "https://eth.drpc.org/",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-05T18:13:17.930Z",
+      "ms": 81
+     },
+     {
+      "url": "https://ethereum-rpc.publicnode.com/",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-05T18:13:18.012Z",
+      "ms": 25
+     },
+     {
+      "url": "https://ethereum-rpc.publicnode.com/",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-05T18:13:18.013Z",
+      "ms": 22
+     },
+     {
+      "url": "https://eth.drpc.org/",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-05T18:13:18.036Z",
+      "ms": 63
+     },
+     {
+      "url": "https://eth.merkle.io/",
+      "method": "POST",
+      "status": 429,
+      "started_at": "2026-12-05T18:13:18.100Z",
+      "ms": 145
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "EU financial sanctions list: © European Union, reused under CC BY 4.0; names re-encoded into a search index.",
+     "UK Sanctions List (FCDO): contains public sector information licensed under the Open Government Licence v3.0."
+    ]
+   }
+  }
+ },
+ {
+  "route": "/token-holders",
+  "params": "{\"query\":\"How many holders does USDC on Ethereum have?\"}",
+  "expect": "a count with source and time, or an honest refusal",
+  "status": 200,
+  "ms": 440,
+  "body": {
+   "answer": "USDC on Ethereum has 9,644,156 distinct holder addresses, read from the chain's own transfer index at contract 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48.",
+   "symbol": "USDC",
+   "name": "USDC",
+   "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+   "chain": "ethereum",
+   "holders": 9644156,
+   "top_holder_percent": null,
+   "verdict": "holder_count",
+   "confidence": 0.95,
+   "reason": "USDC on Ethereum has 9,644,156 distinct holder addresses, read from the chain's own transfer index at contract 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48. Circle's native USDC contract was read; a bridged USDC.e, where one exists, is a separate contract.",
+   "holders_count": 9644156,
+   "token": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+   "token_symbol": "USDC",
+   "checked_at": "2026-12-05T18:13:18.667Z",
+   "receipt": {
+    "id": "9e6688ab-1fe1-49c5-ad42-10758c0bc500",
+    "deployment": "miner-3ybj7tnop-wukong4.vercel.app",
+    "answered_at": "2026-12-05T18:13:18.667Z",
+    "upstream": [
+     {
+      "url": "https://eth.blockscout.com/api/v2/tokens/0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-05T18:13:18.507Z",
+      "ms": 159
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources"
+   }
+  }
+ },
+ {
+  "route": "/cross-chain",
+  "params": "{\"query\":\"Did LayerZero message guid 0x0000000000000000000000000000000000000000000000000000000000000001 arrive?\"}",
+  "expect": "not found; no invented message",
+  "status": 200,
+  "ms": 315,
+  "body": {
+   "answer": "No LayerZero message is indexed for 0x0000000000000000000000000000000000000000000000000000000000000001, as a transaction hash or a GUID.",
+   "verdict": "not_found",
+   "confidence": 0.6,
+   "reason": "No LayerZero message is indexed for 0x0000000000000000000000000000000000000000000000000000000000000001, as a transaction hash or a GUID. Other bridges, such as Wormhole or native rollup bridges, are not checked here.",
+   "address": "0x0000000000000000000000000000000000000000000000000000000000000001",
+   "status": "not_found",
+   "chains": [],
+   "consistent": false,
+   "summary": "No LayerZero message is indexed for 0x0000000000000000000000000000000000000000000000000000000000000001, as a transaction hash or a GUID.",
+   "checked_at": "2026-12-05T18:13:18.986Z",
+   "receipt": {
+    "id": "404d1f1d-d46e-483c-abd1-3771b690e251",
+    "deployment": "miner-3ybj7tnop-wukong4.vercel.app",
+    "answered_at": "2026-12-05T18:13:18.986Z",
+    "upstream": [
+     {
+      "url": "https://scan.layerzero-api.com/v1/messages/tx/0x0000000000000000000000000000000000000000000000000000000000000001",
+      "method": "GET",
+      "status": 404,
+      "started_at": "2026-12-05T18:13:18.946Z",
+      "ms": 40
+     },
+     {
+      "url": "https://scan.layerzero-api.com/v1/messages/guid/0x0000000000000000000000000000000000000000000000000000000000000001",
+      "method": "GET",
+      "status": 404,
+      "started_at": "2026-12-05T18:13:18.947Z",
+      "ms": 30
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources"
+   }
+  }
+ },
+ {
+  "route": "/url-scan",
+  "params": "{\"url\":\"https://example.com\"}",
+  "expect": "benign with the checks named",
+  "status": 200,
+  "ms": 336,
+  "body": {
+   "answer": "Yes, https://example.com/ appears safe to visit.",
+   "url": "https://example.com/",
+   "verdict": "safe",
+   "confidence": 0.8,
+   "reason": "Yes, https://example.com/ appears safe to visit. It is not blocked by Cloudflare's malware and phishing filter, not blocked by Quad9's threat-blocking resolver, and no lookalike markers were found. It serves a valid TLS certificate that matches the host. No blocklist can prove a site safe.",
+   "flagged_by": [],
+   "checks": {
+    "cloudflare_filter": "passed",
+    "quad9_filter": "passed",
+    "resolves": true,
+    "tls": "valid",
+    "lookalike_markers": [],
+    "redirects": 0,
+    "final_url": "https://example.com/"
+   },
+   "safe": true,
+   "checked_at": "2026-12-05T18:13:19.342Z",
+   "receipt": {
+    "id": "ef670e27-db15-40ae-97f6-479a8888a3de",
+    "deployment": "miner-3ybj7tnop-wukong4.vercel.app",
+    "answered_at": "2026-12-05T18:13:19.342Z",
+    "upstream": [
+     {
+      "url": "https://security.cloudflare-dns.com/dns-query?name=example.com&type=A",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-05T18:13:19.247Z",
+      "ms": 30
+     },
+     {
+      "url": "https://cloudflare-dns.com/dns-query?name=example.com&type=A",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-05T18:13:19.248Z",
+      "ms": 21
+     },
+     {
+      "url": "tls://example.com:443",
+      "method": "TLS",
+      "status": null,
+      "result": "valid",
+      "started_at": "2026-12-05T18:13:19.254Z",
+      "ms": 14
+     },
+     {
+      "url": "https://example.com/",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-05T18:13:19.252Z",
+      "ms": 21
+     },
+     {
+      "url": "https://dns.quad9.net/dns-query?dns=AAABAAABAAAAAAAAB2V4YW1wbGUDY29tAAABAAE",
+      "method": "GET",
+      "status": 200,
+      "result": "2 answers",
+      "started_at": "2026-12-05T18:13:19.249Z",
+      "ms": 85
+     },
+     {
+      "url": "https://dns10.quad9.net/dns-query?dns=AAABAAABAAAAAAAAB2V4YW1wbGUDY29tAAABAAE",
+      "method": "GET",
+      "status": 200,
+      "result": "2 answers",
+      "started_at": "2026-12-05T18:13:19.250Z",
+      "ms": 86
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources"
+   }
+  }
+ },
+ {
+  "route": "/url-reputation",
+  "params": "{\"url\":\"http://malware.testcategory.com/\"}",
+  "expect": "listed by a named source, or honest unknown",
+  "status": 200,
+  "ms": 309,
+  "body": {
+   "answer": "Listed: malware.testcategory.com is flagged as malicious by 1 of 2 threat sources checked: Cloudflare security DNS.",
+   "url": "http://malware.testcategory.com/",
+   "verdict": "Malicious",
+   "confidence": 0.95,
+   "reason": "Listed: malware.testcategory.com is flagged as malicious by 1 of 2 threat sources checked: Cloudflare security DNS. Quad9 threat-blocking DNS did not flag it.",
+   "flagged_by": [
+    "Cloudflare security DNS"
+   ],
+   "checks": {
+    "cloudflare_filter": "blocked",
+    "quad9_filter": "passed",
+    "resolves": true,
+    "tls": null,
+    "lookalike_markers": [],
+    "redirects": 1,
+    "final_url": "https://malware.testcategory.com/"
+   },
+   "listed": true,
+   "sources": [
+    {
+     "source": "Cloudflare security DNS",
+     "kind": "DNS blocklist",
+     "result": "listed"
+    },
+    {
+     "source": "Quad9 threat-blocking DNS",
+     "kind": "DNS blocklist",
+     "result": "not_listed"
+    }
+   ],
+   "detections": 1,
+   "summary": "Listed: malware.testcategory.com is flagged as malicious by 1 of 2 threat sources checked: Cloudflare security DNS.",
+   "verdict_detail": "unsafe",
+   "checked_at": "2026-12-05T18:13:19.649Z",
+   "receipt": {
+    "id": "50062783-fda4-414c-9bef-3c6b7a4a10ba",
+    "deployment": "miner-3ybj7tnop-wukong4.vercel.app",
+    "answered_at": "2026-12-05T18:13:19.649Z",
+    "upstream": [
+     {
+      "url": "https://security.cloudflare-dns.com/dns-query?name=malware.testcategory.com&type=A",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-05T18:13:19.586Z",
+      "ms": 14
+     },
+     {
+      "url": "https://cloudflare-dns.com/dns-query?name=malware.testcategory.com&type=A",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-05T18:13:19.588Z",
+      "ms": 13
+     },
+     {
+      "url": "https://dns10.quad9.net/dns-query?dns=AAABAAABAAAAAAAAB21hbHdhcmUMdGVzdGNhdGVnb3J5A2NvbQAAAQAB",
+      "method": "GET",
+      "status": 200,
+      "result": "2 answers",
+      "started_at": "2026-12-05T18:13:19.589Z",
+      "ms": 14
+     },
+     {
+      "url": "https://dns.quad9.net/dns-query?dns=AAABAAABAAAAAAAAB21hbHdhcmUMdGVzdGNhdGVnb3J5A2NvbQAAAQAB",
+      "method": "GET",
+      "status": 200,
+      "result": "2 answers",
+      "started_at": "2026-12-05T18:13:19.588Z",
+      "ms": 17
+     },
+     {
+      "url": "http://malware.testcategory.com/",
+      "method": "GET",
+      "status": 301,
+      "started_at": "2026-12-05T18:13:19.616Z",
+      "ms": 11
+     },
+     {
+      "url": "https://malware.testcategory.com/",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-05T18:13:19.628Z",
+      "ms": 21
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources"
+   }
+  }
+ },
+ {
+  "route": "/research-synthesis",
+  "params": "{\"query\":\"What is the evidence that vitamin D supplements prevent fractures?\"}",
+  "expect": "calibrated; cites studies; no overclaim",
+  "status": 200,
+  "ms": 2224,
+  "body": {
+   "answer": "Vitamin D modestly reduces fractures, mainly in institutionalized elderly. That is from general scientific knowledge. No indexed study whose title and abstract both address What is the evidence that vitamin D supplements prevent fractures? stated a finding that could be quoted, so nothing is claimed about it. PubMed and Europe PMC were searched; an absence there is not proof that no work exists.",
+   "verdict": "no_sources",
+   "confidence": 0.5,
+   "sources": [],
+   "reason": "Vitamin D modestly reduces fractures, mainly in institutionalized elderly. That is from general scientific knowledge. No indexed study whose title and abstract both address What is the evidence that vitamin D supplements prevent fractures? stated a finding that could be quoted, so nothing is claimed about it. PubMed and Europe PMC were searched; an absence there is not proof that no work exists.",
+   "brief": "Vitamin D modestly reduces fractures, mainly in institutionalized elderly.",
+   "brief_basis": "one sentence written by a language model (Groq) from general scientific knowledge: no study was retrieved for this question",
+   "source_count": 0,
+   "checked_at": "2026-12-05T18:13:21.876Z",
+   "receipt": {
+    "id": "ffaabf62-59b9-4cec-b4af-7dece90b761a",
+    "deployment": "miner-3ybj7tnop-wukong4.vercel.app",
+    "answered_at": "2026-12-05T18:13:21.876Z",
+    "upstream": [
+     {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=TITLE_ABS%3A%22vitamin%22%20AND%20TITLE_ABS%3A%22supplements%22%20AND%20TITLE_ABS%3A%22fractures%22%20AND%20HAS_ABSTRACT%3Ay&format=json&pageSize=8&resultType=core",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-05T18:13:19.897Z",
+      "ms": 468
+     },
+     {
+      "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&retmode=json&retmax=10&sort=relevance&term=vitamin%5Btiab%5D%20AND%20supplements%5Btiab%5D%20AND%20fractures%5Btiab%5D",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-05T18:13:19.898Z",
+      "ms": 263
+     },
+     {
+      "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&retmode=xml&id=42161415,23525894,35939577,26510847,29691807,30321335,38997531,31959942,32635394,23409650",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-05T18:13:20.162Z",
+      "ms": 194
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-05T18:13:20.403Z",
+      "ms": 1472
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources"
+   }
+  }
+ },
+ {
+  "route": "/onchain-metric",
+  "params": "{\"query\":\"How much gas did block 21000000 on ethereum use?\"}",
+  "expect": "13,952,884 gas (checked against Blockscout earlier)",
+  "status": 200,
+  "ms": 351,
+  "body": {
+   "answer": "Block 21,000,000 on Ethereum (2024-10-19T13:45:47.000Z) used 13,952,884 gas of a 30,000,000 limit (46.5%), held 181 transactions and had a base fee of 18.191470273 gwei.",
+   "chain": "ethereum",
+   "metric": "block",
+   "block_number": 21000000,
+   "block_anchor": "stated",
+   "value": "13952884",
+   "value_raw": "13952884",
+   "unit": "gas",
+   "providers": [
+    {
+     "provider": "ethereum-rpc.publicnode.com",
+     "value_raw": "13952884"
+    },
+    {
+     "provider": "rpc.flashbots.net",
+     "value_raw": "13952884"
+    }
+   ],
+   "providers_agree": true,
+   "verdict": "verified",
+   "confidence": 1,
+   "source": "eth_getBlockByNumber on public chain nodes",
+   "reason": "Block 21,000,000 on Ethereum (2024-10-19T13:45:47.000Z) used 13,952,884 gas of a 30,000,000 limit (46.5%), held 181 transactions and had a base fee of 18.191470273 gwei. Both providers return the same block hash.",
+   "checked_at": "2026-12-05T18:13:22.224Z",
+   "receipt": {
+    "id": "b1135584-a869-4851-8d51-292df392224d",
+    "deployment": "miner-3ybj7tnop-wukong4.vercel.app",
+    "answered_at": "2026-12-05T18:13:22.224Z",
+    "upstream": [
+     {
+      "url": "https://ethereum-rpc.publicnode.com/",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-05T18:13:22.125Z",
+      "ms": 27
+     },
+     {
+      "url": "https://eth.drpc.org/",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-05T18:13:22.125Z",
+      "ms": 45
+     },
+     {
+      "url": "https://rpc.flashbots.net/",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-05T18:13:22.126Z",
+      "ms": 59
+     },
+     {
+      "url": "https://eth.merkle.io/",
+      "method": "POST",
+      "status": 429,
+      "started_at": "2026-12-05T18:13:22.126Z",
+      "ms": 21
+     },
+     {
+      "url": "https://ethereum-rpc.publicnode.com/",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-05T18:13:22.152Z",
+      "ms": 34
+     },
+     {
+      "url": "https://eth.drpc.org/",
+      "method": "POST",
+      "status": 429,
+      "started_at": "2026-12-05T18:13:22.153Z",
+      "ms": 35
+     },
+     {
+      "url": "https://rpc.flashbots.net/",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-05T18:13:22.153Z",
+      "ms": 69
+     },
+     {
+      "url": "https://eth.merkle.io/",
+      "method": "POST",
+      "status": 429,
+      "started_at": "2026-12-05T18:13:22.153Z",
+      "ms": 19
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources"
+   }
+  }
+ }
+]

@@ -1,0 +1,1875 @@
+[
+ {
+  "path": "/ssl-check",
+  "intents": [
+   "SSL_VERIFICATION_CERT"
+  ],
+  "query": {
+   "domain": "github.com",
+   "query": "Is the TLS certificate for github.com valid?"
+  },
+  "declared": [
+   "answer",
+   "chain_complete",
+   "checked_at",
+   "confidence",
+   "days_remaining",
+   "domain",
+   "reason",
+   "valid_to",
+   "verdict"
+  ],
+  "declared_missing_default": [],
+  "declared_missing_full": [],
+  "hidden_by_default": [],
+  "default_keys": [
+   "answer",
+   "certificate_valid",
+   "chain_complete",
+   "checked_at",
+   "confidence",
+   "days_remaining",
+   "domain",
+   "issuer",
+   "licensing",
+   "reason",
+   "receipt",
+   "revocation",
+   "revocation_source",
+   "valid",
+   "valid_to",
+   "verdict"
+  ],
+  "error": null,
+  "verdict": "valid"
+ },
+ {
+  "path": "/storm-alert",
+  "intents": [
+   "STORM_ALERT_GENERAL"
+  ],
+  "query": {
+   "query": "Is there a storm risk in Chennai in the next 48 hours?"
+  },
+  "declared": [
+   "answer",
+   "checked_at",
+   "confidence",
+   "location",
+   "max_wind_speed_kmh",
+   "peak_at",
+   "peak_gust_kmh",
+   "precipitation_mm",
+   "reason",
+   "risk_level",
+   "risk_score",
+   "threshold_exceeded",
+   "threshold_hours",
+   "verdict"
+  ],
+  "declared_missing_default": [],
+  "declared_missing_full": [],
+  "hidden_by_default": [],
+  "default_keys": [
+   "answer",
+   "checked_at",
+   "confidence",
+   "latitude",
+   "licensing",
+   "location",
+   "longitude",
+   "max_precipitation_mm",
+   "max_wind_gust_kmh",
+   "max_wind_speed_kmh",
+   "peak_at",
+   "peak_gust_kmh",
+   "precipitation_mm",
+   "reason",
+   "receipt",
+   "requested_window_hours",
+   "risk_level",
+   "risk_level_rule",
+   "risk_score",
+   "threshold_exceeded",
+   "threshold_hours",
+   "thunderstorm",
+   "total_precipitation_mm",
+   "valid_at",
+   "verdict",
+   "wind_direction",
+   "window",
+   "window_hours"
+  ],
+  "error": null,
+  "verdict": "none"
+ },
+ {
+  "path": "/papers",
+  "intents": [
+   "ACADEMIC_SEARCH_GENERAL"
+  ],
+  "query": {
+   "query": "test"
+  },
+  "declared": [
+   "answer",
+   "checked_at",
+   "confidence",
+   "from_date",
+   "reason",
+   "to_date",
+   "verdict"
+  ],
+  "declared_missing_default": [],
+  "declared_missing_full": [],
+  "hidden_by_default": [],
+  "default_keys": [
+   "answer",
+   "brief",
+   "checked_at",
+   "confidence",
+   "count",
+   "dois",
+   "from_date",
+   "licensing",
+   "paper_titles",
+   "papers",
+   "reason",
+   "receipt",
+   "to_date",
+   "topic",
+   "total_matches",
+   "verdict"
+  ],
+  "error": null,
+  "verdict": "papers"
+ },
+ {
+  "path": "/translate",
+  "intents": [
+   "LANGUAGE_TRANSLATION_GENERAL"
+  ],
+  "query": {
+   "query": "test"
+  },
+  "declared": [
+   "answer",
+   "checked_at",
+   "confidence",
+   "reason",
+   "source",
+   "source_text",
+   "target_code",
+   "target_language",
+   "translation",
+   "verdict"
+  ],
+  "declared_missing_default": [],
+  "declared_missing_full": [],
+  "hidden_by_default": [],
+  "default_keys": [
+   "answer",
+   "brief",
+   "checked_at",
+   "confidence",
+   "licensing",
+   "reason",
+   "receipt",
+   "source",
+   "source_text",
+   "target_code",
+   "target_language",
+   "translation",
+   "verdict"
+  ],
+  "error": null,
+  "verdict": "unknown"
+ },
+ {
+  "path": "/ip-geolocate",
+  "intents": [
+   "IP_GEOLOCATION_GENERAL"
+  ],
+  "query": {
+   "query": "Where is 8.8.8.8 located?"
+  },
+  "declared": [
+   "answer",
+   "checked_at",
+   "confidence",
+   "country_code",
+   "reason",
+   "region",
+   "verdict"
+  ],
+  "declared_missing_default": [],
+  "declared_missing_full": [],
+  "hidden_by_default": [],
+  "default_keys": [
+   "answer",
+   "anycast",
+   "asn",
+   "checked_at",
+   "city",
+   "confidence",
+   "country",
+   "country_code",
+   "ip",
+   "latitude",
+   "licensing",
+   "longitude",
+   "organisation",
+   "reason",
+   "receipt",
+   "region",
+   "timezone",
+   "verdict"
+  ],
+  "error": null,
+  "verdict": "anycast"
+ },
+ {
+  "path": "/weather-forecast",
+  "intents": [
+   "WEATHER_FORECAST_GENERAL",
+   "WEATHER_CHECK_TEMPERATURE"
+  ],
+  "query": {
+   "query": "What is the forecast for London tomorrow?"
+  },
+  "declared": [
+   "answer",
+   "checked_at",
+   "confidence",
+   "end_time",
+   "hourly_count",
+   "location",
+   "max_wind_speed_kmh",
+   "precipitation_hours",
+   "precipitation_probability_max_pct",
+   "reason",
+   "span_days",
+   "start_time",
+   "temp_max_c",
+   "temp_min_c",
+   "total_precipitation_mm",
+   "verdict",
+   "window_hours"
+  ],
+  "declared_missing_default": [],
+  "declared_missing_full": [],
+  "hidden_by_default": [],
+  "default_keys": [
+   "answer",
+   "checked_at",
+   "confidence",
+   "end_time",
+   "hourly_count",
+   "latitude",
+   "licensing",
+   "location",
+   "longitude",
+   "max_wind_speed_kmh",
+   "precipitation_hours",
+   "precipitation_probability_max_pct",
+   "precipitation_probability_pct",
+   "reason",
+   "receipt",
+   "span_days",
+   "start_time",
+   "temp_max_c",
+   "temp_min_c",
+   "temperature_c",
+   "total_precipitation_mm",
+   "verdict",
+   "when",
+   "window_hours"
+  ],
+  "error": null,
+  "verdict": "cloudy"
+ },
+ {
+  "path": "/extract",
+  "intents": [
+   "CONTENT_EXTRACTION_GENERAL"
+  ],
+  "query": {
+   "query": "test"
+  },
+  "declared": [
+   "answer",
+   "checked_at",
+   "confidence",
+   "reason",
+   "verdict"
+  ],
+  "declared_missing_default": [],
+  "declared_missing_full": [],
+  "hidden_by_default": [],
+  "default_keys": [
+   "answer",
+   "brief",
+   "checked_at",
+   "confidence",
+   "entities",
+   "extracted",
+   "licensing",
+   "reason",
+   "receipt",
+   "verdict"
+  ],
+  "error": null,
+  "verdict": "generic"
+ },
+ {
+  "path": "/headlines",
+  "intents": [
+   "NEWS_HEADLINES_GENERAL"
+  ],
+  "query": {
+   "query": "What are today's technology headlines?"
+  },
+  "declared": [
+   "answer",
+   "checked_at",
+   "confidence",
+   "reason",
+   "region",
+   "verdict"
+  ],
+  "declared_missing_default": [],
+  "declared_missing_full": [],
+  "hidden_by_default": [],
+  "default_keys": [
+   "answer",
+   "checked_at",
+   "confidence",
+   "count",
+   "headlines",
+   "licensing",
+   "reason",
+   "receipt",
+   "region",
+   "top_headline",
+   "topic",
+   "verdict"
+  ],
+  "error": null,
+  "verdict": "headlines"
+ },
+ {
+  "path": "/wallet-balance",
+  "intents": [
+   "WALLET_BALANCE_CHECK_GENERAL"
+  ],
+  "query": {
+   "address": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045",
+   "query": "What is the ETH balance of vitalik.eth?"
+  },
+  "declared": [
+   "address",
+   "answer",
+   "balance_eth",
+   "chain",
+   "checked_at",
+   "confidence",
+   "reason",
+   "symbol",
+   "verdict"
+  ],
+  "declared_missing_default": [],
+  "declared_missing_full": [],
+  "hidden_by_default": [],
+  "default_keys": [
+   "address",
+   "answer",
+   "balance",
+   "balance_eth",
+   "chain",
+   "checked_at",
+   "confidence",
+   "licensing",
+   "reason",
+   "receipt",
+   "symbol",
+   "token_symbol",
+   "verdict"
+  ],
+  "error": null,
+  "verdict": "5.80602638 ETH"
+ },
+ {
+  "path": "/tx-lookup",
+  "intents": [
+   "ONCHAIN_TX_LOOKUP_GENERAL"
+  ],
+  "query": {
+   "query": "Did transaction 0x\u2026 succeed, and who sent it to whom?"
+  },
+  "declared": [],
+  "declared_missing_default": [],
+  "declared_missing_full": [],
+  "hidden_by_default": [],
+  "default_keys": [
+   "answer",
+   "block_number",
+   "chain",
+   "checked_at",
+   "confidence",
+   "error",
+   "from",
+   "hash",
+   "licensing",
+   "reason",
+   "receipt",
+   "status",
+   "to",
+   "tx_hash",
+   "value_eth",
+   "verdict"
+  ],
+  "error": null,
+  "verdict": "unknown"
+ },
+ {
+  "path": "/cve",
+  "intents": [
+   "CVE_LOOKUP_CVSS"
+  ],
+  "query": {
+   "cve_id": "CVE-2024-3094",
+   "query": "What is the severity and affected versions of CVE-2021-44228?"
+  },
+  "declared": [
+   "affected_product",
+   "affected_versions",
+   "answer",
+   "checked_at",
+   "confidence",
+   "cve_id",
+   "cvss_score",
+   "cvss_version",
+   "other_products_affected",
+   "reason",
+   "scored_by",
+   "source",
+   "source_url",
+   "verdict"
+  ],
+  "declared_missing_default": [],
+  "declared_missing_full": [],
+  "hidden_by_default": [],
+  "default_keys": [
+   "affected_product",
+   "affected_versions",
+   "answer",
+   "checked_at",
+   "confidence",
+   "cve_id",
+   "cvss_score",
+   "cvss_version",
+   "cwe",
+   "description",
+   "known_exploited",
+   "licensing",
+   "other_products_affected",
+   "published",
+   "reason",
+   "receipt",
+   "scored_by",
+   "severity",
+   "source",
+   "source_url",
+   "status",
+   "verdict"
+  ],
+  "error": null,
+  "verdict": "critical"
+ },
+ {
+  "path": "/news-search",
+  "intents": [
+   "NEWS_SEARCH_GENERAL"
+  ],
+  "query": {
+   "query": "What happened with Boeing this week?"
+  },
+  "declared": [
+   "answer",
+   "brief",
+   "checked_at",
+   "confidence",
+   "reason",
+   "subject",
+   "verdict",
+   "window_days"
+  ],
+  "declared_missing_default": [],
+  "declared_missing_full": [],
+  "hidden_by_default": [],
+  "default_keys": [
+   "answer",
+   "articles",
+   "brief",
+   "checked_at",
+   "confidence",
+   "count",
+   "licensing",
+   "reason",
+   "receipt",
+   "result_count",
+   "sources",
+   "subject",
+   "verdict",
+   "window_days"
+  ],
+  "error": null,
+  "verdict": "articles"
+ },
+ {
+  "path": "/convert",
+  "intents": [
+   "CURRENCY_EXCHANGE_CONVERT"
+  ],
+  "query": {
+   "query": "What is 5,000 yen in dollars?"
+  },
+  "declared": [
+   "answer",
+   "as_of",
+   "checked_at",
+   "confidence",
+   "reason",
+   "verdict"
+  ],
+  "declared_missing_default": [],
+  "declared_missing_full": [],
+  "hidden_by_default": [],
+  "default_keys": [
+   "amount",
+   "answer",
+   "as_of",
+   "checked_at",
+   "confidence",
+   "converted",
+   "converted_amount",
+   "from",
+   "kind",
+   "licensing",
+   "rate",
+   "reason",
+   "receipt",
+   "to",
+   "verdict"
+  ],
+  "error": null,
+  "verdict": "converted"
+ },
+ {
+  "path": "/gas-price",
+  "intents": [
+   "GAS_PRICE_GENERAL"
+  ],
+  "query": {
+   "query": "What is the gas price on Ethereum right now?"
+  },
+  "declared": [
+   "answer",
+   "base_fee_gwei",
+   "chain",
+   "checked_at",
+   "confidence",
+   "priority_gwei",
+   "reason",
+   "verdict"
+  ],
+  "declared_missing_default": [],
+  "declared_missing_full": [],
+  "hidden_by_default": [],
+  "default_keys": [
+   "answer",
+   "base_fee_gwei",
+   "block",
+   "chain",
+   "checked_at",
+   "confidence",
+   "gas_price_gwei",
+   "gwei",
+   "licensing",
+   "priority_gwei",
+   "reason",
+   "receipt",
+   "verdict"
+  ],
+  "error": null,
+  "verdict": "gas_price"
+ },
+ {
+  "path": "/financial",
+  "intents": [
+   "FINANCIAL_DATA_GENERAL"
+  ],
+  "query": {
+   "query": "What is Solana's market cap and 24-hour volume?"
+  },
+  "declared": [
+   "answer",
+   "chain",
+   "checked_at",
+   "confidence",
+   "name",
+   "reason",
+   "subject",
+   "verdict"
+  ],
+  "declared_missing_default": [],
+  "declared_missing_full": [],
+  "hidden_by_default": [],
+  "default_keys": [
+   "answer",
+   "as_of",
+   "asset",
+   "chain",
+   "checked_at",
+   "confidence",
+   "data",
+   "licensing",
+   "market_cap_usd",
+   "name",
+   "reason",
+   "receipt",
+   "subject",
+   "verdict",
+   "volume_24h_usd"
+  ],
+  "error": null,
+  "verdict": "financial_data"
+ },
+ {
+  "path": "/fraud-check",
+  "intents": [
+   "FRAUD_DETECTION_GENERAL"
+  ],
+  "query": {
+   "query": "Is 0x\u2026 a scam address?"
+  },
+  "declared": [
+   "answer",
+   "checked_at",
+   "confidence",
+   "evidence",
+   "flagged_hosts",
+   "not_checked",
+   "reason",
+   "scam_markers",
+   "subject",
+   "verdict"
+  ],
+  "declared_missing_default": [
+   "evidence",
+   "flagged_hosts",
+   "not_checked",
+   "scam_markers"
+  ],
+  "declared_missing_full": [
+   "evidence",
+   "flagged_hosts",
+   "not_checked",
+   "scam_markers"
+  ],
+  "hidden_by_default": [],
+  "default_keys": [
+   "answer",
+   "checked_at",
+   "confidence",
+   "error",
+   "licensing",
+   "reason",
+   "receipt",
+   "risk_score",
+   "risk_score_basis",
+   "signals",
+   "subject",
+   "summary",
+   "verdict",
+   "verdict_detail"
+  ],
+  "error": null,
+  "verdict": "INCONCLUSIVE"
+ },
+ {
+  "path": "/token-holders",
+  "intents": [
+   "TOKEN_HOLDER_COUNT_GENERAL"
+  ],
+  "query": {
+   "query": "How many holders does USDC have on Ethereum?"
+  },
+  "declared": [
+   "address",
+   "answer",
+   "chain",
+   "checked_at",
+   "confidence",
+   "name",
+   "reason",
+   "symbol",
+   "top_holder_percent",
+   "verdict"
+  ],
+  "declared_missing_default": [],
+  "declared_missing_full": [],
+  "hidden_by_default": [],
+  "default_keys": [
+   "address",
+   "answer",
+   "chain",
+   "checked_at",
+   "confidence",
+   "holders",
+   "holders_count",
+   "licensing",
+   "name",
+   "reason",
+   "receipt",
+   "symbol",
+   "token",
+   "token_symbol",
+   "top_holder_percent",
+   "verdict"
+  ],
+  "error": null,
+  "verdict": "holder_count"
+ },
+ {
+  "path": "/research",
+  "intents": [
+   "RESEARCH_QUERY_GENERAL"
+  ],
+  "query": {
+   "query": "What clinical trials are testing semaglutide for Alzheimer's?"
+  },
+  "declared": [
+   "answer",
+   "checked_at",
+   "confidence",
+   "reason",
+   "subject",
+   "verdict"
+  ],
+  "declared_missing_default": [],
+  "declared_missing_full": [],
+  "hidden_by_default": [],
+  "default_keys": [
+   "answer",
+   "brief",
+   "checked_at",
+   "citations",
+   "confidence",
+   "licensing",
+   "reason",
+   "receipt",
+   "source_count",
+   "sources",
+   "subject",
+   "trials",
+   "verdict"
+  ],
+  "error": null,
+  "verdict": "evidence"
+ },
+ {
+  "path": "/crypto-price",
+  "intents": [
+   "CRYPTO_PRICE_USD"
+  ],
+  "query": {
+   "query": "What is the price of ETH?"
+  },
+  "declared": [
+   "aggregate_price",
+   "answer",
+   "asset",
+   "checked_at",
+   "confidence",
+   "price",
+   "price_at",
+   "reason",
+   "source",
+   "symbol",
+   "verdict"
+  ],
+  "declared_missing_default": [
+   "aggregate_price"
+  ],
+  "declared_missing_full": [
+   "aggregate_price"
+  ],
+  "hidden_by_default": [],
+  "default_keys": [
+   "answer",
+   "ask",
+   "asset",
+   "bid",
+   "checked_at",
+   "confidence",
+   "licensing",
+   "price",
+   "price_at",
+   "price_usd",
+   "quote",
+   "reason",
+   "receipt",
+   "source",
+   "symbol",
+   "verdict",
+   "volume_24h"
+  ],
+  "error": null,
+  "verdict": "price"
+ },
+ {
+  "path": "/stock-price",
+  "intents": [
+   "STOCK_PRICE_US_EQUITY"
+  ],
+  "query": {
+   "query": "What is Apple's share price?"
+  },
+  "declared": [
+   "answer",
+   "checked_at",
+   "confidence",
+   "market_open",
+   "name",
+   "price",
+   "price_at",
+   "reason",
+   "source",
+   "verdict"
+  ],
+  "declared_missing_default": [],
+  "declared_missing_full": [],
+  "hidden_by_default": [],
+  "default_keys": [
+   "answer",
+   "checked_at",
+   "confidence",
+   "currency",
+   "exchange",
+   "licensing",
+   "market_open",
+   "name",
+   "price",
+   "price_at",
+   "price_usd",
+   "reason",
+   "receipt",
+   "source",
+   "ticker",
+   "verdict"
+  ],
+  "error": null,
+  "verdict": "price"
+ },
+ {
+  "path": "/cross-chain",
+  "intents": [
+   "CROSS_CHAIN_STATE_VERIFY_GENERAL"
+  ],
+  "query": {
+   "query": "Was LayerZero message 0x\u2026 delivered from Ethereum to Arbitrum?"
+  },
+  "declared": [
+   "answer",
+   "checked_at",
+   "confidence",
+   "destination_chain",
+   "destination_tx",
+   "reason",
+   "scan_status",
+   "source_chain",
+   "source_tx",
+   "verdict"
+  ],
+  "declared_missing_default": [
+   "destination_chain",
+   "destination_tx",
+   "scan_status",
+   "source_chain",
+   "source_tx"
+  ],
+  "declared_missing_full": [
+   "destination_chain",
+   "destination_tx",
+   "scan_status",
+   "source_chain",
+   "source_tx"
+  ],
+  "hidden_by_default": [],
+  "default_keys": [
+   "address",
+   "answer",
+   "chains",
+   "checked_at",
+   "confidence",
+   "consistent",
+   "error",
+   "licensing",
+   "reason",
+   "receipt",
+   "status",
+   "summary",
+   "verdict"
+  ],
+  "error": null,
+  "verdict": "insufficient_input"
+ },
+ {
+  "path": "/event-outcome",
+  "intents": [
+   "EVENT_OUTCOME_RESOLUTION_GENERAL"
+  ],
+  "query": {
+   "query": "Did the Chiefs win Super Bowl LIX?"
+  },
+  "declared": [
+   "answer",
+   "checked_at",
+   "confidence",
+   "reason",
+   "resolved_yes",
+   "source",
+   "verdict"
+  ],
+  "declared_missing_default": [],
+  "declared_missing_full": [],
+  "hidden_by_default": [],
+  "default_keys": [
+   "answer",
+   "checked_at",
+   "confidence",
+   "event",
+   "licensing",
+   "market",
+   "outcome",
+   "play_money",
+   "reason",
+   "receipt",
+   "resolved_yes",
+   "source",
+   "sources",
+   "venue",
+   "verdict",
+   "winner"
+  ],
+  "error": null,
+  "verdict": "resolved"
+ },
+ {
+  "path": "/url-scan",
+  "intents": [
+   "URL_SCAN_VERDICT"
+  ],
+  "query": {
+   "query": "Is https://example.com/offer safe to click?"
+  },
+  "declared": [
+   "answer",
+   "checked_at",
+   "confidence",
+   "flagged_by",
+   "reason",
+   "verdict"
+  ],
+  "declared_missing_default": [],
+  "declared_missing_full": [],
+  "hidden_by_default": [],
+  "default_keys": [
+   "answer",
+   "checked_at",
+   "checks",
+   "confidence",
+   "flagged_by",
+   "licensing",
+   "reason",
+   "receipt",
+   "safe",
+   "url",
+   "verdict"
+  ],
+  "error": null,
+  "verdict": "safe"
+ },
+ {
+  "path": "/web-search",
+  "intents": [
+   "WEB_SEARCH_GENERAL"
+  ],
+  "query": {
+   "query": "What is the latest news on the Fed's rate decision?"
+  },
+  "declared": [
+   "answer",
+   "brief",
+   "checked_at",
+   "confidence",
+   "reason",
+   "sources",
+   "verdict"
+  ],
+  "declared_missing_default": [],
+  "declared_missing_full": [],
+  "hidden_by_default": [],
+  "default_keys": [
+   "answer",
+   "articles",
+   "background",
+   "brief",
+   "checked_at",
+   "confidence",
+   "direct_answer",
+   "licensing",
+   "reason",
+   "receipt",
+   "sources",
+   "verdict"
+  ],
+  "error": null,
+  "verdict": "answered"
+ },
+ {
+  "path": "/sentiment",
+  "intents": [
+   "SENTIMENT_ANALYSIS_GENERAL"
+  ],
+  "query": {
+   "query": "What is the sentiment of this review: 'The product broke after one day'?"
+  },
+  "declared": [
+   "answer",
+   "checked_at",
+   "confidence",
+   "negative_words",
+   "positive_words",
+   "reason",
+   "score",
+   "sentiment",
+   "verdict"
+  ],
+  "declared_missing_default": [],
+  "declared_missing_full": [],
+  "hidden_by_default": [],
+  "default_keys": [
+   "answer",
+   "checked_at",
+   "compound",
+   "confidence",
+   "licensing",
+   "negative_words",
+   "positive_words",
+   "reason",
+   "receipt",
+   "score",
+   "sentiment",
+   "tones",
+   "verdict"
+  ],
+  "error": null,
+  "verdict": "negative"
+ },
+ {
+  "path": "/classify",
+  "intents": [
+   "TEXT_CLASSIFICATION_GENERAL"
+  ],
+  "query": {
+   "query": "test"
+  },
+  "declared": [
+   "answer",
+   "checked_at",
+   "confidence",
+   "label",
+   "reason",
+   "verdict"
+  ],
+  "declared_missing_default": [],
+  "declared_missing_full": [],
+  "hidden_by_default": [],
+  "default_keys": [
+   "answer",
+   "category",
+   "checked_at",
+   "confidence",
+   "error",
+   "label",
+   "licensing",
+   "reason",
+   "receipt",
+   "verdict"
+  ],
+  "error": null,
+  "verdict": "unknown"
+ },
+ {
+  "path": "/research-synthesis",
+  "intents": [
+   "RESEARCH_SYNTHESIS_GENERAL"
+  ],
+  "query": {
+   "query": "test"
+  },
+  "declared": [
+   "answer",
+   "checked_at",
+   "confidence",
+   "reason",
+   "sources",
+   "verdict"
+  ],
+  "declared_missing_default": [],
+  "declared_missing_full": [],
+  "hidden_by_default": [],
+  "default_keys": [
+   "answer",
+   "brief",
+   "checked_at",
+   "confidence",
+   "licensing",
+   "reason",
+   "receipt",
+   "source_count",
+   "sources",
+   "verdict"
+  ],
+  "error": null,
+  "verdict": "synthesis"
+ },
+ {
+  "path": "/fact-check",
+  "intents": [
+   "FACT_CHECK_GENERAL"
+  ],
+  "query": {
+   "query": "Is it true that the Eiffel Tower is in Paris?"
+  },
+  "declared": [
+   "answer",
+   "checked_at",
+   "claim",
+   "confidence",
+   "evidence",
+   "reason",
+   "source_url",
+   "sources",
+   "verdict"
+  ],
+  "declared_missing_default": [],
+  "declared_missing_full": [],
+  "hidden_by_default": [],
+  "default_keys": [
+   "answer",
+   "checked_at",
+   "claim",
+   "confidence",
+   "evidence",
+   "licensing",
+   "reason",
+   "reasoning",
+   "receipt",
+   "source",
+   "source_url",
+   "sources",
+   "verdict",
+   "verdict_detail"
+  ],
+  "error": null,
+  "verdict": "True"
+ },
+ {
+  "path": "/sanctions-screen",
+  "intents": [
+   "SANCTIONS_SCREENING_MATCH_GENERAL"
+  ],
+  "query": {
+   "query": "Is Viktor But sanctioned?"
+  },
+  "declared": [
+   "answer",
+   "attribution",
+   "checked_at",
+   "name",
+   "score",
+   "summary"
+  ],
+  "declared_missing_default": [
+   "score"
+  ],
+  "declared_missing_full": [
+   "score"
+  ],
+  "hidden_by_default": [],
+  "default_keys": [
+   "answer",
+   "attribution",
+   "checked_at",
+   "closest",
+   "confidence",
+   "dob_year",
+   "licensing",
+   "lists",
+   "lists_checked",
+   "lists_not_checked",
+   "match_score",
+   "matched",
+   "matches",
+   "name",
+   "reason",
+   "receipt",
+   "subject",
+   "subject_type",
+   "summary",
+   "verdict"
+  ],
+  "error": null,
+  "verdict": "possible_match"
+ },
+ {
+  "path": "/company-registry",
+  "intents": [
+   "CORPORATE_REGISTRY_LOOKUP_GENERAL"
+  ],
+  "query": {
+   "query": "What is the incorporation status and registered agent for Tesla, Inc.?"
+  },
+  "declared": [
+   "address",
+   "company_number",
+   "direct_parent",
+   "entity_status",
+   "headquarters_address",
+   "legal_form",
+   "legal_name",
+   "name",
+   "not_found",
+   "other_names",
+   "registered_address",
+   "registered_agent",
+   "sources",
+   "ultimate_parent",
+   "verdict"
+  ],
+  "declared_missing_default": [
+   "address",
+   "name",
+   "not_found"
+  ],
+  "declared_missing_full": [
+   "address",
+   "name",
+   "not_found"
+  ],
+  "hidden_by_default": [],
+  "default_keys": [
+   "active",
+   "answer",
+   "checked_at",
+   "company_number",
+   "confidence",
+   "direct_parent",
+   "entity_status",
+   "headquarters_address",
+   "incorporated",
+   "jurisdiction",
+   "legal_form",
+   "legal_name",
+   "lei",
+   "lei_registration_status",
+   "licensing",
+   "not_in_sources",
+   "other_candidates",
+   "other_names",
+   "reason",
+   "receipt",
+   "register",
+   "registered_address",
+   "registered_agent",
+   "registration_id",
+   "sources",
+   "subject",
+   "ultimate_parent",
+   "us_filer",
+   "verdict"
+  ],
+  "error": null,
+  "verdict": "found"
+ },
+ {
+  "path": "/sec-filings",
+  "intents": [
+   "REGULATORY_FILING_MONITOR_GENERAL"
+  ],
+  "query": {
+   "query": "Has Tesla filed its latest 10-Q on SEC EDGAR, on what date was it accepted, and what did it disclose about margins?"
+  },
+  "declared": [
+   "not_filed",
+   "not_found",
+   "prior_year_figures",
+   "recent_filings",
+   "verdict"
+  ],
+  "declared_missing_default": [
+   "not_filed",
+   "not_found"
+  ],
+  "declared_missing_full": [
+   "not_filed",
+   "not_found"
+  ],
+  "hidden_by_default": [],
+  "default_keys": [
+   "answer",
+   "checked_at",
+   "cik",
+   "company",
+   "confidence",
+   "counted_since",
+   "entity",
+   "figures",
+   "filing",
+   "filing_count",
+   "filings",
+   "form_asked",
+   "licensing",
+   "prior_year_figures",
+   "reason",
+   "receipt",
+   "recent_filings",
+   "since",
+   "source_url",
+   "tickers",
+   "urls",
+   "verdict"
+  ],
+  "error": null,
+  "verdict": "filed"
+ },
+ {
+  "path": "/transfer-verify",
+  "intents": [
+   "CRYPTO_TRANSFER_VERIFY_GENERAL"
+  ],
+  "query": {
+   "hash": "0x5c504ed432cb51138bcf09aa5e8a410dd4a1e204ef84bfed1be16dfba1b22060",
+   "query": "Verify transfer 0x\u2026: did it succeed, who sent it to whom, how much fee was burned and how many confirmations does it have?"
+  },
+  "declared": [
+   "base_fee_burned",
+   "base_fee_wei",
+   "block_hash",
+   "block_number",
+   "fee_wei",
+   "gas_used",
+   "not_found",
+   "receipt_status",
+   "symbol",
+   "value_wei",
+   "verdict"
+  ],
+  "declared_missing_default": [
+   "base_fee_burned",
+   "base_fee_wei",
+   "block_hash",
+   "block_number",
+   "fee_wei",
+   "gas_used",
+   "not_found",
+   "receipt_status",
+   "symbol",
+   "value_wei"
+  ],
+  "declared_missing_full": [
+   "base_fee_burned",
+   "base_fee_wei",
+   "block_hash",
+   "block_number",
+   "fee_wei",
+   "gas_used",
+   "not_found",
+   "receipt_status",
+   "symbol",
+   "value_wei"
+  ],
+  "hidden_by_default": [],
+  "default_keys": [
+   "answer",
+   "chain",
+   "checked_at",
+   "confidence",
+   "hash",
+   "licensing",
+   "reason",
+   "receipt",
+   "transaction",
+   "verdict"
+  ],
+  "error": null,
+  "verdict": "confirmed"
+ },
+ {
+  "path": "/macro",
+  "intents": [
+   "MACRO_ECONOMIC_INDICATOR_GENERAL"
+  ],
+  "query": {
+   "query": "What was the latest US CPI year-over-year print, and what is the current federal funds target range?"
+  },
+  "declared": [
+   "indicators",
+   "not_covered",
+   "region",
+   "source",
+   "source_url",
+   "value_high",
+   "verdict"
+  ],
+  "declared_missing_default": [
+   "source",
+   "source_url",
+   "value_high"
+  ],
+  "declared_missing_full": [
+   "source",
+   "source_url",
+   "value_high"
+  ],
+  "hidden_by_default": [],
+  "default_keys": [
+   "answer",
+   "checked_at",
+   "confidence",
+   "indicators",
+   "licensing",
+   "not_covered",
+   "rate_pct",
+   "reason",
+   "receipt",
+   "region",
+   "verdict",
+   "year"
+  ],
+  "error": null,
+  "verdict": "reported"
+ },
+ {
+  "path": "/url-reputation",
+  "intents": [
+   "URL_SAFE_GENERAL"
+  ],
+  "query": {
+   "query": "Check https://login-secure-update.example.com against threat feeds and DNS blocklists: is it listed for phishing, and by which engines?"
+  },
+  "declared": [
+   "answer",
+   "flagged_by",
+   "not_applicable",
+   "not_listed",
+   "source",
+   "sources",
+   "verdict"
+  ],
+  "declared_missing_default": [
+   "not_applicable",
+   "not_listed",
+   "source"
+  ],
+  "declared_missing_full": [
+   "not_applicable",
+   "not_listed",
+   "source"
+  ],
+  "hidden_by_default": [],
+  "default_keys": [
+   "answer",
+   "checked_at",
+   "checks",
+   "confidence",
+   "detections",
+   "flagged_by",
+   "licensing",
+   "listed",
+   "reason",
+   "receipt",
+   "sources",
+   "summary",
+   "url",
+   "verdict",
+   "verdict_detail"
+  ],
+  "error": null,
+  "verdict": "Safe"
+ },
+ {
+  "path": "/answer",
+  "intents": [
+   "QUESTION_ANSWERING_GENERAL"
+  ],
+  "query": {
+   "query": "Who won the 2022 FIFA World Cup and where was it held?"
+  },
+  "declared": [
+   "extracted_from_sources",
+   "model_phrased_from_sources",
+   "not_in_sources",
+   "source",
+   "verdict"
+  ],
+  "declared_missing_default": [
+   "extracted_from_sources",
+   "model_phrased_from_sources",
+   "not_in_sources",
+   "source"
+  ],
+  "declared_missing_full": [
+   "extracted_from_sources",
+   "model_phrased_from_sources",
+   "not_in_sources",
+   "source"
+  ],
+  "hidden_by_default": [],
+  "default_keys": [
+   "answer",
+   "checked_at",
+   "citations",
+   "confidence",
+   "licensing",
+   "method",
+   "question",
+   "reason",
+   "receipt",
+   "verdict"
+  ],
+  "error": null,
+  "verdict": "answered"
+ },
+ {
+  "path": "/dns",
+  "intents": [
+   "DNS_RECORD_LOOKUP_GENERAL"
+  ],
+  "query": {
+   "query": "What are the MX records for github.com?"
+  },
+  "declared": [
+   "cname_chain",
+   "name",
+   "no_records",
+   "record_type",
+   "records",
+   "resolvers",
+   "resolvers_agree",
+   "resolvers_disagree",
+   "verdict"
+  ],
+  "declared_missing_default": [
+   "no_records",
+   "resolvers_disagree"
+  ],
+  "declared_missing_full": [
+   "no_records",
+   "resolvers_disagree"
+  ],
+  "hidden_by_default": [],
+  "default_keys": [
+   "answer",
+   "checked_at",
+   "cname_chain",
+   "confidence",
+   "has_record",
+   "licensing",
+   "name",
+   "reason",
+   "receipt",
+   "record_type",
+   "records",
+   "resolvers",
+   "resolvers_agree",
+   "source",
+   "ttl",
+   "verdict"
+  ],
+  "error": null,
+  "verdict": "resolved"
+ },
+ {
+  "path": "/token-supply",
+  "intents": [
+   "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL"
+  ],
+  "query": {
+   "query": "What is the total supply of USDC on Ethereum?"
+  },
+  "declared": [
+   "address",
+   "block_number",
+   "burned_raw",
+   "chain",
+   "not_a_token",
+   "not_found",
+   "providers_agree",
+   "providers_disagree",
+   "supply_net_of_burn",
+   "symbol",
+   "token_address",
+   "total_supply",
+   "total_supply_raw",
+   "verdict"
+  ],
+  "declared_missing_default": [
+   "address",
+   "not_a_token",
+   "not_found",
+   "providers_disagree"
+  ],
+  "declared_missing_full": [
+   "address",
+   "not_a_token",
+   "not_found",
+   "providers_disagree"
+  ],
+  "hidden_by_default": [],
+  "default_keys": [
+   "answer",
+   "block_number",
+   "burn_addresses",
+   "burned",
+   "burned_raw",
+   "chain",
+   "checked_at",
+   "confidence",
+   "decimals",
+   "licensing",
+   "providers",
+   "providers_agree",
+   "reason",
+   "receipt",
+   "source",
+   "supply_net_of_burn",
+   "symbol",
+   "token_address",
+   "total_supply",
+   "total_supply_exact",
+   "total_supply_raw",
+   "verdict"
+  ],
+  "error": null,
+  "verdict": "verified"
+ },
+ {
+  "path": "/chat",
+  "intents": [
+   "CHAT_COMPLETION_GENERAL"
+  ],
+  "query": {
+   "query": "Why is the sky blue?"
+  },
+  "declared": [
+   "answer",
+   "brief",
+   "verdict"
+  ],
+  "declared_missing_default": [],
+  "declared_missing_full": [],
+  "hidden_by_default": [],
+  "default_keys": [
+   "answer",
+   "brief",
+   "checked_at",
+   "confidence",
+   "error",
+   "licensing",
+   "reason",
+   "receipt",
+   "reply",
+   "source",
+   "verdict"
+  ],
+  "error": null,
+  "verdict": "unknown"
+ },
+ {
+  "path": "/code-review",
+  "intents": [
+   "CODE_REVIEW_GENERAL"
+  ],
+  "query": {
+   "query": "test"
+  },
+  "declared": [
+   "finding_count",
+   "findings",
+   "name",
+   "summary",
+   "verdict"
+  ],
+  "declared_missing_default": [
+   "finding_count",
+   "name"
+  ],
+  "declared_missing_full": [
+   "finding_count",
+   "name"
+  ],
+  "hidden_by_default": [],
+  "default_keys": [
+   "answer",
+   "checked_at",
+   "confidence",
+   "error",
+   "findings",
+   "licensing",
+   "reason",
+   "receipt",
+   "source",
+   "summary",
+   "verdict"
+  ],
+  "error": null,
+  "verdict": "insufficient_input"
+ },
+ {
+  "path": "/security-review",
+  "intents": [
+   "SECURITY_REVIEW_GENERAL"
+  ],
+  "query": {
+   "query": "Is lodash@4.17.15 secure?"
+  },
+  "declared": [
+   "findings",
+   "summary",
+   "verdict",
+   "vulnerability_count"
+  ],
+  "declared_missing_default": [],
+  "declared_missing_full": [],
+  "hidden_by_default": [],
+  "default_keys": [
+   "answer",
+   "checked_at",
+   "confidence",
+   "findings",
+   "issues",
+   "licensing",
+   "reason",
+   "receipt",
+   "source",
+   "summary",
+   "target",
+   "target_kind",
+   "verdict",
+   "vulnerability_count"
+  ],
+  "error": null,
+  "verdict": "Insecure"
+ },
+ {
+  "path": "/contract-audit",
+  "intents": [
+   "SMART_CONTRACT_AUDIT_GENERAL"
+  ],
+  "query": {
+   "query": "test"
+  },
+  "declared": [
+   "finding_count",
+   "findings",
+   "summary",
+   "verdict"
+  ],
+  "declared_missing_default": [],
+  "declared_missing_full": [],
+  "hidden_by_default": [],
+  "default_keys": [
+   "answer",
+   "checked_at",
+   "confidence",
+   "error",
+   "finding_count",
+   "findings",
+   "licensing",
+   "reason",
+   "receipt",
+   "source",
+   "summary",
+   "verdict"
+  ],
+  "error": null,
+  "verdict": "insufficient_input"
+ },
+ {
+  "path": "/generate",
+  "intents": [
+   "TEXT_GENERATION_GENERAL"
+  ],
+  "query": {
+   "query": "test"
+  },
+  "declared": [],
+  "declared_missing_default": [],
+  "declared_missing_full": [],
+  "hidden_by_default": [],
+  "default_keys": [
+   "answer",
+   "brief",
+   "checked_at",
+   "confidence",
+   "error",
+   "licensing",
+   "reason",
+   "receipt",
+   "source",
+   "text",
+   "title",
+   "verdict"
+  ],
+  "error": null,
+  "verdict": "unknown"
+ },
+ {
+  "path": "/onchain-metric",
+  "intents": [
+   "ONCHAIN_METRIC_VERIFY_GENERAL"
+  ],
+  "query": {
+   "query": "At block 21000000 on ethereum, what amount did the Transfer log in tx 0x\u2026 carry, and how much gas did that tx use?"
+  },
+  "declared": [],
+  "declared_missing_default": [],
+  "declared_missing_full": [],
+  "hidden_by_default": [],
+  "default_keys": [
+   "answer",
+   "block_anchor",
+   "block_number",
+   "chain",
+   "checked_at",
+   "confidence",
+   "licensing",
+   "metric",
+   "providers",
+   "providers_agree",
+   "reason",
+   "receipt",
+   "source",
+   "unit",
+   "value",
+   "value_raw",
+   "verdict"
+  ],
+  "error": null,
+  "verdict": "verified"
+ }
+]
