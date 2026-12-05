@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { answerQuestion, bestSentence, citedEverywhere, clip, normaliseCitations, sentences, subjectPhrase, suppliedContext, titleFit, type Source } from "../src/qa";
+import { answerQuestion, bestSentence, declinesToAnswer, citedEverywhere, clip, normaliseCitations, sentences, subjectPhrase, suppliedContext, titleFit, type Source } from "../src/qa";
 
 test("a supplied passage and its question are told apart", () => {
   const r = suppliedContext("Based on the following text: The Treaty of Westphalia was signed in 1648, ending the Thirty Years War. It established state sovereignty. When did the war end?");
@@ -128,4 +128,12 @@ test("a question Wikipedia does not answer gets a labelled general-knowledge ans
     delete process.env.GROQ_API_KEY;
     resetPhraseState();
   }
+});
+
+test("a model that says it does not know is not an answer (audit 2026-12-05)", () => {
+  assert.equal(declinesToAnswer("I’m not aware of any real or widely recognized country named Zorblaxia, so there is no established capital to provide."), true);
+  assert.equal(declinesToAnswer("I’m sorry, but I don’t see a question to answer."), true);
+  assert.equal(declinesToAnswer("I cannot determine that from general knowledge."), true);
+  assert.equal(declinesToAnswer("There is no known cure for the common cold."), false);
+  assert.equal(declinesToAnswer("Canberra is the capital of Australia."), false);
 });
