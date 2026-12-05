@@ -113,3 +113,33 @@ test("the routed question is answered end to end (live)", async () => {
   assert.match(r.reason, new RegExp(`graded ${storm.verdict}`));
   assert.ok(r.reason.length > 80);
 });
+
+test("a storm-risk answer is raised to an active official warning, never lowered, and advisories stay advisories", async () => {
+  const { withOfficialAlerts, alertGrade } = await import("../src/alertcheck");
+  const calm = { ...base, location: "Monument, Colorado, United States", verdict: "none", risk_score: 0.17,
+    reason: "No storm conditions are forecast for Monument over the next 48 hours. Overall risk: 0.17 on a scale of 0 to 1, graded none. This grade is computed from the forecast; it is not an official weather warning. Wind speed: 25.9 km/h." } as StormResult;
+  const warn = [{ event: "Winter Storm Warning", severity: "Severe", headline: "Winter Storm Warning issued", ends: "2026-12-06T17:00:00-07:00" }];
+  const r = withOfficialAlerts(calm, warn);
+  assert.match(r.reason, /^The U\.S\. National Weather Service has an active Winter Storm Warning for Monument, Colorado, United States until 2026-12-06T17:00/);
+  assert.equal(r.verdict, "high");
+  assert.ok(r.risk_score >= 0.65);
+  assert.doesNotMatch(r.reason, /No storm conditions are forecast|not an official weather warning/);
+  // never lowered
+  assert.equal(withOfficialAlerts({ ...calm, verdict: "severe", risk_score: 0.9 }, [{ event: "Dense Fog Advisory", severity: "Minor", headline: null, ends: null }]).risk_score, 0.9);
+  assert.equal(alertGrade({ event: "Dense Fog Advisory", severity: "Minor", headline: null, ends: null }), "low");
+  assert.equal(alertGrade({ event: "Tornado Warning", severity: "Extreme", headline: null, ends: null }), "severe");
+  assert.equal(withOfficialAlerts(calm, []), calm);
+  assert.equal(withOfficialAlerts(calm, null), calm);
+});
+
+test("an advisory-only point is not called a severe weather warning", async () => {
+  const original = globalThis.fetch;
+  globalThis.fetch = (async () => new Response(JSON.stringify({ features: [{ properties: { event: "Dense Fog Advisory", severity: "Minor", headline: "Dense Fog Advisory issued" } }] }), { status: 200 })) as unknown as typeof globalThis.fetch;
+  try {
+    const r = await officialAlertAnswer({ ...base, location: "Lucedale, Mississippi", latitude: 30.9, longitude: -88.6 });
+    assert.equal(r?.verdict, "moderate");
+    assert.match(r?.reason ?? "", /an advisory, below a watch or warning/);
+  } finally {
+    globalThis.fetch = original;
+  }
+});

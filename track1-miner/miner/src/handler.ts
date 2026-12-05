@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { Inflight } from "./inflight";
 import { checkCertificate, normalizeTarget, type SslResult } from "./ssl";
 import { checkStorm, type StormResult } from "./storm";
-import { alertAnswer, asksAlert, officialAlertAnswer, type AlertCheckResult } from "./alertcheck";
+import { alertAnswer, asksAlert, officialAlertAnswer, officialAlerts, withOfficialAlerts, type AlertCheckResult } from "./alertcheck";
 import { translate, type TranslationResult } from "./translate";
 import { academicAnswer, findPapers, type PaperResult } from "./papers";
 import { envelope, LEAN_WITHOUT_LICENSING, leadSentence, served } from "./envelope";
@@ -824,7 +824,9 @@ function route(req: IncomingMessage, res: ServerResponse): void {
     }
     // Positive explicit hours force a window; zero names the current hour.
     checkStorm(q, undefined, stormHours)
-      .then((result) => {
+      .then(async (forecast) => {
+        // A US point is raised to what the National Weather Service has issued there (audit 2026-12-05).
+        const result = withOfficialAlerts(forecast, await officialAlerts(forecast.latitude, forecast.longitude));
         toCache(key, result);
         sendAnswer(res, q, result);
       })

@@ -35,33 +35,85 @@ export interface AlertCheckResult {
   reason: string;
 }
 
-/**
- * Read the issuing authority's active feed when the resolved point is in the
- * United States. A non-US response, an API outage, or an incomplete point
- * returns null so the forecast-based answer remains available.
- */
-export async function officialAlertAnswer(r: StormResult): Promise<AlertCheckResult | null> {
-  if (r.latitude === null || r.longitude === null) return null;
+export interface OfficialAlert { event: string; severity: string | null; headline: string | null; ends: string | null }
+
+/** The active National Weather Service alerts at a point, or null when the feed cannot answer (non-US point, outage). */
+export async function officialAlerts(latitude: number | null, longitude: number | null): Promise<OfficialAlert[] | null> {
+  if (latitude === null || longitude === null) return null;
   try {
-    const response = await fetch(`${NWS}?point=${r.latitude},${r.longitude}`, {
+    const response = await fetch(`${NWS}?point=${latitude},${longitude}`, {
       headers: { accept: "application/geo+json", "user-agent": "livecert-miner/1.0 (+https://miner-wine.vercel.app)" },
       signal: AbortSignal.timeout(NWS_TIMEOUT_MS),
     });
     if (!response.ok) return null;
     const body = await response.json() as { features?: Array<{ properties?: Record<string, unknown> }> };
     const features = Array.isArray(body.features) ? body.features : [];
-    const active = features.map((f) => f.properties ?? {}).filter((p) => typeof p.event === "string" || typeof p.headline === "string");
-    if (active.length) {
-      const p = active[0]!;
-      const title = String(p.event ?? "official weather warning");
-      const headline = typeof p.headline === "string" && p.headline.trim() ? ` ${p.headline.trim()}.` : "";
-      const more = active.length > 1 ? ` ${active.length} active alerts were returned.` : "";
-      return { verdict: "severe", confidence: 0.95,
-        reason: `Yes. The U.S. National Weather Service lists an active ${title} for ${r.location}.${headline}${more} Source: the official weather.gov active-alert feed.` };
-    }
-    return { verdict: "none", confidence: 0.95,
-      reason: `No active U.S. National Weather Service alert is listed for ${r.location} right now. Source: the official weather.gov active-alert feed.` };
+    return features.map((f) => f.properties ?? {}).filter((p) => typeof p.event === "string" || typeof p.headline === "string").map((p) => ({
+      event: String(p.event ?? "official weather warning"),
+      severity: typeof p.severity === "string" ? p.severity : null,
+      headline: typeof p.headline === "string" && p.headline.trim() ? p.headline.trim() : null,
+      ends: typeof p.ends === "string" ? p.ends : typeof p.expires === "string" ? p.expires : null,
+    }));
   } catch { return null; }
+}
+
+/** An advisory or statement is below a watch or warning: "Dense Fog Advisory" is not a severe weather warning. */
+const isAdvisory = (a: OfficialAlert): boolean => /advisory|statement|special weather|outlook/i.test(a.event) && !/warning|watch/i.test(a.event);
+
+/** The risk grade an alert implies, from the NWS severity (Extreme, Severe, Moderate, Minor) and the product type. */
+export function alertGrade(a: OfficialAlert): StormVerdict {
+  if (/extreme/i.test(a.severity ?? "")) return "severe";
+  if (isAdvisory(a)) return /minor/i.test(a.severity ?? "") || !a.severity ? "low" : "moderate";
+  if (/warning/i.test(a.event) && !a.severity) return "severe";
+  if (/severe/i.test(a.severity ?? "")) return "high";
+  if (/moderate/i.test(a.severity ?? "")) return "moderate";
+  return /warning/i.test(a.event) ? "high" : "moderate";
+}
+
+const ORDER: StormVerdict[] = ["none", "low", "moderate", "high", "severe"];
+const FLOOR: Record<string, number> = { low: 0.2, moderate: 0.4, high: 0.65, severe: 0.85 };
+const worst = (alerts: OfficialAlert[]): StormVerdict => alerts.map(alertGrade).reduce((m, g) => (ORDER.indexOf(g) > ORDER.indexOf(m) ? g : m), "none" as StormVerdict);
+const until = (a: OfficialAlert): string => (a.ends ? ` until ${a.ends}` : "");
+
+/**
+ * A storm-risk answer raised to what the National Weather Service has issued for the point. The grade is computed from a
+ * forecast model; an active Winter Storm Warning at the same place must not read "No storm conditions are forecast"
+ * (audit 2026-12-05: Monument and Burlington, Colorado). The risk is never lowered, only floored at the alert's grade.
+ */
+export function withOfficialAlerts(r: StormResult, alerts: OfficialAlert[] | null): StormResult & { official_alerts?: OfficialAlert[] } {
+  if (!alerts || !alerts.length || r.verdict === "unknown") return r;
+  const grade = worst(alerts);
+  const risk_score = Math.max(r.risk_score, FLOOR[grade] ?? 0);
+  const verdict = ORDER.indexOf(grade) > ORDER.indexOf(r.verdict) ? grade : r.verdict;
+  const first = alerts[0]!;
+  const lead = `The U.S. National Weather Service has an active ${first.event} for ${r.location}${until(first)}${alerts.length > 1 ? `, and ${alerts.length - 1} other active alert${alerts.length > 2 ? "s" : ""}` : ""}.`;
+  const rest = String(r.reason ?? "").replace(/^.*?[.!?](?=\s|$)\s*/, "").replace(/This grade is computed from the forecast; it is not an official weather warning\.?/, "The grade is computed from the forecast and raised to the level of the official alert.");
+  return { ...r, verdict, risk_score: Number(risk_score.toFixed(2)), official_alerts: alerts,
+    reason: `${lead} ${rest}`.trim() };
+}
+
+/**
+ * Read the issuing authority's active feed when the resolved point is in the
+ * United States. A non-US response, an API outage, or an incomplete point
+ * returns null so the forecast-based answer remains available.
+ */
+export async function officialAlertAnswer(r: StormResult): Promise<AlertCheckResult | null> {
+  const active = await officialAlerts(r.latitude, r.longitude);
+  if (active === null) return null;
+  if (active.length) {
+    const p = active[0]!;
+    const verdict = worst(active);
+    const advisoryOnly = active.every(isAdvisory);
+    const headline = p.headline ? ` ${p.headline}.` : "";
+    const more = active.length > 1 ? ` ${active.length} active alerts were returned.` : "";
+    const lead = advisoryOnly
+      ? `There is an active ${p.event} (an advisory, below a watch or warning) for ${r.location}.`
+      : `Yes. The U.S. National Weather Service lists an active ${p.event} for ${r.location}.`;
+    return { verdict: advisoryOnly ? "moderate" : verdict === "high" ? "severe" : verdict, confidence: 0.95,
+      reason: `${lead}${headline}${more} Source: the official weather.gov active-alert feed.` };
+  }
+  return { verdict: "none", confidence: 0.95,
+    reason: `No active U.S. National Weather Service alert is listed for ${r.location} right now. Source: the official weather.gov active-alert feed.` };
 }
 
 /** Does the question ask whether an alert or warning is in effect? */
