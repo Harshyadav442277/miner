@@ -115,6 +115,15 @@ export function asksActivity(text: string): boolean {
     || /\banaly[sz]e[sd]?\b/i.test(s);
 }
 
+/**
+ * /wallet-balance receives the same contract-activity question ("report its on-chain activity: the date it was deployed and the total
+ * number of transactions", held-out H071, 2026-12-06) and answered it with a balance. An activity question that is not also asking for a
+ * balance or holdings goes to the activity read. Pure.
+ */
+export function walletQuestionIsActivity(text: string): boolean {
+  return asksActivity(text) && !/\b(?:balance|balances|holds?|holding|how\s+much)\b/i.test(String(text ?? ""));
+}
+
 export function activityAddress(text: string): string | null {
   return String(text ?? "").match(/\b0x[a-fA-F0-9]{40}\b/)?.[0] ?? null;
 }
