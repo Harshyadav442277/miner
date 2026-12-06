@@ -177,7 +177,8 @@ export function parseUn(xml: string): ListedParty[] {
         list: "UN Security Council Consolidated",
         id: tags(b, "REFERENCE_NUMBER")[0] ?? tags(b, "DATAID")[0] ?? "",
         name,
-        aliases: tags(b, "ALIAS_NAME"),
+        // NAME_ORIGINAL_SCRIPT is the name in the party's own script (Arabic for 364 UN entries on 2026-12-06).
+        aliases: [...new Set([...tags(b, "ALIAS_NAME"), ...tags(b, "NAME_ORIGINAL_SCRIPT")])],
         type: kind,
         programs: tags(b, "UN_LIST_TYPE"),
         dob_years: years(dob),

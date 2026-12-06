@@ -34,8 +34,6 @@ export function distinct(primary: string, names: string[]): string[] {
   });
 }
 
-const CYRILLIC = /\p{Script=Cyrillic}/u;
-
 /** UK-Sanctions-List.xml. Pure. */
 export function parseUk(xml: string): ListedParty[] {
   const out: ListedParty[] = [];
@@ -49,8 +47,9 @@ export function parseUk(xml: string): ListedParty[] {
     }).filter((n) => n.full);
     const first = names.find((n) => n.primary) ?? names[0];
     if (!first) continue;
-    // Cyrillic spellings are kept, since callers write "Сбербанк"; other scripts are not read by the screen.
-    const nonLatin = tags(b, "NameNonLatinScript").filter((n) => CYRILLIC.test(n));
+    // Every original-script spelling is kept: callers write "Сбербанк", and an exact Arabic or Chinese alias is matched as it is
+    // (sanctions-native.ts).
+    const nonLatin = tags(b, "NameNonLatinScript");
     const kind = (tags(b, "IndividualEntityShip")[0] ?? "").toLowerCase();
     out.push({
       list: "UK Sanctions List",

@@ -12,6 +12,7 @@
  */
 import { CORE_LISTS, OPTIONAL_LISTS, sanctionsLists, type Edition, type ListedParty, type ListName, type SanctionsLists } from "./sanctions-lists";
 import { DESCRIPTORS, editDistance, nameTokens } from "./sanctions-names";
+import { hasOtherScript, nativeHits } from "./sanctions-native";
 
 export { nameTokens };
 
@@ -428,14 +429,10 @@ export async function screenSanctions(question: string, nameParam = ""): Promise
     lists_not_checked: OPTIONAL_LISTS as string[],
   };
   const words = nameTokens(subject.name).length;
-  // A name in a script read here as nothing (Arabic, Persian, Chinese) was
-  // named, just not screened: say so, rather than "no party was named".
-  const otherScript = /\p{L}/u.test(subject.name.replace(/[\p{Script=Latin}\p{Script=Cyrillic}\p{Script=Greek}]/gu, ""));
-  if (!subject.wallet && words === 0 && otherScript) {
-    return { ...base, verdict: "unknown", confidence: 0, error: "unsupported_script",
-      reason: `Nothing was screened: "${subject.name.slice(0, 80)}" is written in a script this screen does not read. It reads Latin, Cyrillic and Greek letters. Send the name romanised, as the OFAC and UN lists print it.` };
-  }
-  if (!subject.wallet && words === 0) {
+  // A name in a script this screen does not romanise (Arabic, Persian, Chinese, ...) is compared as an original-script alias
+  // (sanctions-native.ts) and is never cleared when it matches none.
+  const otherScript = hasOtherScript(subject.name);
+  if (!subject.wallet && words === 0 && !otherScript) {
     return { ...base, verdict: "unknown", confidence: 0, error: "no_subject",
       reason: "No person, company or wallet was named, so nothing was screened. Name the party, for example: Screen 'Ivan Petrov, DOB 1974' against the OFAC SDN list." };
   }
@@ -479,7 +476,7 @@ export async function screenSanctions(question: string, nameParam = ""): Promise
         reason: `Not cleared: wallet ${subject.wallet} was checked against a list of OFAC's wallet addresses that is known to be incomplete (it was built before the SDN remarks overflow file was read), so this is not a clearance.${screened}` };
     }
     const notListed = `wallet ${subject.wallet} is not among the digital currency addresses on the OFAC SDN list. Wallet addresses are read from OFAC's lists only, and an unlisted wallet can still belong to a sanctioned party.`;
-    if (words === 0) return { ...checked, verdict: "no_match", confidence: 0.85, reason: `No match: ${notListed}${screened}` };
+    if (words === 0 && !otherScript) return { ...checked, verdict: "no_match", confidence: 0.85, reason: `No match: ${notListed}${screened}` };
     walletNote = `The ${notListed} `;
   }
 
@@ -488,11 +485,11 @@ export async function screenSanctions(question: string, nameParam = ""): Promise
       reason: `${walletNote}Nothing was screened by name: the subject read from this request has ${words} words, more than the ${MAX_WORDS} a name can have here. Send the name alone in the name parameter.${screened}` };
   }
 
+  const conf = (c: number): number => Number((lists.unavailable.length ? c * 0.6 : c).toFixed(2));
   const byName = (): SanctionsResult => {
   const all = screenParties(subject, lists);
   const matches = all.filter((m) => m.score >= POSSIBLE).slice(0, 5);
   const best = matches[0];
-  const conf = (c: number): number => Number((lists.unavailable.length ? c * 0.6 : c).toFixed(2));
   // Several different people of one list matching equally, and nothing (a birth year) to tell them apart: naming one of them
   // as "the match" would be a guess. Copies of one person on other lists are other lists, not other people.
   const tied = best ? new Set(all.filter((m) => m.list === best.list && m.score >= MATCH).map((m) => m.id)) : new Set<string>();
@@ -530,6 +527,31 @@ export async function screenSanctions(question: string, nameParam = ""): Promise
   return { ...checked, verdict: "no_match", confidence: 0.85, matches: [], closest: near,
     reason: `No match: "${subject.name}" does not closely match any name or alias on these lists${near ? `; the closest was ${near.matched_name} (score ${near.score}), below the ${POSSIBLE} threshold for a possible match` : ""}.${screened}` };
   };
-  const result = byName();
+  let result: SanctionsResult | null = words > 0 ? byName() : null;
+  if (otherScript) {
+    const native = nativeHits(lists, subject.name);
+    const best = native[0];
+    const bestScore = best?.score ?? 0;
+    const bestHit = result?.verdict === "match" || (result?.verdict === "possible_match" && bestScore < MATCH);
+    if (best && !bestHit) {
+      const dob_check = (p: ListedParty): Match["dob_check"] => subject.dob_year === null ? "not_given" : p.dob_years.length === 0 ? "not_listed"
+        : p.dob_years.some((y) => Math.abs(y - subject.dob_year!) <= 1) ? "agrees" : "differs";
+      const ms = native.map((h): Match => ({ list: h.party.list, id: h.party.id, name: h.party.name, matched_name: h.alias, type: h.party.type,
+        programs: h.party.programs, score: h.score, dob_years: h.party.dob_years, dob_check: dob_check(h.party), nationalities: h.party.nationalities,
+        listed_on: h.party.listed_on, url: h.party.url }));
+      const m = ms[0]!;
+      const ambiguous = native.filter((h) => h.score >= MATCH && h.party.list === best.party.list).length >= 2 && subject.dob_year === null;
+      result = m.score >= MATCH && m.dob_check !== "differs" && !ambiguous
+        ? { ...checked, verdict: "match", confidence: conf(0.95), matches: ms, closest: m,
+          reason: `Potential match: "${subject.name}" is the original-script name ${m.matched_name} of ${describe(m)}. A name match alone does not establish identity, so confirm it on further identifiers before acting.${screened}` }
+        : { ...checked, verdict: "possible_match", confidence: conf(0.6), matches: ms, closest: m,
+          reason: `Possible match: "${subject.name}" ${m.score >= MATCH ? "equals" : "is part of"} the original-script name ${m.matched_name} of ${describe(m)}. Review it before treating it as either a match or a clearance.${screened}` };
+    } else if (!best && (!result || result.verdict === "no_match")) {
+      result = { ...checked, verdict: "unknown", confidence: 0, error: words === 0 ? "unsupported_script" : "partly_unreadable_script",
+        reason: `Nothing was cleared: "${subject.name.slice(0, 80)}" ${words === 0 ? "is written in" : "has a part written in"} a script this screen does not romanise (Arabic, Persian, Hebrew, Chinese, Korean and others). ` +
+          `It compares such a name only with the original-script names the UN, UK and EU lists print, and none matches; the party may still be listed under a Latin spelling, so this is not a clearance. Send the name romanised as well.${screened}` };
+    }
+  }
+  if (!result) return { ...checked, verdict: "unknown", confidence: 0, error: "no_subject", reason: `No name was read from this request.${screened}` };
   return walletNote ? { ...result, reason: walletNote + result.reason } : result;
 }
