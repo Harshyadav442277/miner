@@ -1,5 +1,15 @@
 # MEMORY.md — session continuity
 
+## 2026-12-06 ~11:30 UTC (17:00 IST): controller session running three workers (SANCTIONS, CHAT, QUALITY); production unchanged
+
+- Production `b30f49ec` (`dpl_8NxT8vfcVzhChYpWyhzATwqKro49`, checked via `vercel inspect` 10:50 UTC); registration 6347 active. Controller branch `PR/livecert-miner-controller-5a18ab` at `9498f7dc` (ARCHITECTURE A4 corrected: generative routes exist; registration 6347, 44 intents), not pushed. `origin/main` = `f6d8507c`.
+- Owner approved (2026-12-06): the three briefs in `track1-miner/docs/briefs-2026-12-06/` (untracked; COMMON, SANCTIONS, CHAT, QUALITY) and **preview deployments of integration commits** (probed with `vercel curl`, no alias move). NOT approved: any production release; that needs one yes on a named commit.
+- Workers (background, own detached worktrees from `f6d8507c`, replicas under `C:/Users/hyada/tg-deploy/{sanctions-w,chat-w,quality-w}`): commit locally, never push or deploy. G-ranges: SANCTIONS G433-G439, CHAT G440-G446, QUALITY G447-G460. Evidence folders `docs/evidence/{sanctions,chat,quality}-heldout-2026-12-06/`.
+- Schedule (UTC): workers' release-candidate commits due 2026-12-07 12:00; ask owner for the yes by 14:00 (19:30 IST); production + gates done by ~20:00; entries close 2026-12-08 08:00 (owner's date; repo docs say Dec 1, live rules page not re-read).
+- Known before dispatch: no Groq key locally (chat model paths unit-only until a preview); `/sanctions-screen` reads wallets from SDN remarks but `/fraud-check` from the 0xB10C mirror (may disagree); `un-sanctions` licence "unclear"; 15 `unread` sources by my grep of sources.ts (owner said 13); stale `release-miner` skill (says registration 4829, branch codex/rank1-14-intents).
+- Owner-only: miner form still ticks 6126 (live 6347); X-post URLs in SUBMISSION_PACK are placeholders; G429 licence-gate decision; any wallet action or signing.
+- NEXT: wait for the three worker reports, review each diff against the five rejection rules (COMMON.md / task), merge by fast-forward in a deploy worktree, unit + live, cut a preview, run CHAT's set on it, then ask for the yes.
+
 ## 2026-12-06 ~00:20 UTC (05:50 IST): `b30f49ec` LIVE (`miner-cds0v4b5f`); registration 6347 active; two releases today after "improve and deploy, qualitywise"
 
 - Production `dpl_8NxT8vfcVzhChYpWyhzATwqKro49` = `b30f49ec`. Rollback chain: `miner-pokiih6re` (`c799c31c`, the quality release), `miner-3ybj7tnop` (`ad70ab05`, trimmed replies), `miner-kmnm2jgt1`.
