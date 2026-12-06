@@ -45,7 +45,9 @@ test("several different listed people matching a name equally, with no birth yea
   const four = ["IVANOV, Sergey Borisovich", "IVANOV, Sergey Sergeevich", "IVANOV, Sergey Petrovich", "IVANOV, Sergey Ilyich"]
     .map((n, i) => party(String(i + 1), n, { dob_years: [1953 + i * 10] }));
   reads[0]!.parties.push(...four, party("9", "ZHANG, Wei", { dob_years: [1977] }),
-    party("25578", "BANK MELLI IRAN", { type: "entity", aliases: ["MELLI BANK"] }), party("25579", "MELLI BANK BRANCH", { type: "entity", aliases: ["BANK MELLI IRAN"] }));
+    party("25578", "BANK MELLI IRAN", { type: "entity", aliases: ["MELLI BANK"] }), party("25579", "MELLI BANK BRANCH", { type: "entity", aliases: ["BANK MELLI IRAN"] }),
+    party("24283", "DERIPASKA, Oleg Vladimirovich"), party("24284", "DERIPASKA, Marina"), party("e1", "DERIPASKA TRADING LLC", { type: "entity" }),
+    ...Array.from({ length: 6 }, (_, i) => party(`c${i}`, `IVANOV, Pavel ${["Aa", "Bb", "Cc", "Dd", "Ee", "Ff"][i]}`)));
   const body = JSON.stringify(encodeIndex(reads, [], new Date().toISOString()));
   const original = globalThis.fetch;
   globalThis.fetch = (async (url: string) => String(url).endsWith("sanctions-index.json") ? new Response(body, { status: 200 }) : new Response("", { status: 503 })) as typeof globalThis.fetch;
@@ -59,4 +61,16 @@ test("several different listed people matching a name equally, with no birth yea
   assert.equal((await screenSanctions("", "Wei Zhang")).verdict, "match");
   // Two listed organisations answering to one name are one organisation's branches, not two people.
   assert.equal((await screenSanctions("", "Bank Melli Iran")).verdict, "match");
+});
+
+// The lists of the test above stay cached for this process, so the single-word cases use them.
+test("a single word that is the rare name word of listed people is a possible match, not a clearance", async () => {
+  const rare = await screenSanctions("", "Deripaska");
+  assert.equal(rare.verdict, "possible_match");
+  assert.match(rare.reason, /single word/);
+  assert.ok(rare.matches.length >= 2);
+  // A word that is in no listed name is still a clearance.
+  assert.equal((await screenSanctions("", "Pneumonia")).verdict, "no_match");
+  // Known limitation: a name word of more than four listed people of one list is left to the old answer.
+  assert.equal((await screenSanctions("", "Ivanov")).verdict, "no_match");
 });

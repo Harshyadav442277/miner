@@ -147,6 +147,37 @@ export function nameScore(subject: string[], listed: string[], screening = false
   return best;
 }
 
+/**
+ * A one-word subject that is a whole name word of listed individuals (a surname: "Deripaska"). It cannot reach a possible match
+ * through the scores (one word against a longer name stays below POSSIBLE), so it used to be cleared. Up to PERSON_WORD_MAX
+ * listed people of one list carry it: a distinctive word, a possible match to review. More (`common`): a common name word, left
+ * to the old answer (a limitation, GAPS: "Ivanov" alone is still no_match). Pure given the lists.
+ */
+const PERSON_WORD_MAX = 4;
+const PERSON_WORD_LENGTH = 4;
+let personIndex: { lists: SanctionsLists; byWord: Map<string, Map<string, ListedParty[]>> } | null = null;
+export function personWord(subject: Subject, lists: SanctionsLists): { word: string; parties: ListedParty[]; common: boolean } | null {
+  const words = nameTokens(subject.name);
+  const w = words[0];
+  if (words.length !== 1 || !w || w.length < PERSON_WORD_LENGTH || DESCRIPTORS.has(w) || subject.kind === "entity") return null;
+  if (personIndex?.lists !== lists) {
+    const byWord = new Map<string, Map<string, ListedParty[]>>();
+    for (const p of lists.parties) {
+      if (p.type !== "individual") continue;
+      for (const t of new Set([p.name, ...p.aliases].flatMap((n) => nameTokens(n)))) {
+        const perList = byWord.get(t) ?? new Map<string, ListedParty[]>();
+        perList.set(p.list, [...(perList.get(p.list) ?? []), p]);
+        byWord.set(t, perList);
+      }
+    }
+    personIndex = { lists, byWord };
+  }
+  const perList = personIndex.byWord.get(w);
+  if (!perList) return null;
+  const most = Math.max(...[...perList.values()].map((a) => a.length));
+  return { word: w, parties: [...perList.values()].flat(), common: most > PERSON_WORD_MAX };
+}
+
 /** The highest score a name deciding on one word can reach (see nameScore). */
 function oneWordCap(a: string, b: string): number {
   if (a === b) return 1;
@@ -522,6 +553,14 @@ export async function screenSanctions(question: string, nameParam = ""): Promise
       reason: `Possible match: "${subject.name}" is a whole word of ${of}. ` +
         `${word.parties === 1 ? "Only one listed party carries" : `Only ${word.parties} listed parties carry`} that word, so it is distinctive, but a one-word name ` +
         `scores ${w.score} against a longer listed name, below the ${POSSIBLE} threshold. Review it before treating it as either a match or a clearance.${screened}` };
+  }
+  const person = personWord(subject, lists);
+  if (person && !person.common && !lists.unavailable.length) {
+    const ms = person.parties.slice(0, 5).map((p): Match => ({ list: p.list, id: p.id, name: p.name, matched_name: p.name, type: p.type, programs: p.programs, score: 0.9,
+      dob_years: p.dob_years, dob_check: "not_given", nationalities: p.nationalities, listed_on: p.listed_on, url: p.url }));
+    return { ...checked, verdict: "possible_match", confidence: conf(0.5), matches: ms, closest: ms[0]!,
+      reason: `Possible match: "${subject.name}" is a single word, and a name word of ${person.parties.length} listed ${person.parties.length === 1 ? "individual" : "individuals"} (for example ${describe(ms[0]!)}). ` +
+        `One word cannot identify a person; send the full name, with a date of birth if known, and review these before treating it as either a match or a clearance.${screened}` };
   }
   const near = all[0] ?? null;
   // Kim Jong Un is on the OFAC list and not the UN one: with OFAC unread, "no
