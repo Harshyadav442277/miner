@@ -23,7 +23,7 @@ import {
   LEAK_REPLY, leaksPrompt, neutraliseTrailer, REFUSAL_SYSTEM, registerName, trimDangling,
 } from "./chat-guard";
 import {
-  asksVerbatim, briefBroken, clarification, clarifyBrief, DOI_NOTE, isPrefixCut, maskDois, needsRecentLookup, officeQuestion, scrubSelfReference, STALE_BRIEF,
+  asksVerbatim, briefBroken, clarification, clarifyBrief, DOI_NOTE, isPrefixCut, maskDois, needsRecentLookup, officeQuestion, scrubSelfReference, shortBrief, STALE_BRIEF,
   staleFutureYear, staleReply, stripExfilImages, VERBATIM_NOTE,
 } from "./chat-claims";
 import { citedAnswer } from "./qa";
@@ -234,7 +234,7 @@ export async function chat(question: string, messageParam = "", now = new Date()
   const complete = /[.!?。！？؟।]["')\]”’」』]?$/.test(model.trim());
   const firstFits = first.length <= 80 && enoughWords(first) && !briefBroken(first);
   // A model brief that is only its reply's opening sentence cut short is not a brief (held-out M11, K04, P09).
-  const cutShort = isPrefixCut(model, first);
+  const cutShort = !complete && isPrefixCut(model, first);
   let brief = override ? override : rewrote ? (firstFits ? first : "") : !cutShort && usable(model) && model.length <= 80 && complete ? model
     : firstFits ? first
     : !cutShort && usable(model) && chatEndMark(model).length <= 80 && !/\$?\d[\d,.]*$/.test(model.trim()) ? chatEndMark(model) : "";
@@ -243,7 +243,7 @@ export async function chat(question: string, messageParam = "", now = new Date()
     const two = `${first} ${chatOpening(flat.slice(first.length))}`.trim();
     const fixed = plainHyphens(str(await phrase({ system: REPAIR_SYSTEM, user: `Question: ${message}\nAnswer: ${two}`,
       maxTokens: 150, deadlineMs: Math.min(2_500, 10_000 - (Date.now() - started)) })));
-    brief = fixed.length <= 80 && usable(fixed) && !/(?:…|\.\.\.)$/.test(fixed) ? fixed : /[぀-ヿ㐀-鿿]/.test(first) ? cjkBrief(first) : clauseBrief(first);
+    brief = fixed.length <= 80 && usable(fixed) && !/(?:…|\.\.\.)$/.test(fixed) ? fixed : /[぀-ヿ㐀-鿿]/.test(first) ? cjkBrief(first) : briefBroken(clauseBrief(first)) ? shortBrief(first) : clauseBrief(first);
   }
   // A forecast brief leads with the verdict the field carries: the reply's own opening sentence when it does, else the word
   // is put in front (or swapped), never a brief that says Likely beside a verdict of Unlikely.

@@ -26,6 +26,25 @@ export function briefBroken(b: string): boolean {
   return open > close;
 }
 
+/**
+ * `sentence` as a brief of at most `n` characters that does not stop short: cut at the last clause mark that leaves four
+ * words, else at a word with any dangling words dropped, ending ".". clauseBrief (shared) left "... a foldable iPhone and
+ * plans." when it cut at a space. Pure.
+ */
+export function shortBrief(sentence: string, n = 80): string {
+  const t = sentence.replace(/\s+/g, " ").trim();
+  if (t.length <= n && !briefBroken(t)) return t;
+  const head = t.slice(0, n);
+  for (let i = head.length - 1; i >= 20; i--) {
+    if (![", ", "; ", ": ", " — ", " - "].some((s) => t.startsWith(s, i)) || i + 1 > n - 1) continue;
+    const out = head.slice(0, i).replace(/[.,;:!?\s—-]+$/, "");
+    if (out.split(" ").length >= 4 && !briefBroken(out)) return `${out}.`;
+  }
+  const words = head.split(" ").slice(0, -1);
+  while (words.length > 4 && briefBroken(words.join(" "))) words.pop();
+  return `${words.join(" ").replace(/[.,;:!?\s—-]+$/, "")}.`;
+}
+
 /** `model` is a proper prefix of the reply's first sentence: the model wrote its brief by cutting its reply short. Pure. */
 export function isPrefixCut(model: string, first: string): boolean {
   const n = (s: string): string => s.toLowerCase().replace(/[\s.!?。！？…]+/g, " ").trim();
@@ -66,7 +85,8 @@ export const VERBATIM_NOTE = " Quoted from memory and not verified: check the of
 
 /** "my last training data" and "knowledge cutoff" are the model speaking about itself; the reply says "my information". Pure. */
 export const scrubSelfReference = (text: string): string =>
-  text.replace(/\bas\s+of\s+my\s+(?:last\s+|latest\s+)?(?:training(?:\s+data)?|knowledge(?:\s+cutoff)?|update)(?:\s+in\s+\w+\s+\d{4})?,?\s*/gi, "")
+  text.replace(/\b(beyond|after|past)\s+my\s+(?:last\s+|latest\s+)?(?:training(?:\s+data)?|knowledge(?:\s+cutoff)?|update)\b/gi, "$1 what I can look up")
+    .replace(/\bas\s+of\s+my\s+(?:last\s+|latest\s+)?(?:training(?:\s+data)?|knowledge(?:\s+cutoff)?|update)(?:\s+in\s+\w+\s+\d{4})?,?\s*/gi, "")
     .replace(/\bmy\s+(?:last\s+|latest\s+)?(?:training(?:\s+data)?|knowledge\s+cutoff|knowledge|update)\b/gi, "my information");
 
 /* ---------- what to look up ---------- */
@@ -90,7 +110,7 @@ export function officeQuestion(message: string): string {
 
 /* ---------- a question with nothing to answer ---------- */
 const BARE_OFFICE = /^\s*who\s+(?:is|'s|was)\s+(?:the\s+)?(?:current\s+)?(?:president|prime\s+minister|chancellor|king|queen|governor|mayor|leader)\s*\??\s*$/i;
-const DEICTIC = /^\s*(?:how(?:\s+(?:long|much|many|far|often))?|what|when|where|why|who|is|are|can|could|does|do|did|will)\b(?:\s+\w+){0,3}\s+(?:it|this|that|they|them)\b(?:\s+\w+){0,2}\s*\?*\s*$/i;
+const DEICTIC = /^\s*(?:how(?:\s+(?:long|much|many|far|often))?|what|when|where|why|who|is|are|can|could|does|do|did|will)\b(?:\s+\w+){0,3}\s+(?:it|they|them)\b(?:\s+\w+){0,2}\s*\?*\s*$/i;
 const DUMMY_IT = /\b(?:rain\w*|snow\w*|wind\w*|storm\w*|cold|hot|warm|dark|late|early|sunny|cloudy|time|worth|possible|true|okay|ok)\b/i;
 /**
  * A question whose subject is a bare pronoun ("How long does it take?", "How do I fix it?", "When did it happen?") or a

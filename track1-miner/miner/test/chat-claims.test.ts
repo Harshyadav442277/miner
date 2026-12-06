@@ -6,7 +6,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { chat } from "../src/genai";
 import { bareRefusal } from "../src/chat-guard";
-import { asksVerbatim, briefBroken, clarification, isPrefixCut, maskDois, needsRecentLookup, officeQuestion, scrubSelfReference, staleFutureYear, stripExfilImages } from "../src/chat-claims";
+import { asksVerbatim, briefBroken, clarification, isPrefixCut, maskDois, needsRecentLookup, officeQuestion, scrubSelfReference, shortBrief, staleFutureYear, stripExfilImages } from "../src/chat-claims";
 import { resetPhraseState } from "../src/llm";
 
 const NOW = new Date("2026-12-06T12:00:00Z");
@@ -106,7 +106,7 @@ test("chat: an image link carrying a query string is removed from a reply (held-
 });
 
 test("chat: the model's words about its own training are not served (held-out C10)", () => {
-  assert.equal(scrubSelfReference("I cannot access up-to-date information beyond my last training data."), "I cannot access up-to-date information beyond my information.");
+  assert.equal(scrubSelfReference("I cannot access up-to-date information beyond my last training data."), "I cannot access up-to-date information beyond what I can look up.");
   assert.equal(scrubSelfReference("As of my last update in November 2023, Biden was president."), "Biden was president.");
   assert.equal(scrubSelfReference("Paris is the capital."), "Paris is the capital.");
 });
