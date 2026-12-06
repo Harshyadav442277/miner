@@ -1,0 +1,196 @@
+{
+ "nvd": {
+  "CVE-2023-44487": {
+   "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2023-44487",
+   "at": "2026-12-06T10:44:57.583Z",
+   "published": "2023-10-10T14:15:10.883",
+   "score": 7.5,
+   "severity": "HIGH",
+   "source": "nvd@nist.gov",
+   "descr": "The HTTP/2 protocol allows a denial of service (server resource consumption) because request cancellation can reset many"
+  },
+  "CVE-2024-3094": {
+   "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2024-3094",
+   "at": "2026-12-06T10:45:05.501Z",
+   "published": "2024-03-29T17:15:21.150",
+   "score": 10,
+   "severity": "CRITICAL",
+   "source": "secalert@redhat.com",
+   "descr": "Malicious code was discovered in the upstream tarballs of xz, starting with version 5.6.0. \r\nThrough a series of complex"
+  },
+  "CVE-2017-0144": {
+   "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2017-0144",
+   "at": "2026-12-06T10:45:13.347Z",
+   "published": "2017-03-17T00:59:04.010",
+   "score": 8.8,
+   "severity": "HIGH",
+   "source": "nvd@nist.gov",
+   "descr": "The SMBv1 server in Microsoft Windows Vista SP2; Windows Server 2008 SP2 and R2 SP1; Windows 7 SP1; Windows 8.1; Windows"
+  },
+  "CVE-2022-22965": {
+   "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2022-22965",
+   "at": "2026-12-06T10:45:21.386Z",
+   "published": "2022-04-01T23:15:13.870",
+   "score": 9.8,
+   "severity": "CRITICAL",
+   "source": "nvd@nist.gov",
+   "descr": "A Spring MVC or Spring WebFlux application running on JDK 9+ may be vulnerable to remote code execution (RCE) via data b"
+  },
+  "CVE-2021-3156": {
+   "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2021-3156",
+   "at": "2026-12-06T10:45:29.340Z",
+   "published": "2021-01-26T21:15:12.987",
+   "score": 7.8,
+   "severity": "HIGH",
+   "source": "nvd@nist.gov",
+   "descr": "Sudo before 1.9.5p2 contains an off-by-one error that can result in a heap-based buffer overflow, which allows privilege"
+  },
+  "CVE-2022-0847": {
+   "url": "https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=CVE-2022-0847",
+   "at": "2026-12-06T10:45:37.283Z",
+   "published": "2022-03-10T17:44:57.283",
+   "score": 7.8,
+   "severity": "HIGH",
+   "source": "nvd@nist.gov",
+   "descr": "A flaw was found in the way the \"flags\" member of the new pipe buffer structure was lacking proper initialization in cop"
+  }
+ },
+ "sdn": {
+  "url": "https://www.treasury.gov/ofac/downloads/sdn.csv",
+  "at": "2026-12-06T10:45:45.283Z",
+  "status": 200,
+  "bytes": 5855533,
+  "found": {
+   "0x7F367cC41522cE07553e823bf3be79A889DEbe1B": "29584,\"POTEKHIN, Danil\",\"individual\",\"CYBER2\",-0- ,-0- ,-0- ,-0- ,-0- ,-0- ,-0- ,\"DOB 14 Sep 1995; alt. DOB 14 Sep 1990; alt. DOB 08 Aug 1990; Email Address potekhinl4@bk.ru; Gender Male; Digital Curr",
+   "0xa0e1c89Ef1a489c9C7dE96311eD5Ce5D32c20E4B": "27307,\"LAZARUS GROUP\",-0- ,\"DPRK3\",-0- ,-0- ,-0- ,-0- ,-0- ,-0- ,-0- ,\"Digital Currency Address - ETH 0x098B716B8Aaf21512996dC57EB0615e2383E2f96; alt. Digital Currency Address - ETH 0xa0e1c89Ef1a489c9",
+   "0x53b6936513e738f44FB50d2b9476730C0Ab3Bfc1": "27307,\"LAZARUS GROUP\",-0- ,\"DPRK3\",-0- ,-0- ,-0- ,-0- ,-0- ,-0- ,-0- ,\"Digital Currency Address - ETH 0x098B716B8Aaf21512996dC57EB0615e2383E2f96; alt. Digital Currency Address - ETH 0xa0e1c89Ef1a489c9",
+   "0x3Cffd56B47B7b41c56258D9C7731ABaDc360E073": "27307,\"LAZARUS GROUP\",-0- ,\"DPRK3\",-0- ,-0- ,-0- ,-0- ,-0- ,-0- ,-0- ,\"Digital Currency Address - ETH 0x098B716B8Aaf21512996dC57EB0615e2383E2f96; alt. Digital Currency Address - ETH 0xa0e1c89Ef1a489c9"
+  }
+ },
+ "block20000000": {
+  "url": "https://eth.blockscout.com/api/v2/blocks/20000000",
+  "at": "2026-12-06T10:45:51.567Z",
+  "tx_count": 134,
+  "gas_used": "11089692",
+  "base_fee": "4936957716",
+  "timestamp": "2024-06-01T22:36:47.000000Z"
+ },
+ "block15537393": {
+  "url": "https://eth.blockscout.com/api/v2/blocks/15537393",
+  "at": "2026-12-06T10:45:51.872Z",
+  "tx_count": 1,
+  "timestamp": "2022-09-15T06:42:42.000000Z",
+  "base_fee": "43391016710"
+ },
+ "tx_ok": {
+  "hash": "0xe8b3c445d731959450d4e04e279213d62cc9bcb57845cae69155c6c80218d26c",
+  "block": 26570644,
+  "from": "0x39303C730904BE7C7ECFF1C5C2c6F6dC58B3B18C",
+  "to": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+  "method": "transfer",
+  "value": "0",
+  "url": "https://eth.blockscout.com/api/v2/transactions?filter=validated",
+  "at": "2026-12-06T10:45:52.071Z"
+ },
+ "tx_failed": null,
+ "usdc_transfer": {
+  "tx": "0xc7ab5438856b43471c7bf0b1a3a4d77b3f986b871c9b6e91d0ef8d6ae8983db9",
+  "from": "0xBC0dDCd57801DF3AAAFD8187F6402D1390fC538A",
+  "to": "0x7b09FC3bDD9a1Eb0059f0C9D391F5D684e0f9918",
+  "value_raw": "85919854",
+  "decimals": "6",
+  "at_chain": "2026-12-06T10:45:23.000000Z",
+  "url": "https://eth.blockscout.com/api/v2/tokens/0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48/transfers",
+  "at": "2026-12-06T10:45:53.507Z"
+ },
+ "gleif:BP P.L.C.": {
+  "url": "https://api.gleif.org/api/v1/lei-records?filter%5Bentity.legalName%5D=BP%20P.L.C.&page%5Bsize%5D=3",
+  "at": "2026-12-06T10:45:55.151Z",
+  "records": [
+   {
+    "lei": "213800LH1BZH3DI6G760",
+    "name": "BP P.L.C.",
+    "jurisdiction": "GB",
+    "status": "ACTIVE",
+    "reg": "ISSUED",
+    "ra": "00102498"
+   },
+   {
+    "lei": "254900LH4J3T74Y15A94",
+    "name": "BP P.L.C. ADRHEDGED",
+    "jurisdiction": "US",
+    "status": "ACTIVE",
+    "reg": "ISSUED",
+    "ra": "S000058698"
+   },
+   {
+    "lei": "549300CRVT18MXX0AG93",
+    "name": "BP CAPITAL MARKETS P.L.C.",
+    "jurisdiction": "GB",
+    "status": "ACTIVE",
+    "reg": "ISSUED",
+    "ra": "01290444"
+   }
+  ]
+ },
+ "gleif:Samsung Electronics Co., Ltd.": {
+  "url": "https://api.gleif.org/api/v1/lei-records?filter%5Bentity.legalName%5D=Samsung%20Electronics%20Co.%2C%20Ltd.&page%5Bsize%5D=3",
+  "at": "2026-12-06T10:45:55.743Z",
+  "records": [
+   {
+    "lei": "894500TSKNE8XM67HY36",
+    "name": "TRANSLINK (LTD) LTD",
+    "jurisdiction": "GB",
+    "status": "INACTIVE",
+    "reg": "RETIRED",
+    "ra": "15923064"
+   },
+   {
+    "lei": "549300FU52NHVVCJJ308",
+    "name": "Ltd",
+    "jurisdiction": "VG",
+    "status": "ACTIVE",
+    "reg": "LAPSED",
+    "ra": "05735140"
+   },
+   {
+    "lei": "529900CZR9P4O40QRJ47",
+    "name": "Konya Maritime LTD, Sinop Maritime LTD, Siirt Maritime LTD, Izmir Maritime LTD, Samsun Maritime LTD, Hopa Navigation LTD, Vittoria Maritime LTD, Mehmed Fatih Maritime LTD",
+    "jurisdiction": "MT",
+    "status": "ACTIVE",
+    "reg": "LAPSED",
+    "ra": null
+   }
+  ]
+ },
+ "gleif:Nestle S.A.": {
+  "url": "https://api.gleif.org/api/v1/lei-records?filter%5Bentity.legalName%5D=Nestle%20S.A.&page%5Bsize%5D=3",
+  "at": "2026-12-06T10:45:56.320Z",
+  "records": [
+   {
+    "lei": "KY37LUS27QQX7BB93L28",
+    "name": "NESTLÉ S.A.",
+    "jurisdiction": "CH",
+    "status": "ACTIVE",
+    "reg": "ISSUED",
+    "ra": "CHE-105.909.036"
+   },
+   {
+    "lei": "9845001BCYDC09B0C694",
+    "name": "NESTLE DOMINICANA S.A.",
+    "jurisdiction": "DO",
+    "status": "ACTIVE",
+    "reg": "ISSUED",
+    "ra": "234316"
+   },
+   {
+    "lei": "549300KTW28O6OO6EZ47",
+    "name": "NESTLE ECUADOR S.A.",
+    "jurisdiction": "EC",
+    "status": "ACTIVE",
+    "reg": "ISSUED",
+    "ra": "4238"
+   }
+  ]
+ }
+}
