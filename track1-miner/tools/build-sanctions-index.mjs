@@ -2,7 +2,7 @@
 /**
  * Build the prebuilt sanctions index the miner reads (src/sanctions-index.ts).
  *
- *   cd track1-miner/miner && npm run build && node ../tools/build-sanctions-index.mjs [--out <dir>]
+ *   cd track1-miner/miner && npm run build && node ../tools/build-sanctions-index.mjs [--out <dir>] [--from <dir>]
  *
  * Downloads OFAC SDN + ALT, OFAC non-SDN CONS_PRIM + CONS_ALT, the UN Security Council consolidated XML (the
  * miner's own direct-read URLs), the UK Sanctions List XML (FCDO) and the EU financial sanctions XML v1.1, parses
@@ -11,9 +11,13 @@
  * <out> defaults to track1-miner/miner/data/ (gitignored). Exits 1 without writing when a core list (OFAC SDN,
  * OFAC non-SDN, UN) fails, so a broken run never replaces the published index; a failed UK or EU list is
  * recorded in `failed` and the miner names it as not screened.
+ *
+ * `--from <dir>` reads the same files from a directory instead of the network (for a reproducible build from a saved
+ * download): one file per DIRECT_FILES key named by LOCAL_NAMES below, plus uk.xml, eu.xml and dates.json
+ * ({"ofac": "YYYY-MM-DD"}, the date OFAC's redirect path carries on the day of the download).
  */
 import { createRequire } from "node:module";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { gzipSync } from "node:zlib";
 import { dirname, join } from "node:path";
@@ -28,8 +32,10 @@ const I = require(join(dist, "sanctions-index.js"));
 
 const args = process.argv.slice(2);
 const out = args.includes("--out") ? args[args.indexOf("--out") + 1] : join(here, "..", "miner", "data");
+const from = args.includes("--from") ? args[args.indexOf("--from") + 1] : null;
 const UA = "livecert-miner/1.0 (+https://miner-wine.vercel.app)";
 const t0 = Date.now();
+const LOCAL_NAMES = { sdn: "SDN.CSV", alt: "ALT.CSV", cons: "CONS_PRIM.CSV", consAlt: "CONS_ALT.CSV", sdnComments: "SDN_COMMENTS.CSV", consComments: "CONS_COMMENTS.CSV", un: "un.xml", uk: "uk.xml", eu: "eu.xml" };
 
 /** One file, with two retries; the error text when all three attempts fail. */
 async function get(url) {
@@ -47,11 +53,23 @@ async function get(url) {
   return { error: last };
 }
 
+/** A saved file as `get` would return it; OFAC's dated path is rebuilt from dates.json. */
+function local(key) {
+  try {
+    const dates = JSON.parse(readFileSync(join(from, "dates.json"), "utf8"));
+    const name = LOCAL_NAMES[key];
+    const latin1 = name.endsWith(".CSV");
+    return { text: readFileSync(join(from, name), latin1 ? "latin1" : "utf8"), finalUrl: `https://local.invalid/Published/${dates.ofac}/${name}` };
+  } catch (e) {
+    return { error: String(e?.message ?? e) };
+  }
+}
 const keys = Object.keys(L.DIRECT_FILES);
+const fetchOne = (key, url) => (from ? Promise.resolve(local(key)) : get(url));
 const [direct, uk, eu] = await Promise.all([
-  Promise.all(keys.map((k) => get(L.DIRECT_FILES[k]))),
-  get(X.UK_URL),
-  get(X.EU_URL),
+  Promise.all(keys.map((k) => fetchOne(k, L.DIRECT_FILES[k]))),
+  fetchOne("uk", X.UK_URL),
+  fetchOne("eu", X.EU_URL),
 ]);
 const errors = Object.fromEntries(keys.map((k, i) => [k, direct[i].error]));
 const { reads, failed } = L.assemble(Object.fromEntries(keys.map((k, i) => [k, direct[i].error ? null : direct[i]])));
