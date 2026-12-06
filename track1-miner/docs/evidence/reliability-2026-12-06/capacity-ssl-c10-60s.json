@@ -1,0 +1,22 @@
+{
+  "at": "2026-12-06T10:41:43.868Z",
+  "url": "https://miner-wine.vercel.app/ssl-check?query={domain}",
+  "concurrency": 10,
+  "seconds": 60,
+  "requests": 2020,
+  "per_second": 33.67,
+  "errors": 0,
+  "error_rate": 0,
+  "served_from_cache": 1511,
+  "statuses": {
+    "200": 2020
+  },
+  "p50_ms": 252,
+  "p90_ms": 313,
+  "p99_ms": 839,
+  "max_ms": 10207,
+  "uncached": 509,
+  "uncached_p50_ms": 281,
+  "uncached_p90_ms": 559,
+  "uncached_p99_ms": 4237
+}
