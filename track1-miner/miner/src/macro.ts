@@ -33,6 +33,8 @@ export interface Reading {
   source_url: string;
   /** For the federal funds rate: the effective rate on `period`. */
   effective?: number | null;
+  /** A period that is not one calendar month, in words: ONS unemployment is a rolling three-month average. */
+  period_label?: string;
 }
 
 const EURO_AREA = new Set(["AT", "BE", "BG", "HR", "CY", "EE", "FI", "FR", "DE", "GR", "IE", "IT", "LV", "LT", "LU", "MT", "NL", "PT", "SK", "SI", "ES"]);
@@ -167,6 +169,33 @@ export function onsReading(body: unknown, ym?: string): { value: number; period:
   return row ?? null;
 }
 
+/**
+ * The ONS unemployment rate for ages 16 and over, seasonally adjusted (series MGSX, dataset LMS). Each "month" is a rolling
+ * three-month window dated by its middle month ("2026 AUG" is July to September 2026). Returns the latest window with a
+ * value, or the window ending in `ym`; `period` is the window's end month and `label` says the window in words. Pure.
+ */
+export function onsRollingReading(body: unknown, ym?: string): { value: number; period: string; label: string } | null {
+  const rows = ((body as { months?: Array<{ date?: string; value?: string }> }).months ?? []).flatMap((m) => {
+    const d = String(m.date ?? "").match(/^(\d{4})\s+([A-Z]{3})$/i);
+    const mi = d ? MONTH_WORDS.indexOf(d[2]!.toLowerCase()) : -1;
+    const v = String(m.value ?? "").trim();
+    if (!d || mi < 0 || !/^-?\d+(?:\.\d+)?$/.test(v)) return [];
+    const at = (offset: number): { y: number; m: number } => { const n = Number(d[1]) * 12 + mi + offset; return { y: Math.floor(n / 12), m: n % 12 }; };
+    const [a, z] = [at(-1), at(1)];
+    const label = a.y === z.y ? `${MONTHS[a.m]} to ${MONTHS[z.m]} ${z.y}` : `${MONTHS[a.m]} ${a.y} to ${MONTHS[z.m]} ${z.y}`;
+    return [{ value: Number(v), period: `${z.y}-${String(z.m + 1).padStart(2, "0")}`, label }];
+  });
+  return (ym ? rows.find((r) => r.period === ym) : rows[rows.length - 1]) ?? null;
+}
+
+async function onsUnemployment(ym?: string): Promise<Reading | null> {
+  const body = await getJson("https://www.ons.gov.uk/employmentandlabourmarket/peoplenotinwork/unemployment/timeseries/mgsx/lms/data");
+  const r = onsRollingReading(body, ym);
+  return r && { indicator: "unemployment", region: "GB", value: r.value, unit: "%", period: r.period, period_label: `${r.label}, a three-month average`,
+    frequency: "monthly", series: "MGSX (LMS)", source: "UK Office for National Statistics",
+    source_url: "https://www.ons.gov.uk/employmentandlabourmarket/peoplenotinwork/unemployment/timeseries/mgsx/lms" };
+}
+
 async function ons(ym?: string): Promise<Reading | null> {
   const body = await getJson("https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7g7/mm23/data");
   const r = onsReading(body, ym);
@@ -266,6 +295,11 @@ export async function readIndicator(indicator: Indicator, region: string, ym?: s
     const r = await ons(ym).catch(() => null);
     if (r || ym) return r;
   }
+  // UK unemployment is the ONS Labour Force Survey rate (MGSX); the World Bank annual figure answers only when the ONS does not.
+  if (region === "GB" && indicator === "unemployment") {
+    const r = await onsUnemployment(ym).catch(() => null);
+    if (r || ym) return r;
+  }
   // No monthly series for a policy rate or for the World Bank's annual statistics: a month asked is not answered by one.
   if (ym) return null;
   if ((region === "EA" || EURO_AREA.has(region)) && indicator === "policy_rate") {
@@ -284,7 +318,7 @@ const LABEL: Record<Indicator, string> = {
 
 export function describe(r: Reading): string {
   const where = r.region === "EA" ? "the euro area" : r.region === "US" ? "the US" : regionNames.of(r.region) ?? r.region;
-  const when = r.frequency === "monthly" && r.period ? monthName(r.period) : r.period;
+  const when = r.period_label ?? (r.frequency === "monthly" && r.period ? monthName(r.period) : r.period);
   if (r.indicator === "policy_rate" && r.region === "US") {
     return `The federal funds target range is ${r.value!.toFixed(2)}% to ${r.value_high!.toFixed(2)}%; the effective rate was ${r.effective!.toFixed(2)}% on ${r.period} (${r.source}).`;
   }
