@@ -67,6 +67,24 @@ export function jaroWinkler(a: string, b: string): number {
  *   possible match for review; anything looser, or a word of 4 letters or
  *   fewer, is not a hit, so Tesla is not TELA and Atlassian is not ATLAS.
  */
+/**
+ * Ranks, styles and offices a caller puts before a person's name. They are not noise for every matcher (a registry lookup of
+ * "General Electric" needs "general"), so they are removed here, on the sanctions subject only, and the whole name is still
+ * compared as well: the better reading counts.
+ */
+const TITLES = new Set(["president", "vice", "prime", "minister", "chairman", "chairwoman", "general", "gen", "colonel", "col", "major",
+  "captain", "capt", "commander", "cdr", "admiral", "adm", "lieutenant", "lt", "sergeant", "sgt", "marshal", "ayatollah", "sheikh",
+  "shaykh", "sheik", "imam", "mullah", "sayyid", "hajji", "prince", "princess", "king", "queen", "emir", "sultan", "sir", "dame",
+  "lord", "lady", "senator", "governor", "mayor", "ambassador", "judge", "professor", "prof", "excellency", "honorable", "hon",
+  "mister", "madam", "miss", "mx", "reverend", "rev", "father", "chief", "comrade"]);
+
+/** The words after any leading titles, or null when there is no title or fewer than two words would remain. Pure. */
+export function stripTitles(tokens: string[]): string[] | null {
+  let i = 0;
+  while (i < tokens.length && TITLES.has(tokens[i]!)) i++;
+  return i > 0 && tokens.length - i >= 2 ? tokens.slice(i) : null;
+}
+
 /** Search steps spent on the current screening; screenParties and wordHits start it again. */
 let stepsSpent = 0;
 /** Start a screening with a fresh search budget (screenParties does; tests that call nameScore directly may too). */
@@ -159,6 +177,7 @@ const B58 = "[1-9A-HJ-NP-Za-km-z]";
  */
 const WALLET = new RegExp(
   `(?<![A-Za-z0-9])(0x[a-fA-F0-9]{40}|bc1[a-z0-9]{25,60}|ltc1[a-z0-9]{25,60}|bnb1[a-z0-9]{38}|q[a-z0-9]{41}|` +
+  `BC1[A-Z0-9]{25,60}|LTC1[A-Z0-9]{25,60}|BNB1[A-Z0-9]{38}|Q[A-Z0-9]{41}|` +
   `[48][0-9AB]${B58}{93}|r${B58}{24,34}|T${B58}{33}|t[13]${B58}{33}|X${B58}{33}|D${B58}{33}|[LM]${B58}{26,33}|[13]${B58}{25,34})(?![A-Za-z0-9])`);
 
 /** A base58 string of Solana's length: a wallet only with a word like "wallet" beside it, or when it is the whole name. */
@@ -191,7 +210,12 @@ export function screeningSubject(question: string, nameParam = ""): Subject {
       q.match(/\bscreen\s+(?:the\s+)?(?:name\s+|person\s+|company\s+|entity\s+)?(.+?)\s*(?:[?.!]|$)/i);
     name = (m?.[1] ?? "").replace(/^(?:the|a|an)\s+/i, "").replace(/,.*$/, "").trim();
   }
-  if (wallet && name.includes(wallet)) name = "";
+  // Only the wallet, and the words that introduce it, leave the name: "Igor Sechin, wallet 1A1z..." is still a name to screen
+  // (security review 2026-12-06: blanking the whole field cleared the listed name).
+  if (wallet && name.includes(wallet)) {
+    name = name.split(wallet).join(" ").replace(/\b(?:wallet|address|addr|account|pubkey|and|with|plus|for|crypto|bitcoin|ethereum)\b/gi, " ")
+      .replace(/[,;:()]+/g, " ").replace(/\s+/g, " ").trim();
+  }
   const dob = (q.match(/\b(?:DOB|born|date\s+of\s+birth)\D{0,15}?((?:19|20)\d{2})\b/i) ?? quoted.match(/\b((?:19|20)\d{2})\b/))?.[1];
   const kind = /\b(?:person|individual|man|woman|mr|mrs|ms|national|citizen)\b/i.test(q) ? "individual"
     : /\b(?:company|entity|corporation|firm|bank|organi[sz]ation|ltd|llc|inc|vessel)\b/i.test(q) ? "entity" : null;
@@ -242,7 +266,7 @@ export function screenParties(subject: Subject, lists: SanctionsLists): Match[] 
   const wants = [...new Map((["auto", "phonetic", "lookalike"] as const).map((f) => {
     const t = nameTokens(subject.name, f).slice(0, MAX_WORDS);
     return [t.join(" "), t] as const;
-  })).values()];
+  }).flatMap(([k, t]) => { const bare = stripTitles(t); return bare ? [[k, t] as const, [bare.join(" "), bare] as const] : [[k, t] as const]; })).values()];
   const out: Match[] = [];
   lists.parties.forEach((p: ListedParty, i) => {
     if (subject.kind === "individual" && p.type !== "individual") return;
@@ -359,7 +383,22 @@ const series = (items: string[], word: string): string =>
 const editionText = (e: Edition[]): string =>
   series(e.map((x) => `${x.list} (${x.published ? `${x.list.startsWith("OFAC") ? "published" : "generated"} ${x.published}, ` : ""}${x.entries.toLocaleString("en-US")} entries)`), "and");
 
-const addressKey = (a: string): string => (/^0x[0-9a-f]{40}$/i.test(a) ? a.toLowerCase() : a);
+const BECH32 = "qpzry9x8gf2tvdw0s3jn54khce6mua7l";
+/**
+ * Case rules by family: hex (0x) is case-insensitive, its mixed case is only a checksum; bech32 (bc1, ltc1, bnb1, tb1) and BCH
+ * cashaddr (with or without "bitcoincash:") are valid in all lower or all upper case and invalid when mixed; base58 (legacy
+ * bitcoin, tron, solana, monero, xrp, ...) is case-sensitive. A string that is none of those is compared as it is.
+ */
+export function addressKey(a: string): string {
+  if (/^0x[0-9a-f]{40}$/i.test(a)) return a.toLowerCase();
+  const bare = a.replace(/^bitcoincash:/i, "");
+  const lower = bare.toLowerCase();
+  if (a !== a.toLowerCase() && a !== a.toUpperCase() && bare === a) return a;
+  if (bare !== a && bare !== lower && bare !== bare.toUpperCase()) return a;
+  const set = `[${BECH32}]`;
+  if (new RegExp(`^(?:bc|ltc|tb|bnb)1${set}{20,90}$`).test(lower) || new RegExp(`^[qp]${set}{41}$`).test(lower)) return lower;
+  return a;
+}
 const walletMaps = new WeakMap<SanctionsLists, Map<string, ListedParty>>();
 
 /**
@@ -444,11 +483,24 @@ export async function screenSanctions(question: string, nameParam = ""): Promise
     walletNote = `The ${notListed} `;
   }
 
+  if (words > MAX_WORDS) {
+    return { ...checked, subject: subject.name.slice(0, 80), verdict: "unknown", confidence: 0, error: "subject_too_long",
+      reason: `${walletNote}Nothing was screened by name: the subject read from this request has ${words} words, more than the ${MAX_WORDS} a name can have here. Send the name alone in the name parameter.${screened}` };
+  }
+
   const byName = (): SanctionsResult => {
   const all = screenParties(subject, lists);
   const matches = all.filter((m) => m.score >= POSSIBLE).slice(0, 5);
   const best = matches[0];
   const conf = (c: number): number => Number((lists.unavailable.length ? c * 0.6 : c).toFixed(2));
+  // Several different people of one list matching equally, and nothing (a birth year) to tell them apart: naming one of them
+  // as "the match" would be a guess. Copies of one person on other lists are other lists, not other people.
+  const tied = best ? new Set(all.filter((m) => m.list === best.list && m.score >= MATCH).map((m) => m.id)) : new Set<string>();
+  if (best && best.score >= MATCH && subject.dob_year === null && tied.size >= 2) {
+    return { ...checked, verdict: "possible_match", confidence: conf(0.6), matches, closest: best,
+      reason: `Possible match: "${subject.name}" matches ${tied.size} different listed parties on the ${best.list} list equally well (for example ${describe(best)}, score ${best.score}), ` +
+        `and no birth year was given to tell them apart. Add a date of birth or another identifier, and review each before treating it as a match or a clearance.${screened}` };
+  }
   if (best && best.score >= MATCH && best.dob_check !== "differs") {
     const dob = best.dob_check === "agrees" ? ` The birth year ${subject.dob_year} agrees with the listing.` : "";
     return { ...checked, verdict: "match", confidence: conf(Math.min(0.97, best.score)), matches, closest: best,

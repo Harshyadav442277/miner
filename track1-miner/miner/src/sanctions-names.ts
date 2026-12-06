@@ -62,7 +62,8 @@ const ABBREVIATIONS: Record<string, string> = {
 const LEET: Record<string, string> = { "0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t" };
 
 export function nameTokens(s: string, fold: Fold = "auto"): string[] {
-  const folded = latinise(String(s ?? "").slice(0, 2_000), fold).normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase()
+  // Zero-width and soft-hyphen characters (Unicode format class) are invisible: they must not split a word ("Vik\u200btor").
+  const folded = latinise(String(s ?? "").slice(0, 2_000).replace(/\p{Cf}/gu, ""), fold).normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase()
     // "Limited liability company" in Russian: one legal form of four words.
     .replace(/\bs\s+ogranichenn\w*\s+otvetstvennost\w*/g, " ")
     .replace(/(?<=[a-z])[013457](?=[a-z])/g, (d) => LEET[d]!);
