@@ -1,0 +1,226 @@
+{
+ "ran_at": "2026-12-06T10:52:46.919Z",
+ "rows": [
+  {
+   "label": "evm listed in SDN.CSV (Lazarus)",
+   "addr": "0x098B716B8Aaf21512996dC57EB0615e2383E2f96",
+   "truth_listed_by_ofac_now": true,
+   "sanctions": {
+    "verdict": "match",
+    "subject_type": "wallet"
+   },
+   "fraud": {
+    "verdict": "high_risk",
+    "sanctioned": true,
+    "error": null
+   },
+   "sanctions_correct": true,
+   "fraud_correct": true,
+   "agree": true
+  },
+  {
+   "label": "evm listed, SDN_COMMENTS overflow only (MESRI)",
+   "addr": "0x9697749A9e8D6C119D8EEb0d6268a1b99C40684c",
+   "truth_listed_by_ofac_now": true,
+   "sanctions": {
+    "verdict": "no_match",
+    "subject_type": "wallet"
+   },
+   "fraud": {
+    "verdict": "high_risk",
+    "sanctioned": true,
+    "error": null
+   },
+   "sanctions_correct": false,
+   "fraud_correct": true,
+   "agree": false
+  },
+  {
+   "label": "evm listed, overflow only, other address (MESRI)",
+   "addr": "0x9DD7fA4B4950154F7e75BdD8A77266B99b94Ec08",
+   "truth_listed_by_ofac_now": true,
+   "sanctions": {
+    "verdict": "no_match",
+    "subject_type": "wallet"
+   },
+   "fraud": {
+    "verdict": "high_risk",
+    "sanctioned": true,
+    "error": null
+   },
+   "sanctions_correct": false,
+   "fraud_correct": true,
+   "agree": false
+  },
+  {
+   "label": "evm listed, ARB/BSC (SIM Hyon Sop)",
+   "addr": "0x4f47bc496083c727c5fbe3ce9cdf2b0f6496270c",
+   "truth_listed_by_ofac_now": true,
+   "sanctions": {
+    "verdict": "match",
+    "subject_type": "wallet"
+   },
+   "fraud": {
+    "verdict": "high_risk",
+    "sanctioned": true,
+    "error": null
+   },
+   "sanctions_correct": true,
+   "fraud_correct": true,
+   "agree": true
+  },
+  {
+   "label": "Tornado Cash router (delisted 2025-03-21)",
+   "addr": "0x8589427373D6D84E98730D7795D8f6f8731FDA16",
+   "truth_listed_by_ofac_now": false,
+   "sanctions": {
+    "verdict": "no_match",
+    "subject_type": "wallet"
+   },
+   "fraud": {
+    "verdict": "no_indicators",
+    "sanctioned": false,
+    "error": null
+   },
+   "sanctions_correct": true,
+   "fraud_correct": true,
+   "agree": true
+  },
+  {
+   "label": "Tornado Cash first listed-then-deleted address",
+   "addr": "0x12D66f87A04A9E220743712cE6d9bB1B5616B8Fc",
+   "truth_listed_by_ofac_now": false,
+   "sanctions": {
+    "verdict": "no_match",
+    "subject_type": "wallet"
+   },
+   "fraud": {
+    "verdict": "no_indicators",
+    "sanctioned": false,
+    "error": null
+   },
+   "sanctions_correct": true,
+   "fraud_correct": true,
+   "agree": true
+  },
+  {
+   "label": "evm clean (vitalik.eth)",
+   "addr": "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045",
+   "truth_listed_by_ofac_now": false,
+   "sanctions": {
+    "verdict": "no_match",
+    "subject_type": "wallet"
+   },
+   "fraud": {
+    "verdict": "no_indicators",
+    "sanctioned": false,
+    "error": null
+   },
+   "sanctions_correct": true,
+   "fraud_correct": true,
+   "agree": true
+  },
+  {
+   "label": "bitcoin listed in SDN.CSV (MESRI)",
+   "addr": "12aNKp2iDKuhEde2YfPdd4DFGenRUTKupL",
+   "truth_listed_by_ofac_now": true,
+   "sanctions": {
+    "verdict": "match",
+    "subject_type": "wallet"
+   },
+   "fraud": {
+    "verdict": "high_risk",
+    "sanctioned": true,
+    "error": null
+   },
+   "sanctions_correct": true,
+   "fraud_correct": true,
+   "agree": true
+  },
+  {
+   "label": "bitcoin listed, overflow only (SECONDEYE)",
+   "addr": "1GqChmWqGtsaLrGbHfgdrV5Nkvahtjjuxr",
+   "truth_listed_by_ofac_now": true,
+   "sanctions": {
+    "verdict": "no_match",
+    "subject_type": "wallet"
+   },
+   "fraud": {
+    "verdict": "no_indicators",
+    "sanctioned": false,
+    "error": null
+   },
+   "sanctions_correct": false,
+   "fraud_correct": false,
+   "agree": true
+  },
+  {
+   "label": "tron listed, overflow only (ISIL Khorasan)",
+   "addr": "TVXHp8bMrpRd5HGy3w1yu9f87qwRrMHFp8",
+   "truth_listed_by_ofac_now": true,
+   "sanctions": {
+    "verdict": "no_match",
+    "subject_type": "wallet"
+   },
+   "fraud": {
+    "verdict": "no_indicators",
+    "sanctioned": false,
+    "error": null
+   },
+   "sanctions_correct": false,
+   "fraud_correct": false,
+   "agree": true
+  },
+  {
+   "label": "solana listed in SDN.CSV",
+   "addr": "42RLPACwZPx3vYYmxSueqsogfynBDqXK298EDsNoyoHi",
+   "truth_listed_by_ofac_now": true,
+   "sanctions": {
+    "verdict": "no_match",
+    "subject_type": null
+   },
+   "fraud": {
+    "verdict": "unknown",
+    "sanctioned": null,
+    "error": "no_subject"
+   },
+   "sanctions_correct": false,
+   "fraud_correct": false,
+   "agree": true
+  },
+  {
+   "label": "xrp listed, overflow only (CHATEX)",
+   "addr": "rnXyVQzgxZe7TR1EPzTkGj2jxH4LMJYh66",
+   "truth_listed_by_ofac_now": true,
+   "sanctions": {
+    "verdict": "no_match",
+    "subject_type": null
+   },
+   "fraud": {
+    "verdict": "unknown",
+    "sanctioned": null,
+    "error": "no_subject"
+   },
+   "sanctions_correct": false,
+   "fraud_correct": false,
+   "agree": true
+  },
+  {
+   "label": "bitcoin clean (genesis)",
+   "addr": "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa",
+   "truth_listed_by_ofac_now": false,
+   "sanctions": {
+    "verdict": "no_match",
+    "subject_type": "wallet"
+   },
+   "fraud": {
+    "verdict": "no_indicators",
+    "sanctioned": false,
+    "error": null
+   },
+   "sanctions_correct": true,
+   "fraud_correct": true,
+   "agree": true
+  }
+ ]
+}
