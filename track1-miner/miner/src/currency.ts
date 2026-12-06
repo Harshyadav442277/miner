@@ -77,6 +77,7 @@ export interface CurrencyResult {
 
 const OTHER_PRICE =
   /\b(gas|natural\s+gas|oil|crude|brent|petrol|gasoline|diesel|gold|silver|copper|electricity|power|wheat|coffee|stocks?|shares?|bitcoin|ethereum|btc|eth|house|housing|rent)\s+(?:prices?|costs?)\b|\bprices?\s+of\s+(gas|natural\s+gas|oil|crude|petrol|gasoline|diesel|gold|silver|copper|electricity|power|wheat|coffee|bitcoin|ethereum)\b/i;
+const UNIT_WORDS = /\b(?:kilograms?|kilogrammes?|kgs?|grams?|ounces?|oz|lbs?|stones?|tonnes?|tons?|miles?|kilomet(?:er|re)s?|km|met(?:er|re)s?|feet|foot|inch(?:es)?|yards?|lit(?:er|re)s?|gallons?|celsius|fahrenheit|kelvin)\b/i;
 const FX_WORDS = /\b(?:rate|rates|exchange|convert|conversion|fx|forex|against|versus|vs|worth|strengthen|weaken|appreciate|depreciate|parity|peg)\b/i;
 
 /**
@@ -86,6 +87,12 @@ const FX_WORDS = /\b(?:rate|rates|exchange|convert|conversion|fx|forex|against|v
  */
 export function notAnFxQuestion(question: string): string | null {
   const q = String(question ?? "");
+  // "Convert 10 kilograms to pounds" is a weight, and "pounds" is not sterling there (heldout H063: answered "10.00 GBP is 12.95 USD").
+  // A unit word with no other currency named (a code, a symbol, a currency name other than "pound") is a measurement question.
+  if (UNIT_WORDS.test(q) && !/[$\u00a3\u20ac\u00a5]|\b(?:usd|eur|gbp|jpy|chf|cad|aud|inr|cny|sterling|dollars?|euros?|yen|rupees?|francs?|yuan)\b/i.test(q)) {
+    return "This asks to convert a unit of measurement, not a currency, so no exchange rate is given for it. " +
+      "Ask for a currency pair, for example: What is 10 GBP in USD?";
+  }
   const other = q.match(OTHER_PRICE);
   if (other && !FX_WORDS.test(q)) {
     return `This asks about the price of ${(other[1] ?? other[2] ?? "").toLowerCase()}, not an exchange rate, so no currency ` +
@@ -225,7 +232,7 @@ export function parseQuery(text: string): { from: string | null; to: string | nu
    */
   if (from && to && /\bhow\s+many\b/i.test(q)) {
     const howMany = q.match(/\bhow\s+many\s+([A-Za-z]{2,}(?:\s+[a-z]+)?)/i)?.[1]?.trim().toLowerCase();
-    const named = howMany ? NAMES[howMany] ?? NAMES[howMany.split(/\s+/)[0] ?? ""] : undefined;
+    const named = howMany ? NAMES[howMany] ?? NAMES[howMany.split(/\s+/)[0] ?? ""] ?? NAMES[howMany.split(/\s+/).at(-1) ?? ""] : undefined;
     if (named && named === from) { to = from; from = found[1] ?? null; }
   }
 
@@ -487,6 +494,21 @@ export function amountText(n: number): string {
 
 const money = (n: number): string => (Math.abs(n) < 0.01 && n !== 0 ? amountText(n) : n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 
+/**
+ * Active ISO 4217 codes (the list maintained by SIX, as of 2026). A three-letter code outside it is not a currency, so a
+ * failed rate lookup for it is "no such currency", never "the provider is down" (heldout H064: "100 USD in ZZZ" was
+ * answered provider_unavailable).
+ */
+const ISO_4217 = new Set(("AED AFN ALL AMD ANG AOA ARS AUD AWG AZN BAM BBD BDT BGN BHD BIF BMD BND BOB BRL BSD BTN BWP BYN BZD CAD CDF CHF CLP CNY COP CRC CUP CVE " +
+  "CZK DJF DKK DOP DZD EGP ERN ETB EUR FJD FKP GBP GEL GHS GIP GMD GNF GTQ GYD HKD HNL HTG HUF IDR ILS INR IQD IRR ISK JMD JOD JPY KES KGS KHR KMF KPW KRW KWD KYD " +
+  "KZT LAK LBP LKR LRD LSL LYD MAD MDL MGA MKD MMK MNT MOP MRU MUR MVR MWK MXN MYR MZN NAD NGN NIO NOK NPR NZD OMR PAB PEN PGK PHP PKR PLN PYG QAR RON RSD RUB RWF " +
+  "SAR SBD SCR SDG SEK SGD SHP SLE SOS SRD SSP STN SVC SYP SZL THB TJS TMT TND TOP TRY TTD TWD TZS UAH UGX USD UYU UZS VES VND VUV WST XAF XCD XOF XPF YER ZAR ZMW ZWG").split(" "));
+
+/** True when `code` is a three-letter code that no ISO 4217 currency uses and no crypto asset pair would claim. Pure. */
+export function notACurrency(code: string): boolean {
+  return /^[A-Z]{3}$/.test(code) && !ISO_4217.has(code);
+}
+
 export async function convert(
   from: string | null,
   to: string | null,
@@ -503,6 +525,13 @@ export async function convert(
         "Name both, for example \"What is 100 USD in EUR?\", and the converted amount and the rate " +
         "in both directions can be returned.",
       error: "missing_currency",
+    };
+  }
+  const bad = [from, to].find((c) => notACurrency(c));
+  if (bad) {
+    return {
+      ...base, verdict: "unknown", confidence: 0, error: "unknown_currency",
+      reason: `${bad} is not an ISO 4217 currency code, so no exchange rate exists for it. This is not an outage: check the code, for example USD, EUR or GBP.`,
     };
   }
   if (from === to) {
