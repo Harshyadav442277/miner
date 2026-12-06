@@ -498,7 +498,8 @@ export async function screenSanctions(question: string, nameParam = ""): Promise
   // Several different people of one list matching equally, and nothing (a birth year) to tell them apart: naming one of them
   // as "the match" would be a guess. Copies of one person on other lists are other lists, not other people.
   const tied = best ? new Set(all.filter((m) => m.list === best.list && m.score >= MATCH).map((m) => m.id)) : new Set<string>();
-  if (best && best.score >= MATCH && subject.dob_year === null && tied.size >= 2) {
+  // Only people: an organisation and its listed branches or subsidiaries share names, and the name is the identity (Bank Melli Iran).
+  if (best && best.type === "individual" && best.score >= MATCH && subject.dob_year === null && tied.size >= 2) {
     return { ...checked, verdict: "possible_match", confidence: conf(0.6), matches, closest: best,
       reason: `Possible match: "${subject.name}" matches ${tied.size} different listed parties on the ${best.list} list equally well (for example ${describe(best)}, score ${best.score}), ` +
         `and no birth year was given to tell them apart. Add a date of birth or another identifier, and review each before treating it as a match or a clearance.${screened}` };
