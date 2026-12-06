@@ -1,0 +1,35 @@
+# GAPS draft: SANCTIONS worker, 2026-12-06 (G433-G439). For the controller to merge into GAPS.md.
+
+States: `MEASURED` = reproduced with output in this folder; `FIXED (unit)` = fix plus a test that failed before; `NOT DEPLOYED` = nothing here is live.
+
+- **G433: Half of OFAC's listed wallet addresses were never read. `MEASURED`; `FIXED (unit)`; `NOT DEPLOYED`.** SDN.CSV cuts the Remarks field at 1,000 characters
+  (36 rows hit the cut, 12 inside a wallet address); the rest is `SDN_COMMENTS.CSV` (37 rows), which the miner and the index builder never read. Raw files read
+  2026-12-06 10:38 UTC (SDN published 2026-12-01): 1,082 addresses listed, 528 readable from SDN.CSV alone, **554 missing** (XBT 280, TRX 176, USDT 52, ETH 33, LTC 6,
+  BCH 5, XMR 5, SOL 2, ZEC/BSV/XRP/ARB/BSC 1 each). A listed Bitcoin, Tron, Solana or XRP address of those read `no_match`, confidence 0.85. `/fraud-check` for EVM
+  addresses uses the 0xB10C mirror, which has the overflow ETH addresses, so the two routes disagreed (`fraud-agreement-prefix.json`: 2 of 13 disagree, 6 of 13 wrong
+  on one side). Fix: `parseOfac` joins the untrimmed remarks and the overflow before reading anything; `DIRECT_FILES` gains `sdnComments` (required: without it the SDN
+  list counts as unread) and `consComments` (read when present, not required: the non-SDN list has no wallet address and 29 long remarks on 2026-12-06; the existing
+  "SDN unread, non-SDN fine" test needed it optional). The index carries `wc: 1`; an index without it (built by the old builder) is served with
+  `wallets_complete: false` and **an unlisted wallet then answers `unknown` (`wallet_list_incomplete`), never `no_match`**. Sweep over the raw files after the fix:
+  1,082 of 1,082 listed addresses are a match with the right SDN id; 0 of 1,082 one-character mutants match (`wallet-sweep-postfix.json`).
+  **Release order:** (1) merge the builder/parser change to `main`, (2) run the `sanctions-index` workflow (the cron reads the workflow file from the default branch), check
+  `sanctions-index.meta.json` has the 1,082 addresses, (3) then deploy the miner. An index rebuild alone (new index, old miner) already repairs most of the 554: the old
+  miner reads the same `wallets` field. A new miner on the old index answers `unknown` for unlisted wallets until step 2 (honest, but a visible change).
+- **G434: Wallet recognition by pattern missed most chains. `MEASURED`; `FIXED (unit)`.** The `WALLET` pattern knew 0x, bc1, legacy 1/3 and T...; Solana, Monero, XRP,
+  LTC, DOGE, DASH, ZEC, BCH and BNB addresses were screened as a *name* (`no_match` 0.85 for a listed address). A hit no longer depends on the pattern: every
+  alphanumeric token of 20+ characters is looked up in the set of listed addresses (`listedWallet`, exported). Case rules per family (`addressKey`): hex
+  case-insensitive; bech32 and cashaddr one case only (also with `bitcoincash:`); base58 exact. The pattern was widened for the unlisted case (clear a wallet as a wallet);
+  a bare 32-44 character base58 string counts as a wallet only when it is the whole name or "wallet/address/sol..." is beside it.
+- **G435: Review findings of 2026-12-06 (automated security review, relayed by the controller). All three REAL; each reproduced first; `FIXED (unit)`.**
+  1. Name hidden by a wallet: a field "Igor Sechin 1A1z..." had the whole name blanked with the wallet and answered `no_match` for a listed person. Reproduced (`no_match`),
+     fixed (only the wallet and its introducing words leave the name). 2. Case differential: upper-case bech32 / cashaddr (valid per BIP-173 and the cashaddr spec) was not
+     recognised and not found. Reproduced, fixed with per-family keys; a mixed-case bech32 string is invalid and does not match. 3. `subject_too_long` skipped with a wallet:
+     a 30-word name plus an unlisted wallet answered `no_match`. Reproduced, fixed: refused whenever words > 24 and no listed wallet settles it. Tests:
+     `test/sanctions-review.test.ts`.
+- **G436: Titles, invisible characters and common names. `MEASURED` then `FIXED (unit)`.** "President Nicolas Maduro", "Ayatollah Ali Khamenei", "General Min Aung Hlaing" were
+  `no_match` (a title is a word with no listed match, and a word without one ends the name). `stripTitles` (sanctions subject only; the whole name is compared as well, and a
+  title is removed only if two words remain, so "General Electric" is untouched; `NOISE` in the shared tokenizer is not changed). Zero-width and soft-hyphen characters no longer
+  split a word (`\p{Cf}` stripped in `nameTokens`; this one is shared with registry and EDGAR matching and is safe there). Common names: six held-out cases were `match` 0.97-1.0
+  for names with several listed people ("Sergey Ivanov": four on OFAC). New rule: two or more different parties of one list at match level and no birth year give
+  `possible_match` with the count. **Not fixed, and why:** a single exact listing ("Wei Zhang", "Min Chol Kim") stays `match`: nothing in the lists separates a rare name from
+  a common one, and a frequency list fitted to these names would be shaped to the test. The reason text already says a name match alone does not establish identity.
