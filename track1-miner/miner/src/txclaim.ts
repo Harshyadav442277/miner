@@ -99,6 +99,8 @@ export function applyClaim(r: TxResult, claim: TransferClaim | null): Checked {
         if (hit) { actual = `${hit.amount} ${c.symbol}`; from = hit.from; to = hit.to; }
         else if (real.length) {
           actual = real.map((d) => `${d.amount ?? "an unreadable amount of"} ${c.symbol}`).join(", ");
+          // The claimed token moved once: that transfer's parties are the ones the claim is about, not the envelope's (H079).
+          if (real.length === 1) { from = real[0]!.from; to = real[0]!.to; }
           // An amount that could not be read is not a different amount (review, 2026-12-05).
           if (real.some((d) => d.amount === null)) unestablished.push(`a transfer of ${c.symbol} in it could not be read in full`);
           else problems.push(`it transferred ${actual}, not ${c.text}`);
