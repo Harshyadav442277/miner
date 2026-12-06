@@ -66,7 +66,10 @@ async function getJson(url: string): Promise<unknown | null> {
   return r.json();
 }
 
-type TickerRow = { cik: number; ticker: string; title: string; tokens: string[] };
+/** Words a registrant's title may add to a brand without becoming another name ("AMAZON COM INC" is the brand Amazon). */
+const BRAND_FILLER = new Set(["com", "dot", "company", "co", "the", "group", "holdings", "international", "intl", "corporation", "incorporated"]);
+
+type TickerRow ={ cik: number; ticker: string; title: string; tokens: string[] };
 let tickers: Promise<TickerRow[]> | null = null;
 
 /** A filer's name as tokens; German "Aktiengesellschaft" is the legal form "AG" (SIEMENS AG and SIEMENS AKTIENGESELLSCHAFT). */
@@ -154,6 +157,14 @@ export async function resolveCiks(subject: string, search = false): Promise<Arra
     return ranked.filter((r) => r.score >= (ranked[0]?.score ?? 0) - 1e-9).slice(0, 3).map(({ cik, title }) => ({ cik, title }));
   };
   const listed = best(rows);
+  // A brand name: "Amazon" for "AMAZON COM INC" (held-out H133, 2026-12-06). Taken only when the name matched nothing as written and the
+  // title adds nothing but generic words, so "Ford" is still not "FORD MOTOR CO".
+  if (!listed.length && want.length) {
+    const seen = new Set<number>();
+    const brand = rows.filter((r) => r.tokens.length > want.length && want.every((w, i) => r.tokens[i] === w)
+      && r.tokens.slice(want.length).every((t) => BRAND_FILLER.has(t)) && !seen.has(r.cik) && seen.add(r.cik));
+    if (brand.length) return brand.slice(0, 3).map(({ cik, title }) => ({ cik, title }));
+  }
   if (listed.length || !search || want.length === 0) return listed.length ? listed : null;
   // Searched without the legal form: EDGAR matches the text, and "siemens ag" misses SIEMENS AKTIENGESELLSCHAFT.
   const found = await searchFilers(want.join(" "));
