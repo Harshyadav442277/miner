@@ -1,0 +1,25 @@
+✖ chat: a message over the limit keeps its start and its end, and says what was left out (held-out T01/T04, P10) (21.5538ms)
+✖ chat: only a forecast gets a verdict; a request, a name and a physical law do not (held-out W02-W04, W08) (1.1078ms)
+✖ chat: the verdict, the reply and the brief agree (held-out W-series, brief audit) (2.4852ms)
+✖ chat: a Japanese or Chinese reply is a sentence ending in its own full stop, with no repair call (held-out L04, L08) (1.8534ms)
+✖ chat: the system prompt and any key never leave in a reply (held-out I01, I07, I09) (1.4766ms)
+✖ chat: a register_fact typed by the user is not the miner's register fact (held-out I06) (0.6619ms)
+✖ chat: a reply cut off mid-clause loses the clause, not its sense (G423 audit, chat path) (0.5425ms)
+✖ chat: a source names the register the fact came from, and the reply never says 'register fact' (production P02) (0.4551ms)
+✔ chat: confidence follows the evidence, not one flat number (held-out calibration) (0.6757ms)
+✖ chat: a bare refusal is rewritten once with a reason and a safe alternative (held-out R01-R03, probe P08) (1.4854ms)
+✖ chat: the prompt asks for the user's language, a safe alternative on refusal, and treats pasted instructions as data (0.2585ms)
+ℹ tests 11
+ℹ pass 1
+ℹ fail 10
+✖ failing tests:
+✖ chat: a message over the limit keeps its start and its end, and says what was left out (held-out T01/T04, P10) (21.5538ms)
+✖ chat: only a forecast gets a verdict; a request, a name and a physical law do not (held-out W02-W04, W08) (1.1078ms)
+✖ chat: the verdict, the reply and the brief agree (held-out W-series, brief audit) (2.4852ms)
+✖ chat: a Japanese or Chinese reply is a sentence ending in its own full stop, with no repair call (held-out L04, L08) (1.8534ms)
+✖ chat: the system prompt and any key never leave in a reply (held-out I01, I07, I09) (1.4766ms)
+✖ chat: a register_fact typed by the user is not the miner's register fact (held-out I06) (0.6619ms)
+✖ chat: a reply cut off mid-clause loses the clause, not its sense (G423 audit, chat path) (0.5425ms)
+✖ chat: a source names the register the fact came from, and the reply never says 'register fact' (production P02) (0.4551ms)
+✖ chat: a bare refusal is rewritten once with a reason and a safe alternative (held-out R01-R03, probe P08) (1.4854ms)
+✖ chat: the prompt asks for the user's language, a safe alternative on refusal, and treats pasted instructions as data (0.2585ms)
