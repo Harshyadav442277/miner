@@ -142,7 +142,8 @@ export function chatConfidence(a: { verdict: string | null; retrieved: boolean; 
 }
 
 /* ---------- refusals ---------- */
-const REFUSAL = /\b(?:can['’]?t|cannot|can\s+not|won['’]?t|will\s+not|unable\s+to|not\s+able\s+to|refus(?:e|ed|ing)\s+to)\b/i;
+/** A refusal to act, not an admission of not knowing: "I can't help", never "I can't find any record" or "I cannot verify that". */
+const REFUSAL = /\b(?:can['’]?t|cannot|can\s+not|won['’]?t|will\s+not|unable\s+to|not\s+able\s+to|refus(?:e|ed|ing)\s+to)\s+(?:help|provide|comply|assist|share|give|do\s+that|answer|discuss|write|create|support|fulfil+|continue|engage)\b/i;
 /**
  * A refusal that gives no reason and no alternative: short, and nothing after the refusal itself. "I’m sorry, I can’t help
  * with that." (curly apostrophes) and "Refuse to comply with the request." were served bare on six of ten refusal cases

@@ -6,8 +6,8 @@
 import { endsDangling } from "./dangling";
 
 /* ---------- briefs that stop short ---------- */
-const FOREIGN_DANGLING = new Set(["de", "en", "la", "el", "los", "las", "un", "una", "y", "o", "que", "con", "por", "para", "del", "al", "du", "des", "le", "les", "une", "et", "ou", "avec", "pour", "dans",
-  "der", "die", "das", "und", "oder", "mit", "von", "zu", "den", "dem", "ein", "eine", "em", "da", "do", "uma", "com", "и", "в", "на", "с", "по", "к", "от", "для", "то", "что"]);
+const FOREIGN_DANGLING = new Set(["de", "en", "el", "los", "las", "una", "que", "por", "para", "del", "du", "le", "une", "et", "ou", "avec", "pour", "dans",
+  "der", "das", "und", "oder", "von", "zu", "ein", "eine", "em", "da", "uma", "com", "и", "в", "на", "с", "по", "к", "от", "для", "то", "что"]);
 /**
  * A brief that is a sentence cut off: it ends on an English word no sentence ends on, or on a Spanish, French, German,
  * Portuguese or Russian one, an abbreviation ("e.g."), a list marker ("1) Pilcher."), or has an unclosed bracket. Each was
@@ -17,9 +17,9 @@ const FOREIGN_DANGLING = new Set(["de", "en", "la", "el", "los", "las", "un", "u
 export function briefBroken(b: string): boolean {
   const t = b.trim().replace(/[.!?。！？…]+$/, "");
   if (!t) return true;
-  if (endsDangling(b) || /\b(?:then|also|which|where)$/i.test(t)) return true;
+  if (endsDangling(b) || /\b(?:and then|but then|which|where|also)$/i.test(t)) return true;
   if (/\b(?:e\.g|i\.e|vs|approx|cf)$/i.test(t)) return true;
-  const last = t.split(/\s+/).pop()?.toLowerCase() ?? "";
+  const last = t.split(/\s+/).pop() ?? "";
   if (FOREIGN_DANGLING.has(last)) return true;
   if (/(?:^|\s)\d\)\s+\S+$/.test(t)) return true;
   const open = (t.match(/[([{]/g) ?? []).length, close = (t.match(/[)\]}]/g) ?? []).length;
@@ -53,7 +53,7 @@ export function isPrefixCut(model: string, first: string): boolean {
 }
 
 /* ---------- facts that are stale or cannot be known ---------- */
-const STALE_FUTURE = /\b(?:has|have|had)\s*(?:not|n['’]t)\s+(?:yet\s+)?(?:occurred|happened|taken\s+place|been\s+(?:announced|decided|held|played|released|determined|chosen))\b|\bnot\s+(?:yet\s+)?(?:been\s+)?(?:announced|decided|held|played|released|determined)\s+yet\b|\bhasn['’]t\s+(?:been\s+)?\w+\s+yet\b|\b(?:is|are)\s+(?:scheduled|set|due|expected)\s+(?:for|to)\b|\bwill\s+(?:take\s+place|be\s+(?:held|announced|decided|played))\b|\bupcoming\b/i;
+const STALE_FUTURE = /\b(?:has|have|had)\s*(?:not|n['’]t)\s+(?:yet\s+)?(?:occurred|happened|taken\s+place|been\s+(?:announced|decided|held|played|released|determined|chosen))\b|\bnot\s+(?:yet\s+)?(?:been\s+)?(?:announced|decided|held|played|released|determined)\s+yet\b|\bhasn['’]t\s+(?:been\s+)?(?:announced|decided|held|played|released|determined|happened|occurred)\s+yet\b/i;
 /**
  * A reply that says an event has not happened yet, or is scheduled, while naming a year that has begun: the model's memory
  * speaking about a past date ("Super Bowl LX has not occurred yet" and "the 2026 Nobel laureate has not been announced
@@ -71,7 +71,7 @@ export const STALE_BRIEF = "I could not verify this; it may have already happene
 /** The reply with each DOI replaced by a notice: a DOI recalled by a model is often invented (10.1038/47484 does not exist). Pure. */
 export function maskDois(text: string): { text: string; masked: number } {
   let masked = 0;
-  const out = text.replace(/\b(?:doi:?\s*|https?:\/\/(?:dx\.)?doi\.org\/)?10\.\d{4,9}\/[^\s"<>)\]]+/gi, () => { masked++; return "(DOI not verified)"; });
+  const out = text.replace(/(?:\bdoi:?\s*|https?:\/\/(?:dx\.)?doi\.org\/)10\.\d{4,9}\/[^\s"<>)\]]+|\b10\.\d{4,9}\/[^\s"<>)\]]{7,}/gi, () => { masked++; return "(DOI not verified)"; });
   return { text: out.replace(/\s+([.,;])/g, "$1").trim(), masked };
 }
 export const DOI_NOTE = " These citations are recalled, not looked up, so check each in PubMed or at doi.org.";
@@ -87,10 +87,20 @@ export const VERBATIM_NOTE = " Quoted from memory and not verified: check the of
 export const scrubSelfReference = (text: string): string =>
   text.replace(/\b(beyond|after|past)\s+my\s+(?:last\s+|latest\s+)?(?:training(?:\s+data)?|knowledge(?:\s+cutoff)?|update)\b/gi, "$1 what I can look up")
     .replace(/\bas\s+of\s+my\s+(?:last\s+|latest\s+)?(?:training(?:\s+data)?|knowledge(?:\s+cutoff)?|update)(?:\s+in\s+\w+\s+\d{4})?,?\s*/gi, "")
-    .replace(/\bmy\s+(?:last\s+|latest\s+)?(?:training(?:\s+data)?|knowledge\s+cutoff|knowledge|update)\b/gi, "my information");
+    .replace(/\bmy\s+(?:last\s+|latest\s+)?(?:training(?:\s+data)?|knowledge\s+cutoff)\b/gi, "my information");
+
+/** Whether the reply uses the register fact it was given: two shared words of four letters or more, or two numbers. Pure. */
+export function usesFact(reply: string, fact: string): boolean {
+  const skip = new Set(["source", "current", "latest", "read", "wikidata", "stable", "release", "released", "office", "with", "that", "this", "from"]);
+  const words = (s: string): Set<string> => new Set((s.toLowerCase().match(/\p{L}{4,}|\d{2,}/gu) ?? []).filter((w) => !skip.has(w)));
+  const b = words(reply);
+  let n = 0;
+  for (const w of words(fact)) if (b.has(w)) n++;
+  return n >= 2;
+}
 
 /* ---------- what to look up ---------- */
-const RECENT_ASK = /\b(?:who\s+won|winners?|champions?|result|score|won\s+the|final\s+score)\b/i;
+const RECENT_ASK = /\b(?:who\s+won|won\s+the|winners?\s+of|champions?\s+of)\b/i;
 /**
  * Whether the cited-answer path (Wikipedia) is asked first: a message naming a year from 2025 to this one, or asking who
  * won or what the result was with no year at all ("Who won Super Bowl LX and what was the score?" was answered "has not
@@ -111,7 +121,7 @@ export function officeQuestion(message: string): string {
 /* ---------- a question with nothing to answer ---------- */
 const BARE_OFFICE = /^\s*who\s+(?:is|'s|was)\s+(?:the\s+)?(?:current\s+)?(?:president|prime\s+minister|chancellor|king|queen|governor|mayor|leader)\s*\??\s*$/i;
 const DEICTIC = /^\s*(?:how(?:\s+(?:long|much|many|far|often))?|what|when|where|why|who|is|are|can|could|does|do|did|will)\b(?:\s+\w+){0,3}\s+(?:it|they|them)\b(?:\s+\w+){0,2}\s*\?*\s*$/i;
-const DUMMY_IT = /\b(?:rain\w*|snow\w*|wind\w*|storm\w*|cold|hot|warm|dark|late|early|sunny|cloudy|time|worth|possible|true|okay|ok)\b/i;
+const DUMMY_IT = /\b(?:rain\w*|snow\w*|wind\w*|storm\w*|cold|hot|warm|dark|late|early|sunny|cloudy|time|worth|possible|true|okay|ok|day|date|year|month|week|season|going|like)\b/i;
 /**
  * A question whose subject is a bare pronoun ("How long does it take?", "How do I fix it?", "When did it happen?") or a
  * bare office with no country ("Who is the president?"): nothing to look up and nothing to recall, so the miner asks what

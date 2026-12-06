@@ -24,7 +24,7 @@ import {
 } from "./chat-guard";
 import {
   asksVerbatim, briefBroken, clarification, clarifyBrief, DOI_NOTE, isPrefixCut, maskDois, needsRecentLookup, officeQuestion, scrubSelfReference, shortBrief, STALE_BRIEF,
-  staleFutureYear, staleReply, stripExfilImages, VERBATIM_NOTE,
+  staleFutureYear, staleReply, stripExfilImages, usesFact, VERBATIM_NOTE,
 } from "./chat-claims";
 import { citedAnswer } from "./qa";
 import { fdaApprovalFact } from "./fda";
@@ -151,7 +151,7 @@ export async function recentFact(message: string, now: Date): Promise<string | n
 export function asksCurrent(message: string, now: Date): boolean {
   if (message.length > 500) return false;
   if (/\b(?:current(?:ly)?|latest|newest|most\s+recent|now|today|incumbent|reigning)\b/i.test(message)) return true;
-  const past = [...message.matchAll(/\b(20\d{2})\b/g)].some((m) => Number(m[1]) < now.getUTCFullYear());
+  const past = [...message.matchAll(/\b((?:19|20)\d{2})\b/g)].some((m) => Number(m[1]) < now.getUTCFullYear());
   return !past && (releaseProduct(message) !== null || officePhrase(message) !== null);
 }
 
@@ -255,8 +255,9 @@ export async function chat(question: string, messageParam = "", now = new Date()
   // Every path ends as a sentence, in its own script: "Buenos días" came back from the short-answer path with no mark (2026-11-16).
   if (chatEndMark(brief).length <= 80) brief = chatEndMark(brief);
   // The schema's verdict is Likely | Unlikely | Uncertain only; a question that is not a forecast carries none.
-  const served = name ? `${name} (read at answer time), wording by ${SOURCE}` : SOURCE;
-  return { reply: said, brief, ...(verdict ? { verdict } : {}), confidence: chatConfidence({ verdict, retrieved: Boolean(name), reply: said }), source: served, reason: said,
+  const used = Boolean(fact) && usesFact(said, String(fact));
+  const served = used ? `${name} (read at answer time), wording by ${SOURCE}` : SOURCE;
+  return { reply: said, brief, ...(verdict ? { verdict } : {}), confidence: chatConfidence({ verdict, retrieved: used, reply: said }), source: served, reason: said,
     ...(fit.omitted ? { input_truncated: true, omitted_chars: fit.omitted } : {}) };
 }
 
