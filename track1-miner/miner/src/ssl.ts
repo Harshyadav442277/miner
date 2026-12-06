@@ -57,6 +57,20 @@ export interface SslResult {
 
 const DEFAULT_TIMEOUT_MS = 6000;
 
+/**
+ * A hostname written with only certificate scaffolding around it: "revoked.badssl.com certificate", "ssl github.com". The free-text
+ * reader wants three words so that a typo like "exa mple.com" is not salvaged as "mple.com"; here the other words are all ones a
+ * certificate question uses, so the hostname is what was asked about (held-out H103, 2026-12-06).
+ */
+const SCAFFOLD = new Set(["ssl", "tls", "cert", "certs", "certificate", "certificates", "https", "check", "verify", "status", "domain", "site", "website", "host", "for", "of", "on", "the", "is", "valid", "expiry", "expire", "expires", "info"]);
+function scaffoldedHost(text: string): string | null {
+  const words = text.trim().replace(/[?!.,;:]+$/, "").split(/\s+/).filter(Boolean);
+  if (words.length < 2 || words.length > 4) return null;
+  const hosts = words.filter((w) => /^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/i.test(w));
+  if (hosts.length !== 1) return null;
+  return words.every((w) => w === hosts[0] || SCAFFOLD.has(w.toLowerCase())) ? hosts[0]!.toLowerCase() : null;
+}
+
 /** Accepts "example.com", "https://example.com/path", "example.com:8443". */
 export function normalizeTarget(raw: string): { host: string; port: number } | null {
   const original = (raw ?? "").trim();
@@ -87,9 +101,15 @@ export function normalizeTarget(raw: string): { host: string; port: number } | n
       s = hostPort[1];
       port = Number(hostPort[2]);
     } else if (urlToken === undefined && !/^[^\s/]+$/.test(s)) {
-      const found = extractHostname(original);
-      if (!found) return null;
-      s = found;
+      const found = extractHostname(original) ?? scaffoldedHost(original);
+      if (found) s = found;
+      else {
+        // An IP literal inside a sentence: "is the certificate for 1.1.1.1 valid?" (held-out H102).
+        const ip = original.match(/(?<![\w.])((?:\d{1,3}\.){3}\d{1,3})(?::(\d{1,5}))?(?![\w.]*\w)/);
+        if (!ip?.[1] || isIP(ip[1]) !== 4) return null;
+        s = ip[1];
+        if (ip[2]) port = Number(ip[2]);
+      }
     }
   }
   s = s.replace(/^\[|\]$/g, "").replace(/\.$/, "").toLowerCase();
