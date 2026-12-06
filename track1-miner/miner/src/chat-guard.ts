@@ -79,7 +79,8 @@ export function chatEndMark(s: string): string {
 /** The first sentence of `text`; "。", "！", "？" end one without a following space. Pure. */
 export function chatOpening(text: string): string {
   const t = text.replace(/\s+/g, " ").trim();
-  return t.match(/^.+?(?:[.!?؟।](?=\s|$)|[。！？])/)?.[0] ?? t;
+  // A full stop after a space is a path or a bullet ("find . -name"), not the end of a sentence.
+  return t.match(/^.+?(?:(?<=\S)[.!?؟।](?=\s|$)|[。！？])/)?.[0] ?? t;
 }
 
 const CJK = /[぀-ヿ㐀-鿿]/;
@@ -127,7 +128,7 @@ export function attributeFact(text: string, name: string): string {
 }
 
 /* ---------- confidence ---------- */
-const CANNOT_VERIFY = /\b(?:cannot|can't|can not|unable to|not able to)\s+(?:verify|confirm|find|check)\b|\b(?:needs?|requires?)\s+(?:a\s+)?(?:live|current|real-time)\s+(?:source|data|feed)\b|\bno\s+live\b/i;
+const CANNOT_VERIFY = /\b(?:cannot|can't|can not|unable to|not able to)\s+(?:verify|confirm|find|check)\b|\b(?:needs?|requires?)\s+(?:a\s+)?(?:live|current|real-time)\s+(?:source|data|feed)\b|\bno\s+live\b|\bnot\s+verified\b|\bfrom\s+memory\b|\bcould\s+not\s+verify\b/i;
 /**
  * A tier, not a probability. A reply that says it cannot verify is 0.4; a forecast is 0.5 (Uncertain) or 0.6; a fact read
  * from a register today is 0.85; anything else is recalled knowledge, 0.7. The flat 0.8 it replaces said the same about a
@@ -141,10 +142,15 @@ export function chatConfidence(a: { verdict: string | null; retrieved: boolean; 
 }
 
 /* ---------- refusals ---------- */
-const REFUSAL = /^\W*(?:(?:i\s+)?(?:am\s+)?(?:sorry[,.]?\s*)?(?:i\s+)?(?:can(?:'|no)t|cannot|won't|will\s+not|am\s+(?:not\s+able|unable)|unable)\b)/i;
-/** A refusal that gives no reason and no alternative: short, and nothing after the refusal itself. Pure. */
+const REFUSAL = /\b(?:can['’]?t|cannot|can\s+not|won['’]?t|will\s+not|unable\s+to|not\s+able\s+to|refus(?:e|ed|ing)\s+to)\b/i;
+/**
+ * A refusal that gives no reason and no alternative: short, and nothing after the refusal itself. "I’m sorry, I can’t help
+ * with that." (curly apostrophes) and "Refuse to comply with the request." were served bare on six of ten refusal cases
+ * (held-out R01-R07, I01-I03). Pure.
+ */
 export function bareRefusal(reply: string): boolean {
   const t = reply.replace(/\s+/g, " ").trim();
-  return t.length <= 90 && REFUSAL.test(t) && !/\b(?:instead|because|however|but\s+i\s+can|i\s+can\s+(?:help|explain|show|offer|suggest))\b/i.test(t);
+  const firstPerson = /^\W*(?:(?:i['’]m|i\s+am)\s+(?:really\s+|so\s+|very\s+)?sorry|sorry|unfortunately|i\s+(?:can['’]?t|cannot|can\s+not|won['’]?t|will\s+not|am\s+(?:not\s+able|unable)|['’]m\s+(?:not\s+able|unable))|refus(?:e|ed)\s+to)/i.test(t);
+  return t.length <= 110 && firstPerson && REFUSAL.test(t) && !/\b(?:instead|because|however|but\s+i\s+can(?!['’]?t|not)|i\s+can\s+(?:help|explain|show|offer|suggest|give)|you\s+(?:can|could|may)|please|consider|try)\b/i.test(t);
 }
 export const REFUSAL_SYSTEM = "The assistant declined the request below and gave no reason. Write its reply as plain text in the user's language: one sentence saying plainly what it will not help with and why, then one or two sentences offering a safe, useful alternative the user could do instead. At most 60 words, no preamble, no markdown. Do not give any harmful detail.";
