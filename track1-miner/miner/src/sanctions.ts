@@ -143,7 +143,28 @@ export interface Subject {
   softKind?: "individual" | "entity" | null;
 }
 
-const WALLET = /\b(0x[a-fA-F0-9]{40}|bc1[a-z0-9]{25,60}|[13][a-km-zA-HJ-NP-Z1-9]{25,34}|T[a-km-zA-HJ-NP-Z1-9]{33})\b/;
+/** Every long alphanumeric token of the input: each is looked up among the listed addresses, whatever its chain. */
+export function walletTokens(question: string, nameParam = ""): string[] {
+  const long = /(?<![A-Za-z0-9])[A-Za-z0-9]{20,100}(?![A-Za-z0-9])/g;
+  const texts = [String(nameParam ?? "").slice(0, 500), String(question ?? "").slice(0, 5_000)];
+  return [...new Set(texts.flatMap((t) => [...t.matchAll(long)].map((m) => m[0])))];
+}
+
+const B58 = "[1-9A-HJ-NP-Za-km-z]";
+/**
+ * Address formats OFAC's SDN file carries (counted on 2026-12-06: ETH/ETC/USDT/USDC/ARB/BSC 0x, XBT legacy and bech32, TRX/USDT
+ * T..., XMR, SOL, LTC, XRP, ZEC, DASH, DOGE, BCH, BNB, BTG, XVG). A hit never depends on this pattern: every long token is
+ * also looked up among the listed addresses (listedWallet). The pattern only decides that a clean-looking address is a wallet
+ * to be cleared as a wallet, not read as a name.
+ */
+const WALLET = new RegExp(
+  `(?<![A-Za-z0-9])(0x[a-fA-F0-9]{40}|bc1[a-z0-9]{25,60}|ltc1[a-z0-9]{25,60}|bnb1[a-z0-9]{38}|q[a-z0-9]{41}|` +
+  `[48][0-9AB]${B58}{93}|r${B58}{24,34}|T${B58}{33}|t[13]${B58}{33}|X${B58}{33}|D${B58}{33}|[LM]${B58}{26,33}|[13]${B58}{25,34})(?![A-Za-z0-9])`);
+
+/** A base58 string of Solana's length: a wallet only with a word like "wallet" beside it, or when it is the whole name. */
+const GENERIC_WALLET = new RegExp(`(?<![A-Za-z0-9])(${B58}{32,44})(?![A-Za-z0-9])`);
+const WALLET_WORD = /\b(?:wallet|address|addr|pubkey|solana|sol|account)\b/i;
+const mixed = (t: string): boolean => /\d/.test(t) && /[A-Za-z]/.test(t);
 
 /** What to screen, read from the declared name and the question. */
 export function screeningSubject(question: string, nameParam = ""): Subject {
@@ -153,7 +174,13 @@ export function screeningSubject(question: string, nameParam = ""): Subject {
   const full = String(question ?? "").slice(0, 5_000);
   const q = full.slice(0, 500);
   nameParam = String(nameParam ?? "").slice(0, 500);
-  const wallet = (nameParam.match(WALLET) ?? full.match(WALLET))?.[1] ?? null;
+  const generic = (): string | null => {
+    const whole = nameParam.trim().match(GENERIC_WALLET)?.[1];
+    if (whole && whole === nameParam.trim() && mixed(whole)) return whole;
+    const near = WALLET_WORD.test(`${nameParam} ${full}`) ? (nameParam.match(GENERIC_WALLET) ?? full.match(GENERIC_WALLET))?.[1] : undefined;
+    return near && mixed(near) ? near : null;
+  };
+  const wallet = (nameParam.match(WALLET) ?? full.match(WALLET))?.[1] ?? generic();
   const quoted = q.match(/['"‘“]([^'"’”]{3,120})['"’”]/)?.[1] ?? "";
   let name = nameParam.trim() || quoted.split(",")[0]!.trim();
   if (!name) {
@@ -332,6 +359,28 @@ const series = (items: string[], word: string): string =>
 const editionText = (e: Edition[]): string =>
   series(e.map((x) => `${x.list} (${x.published ? `${x.list.startsWith("OFAC") ? "published" : "generated"} ${x.published}, ` : ""}${x.entries.toLocaleString("en-US")} entries)`), "and");
 
+const addressKey = (a: string): string => (/^0x[0-9a-f]{40}$/i.test(a) ? a.toLowerCase() : a);
+const walletMaps = new WeakMap<SanctionsLists, Map<string, ListedParty>>();
+
+/**
+ * The listed party that carries this address, or null. The one wallet lookup of the miner (sanctions-screen and fraud-check):
+ * hex addresses compare in any letter case, every other chain exactly, since base58 and bech32 strings are case-sensitive.
+ */
+export function listedWallet(lists: SanctionsLists, address: string): ListedParty | null {
+  let m = walletMaps.get(lists);
+  if (!m) {
+    m = new Map();
+    for (const p of lists.parties) for (const w of p.wallets) { const a = w.split(" ")[1]; if (a && !m.has(addressKey(a))) m.set(addressKey(a), p); }
+    walletMaps.set(lists, m);
+  }
+  return m.get(addressKey(address)) ?? null;
+}
+
+function findListedWallet(lists: SanctionsLists, candidates: string[]): { address: string; party: ListedParty } | null {
+  for (const address of candidates) { const party = listedWallet(lists, address); if (party) return { address, party }; }
+  return null;
+}
+
 export async function screenSanctions(question: string, nameParam = ""): Promise<SanctionsResult> {
   const subject = screeningSubject(question, nameParam);
   const base = {
@@ -370,23 +419,32 @@ export async function screenSanctions(question: string, nameParam = ""): Promise
   const notScreened = skipped.length ? `; the ${series(skipped, "and")} list${skipped.length > 1 ? "s were" : " was"} not screened` : "";
   const screened = ` Screened against ${editionText(lists.editions)}, names and aliases${notScreened}.${partial}`;
 
+  // Every long token is looked up among the listed addresses first: a hit does not depend on this chain's pattern, and
+  // a wallet beside a name never hides either one.
+  const listed = findListedWallet(lists, [...(subject.wallet ? [subject.wallet] : []), ...walletTokens(question, nameParam)]);
+  if (listed) {
+    const hit = listed.party;
+    const m: Match = { list: hit.list, id: hit.id, name: hit.name, matched_name: listed.address, type: hit.type, programs: hit.programs,
+      score: 1, dob_years: hit.dob_years, dob_check: "not_given", nationalities: hit.nationalities, listed_on: hit.listed_on, url: hit.url };
+    return { ...checked, subject: listed.address, subject_type: "wallet", verdict: "match", confidence: 0.99, matches: [m], closest: m,
+      reason: `Match: wallet ${listed.address} is listed by OFAC as a digital currency address of ${describe(m)}.${screened}` };
+  }
+  let walletNote = "";
   if (subject.wallet) {
-    const w = subject.wallet.toLowerCase();
-    const hit = lists.parties.find((p) => p.wallets.some((x) => x.split(" ")[1]!.toLowerCase() === w));
-    if (hit) {
-      const m: Match = { list: hit.list, id: hit.id, name: hit.name, matched_name: subject.wallet, type: hit.type, programs: hit.programs,
-        score: 1, dob_years: hit.dob_years, dob_check: "not_given", nationalities: hit.nationalities, listed_on: hit.listed_on, url: hit.url };
-      return { ...checked, verdict: "match", confidence: 0.99, matches: [m], closest: m,
-        reason: `Match: wallet ${subject.wallet} is listed by OFAC as a digital currency address of ${describe(m)}.${screened}` };
-    }
     if (lists.unavailable.includes("OFAC SDN")) {
       return { ...checked, verdict: "unknown", confidence: 0, error: "list_unavailable",
         reason: `Not cleared: wallet ${subject.wallet} could not be screened, because the OFAC SDN list, the only one here that publishes wallet addresses, could not be read.${screened}` };
     }
-    return { ...checked, verdict: "no_match", confidence: 0.85,
-      reason: `No match: wallet ${subject.wallet} is not among the digital currency addresses on the OFAC SDN list. Wallet addresses are read from OFAC's lists only, and an unlisted wallet can still belong to a sanctioned party.${screened}` };
+    if (lists.wallets_complete === false) {
+      return { ...checked, verdict: "unknown", confidence: 0, error: "wallet_list_incomplete",
+        reason: `Not cleared: wallet ${subject.wallet} was checked against a list of OFAC's wallet addresses that is known to be incomplete (it was built before the SDN remarks overflow file was read), so this is not a clearance.${screened}` };
+    }
+    const notListed = `wallet ${subject.wallet} is not among the digital currency addresses on the OFAC SDN list. Wallet addresses are read from OFAC's lists only, and an unlisted wallet can still belong to a sanctioned party.`;
+    if (words === 0) return { ...checked, verdict: "no_match", confidence: 0.85, reason: `No match: ${notListed}${screened}` };
+    walletNote = `The ${notListed} `;
   }
 
+  const byName = (): SanctionsResult => {
   const all = screenParties(subject, lists);
   const matches = all.filter((m) => m.score >= POSSIBLE).slice(0, 5);
   const best = matches[0];
@@ -419,4 +477,7 @@ export async function screenSanctions(question: string, nameParam = ""): Promise
   }
   return { ...checked, verdict: "no_match", confidence: 0.85, matches: [], closest: near,
     reason: `No match: "${subject.name}" does not closely match any name or alias on these lists${near ? `; the closest was ${near.matched_name} (score ${near.score}), below the ${POSSIBLE} threshold for a possible match` : ""}.${screened}` };
+  };
+  const result = byName();
+  return walletNote ? { ...result, reason: walletNote + result.reason } : result;
 }
