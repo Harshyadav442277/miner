@@ -64,7 +64,14 @@ export interface Edition { list: ListName; published: string | null; entries: nu
  * `unavailable`: core lists that could not be read, so no clearance is given.
  * `not_screened`: optional lists this read did not include; named in the answer, not a failure.
  */
-export interface SanctionsLists { parties: ListedParty[]; editions: Edition[]; unavailable: ListName[]; not_screened: ListName[] }
+export interface SanctionsLists {
+  parties: ListedParty[]; editions: Edition[]; unavailable: ListName[]; not_screened: ListName[];
+  /**
+   * Were the OFAC remarks read whole (SDN.CSV plus its SDN_COMMENTS.CSV overflow)? False only for an index built before the
+   * overflow file was read: its wallet lists miss about half the listed addresses, so no wallet is cleared against it.
+   */
+  wallets_complete?: boolean;
+}
 
 /** One list as read: its parties, its edition date and the file it came from. */
 export interface ListRead { list: ListName; published: string | null; parties: ListedParty[]; source: string }
@@ -103,8 +110,17 @@ const val = (s: string | undefined): string => {
 
 export const years = (s: string): number[] => [...new Set([...s.matchAll(/\b(19\d{2}|20\d{2})\b/g)].map((m) => Number(m[1])))];
 
-/** sdn.csv and alt.csv (or cons_prim.csv and cons_alt.csv), joined on the entity number. Pure. */
-export function parseOfac(sdn: string, alt: string, list: "OFAC SDN" | "OFAC Consolidated (non-SDN)" = "OFAC SDN"): ListedParty[] {
+/**
+ * sdn.csv, alt.csv and sdn_comments.csv (or cons_prim.csv, cons_alt.csv and cons_comments.csv), joined on the entity number. Pure.
+ * The primary file cuts Remarks at 1,000 characters and the comments file carries the rest, so the two are joined before
+ * anything is read from them (an address can be cut at any character, even right after its chain code).
+ */
+export function parseOfac(sdn: string, alt: string, list: "OFAC SDN" | "OFAC Consolidated (non-SDN)" = "OFAC SDN", comments = ""): ListedParty[] {
+  const overflow = new Map<string, string>();
+  for (const r of parseCsv(comments)) {
+    const id = val(r[0]);
+    if (id) overflow.set(id, (overflow.get(id) ?? "") + String(r[1] ?? ""));
+  }
   const aliases = new Map<string, string[]>();
   for (const r of parseCsv(alt)) {
     const id = val(r[0]);
@@ -117,7 +133,8 @@ export function parseOfac(sdn: string, alt: string, list: "OFAC SDN" | "OFAC Con
     const name = val(r[1]);
     if (!/^\d+$/.test(id) || !name) continue;
     const kind = val(r[2]).toLowerCase();
-    const remarks = val(r[11]);
+    const cut = String(r[11] ?? "");
+    const remarks = val(overflow.has(id) ? (cut.trim() === "-0-" ? "" : cut) + overflow.get(id) : cut);
     const dob = [...remarks.matchAll(/\bDOB ([^;]+)/g)].map((m) => m[1] ?? "").join(" ");
     // "Website suex.io": callers name exchanges and mixers by their domain, so the listed site is an alias.
     const sites = [...remarks.matchAll(/\bWebsite\s+([^\s;,]+)/gi)]
@@ -185,7 +202,8 @@ let pending: Promise<SanctionsLists> | null = null;
 
 /** The files of the direct read, also downloaded by the index builder. */
 export const DIRECT_FILES = {
-  sdn: `${OFAC}/SDN.CSV`, alt: `${OFAC}/ALT.CSV`, cons: `${OFAC}/CONS_PRIM.CSV`, consAlt: `${OFAC}/CONS_ALT.CSV`,
+  sdn: `${OFAC}/SDN.CSV`, alt: `${OFAC}/ALT.CSV`, sdnComments: `${OFAC}/SDN_COMMENTS.CSV`,
+  cons: `${OFAC}/CONS_PRIM.CSV`, consAlt: `${OFAC}/CONS_ALT.CSV`, consComments: `${OFAC}/CONS_COMMENTS.CSV`,
   un: "https://scsanctions.un.org/resources/xml/en/consolidated.xml",
 } as const;
 export type Fetched = { text: string; finalUrl: string } | null;
@@ -205,9 +223,12 @@ export function assemble(f: Record<keyof typeof DIRECT_FILES, Fetched>): { reads
   // aliases is not a screen of the list, so a failed alias download counts as
   // an unread list and is never cached as complete. An empty parse is a broken
   // download, not an empty list.
-  add("OFAC SDN", f.sdn && f.alt ? parseOfac(f.sdn.text, f.alt.text) : [], dated(f.sdn), DIRECT_FILES.sdn);
-  // ~480 parties on 2026-11-06; under 100, or no aliases at all, is a broken read.
-  add("OFAC Consolidated (non-SDN)", f.cons && f.consAlt ? parseOfac(f.cons.text, f.consAlt.text, "OFAC Consolidated (non-SDN)") : [],
+  // SDN_COMMENTS.CSV holds the second part of every remark longer than 1,000 characters, among them 554 of the 1,082 listed
+  // digital currency addresses (2026-12-06): without it a wallet would be cleared that the list names.
+  add("OFAC SDN", f.sdn && f.alt && f.sdnComments ? parseOfac(f.sdn.text, f.alt.text, "OFAC SDN", f.sdnComments.text) : [], dated(f.sdn), DIRECT_FILES.sdn);
+  // ~480 parties on 2026-11-06; under 100, or no aliases at all, is a broken read. Its comments file (29 long remarks, no wallet
+  // address on 2026-12-06) is read when present and is not required: the list screens by name and alias without it.
+  add("OFAC Consolidated (non-SDN)", f.cons && f.consAlt ? parseOfac(f.cons.text, f.consAlt.text, "OFAC Consolidated (non-SDN)", f.consComments?.text ?? "") : [],
     dated(f.cons), DIRECT_FILES.cons);
   add("UN Security Council Consolidated", f.un ? parseUn(f.un.text) : [],
     f.un?.text.match(/dateGenerated="(\d{4}-\d{2}-\d{2})/)?.[1] ?? null, DIRECT_FILES.un);
@@ -221,6 +242,7 @@ export function toLists(reads: ListRead[], failed: ListName[], notScreened: List
     editions: reads.map((r) => ({ list: r.list, published: r.published, entries: r.parties.length })),
     unavailable: failed.filter((l) => CORE_LISTS.includes(l)),
     not_screened: notScreened,
+    wallets_complete: true,
   };
 }
 

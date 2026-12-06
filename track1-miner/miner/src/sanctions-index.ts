@@ -24,7 +24,8 @@ const MAX_AGE_MS = 72 * 3_600_000;
 
 type Row = [number, string, string, (string[] | 0)?, string?, (number[] | 0)?, (number[] | 0)?, (number[] | 0)?, (string | 0)?, (string[] | 0)?];
 export interface IndexList { n: ListName; pub: string | null; count: number; src: string; u: string | null }
-export interface SanctionsIndex { v: 1; built_at: string; lists: IndexList[]; failed: Array<{ n: ListName; error: string }>; s: string[]; p: Row[] }
+/** `wc: 1` says the OFAC wallets were read from the remarks and their overflow file; an index without it was built before that. */
+export interface SanctionsIndex { v: 1; built_at: string; wc?: 1; lists: IndexList[]; failed: Array<{ n: ListName; error: string }>; s: string[]; p: Row[] }
 
 /**
  * Where each list's parties are looked up by a reader. sanctions-lists imports this module, and sanctions-uk-eu
@@ -60,7 +61,7 @@ export function encodeIndex(reads: ListRead[], failed: Array<{ n: ListName; erro
     }
   });
   const lists = reads.map((r) => ({ n: r.list, pub: r.published, count: r.parties.length, src: r.source, u: urlTemplate(r.list) }));
-  return { v: 1, built_at: builtAt, lists, failed, s, p };
+  return { v: 1, built_at: builtAt, wc: 1, lists, failed, s, p };
 }
 
 const arr = <T>(x: unknown): T[] => (Array.isArray(x) ? x as T[] : []);
@@ -101,6 +102,7 @@ export function decodeIndex(ix: unknown, now: number): SanctionsLists | null {
     editions: reads.map((r) => ({ list: r.list, published: r.published, entries: r.parties.length })),
     unavailable: [],
     not_screened: OPTIONAL_LISTS.filter((l) => !reads.some((r) => r.list === l)),
+    wallets_complete: x.wc === 1,
   };
 }
 

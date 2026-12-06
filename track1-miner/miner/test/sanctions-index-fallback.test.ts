@@ -21,6 +21,7 @@ test("an unreadable index falls back to the direct OFAC and UN downloads, naming
       : u.endsWith("CONS_PRIM.CSV") ? cons
       : u.endsWith("CONS_ALT.CSV") ? `200000,1,"aka","FILLER ALIAS",-0- `
       : u.endsWith("SDN.CSV") ? sdn
+      : u.endsWith("SDN_COMMENTS.CSV") || u.endsWith("CONS_COMMENTS.CSV") ? ""
       : u.endsWith("ALT.CSV") ? `9999,1,"aka","BUT, Victor",-0- `
       : u.endsWith(".xml") ? un : null;
     return body === null ? new Response("not found", { status: 404 }) : new Response(body, { status: 200 });
@@ -30,7 +31,7 @@ test("an unreadable index falls back to the direct OFAC and UN downloads, naming
   const r = await screenSanctions("Is Viktor Bout sanctioned?");
   assert.equal(r.verdict, "match");
   assert.equal(asked[0], "https://raw.githubusercontent.com/Harshyadav442277/miner/sanctions-data/sanctions-index.json");
-  assert.equal(asked.length, 6, "the index, then the five direct files");
+  assert.equal(asked.length, 8, "the index, then the seven direct files (SDN and non-SDN comments files since 2026-12-06)");
   assert.deepEqual(r.lists_checked.map((e) => e.list), ["OFAC SDN", "OFAC Consolidated (non-SDN)", "UN Security Council Consolidated"]);
   assert.deepEqual(r.lists_not_checked, ["EU Financial Sanctions Consolidated List", "UK Sanctions List"]);
   assert.match(r.reason, /the EU and UK lists were not screened/);
