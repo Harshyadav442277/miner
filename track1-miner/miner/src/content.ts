@@ -143,9 +143,14 @@ function phones(s: string): string[] {
   // The area code may be bare as well as parenthesised: "415-555-0100" used to
   // be reported as "555-0100" (found 2026-09-08 while fixing G69). The
   // lookbehind keeps a longer digit run from being read from its middle.
-  return [...s.matchAll(/(?<![\d-])(?:\+\d{1,3}[\s-]?)?(?:\(\d{2,4}\)[\s-]?|\d{3}[\s-])?\d{3}[\s-]\d{4}\b/g)]
-    .map((m) => m[0].trim())
-    .filter((x) => x.replace(/\D/g, "").length >= 7);
+  const national = [...s.matchAll(/(?<![\d-])(?:\+\d{1,3}[\s-]?)?(?:\(\d{2,4}\)[\s-]?|\d{3}[\s-])?\d{3}[\s-]\d{4}\b/g)].map((m) => m[0].trim());
+  // International: "+34 912 345 678", "0044 20 7946 0958" (held-out H159, 2026-12-06). A + or 00 prefix is required, so a date or an
+  // amount in groups is never read as a number.
+  const intl = [...s.matchAll(/(?<![\w+-])(?:\+|00)\d{1,3}(?:[\s.-]\(?\d{1,4}\)?){2,5}(?![\w-])/g)].map((m) => m[0].trim());
+  const all = [...intl, ...national].filter((x) => { const n = x.replace(/\D/g, "").length; return n >= 7 && n <= 15; });
+  // A national match inside an international one is the same number.
+  return all.filter((x, i) => !all.some((y, j) => j !== i && y.length > x.length && y.includes(x)) && all.indexOf(x) === i)
+    .sort((x, y) => s.indexOf(x) - s.indexOf(y));
 }
 
 function urls(s: string): string[] {
@@ -293,10 +298,15 @@ function dates(s: string): string[] {
   return [...new Set(out)];
 }
 
+/** A numeric value that is money: a currency symbol or an ISO code on it. */
+const isMoney = (v: string): boolean => /[$£€]|\b[A-Z]{3}\b/.test(v);
+
 function numerics(s: string): string[] {
   const out: string[] = [];
   for (const m of s.matchAll(/\b\d+(?:\.\d+)?%/g)) out.push(m[0]);
   for (const m of s.matchAll(/[$\u00a3\u20ac]\s?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:\s*(?:million|billion|thousand))?/gi)) out.push(m[0].trim());
+  // An amount written with its ISO code: "GBP 48,500", "48,500 GBP" (held-out H160, 2026-12-06).
+  for (const m of s.matchAll(/\b(?:USD|EUR|GBP|JPY|CHF|CAD|AUD|NZD|INR|CNY|SEK|NOK|DKK|SGD|HKD)\s?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?\b|\b(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?\s?(?:USD|EUR|GBP|JPY|CHF|CAD|AUD|NZD|INR|CNY|SEK|NOK|DKK|SGD|HKD)\b/g)) out.push(m[0].trim());
   for (const m of s.matchAll(/\bQ[1-4]\b/g)) out.push(m[0]);
   return [...new Set(out)];
 }
@@ -395,14 +405,14 @@ function fieldValue(name: string, source: string, pairs: Array<[string, string]>
     const own = leadSentence(pair[1]).replace(/(?<=\S)\.$/, "");
     // A money field is the amount, not its clause: "Total due: $1,284.50, payable by 11 April 2026" read the total
     // as the whole clause, and that value alone filled the 80-character brief (epoch 43, 2026-11-23).
-    const money = MONEY_FIELD.test(name) ? numerics(own).find((v) => /[$£€]/.test(v)) : undefined;
+    const money = MONEY_FIELD.test(name) ? numerics(own).find(isMoney) : undefined;
     const value = money ?? (/\btitle\b|\bname\b/i.test(name) ? own.replace(/\s+by\s+[A-Z].*$/, "").replace(/^['"‘“]+|['"’”]+$/g, "") : own);
     return { label: pair[0], value };
   }
   if (byline && /\btitle\b/i.test(name)) return { label, value: byline[1]!.replace(/^[^:]*:\s*/, "").replace(/^['"‘“]+|['"’”]+$/g, "") };
   if (/\bdate\b/i.test(name)) { const d = dates(source)[0]; return d ? { label, value: d } : null; }
   if (/\btotal\b|\bamount\b|\bprice\b|\bcost\b|\bbalance\b/i.test(name)) {
-    const money = numerics(source).filter((v) => /[$£€]/.test(v));
+    const money = numerics(source).filter(isMoney);
     const v = /\btotal\b|\bbalance\b/i.test(name) ? money[money.length - 1] : money[0];
     return v ? { label, value: v } : null;
   }
@@ -433,6 +443,12 @@ function fieldValue(name: string, source: string, pairs: Array<[string, string]>
   if (/\bsize\b|\bweight\b|\blength\b|\bduration\b|\bdisplay\b|\bscreen\b|\bstorage\b|\bmemory\b/i.test(name)) {
     const v = quantities(source)[0];
     return v ? { label, value: v } : null;
+  }
+  // The parties to an agreement: the organisations and people the text names, in reading order (held-out H160).
+  if (/\bparties\b|\bcounterparties\b/i.test(name)) {
+    const { orgs, people } = entities(source);
+    const found = [...orgs, ...people].sort((x, y) => source.indexOf(x) - source.indexOf(y));
+    return found.length ? { label, value: found.join(" and ") } : null;
   }
   if (/\bname\b|\bperson\b|\bcustomer\b|\bcontact\b/i.test(name)) { const v = entities(source).people[0]; return v ? { label, value: v } : null; }
   // Places, which had no branch at all: "Extract the date and location from: …
