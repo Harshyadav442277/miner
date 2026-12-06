@@ -20,7 +20,7 @@ to Season I scoring are in git history.
           GLEIF, World Bank, public chain RPCs, Groq (model phrasing only), and others
 ```
 
-One registration (5152) serves 43 intents on 42 endpoints from one deployment.
+One registration (6347 since 2026-12-05; 6126, 5152 and earlier ids are superseded) serves 44 intents from one deployment.
 
 ## A1 — Correct, sourced and licensed, per intent
 
@@ -47,14 +47,21 @@ One registration (5152) serves 43 intents on 42 endpoints from one deployment.
 
 ## A4 — Model use is narrow and fails closed
 
-- **No other route is generative.** A language model (Groq's open-weight models) may only:
+- **Phrasing routes.** A language model (Groq's open-weight models) may only:
   - phrase TEXT_CLASSIFICATION and SENTIMENT_ANALYSIS answers, choosing only between labels the parser
     already extracted;
   - phrase QUESTION_ANSWERING answers, which are kept only when every claim is cited (`src/qa.ts`, which
     web search's timeless-question path reuses);
   - translate.
-- **Every failure returns the keyless answer unchanged:** no key, budget, rate limit, timeout, an empty or
-  refusing completion, or a label outside the set.
+- **Generative routes (corrected 2026-12-06; this section had said none existed).** `/chat`
+  (CHAT_COMPLETION), `/generate`, `/code-review` and `/contract-audit` write their answer with the model
+  (`src/genai.ts`, `src/mission-routes.ts`). Rules for them: fresh facts are retrieved and cited, or the
+  reply says they cannot be verified; confidence is calibrated, never fluent certainty; no fabricated
+  citation, quote, URL, statistic or person; the model's reply is data and is never executed; with no model
+  available the route answers `upstream_unavailable`, never an invented reply. The full reply (receipt,
+  confidence, licensing) is always served (G419, G426).
+- **Every failure on a phrasing route returns the keyless answer unchanged:** no key, budget, rate limit,
+  timeout, an empty or refusing completion, or a label outside the set.
 - **`GROQ_API_KEY` stays in the environment.** It is sent only to api.groq.com, and never written to a
   tracked file, log, answer or error.
 
