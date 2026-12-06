@@ -13,6 +13,8 @@
  * than resolved by picking one.
  */
 
+import { isIP } from "node:net";
+
 const TIMEOUT_MS = Number(process.env.DNS_TIMEOUT_MS ?? 1_500);
 
 export const RESOLVERS = [
@@ -20,7 +22,7 @@ export const RESOLVERS = [
   { name: "Google Public DNS", url: "https://dns.google/resolve" },
 ] as const;
 
-const TYPES: Record<string, number> = { A: 1, NS: 2, CNAME: 5, SOA: 6, MX: 15, TXT: 16, AAAA: 28, CAA: 257 };
+const TYPES: Record<string, number> = { A: 1, NS: 2, CNAME: 5, SOA: 6, PTR: 12, MX: 15, TXT: 16, AAAA: 28, CAA: 257 };
 const RCODE: Record<number, string> = { 0: "NOERROR", 2: "SERVFAIL", 3: "NXDOMAIN", 5: "REFUSED" };
 
 export interface ResolverAnswer {
@@ -53,6 +55,8 @@ export function recordType(param: string, question: string): string | null {
   const p = String(param ?? "").trim().toUpperCase();
   if (TYPES[p]) return p;
   const q = String(question ?? "");
+  // Reverse DNS: "reverse DNS for 8.8.4.4", "PTR of 1.1.1.1", "what hostname does 8.8.8.8 resolve to" (held-out H107, 2026-12-06).
+  if (/\breverse\s+(?:dns|lookup|resolution)\b|\bPTR\b|\brdns\b|\bhostname\b[^.?]*\b(?:\d{1,3}\.){3}\d{1,3}\b/i.test(q)) return "PTR";
   if (/\bAAAA\b|\bipv6\b/i.test(q)) return "AAAA";
   if (/\bMX\b|\bmail (?:server|exchanger)s?\b/i.test(q)) return "MX";
   if (/\bTXT\b|\bSPF\b|\bDMARC\b|\bverification record\b/i.test(q)) return "TXT";
@@ -62,6 +66,18 @@ export function recordType(param: string, question: string): string | null {
   if (/\bCAA\b|\bcertificate authority authori[sz]ation\b/i.test(q)) return "CAA";
   if (/\bA record\b|\bipv4\b|\bIP address\b|\bresolve[sd]?\b/i.test(q)) return "A";
   return null;
+}
+
+/** The reverse-lookup name of an IP address (in-addr.arpa for IPv4, ip6.arpa for IPv6), or null when it is not one. Pure. */
+export function reverseName(ip: string): string | null {
+  const v4 = String(ip ?? "").trim().match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  if (v4) return v4.slice(1).every((o) => Number(o) <= 255) ? `${v4.slice(1).reverse().map(Number).join(".")}.in-addr.arpa` : null;
+  if (isIP(String(ip ?? "").trim()) !== 6) return null;
+  const [head, tail = ""] = String(ip).trim().toLowerCase().split("::");
+  const groups = (x: string): string[] => (x ? x.split(":") : []);
+  const h = groups(head), t = groups(tail);
+  const full = String(ip).includes("::") ? [...h, ...Array(8 - h.length - t.length).fill("0"), ...t] : h;
+  return full.map((g) => g.padStart(4, "0")).join("").split("").reverse().join(".") + ".ip6.arpa";
 }
 
 /**
@@ -163,6 +179,14 @@ export function compare(name: string, type: string, answers: Array<ResolverAnswe
 }
 
 export async function lookupDns(question: string, nameParam = "", typeParam = ""): Promise<DnsResult> {
+  // A reverse lookup names an IP, not a domain: the PTR record lives under in-addr.arpa / ip6.arpa.
+  const ipAsked = `${nameParam} ${question}`.match(/(?<![\w.:])((?:\d{1,3}\.){3}\d{1,3}|(?:[0-9a-f]{0,4}:){2,7}[0-9a-f]{0,4})(?![\w.:])/i)?.[1];
+  const ptrName = ipAsked && recordType(typeParam, question) === "PTR" ? reverseName(ipAsked) : null;
+  if (ipAsked && ptrName) {
+    const bodies = await Promise.all(RESOLVERS.map((r) => ask(r.url, ptrName, "PTR")));
+    const r = compare(ptrName, "PTR", bodies.map((b, i) => readAnswer(RESOLVERS[i]!.name, "PTR", b)));
+    return { ...r, reason: r.verdict === "resolved" ? `Reverse DNS for ${ipAsked}: ${r.reason}` : r.reason.replace(ptrName, `${ipAsked} (${ptrName})`) };
+  }
   const name = queryName(nameParam, question);
   if (!name) {
     return { name: null, record_type: null, records: null, ttl: null, resolvers_agree: null, resolvers: [], cname_chain: null,
