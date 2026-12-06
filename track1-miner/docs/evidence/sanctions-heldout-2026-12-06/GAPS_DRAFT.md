@@ -33,3 +33,17 @@ States: `MEASURED` = reproduced with output in this folder; `FIXED (unit)` = fix
   for names with several listed people ("Sergey Ivanov": four on OFAC). New rule: two or more different parties of one list at match level and no birth year give
   `possible_match` with the count. **Not fixed, and why:** a single exact listing ("Wei Zhang", "Min Chol Kim") stays `match`: nothing in the lists separates a rare name from
   a common one, and a frequency list fitted to these names would be shaped to the test. The reason text already says a name match alone does not establish identity.
+- **G437: Original-script names and invisible characters. `FIXED (unit)`; review finding 4 REAL.**
+  Scripts: OFAC prints Latin names only (0 non-ASCII characters in SDN/ALT/CONS files). The UN carries 376 `NAME_ORIGINAL_SCRIPT` names (364 Arabic), the UK 3,970
+  `NameNonLatinScript` (Arabic 747, Han 68, Hebrew 39, Georgian 22, Thai 15, Hangul 6; Cyrillic 2,878), the EU about 1,300 outside Cyrillic and Greek (Arabic 773, Han 32,
+  Hangul 88, Hebrew 17). The UK parser kept only Cyrillic and the UN parser none of them. Now both keep every alias, and `sanctions-native.ts` matches the subject's
+  original-script words exactly against them (NFKC, marks and tatweel dropped, Arabic/Persian yeh, kaf, alef and Hebrew final forms folded): same words = `match`; two or more
+  subject words all inside a longer alias = `possible_match`; no alias = **`unknown` (`unsupported_script`), never `no_match`**; a Latin name with an unreadable part that
+  matches nothing = `unknown` (`partly_unreadable_script`). No romanisation is attempted. Limitation: OFAC lists carry no original script, so a party printed in Latin only
+  is found only by the Latin spelling, which is why an unmatched name stays `unknown`.
+  Review finding 4 (default-ignorable code points): **REAL**. Only the Unicode format class was stripped. U+3164, U+FFA0, U+115F, U+1160 (letters by category) split a word
+  (score 0 for "Vik[U+3164]tor Vekselberg"; the route answered `unknown` only because of the script guard above, and U+2800 would have been `no_match`). Fix: `INVISIBLE` =
+  Default_Ignorable_Code_Point + Cf + U+2800 + symbols/emoji (So, Sk), applied to names, wallets and native words; a name containing one is scored under **both** readings
+  (removed = joiner, replaced by a space = separator) and the better counts, like the script folds. An address with one pasted in is read as the address. Tests:
+  `test/sanctions-invisible.test.ts` (14 characters, inside / between / around words, and in a wallet). DEV cases: `cases-dev-added.json` (found after the run; not held-out).
+  Not covered: other symbol classes inside a word (punctuation is a legitimate separator and a hyphen-joined reading is not scored: "OMSKIY-103" stays a known miss).

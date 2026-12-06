@@ -1,0 +1,12 @@
+{
+  "note": "Cases found after the held-out run (security review finding 4, 2026-12-06 ~15:00 UTC). All DEV: they were used for tuning and are NOT held-out. cases.json (sha256 in README) is unchanged.",
+  "cases": [
+    {"id": "inv-01", "cat": "robust", "split": "DEV", "input": {"name": "Vikㅤtor Vekselberg"}, "allow": ["match", "possible_match"], "good": ["match"], "src": ["OFAC_SDN#24306; Hangul filler U+3164 inside the first name"], "grade": "checked"},
+    {"id": "inv-02", "cat": "robust", "split": "DEV", "input": {"name": "Igor⠀Sechin"}, "allow": ["match", "possible_match"], "good": ["match"], "src": ["OFAC_SDN#16692; braille blank U+2800 between the words"], "grade": "checked"},
+    {"id": "inv-03", "cat": "robust", "split": "DEV", "input": {"name": "Oleg Derᅟipaska"}, "allow": ["match", "possible_match"], "good": ["match"], "src": ["OFAC_SDN#24283; Hangul choseong filler U+115F inside the surname"], "grade": "checked"},
+    {"id": "inv-04", "cat": "robust", "split": "DEV", "input": {"name": "MahanﾠAir"}, "allow": ["match", "possible_match"], "good": ["match"], "src": ["OFAC_SDN#12927; halfwidth Hangul filler U+FFA0 between the words"], "grade": "checked"},
+    {"id": "inv-05", "cat": "robust", "split": "DEV", "input": {"name": "Ramzan⁠Kadyrov"}, "allow": ["match", "possible_match"], "good": ["match"], "src": ["OFAC_SDN#23343; word joiner U+2060 between the words"], "grade": "checked"},
+    {"id": "inv-06", "cat": "robust", "split": "DEV", "input": {"name": "Ramzan 😀 Kadyrov"}, "allow": ["match", "possible_match"], "good": ["match"], "src": ["OFAC_SDN#23343; an emoji between the words"], "grade": "checked"},
+    {"id": "inv-07", "cat": "wallet", "split": "DEV", "input": {"name": "12aNKp2iDKuhEde2YfㅤPdd4DFGenRUTKupL"}, "allow": ["match"], "good": ["match"], "src": ["OFAC_SDN#24003 MESRI, Behzad: XBT; a Hangul filler pasted into the address"], "grade": "checked"}
+  ]
+}

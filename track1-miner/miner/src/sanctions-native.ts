@@ -8,6 +8,7 @@
  * be printed in Latin letters only (sanctions.ts answers `unknown`).
  */
 import type { ListedParty, SanctionsLists } from "./sanctions-lists";
+import { stripInvisible } from "./sanctions-names";
 
 const READ = /[\p{Script=Latin}\p{Script=Cyrillic}\p{Script=Greek}]/u;
 const LETTER = /\p{L}/u;
@@ -18,11 +19,11 @@ const FOLD: Record<string, string> = {
 };
 
 /** Does any letter of the name belong to a script the matcher does not read (neither Latin, Cyrillic nor Greek)? */
-export const hasOtherScript = (name: string): boolean => [...name].some((c) => LETTER.test(c) && !READ.test(c));
+export const hasOtherScript = (name: string): boolean => [...stripInvisible(name)].some((c) => LETTER.test(c) && !READ.test(c));
 
 /** Words of a name in a comparable form: NFKC, no marks or tatweel or invisible characters, folded letters, lower case. */
 export function nativeTokens(s: string): string[] {
-  const t = String(s ?? "").slice(0, 2_000).normalize("NFKC").replace(/[\p{M}\p{Cf}ـ]/gu, "").toLowerCase();
+  const t = stripInvisible(String(s ?? "").slice(0, 2_000)).replace(/ـ/g, "").normalize("NFKC").replace(/\p{M}/gu, "").toLowerCase();
   return [...t].map((c) => FOLD[c] ?? c).join("").split(/[^\p{L}\p{N}]+/u).filter(Boolean);
 }
 

@@ -11,7 +11,7 @@
  * its edition, and the lists that were not.
  */
 import { CORE_LISTS, OPTIONAL_LISTS, sanctionsLists, type Edition, type ListedParty, type ListName, type SanctionsLists } from "./sanctions-lists";
-import { DESCRIPTORS, editDistance, nameTokens } from "./sanctions-names";
+import { DESCRIPTORS, editDistance, hasInvisible, nameTokens, stripInvisible } from "./sanctions-names";
 import { hasOtherScript, nativeHits } from "./sanctions-native";
 
 export { nameTokens };
@@ -165,7 +165,7 @@ export interface Subject {
 /** Every long alphanumeric token of the input: each is looked up among the listed addresses, whatever its chain. */
 export function walletTokens(question: string, nameParam = ""): string[] {
   const long = /(?<![A-Za-z0-9])[A-Za-z0-9]{20,100}(?![A-Za-z0-9])/g;
-  const texts = [String(nameParam ?? "").slice(0, 500), String(question ?? "").slice(0, 5_000)];
+  const texts = [stripInvisible(String(nameParam ?? "").slice(0, 500)), stripInvisible(String(question ?? "").slice(0, 5_000))];
   return [...new Set(texts.flatMap((t) => [...t.matchAll(long)].map((m) => m[0])))];
 }
 
@@ -194,13 +194,16 @@ export function screeningSubject(question: string, nameParam = ""): Subject {
   const full = String(question ?? "").slice(0, 5_000);
   const q = full.slice(0, 500);
   nameParam = String(nameParam ?? "").slice(0, 500);
+  // An address read with an invisible character pasted into it is that address: a listed one must never be cleared as a name.
+  const cleanFull = stripInvisible(full);
+  const cleanName = stripInvisible(nameParam);
   const generic = (): string | null => {
-    const whole = nameParam.trim().match(GENERIC_WALLET)?.[1];
-    if (whole && whole === nameParam.trim() && mixed(whole)) return whole;
-    const near = WALLET_WORD.test(`${nameParam} ${full}`) ? (nameParam.match(GENERIC_WALLET) ?? full.match(GENERIC_WALLET))?.[1] : undefined;
+    const whole = cleanName.trim().match(GENERIC_WALLET)?.[1];
+    if (whole && whole === cleanName.trim() && mixed(whole)) return whole;
+    const near = WALLET_WORD.test(`${cleanName} ${cleanFull}`) ? (cleanName.match(GENERIC_WALLET) ?? cleanFull.match(GENERIC_WALLET))?.[1] : undefined;
     return near && mixed(near) ? near : null;
   };
-  const wallet = (nameParam.match(WALLET) ?? full.match(WALLET))?.[1] ?? generic();
+  const wallet = (cleanName.match(WALLET) ?? cleanFull.match(WALLET))?.[1] ?? generic();
   const quoted = q.match(/['"‘“]([^'"’”]{3,120})['"’”]/)?.[1] ?? "";
   let name = nameParam.trim() || quoted.split(",")[0]!.trim();
   if (!name) {
@@ -213,6 +216,7 @@ export function screeningSubject(question: string, nameParam = ""): Subject {
   }
   // Only the wallet, and the words that introduce it, leave the name: "Igor Sechin, wallet 1A1z..." is still a name to screen
   // (security review 2026-12-06: blanking the whole field cleared the listed name).
+  if (wallet) name = stripInvisible(name);
   if (wallet && name.includes(wallet)) {
     name = name.split(wallet).join(" ").replace(/\b(?:wallet|address|addr|account|pubkey|and|with|plus|for|crypto|bitcoin|ethereum)\b/gi, " ")
       .replace(/[,;:()]+/g, " ").replace(/\s+/g, " ").trim();
@@ -264,10 +268,11 @@ export function screenParties(subject: Subject, lists: SanctionsLists): Match[] 
   // reading counts, so a balanced mix of look-alike letters cannot pick the
   // reading that misses. screenSanctions refuses a subject over MAX_WORDS;
   // the cap here only bounds direct callers.
-  const wants = [...new Map((["auto", "phonetic", "lookalike"] as const).map((f) => {
-    const t = nameTokens(subject.name, f).slice(0, MAX_WORDS);
+  const readings = hasInvisible(subject.name) ? [false, true] : [false];
+  const wants = [...new Map((["auto", "phonetic", "lookalike"] as const).flatMap((f) => readings.map((gap) => {
+    const t = nameTokens(subject.name, f, gap).slice(0, MAX_WORDS);
     return [t.join(" "), t] as const;
-  }).flatMap(([k, t]) => { const bare = stripTitles(t); return bare ? [[k, t] as const, [bare.join(" "), bare] as const] : [[k, t] as const]; })).values()];
+  })).flatMap(([k, t]) => { const bare = stripTitles(t); return bare ? [[k, t] as const, [bare.join(" "), bare] as const] : [[k, t] as const]; })).values()];
   const out: Match[] = [];
   lists.parties.forEach((p: ListedParty, i) => {
     if (subject.kind === "individual" && p.type !== "individual") return;

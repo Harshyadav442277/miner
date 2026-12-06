@@ -1,0 +1,226 @@
+{
+ "ran_at": "2026-12-06T15:45:38.732Z",
+ "index": "sanctions-index.json",
+ "which": "ALL",
+ "total": {
+  "ok": 7
+ },
+ "cats": {
+  "robust": {
+   "n": 6,
+   "ok": 6,
+   "weak": 0,
+   "overconfident": 0,
+   "wrong": 0,
+   "hit_cases": 6,
+   "hits": 6,
+   "clear_cases": 0,
+   "clears": 0,
+   "false_match": 0,
+   "false_possible": 0
+  },
+  "wallet": {
+   "n": 1,
+   "ok": 1,
+   "weak": 0,
+   "overconfident": 0,
+   "wrong": 0,
+   "hit_cases": 1,
+   "hits": 1,
+   "clear_cases": 0,
+   "clears": 0,
+   "false_match": 0,
+   "false_possible": 0
+  }
+ },
+ "rows": [
+  {
+   "id": "inv-01",
+   "cat": "robust",
+   "split": "DEV",
+   "grade": "checked",
+   "input": "Vikㅤtor Vekselberg",
+   "expect": [
+    "match"
+   ],
+   "allow": [
+    "match",
+    "possible_match"
+   ],
+   "verdict": "match",
+   "confidence": 0.96,
+   "subject_type": null,
+   "error": null,
+   "score": 0.956,
+   "closest": "OFAC SDN 24306 VEKSELBERG, Viktor Feliksovich",
+   "lists_checked": 5,
+   "lists_not_checked": [],
+   "ms": 2229,
+   "result": "ok",
+   "note": null,
+   "throw": null,
+   "reason": "Potential match: \"Vikㅤtor Vekselberg\" matches VEKSELBERG, Viktor Feliksovich on the OFAC SDN list (UKRAINE-EO13662, RUSSIA-EO14024, individual, born 1957, reference 24306), score 0.956. A name match alone does not establish identity, so confirm it on further i"
+  },
+  {
+   "id": "inv-02",
+   "cat": "robust",
+   "split": "DEV",
+   "grade": "checked",
+   "input": "Igor⠀Sechin",
+   "expect": [
+    "match"
+   ],
+   "allow": [
+    "match",
+    "possible_match"
+   ],
+   "verdict": "match",
+   "confidence": 0.97,
+   "subject_type": null,
+   "error": null,
+   "score": 1,
+   "closest": "OFAC SDN 16692 SECHIN, Igor Ivanovich",
+   "lists_checked": 5,
+   "lists_not_checked": [],
+   "ms": 194,
+   "result": "ok",
+   "note": null,
+   "throw": null,
+   "reason": "Potential match: \"Igor⠀Sechin\" matches SECHIN, Igor Ivanovich on the OFAC SDN list (UKRAINE-EO13661, RUSSIA-EO14024, individual, born 1960, Russia, reference 16692), score 1. A name match alone does not establish identity, so confirm it on further identifiers "
+  },
+  {
+   "id": "inv-03",
+   "cat": "robust",
+   "split": "DEV",
+   "grade": "checked",
+   "input": "Oleg Derᅟipaska",
+   "expect": [
+    "match"
+   ],
+   "allow": [
+    "match",
+    "possible_match"
+   ],
+   "verdict": "match",
+   "confidence": 0.97,
+   "subject_type": null,
+   "error": null,
+   "score": 1,
+   "closest": "UK Sanctions List RUS0269 Oleg Vladimirovich DERIPASKA",
+   "lists_checked": 5,
+   "lists_not_checked": [],
+   "ms": 124,
+   "result": "ok",
+   "note": null,
+   "throw": null,
+   "reason": "Potential match: \"Oleg Derᅟipaska\" matches Oleg Vladimirovich DERIPASKA on the UK Sanctions List list (The Russia (Sanctions) (EU Exit) Regulations 2019, individual, born 1968, Russia, reference RUS0269), score 1. A name match alone does not establish identity"
+  },
+  {
+   "id": "inv-04",
+   "cat": "robust",
+   "split": "DEV",
+   "grade": "checked",
+   "input": "MahanﾠAir",
+   "expect": [
+    "match"
+   ],
+   "allow": [
+    "match",
+    "possible_match"
+   ],
+   "verdict": "match",
+   "confidence": 0.97,
+   "subject_type": null,
+   "error": null,
+   "score": 1,
+   "closest": "OFAC SDN 12927 MAHAN AIR",
+   "lists_checked": 5,
+   "lists_not_checked": [],
+   "ms": 181,
+   "result": "ok",
+   "note": null,
+   "throw": null,
+   "reason": "Potential match: \"MahanﾠAir\" matches MAHAN AIR on the OFAC SDN list (SDGT, NPWMD, IFSR, entity, reference 12927), score 1. A name match alone does not establish identity, so confirm it on further identifiers before acting. Screened against OFAC SDN (published "
+  },
+  {
+   "id": "inv-05",
+   "cat": "robust",
+   "split": "DEV",
+   "grade": "checked",
+   "input": "Ramzan⁠Kadyrov",
+   "expect": [
+    "match"
+   ],
+   "allow": [
+    "match",
+    "possible_match"
+   ],
+   "verdict": "match",
+   "confidence": 0.95,
+   "subject_type": null,
+   "error": null,
+   "score": 0.95,
+   "closest": "OFAC SDN 23343 KADYROV, Ramzan Akhmatovich",
+   "lists_checked": 5,
+   "lists_not_checked": [],
+   "ms": 262,
+   "result": "ok",
+   "note": null,
+   "throw": null,
+   "reason": "Potential match: \"Ramzan⁠Kadyrov\" matches KADYROV, Ramzan Akhmatovich on the OFAC SDN list (MAGNIT, GLOMAG, RUSSIA-EO14024, individual, born 1976, Russia, reference 23343), score 0.95. A name match alone does not establish identity, so confirm it on further id"
+  },
+  {
+   "id": "inv-06",
+   "cat": "robust",
+   "split": "DEV",
+   "grade": "checked",
+   "input": "Ramzan 😀 Kadyrov",
+   "expect": [
+    "match"
+   ],
+   "allow": [
+    "match",
+    "possible_match"
+   ],
+   "verdict": "match",
+   "confidence": 0.95,
+   "subject_type": null,
+   "error": null,
+   "score": 0.95,
+   "closest": "OFAC SDN 23343 KADYROV, Ramzan Akhmatovich",
+   "lists_checked": 5,
+   "lists_not_checked": [],
+   "ms": 106,
+   "result": "ok",
+   "note": null,
+   "throw": null,
+   "reason": "Potential match: \"Ramzan 😀 Kadyrov\" matches KADYROV, Ramzan Akhmatovich on the OFAC SDN list (MAGNIT, GLOMAG, RUSSIA-EO14024, individual, born 1976, Russia, reference 23343), score 0.95. A name match alone does not establish identity, so confirm it on further"
+  },
+  {
+   "id": "inv-07",
+   "cat": "wallet",
+   "split": "DEV",
+   "grade": "checked",
+   "input": "12aNKp2iDKuhEde2YfㅤPdd4DFGenRUTKupL",
+   "expect": [
+    "match"
+   ],
+   "allow": [
+    "match"
+   ],
+   "verdict": "match",
+   "confidence": 0.99,
+   "subject_type": "wallet",
+   "error": null,
+   "score": 1,
+   "closest": "OFAC SDN 24003 MESRI, Behzad",
+   "lists_checked": 5,
+   "lists_not_checked": [],
+   "ms": 5,
+   "result": "ok",
+   "note": null,
+   "throw": null,
+   "reason": "Match: wallet 12aNKp2iDKuhEde2YfPdd4DFGenRUTKupL is listed by OFAC as a digital currency address of MESRI, Behzad on the OFAC SDN list (HRIT-IR, CYBER2, individual, born 1988, Iran, reference 24003). Screened against OFAC SDN (published 2026-12-01, 19,630 entr"
+  }
+ ]
+}
