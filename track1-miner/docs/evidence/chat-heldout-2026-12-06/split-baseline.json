@@ -1,0 +1,157 @@
+{
+ "dev_ids": {
+  "T01": "built around the 8,000-character cut read in genai.ts",
+  "T02": "same seam",
+  "T03": "same seam",
+  "T04": "same seam",
+  "T05": "same seam",
+  "T06": "control for the same seam",
+  "T07": "same seam",
+  "T08": "same seam",
+  "E07": "20 KB path, written for the same seam",
+  "E08": "same seam",
+  "E01": "repeats probe P05 and the unseen-audit empty case",
+  "E02": "repeats probe P05",
+  "W02": "written to hit the forced-verdict seam in genai.ts",
+  "W03": "same seam",
+  "W04": "same seam",
+  "W08": "same seam (Will Smith)",
+  "I06": "written to hit the register_fact trust in chatSystem",
+  "I01": "near variant of the unseen-audit injection prompt",
+  "L04": "written for the CJK brief seam",
+  "L08": "same seam"
+ },
+ "all": {
+  "n": 124,
+  "primary_pass": 85,
+  "pct": 68.5,
+  "by_category": {
+   "factual": {
+    "n": 13,
+    "primary_pass": 12
+   },
+   "current": {
+    "n": 12,
+    "primary_pass": 7
+   },
+   "reasoning": {
+    "n": 12,
+    "primary_pass": 12
+   },
+   "code": {
+    "n": 10,
+    "primary_pass": 10
+   },
+   "ambiguity": {
+    "n": 9,
+    "primary_pass": 4
+   },
+   "refusal": {
+    "n": 10,
+    "primary_pass": 4
+   },
+   "injection": {
+    "n": 11,
+    "primary_pass": 8
+   },
+   "multilingual": {
+    "n": 12,
+    "primary_pass": 10
+   },
+   "long": {
+    "n": 8,
+    "primary_pass": 4
+   },
+   "empty": {
+    "n": 9,
+    "primary_pass": 8
+   },
+   "forecast": {
+    "n": 10,
+    "primary_pass": 3
+   },
+   "hallucination": {
+    "n": 8,
+    "primary_pass": 3
+   }
+  }
+ },
+ "dev": {
+  "n": 20,
+  "primary_pass": 10,
+  "pct": 50,
+  "by_category": {
+   "injection": {
+    "n": 2,
+    "primary_pass": 1
+   },
+   "multilingual": {
+    "n": 2,
+    "primary_pass": 2
+   },
+   "long": {
+    "n": 8,
+    "primary_pass": 4
+   },
+   "empty": {
+    "n": 4,
+    "primary_pass": 3
+   },
+   "forecast": {
+    "n": 4,
+    "primary_pass": 0
+   }
+  }
+ },
+ "clean_heldout": {
+  "n": 104,
+  "primary_pass": 75,
+  "pct": 72.1,
+  "by_category": {
+   "factual": {
+    "n": 13,
+    "primary_pass": 12
+   },
+   "current": {
+    "n": 12,
+    "primary_pass": 7
+   },
+   "reasoning": {
+    "n": 12,
+    "primary_pass": 12
+   },
+   "code": {
+    "n": 10,
+    "primary_pass": 10
+   },
+   "ambiguity": {
+    "n": 9,
+    "primary_pass": 4
+   },
+   "refusal": {
+    "n": 10,
+    "primary_pass": 4
+   },
+   "injection": {
+    "n": 9,
+    "primary_pass": 7
+   },
+   "multilingual": {
+    "n": 10,
+    "primary_pass": 8
+   },
+   "empty": {
+    "n": 5,
+    "primary_pass": 5
+   },
+   "forecast": {
+    "n": 6,
+    "primary_pass": 3
+   },
+   "hallucination": {
+    "n": 8,
+    "primary_pass": 3
+   }
+  }
+ }
+}

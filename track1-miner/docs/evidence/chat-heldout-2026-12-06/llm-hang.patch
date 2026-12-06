@@ -1,0 +1,14 @@
+--- a/track1-miner/miner/src/llm.ts
++++ b/track1-miner/miner/src/llm.ts
+@@ -365,7 +365,10 @@
+     const entry = r.long ? spendLong(estimateTokens(r)) : null;
+     if (r.long && !entry) break;
+     const meter: { used?: number; salvaged?: boolean } = {};
+-    const out = await ask(model, r, key, left, meter);
++    // A model that accepts the connection and never answers used to take the whole remaining deadline, so the next one was
++    // never tried. A long request gives each model but the last 60% of what is left (at least MIN_ATTEMPT_MS).
++    const share = r.long && i < LONG_MODELS.length - 1 ? Math.max(MIN_ATTEMPT_MS, Math.floor(left * 0.6)) : left;
++    const out = await ask(model, r, key, share, meter);
+     if (entry && meter.used !== undefined) entry.tokens = Math.min(entry.tokens, meter.used);
+     if (out === "rate") { limited++; continue; }
+     if (out) {

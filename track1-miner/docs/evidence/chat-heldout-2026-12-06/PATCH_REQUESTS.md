@@ -19,7 +19,10 @@ One call, no second model, `null` after 9.0 s, so `/chat` serves `upstream_unava
 chat and code-review in the window). Not seen on production in this audit (124 calls, 0 `upstream_unavailable`); this is a code
 reading confirmed against a stub, not an observed outage. Status: UNVERIFIED on the real endpoint.
 
-Suggested change (not applied): cap the first attempt of a `long` request at about 60% of the remaining deadline when another model is
+**Ready to apply: `llm-hang.patch` (a 4-line diff to `src/llm.ts`) and `llm-hang.test.ts.txt` (rename to `test/llm-hang.test.ts`).** Verified in the replica: the test FAILS on current
+`llm.ts` (`actual: null, expected: '{"reply":"ok"}'`, 4,019 ms) and PASSES with the patch (2,436 ms, models tried: gpt-oss-120b then qwen3.8-27b); the full unit suite with both is 1278/1278.
+
+Suggested change (same as the patch): cap the first attempt of a `long` request at about 60% of the remaining deadline when another model is
 left to try, so a stall leaves room for one more attempt:
 
 ```ts
