@@ -7,7 +7,19 @@ test("a JSON request screens the value of its name field, not the word \"name\""
   const q = '{"name":"Vladimir Putin","country":"RU"}';
   assert.equal(screeningSubject(q).name, "Vladimir Putin");
   assert.equal(screeningSubject("", q).name, "Vladimir Putin");
-  assert.equal(screeningSubject('Screen this record: { "entity": "Acme Trading LLC" }').name, "Acme Trading LLC");
+  assert.equal(screeningSubject('{ "entity": "Acme Trading LLC" }').name, "Acme Trading LLC");
+});
+
+test("a record placed beside a name never replaces it", () => {
+  // Security review 2026-12-07: taking the field out of surrounding text would have screened only "John Doe".
+  const typed = 'Vladimir Putin {"name":"John Doe"}';
+  assert.match(screeningSubject("", typed).name, /Vladimir Putin/);
+  assert.notEqual(screeningSubject(`Screen ${typed} against the OFAC list`).name, "John Doe");
+});
+
+test("a record with two name fields, or none, screens neither a field name nor a guess", () => {
+  assert.equal(screeningSubject('{"name":"John Doe","entity":"Vladimir Putin"}').name, "");
+  assert.equal(screeningSubject('{"country":"RU"}').name, "");
 });
 
 test("a date of birth in a JSON request is still read", () => {

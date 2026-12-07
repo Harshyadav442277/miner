@@ -217,6 +217,19 @@ const GENERIC_WALLET = new RegExp(`(?<![A-Za-z0-9])(${B58}{32,44})(?![A-Za-z0-9]
 const WALLET_WORD = /\b(?:wallet|address|addr|pubkey|solana|sol|account)\b/i;
 const mixed = (t: string): boolean => /\d/.test(t) && /[A-Za-z]/.test(t);
 
+/**
+ * The subject of an input that is wholly one JSON object, whose first quoted string is a key ("name" was screened as a person).
+ * Null when it is not such an object: text around a record is screened as typed, so a record placed beside a listed name cannot
+ * replace it (security review 2026-12-07). Empty when the record has no one name field, which screens nothing and says so.
+ */
+function recordName(input: string): string | null {
+  let o: unknown;
+  try { o = JSON.parse(input.trim()); } catch { return null; }
+  if (!o || typeof o !== "object" || Array.isArray(o)) return null;
+  const names = Object.entries(o).filter(([k]) => /^(?:full_?name|name|entity|subject|company|person)$/i.test(k)).map(([, v]) => v);
+  return names.length === 1 && typeof names[0] === "string" ? names[0].trim() : "";
+}
+
 /** What to screen, read from the declared name and the question. */
 export function screeningSubject(question: string, nameParam = "", whole = false): Subject {
   // The name patterns backtrack, so they read the first 500 characters. The
@@ -236,9 +249,7 @@ export function screeningSubject(question: string, nameParam = "", whole = false
   };
   const wallet = (cleanName.match(WALLET) ?? cleanFull.match(WALLET))?.[1] ?? generic();
   const quoted = q.match(/['"‘“]([^'"’”]{3,120})['"’”]/)?.[1] ?? "";
-  // A JSON record names its subject in a field: the first quoted string is the key, and "name" was screened as a person.
-  const field = (s: string): string => (s.includes("{") ? s.match(/"(?:full_?name|name|entity|subject|company|person)"\s*:\s*"([^"]{2,200})"/i)?.[1]?.trim() ?? "" : "");
-  let name = field(nameParam) || nameParam.trim() || field(q) || quoted.split(",")[0]!.trim();
+  let name = nameParam.trim() ? recordName(nameParam) ?? nameParam.trim() : recordName(full) ?? quoted.split(",")[0]!.trim();
   if (!name) {
     const m =
       q.match(/\b(?:screen|check|search|look\s+up|run)\s+(?:the\s+)?(?:name\s+|person\s+|company\s+|entity\s+|individual\s+)?(.+?)\s+(?:against|on|in|through|for)\b/i) ??
