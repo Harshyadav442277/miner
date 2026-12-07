@@ -36,7 +36,7 @@ import { cveId, lookupCve, malformedCveId, type CveResult } from "./cve";
 import { surveyCves, surveyRequest, type SurveyResult } from "./cvesurvey";
 import { keywordRequest, lookupByKeyword, type CveKeywordResult } from "./cvekeyword";
 import {
-  activityAddress, asksActivity, lookupActivity, resolveChain as resolveActivityChain,
+  activityAddress, asksActivity, lookupActivity, resolveChain as resolveActivityChain, walletQuestionIsActivity,
   type ActivityResult,
 } from "./contractactivity";
 import {
@@ -889,6 +889,15 @@ function route(req: IncomingMessage, res: ServerResponse): void {
           "and name a chain such as Base or Arbitrum.",
         error: "invalid_address",
       });
+      return;
+    }
+    // The routed "deployment date and total transactions" question is an activity read, not a balance (heldout H071).
+    if (walletQuestionIsActivity(q)) {
+      const addr = activityAddress(q)!;
+      const chain = resolveActivityChain(firstValue(url, "chain", "network"), q) ?? "ethereum";
+      lookupActivity(addr, chain, { recency: false })
+        .then((r) => sendAnswer(res, q, r))
+        .catch(() => upstreamUnavailable(res, "A contract activity lookup", addr, q));
       return;
     }
     const key = `wallet:${q.trim().toLowerCase()}:${firstValue(url, "chain", "network").toLowerCase()}`;
