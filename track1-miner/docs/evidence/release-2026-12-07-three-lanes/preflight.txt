@@ -1,0 +1,36 @@
+preflight against https://miner-wine.vercel.app
+
+  unit + live suite                      PASS
+  verify-deploy                          PASS
+  param shapes (engine-shaped)           PASS
+  intent answers (correctness)           FAIL
+  hostile inputs                         PASS
+  upstream health                        PASS
+  no-regression (8 identical, 0 differ)  PASS
+
+--- intent answers (correctness) ---
+  SMART_CONTRACT_AUDIT   FAIL
+      - the model did not answer (Groq quota or outage)
+  TEXT_GENERATION        FAIL
+      - the model did not answer (Groq quota or outage)
+  TEXT_GENERATION        FAIL
+      - the model did not answer (Groq quota or outage)
+  ONCHAIN_METRIC_VERIFY  PASS
+
+...
+  URL_SAFE               PASS
+  QUESTION_ANSWERING     PASS
+  DNS_RECORD_LOOKUP      PASS
+  TOKEN_TOTAL_SUPPLY_VERIFY PASS
+  CHAT_COMPLETION        PASS
+  CODE_REVIEW            PASS
+  SECURITY_REVIEW        PASS
+  SMART_CONTRACT_AUDIT   FAIL
+      - the model did not answer (Groq quota or outage)
+  TEXT_GENERATION        FAIL
+      - the model did not answer (Groq quota or outage)
+  ONCHAIN_METRIC_VERIFY  PASS
+
+42/44 intents answering correctly.
+
+6/7 gates passed — re-run the failing gate alone before believing it.

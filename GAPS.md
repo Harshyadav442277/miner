@@ -1,5 +1,16 @@
 # GAPS.md — honesty ledger
 
+## 2026-12-07 ~09:30 UTC (15:00 IST): `2150ac7d` LIVE; G461-G466 from the production checks (`release-2026-12-07-three-lanes/`)
+
+(The block below says "NOT deployed": it is superseded. The sanctions wallet fix and the other lanes are live.)
+
+- **G461 (open):** `/generate` returns `upstream_unavailable` for the intent check's exact solar-charger prompt, on this build and the previous one; close variants answer. Cause not found.
+- **G462 (open, regression):** `/chat`, a question in the omitted middle of an over-long message: the reply asks for clarification and does not say text was skipped (held-out T07).
+- **G463 (open):** a non-English factual question can be answered in English ("¿Cuál es la capital de Australia?", also before this release); a plot is invented for a nonexistent novel; translate-an-instruction came back untranslated once in two tries.
+- **G464 (open):** model-backed routes answer `upstream_unavailable` under bursts (12,000 tokens a minute in-process budget; chat prompt grew ~24%). Capacity of model routes is unmeasured.
+- **G465 (open):** `/extract` names a party "Contoso Ltd GBP"; `/answer` says "The sources do not say" for the capital of China asked in Chinese and for 2+2 inside an injection string.
+- **G466 (unverified):** chat and quality production runs after the release are not hand-graded; the chat figure (103 vs 96 of 124) is the automatic first pass only. The push security review for the pushed commits did not complete (HTTP 429).
+
 ## 2026-12-07 ~05:00 UTC (10:30 IST): three-lane quality push integrated on the controller branch, NOT deployed (details in the worker evidence folders)
 
 Each worker kept a `GAPS_DRAFT.md` in its evidence folder. Their local G-numbers overlap (sanctions and chat both use G440+), so cite them as `<folder>/GAPS_DRAFT.md Gnnn`, not by number alone. Hand-merged summary:

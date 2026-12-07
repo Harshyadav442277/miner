@@ -1,5 +1,14 @@
 # MEMORY.md — session continuity
 
+## 2026-12-07 ~09:30 UTC (15:00 IST): `2150ac7d` LIVE (`miner-8tau0zw06`); sanctions index rebuilt; registration 6347 active
+
+- Production `dpl_8WSjL6G21YwFp553NrxBZGLbHt58` = `2150ac7d`. Rollback: `miner-cds0v4b5f` (`b30f49ec`). Later commits on `main` are docs only.
+- Verified: unit 1342/1342; preflight 6/7 (intent answers 43/44 alone; the miss fails on the previous build too); index holds all 1,082 OFAC wallet entries; `REGISTRATION_ID` repo variable is now 6347. Record: `track1-miner/docs/evidence/release-2026-12-07-three-lanes/`.
+- Open: GAPS G461-G466 and the worker lists in the block of 2026-12-07 05:00. No production release is authorised beyond `2150ac7d`.
+- Owner-only before 2026-12-08 08:00 UTC (13:30 IST): fix the miner form (6126 to 6347); real X-post URLs in `track1-miner/docs/SUBMISSION_PACK.md`; submit; G429 licence-gate decision; any wallet action. The pack's test counts predate this release.
+- Not done: the `sources.ts` terms patch (needs a human re-read); docs truth pass; `release-miner` skill is stale (registration 4829, old branch name).
+- Leftovers on disk: agent worktrees under `.claude/worktrees/agent-*`, deploy trees under `C:/Users/hyada/tg-deploy/` (check for links before removing any worktree).
+
 ## 2026-12-07 ~05:00 UTC (10:30 IST): all three lanes integrated on the controller branch; AWAITING THE OWNER'S RELEASE YES
 
 - Controller branch `PR/livecert-miner-controller-5a18ab`, code head `c01ed3f1` (docs-only commits after it), NOT pushed. `origin/main` = `f6d8507c`. Production = `b30f49ec` (`miner-cds0v4b5f`), registration 6347 active. Fresh deploy tree with this code: `C:/Users/hyada/tg-deploy/mc01ed3f1` (output `full-c01ed3f1.txt`): full suite 1457/1470 pass; the 7 failures are explained in GAPS (OpenAlex 429, two flakes that pass alone, laptop TLS on port 443 reproduced on the tree without the QUALITY change).
