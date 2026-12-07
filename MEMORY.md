@@ -16,9 +16,13 @@
   Packs rewritten (`track1-miner/docs/SUBMISSION_PACK.md`, `track2/SUBMISSION_PACK.md`): miner 6347; evaluators 802,
   346, 348, plus the 144 translation rows. Fresh evidence in `track1-miner/docs/evidence/submission-2026-12-07/`.
   **Nothing is submitted:** the Browser pane is signed out, no Chrome is connected, and sign-in is the owner's.
-- Next action: owner signs in on the pane at `/dashboard/submit` (verify account and wallet per AGENTS.md), gives
-  contact name, Discord username and showcase choices; Claude reads "My submissions" first, then fills the forms.
-  If the form has no evaluation-material section, the signed API is the only route and the owner signs.
+- ~11:30 UTC: the Browser pane stayed signed out (no wallet there), so the route is the signed API. Owner said yes to
+  public showcase and buyer introductions. `node track1-miner/tools/h2-submit.mjs` serves http://127.0.0.1:8787; the
+  owner opens it in the MetaMask browser, enters contact name and Discord username, and signs each entry (5 entries;
+  the material entry stands for all 144 rows). All fields pass the API's validation (`--check`, 401 only for the dummy
+  signature). The connect and sign path has NOT been run with a real wallet.
+- Next action: read the results file after the owner signs, record the entry ids here. A 409 means an entry already
+  exists: report it, do not withdraw. The account-level GitHub/showcase fields are website-only.
 - Pushed to `origin/main` (docs, tests, evidence; no deploy). Consumption re-read 11:08 UTC: 1,838 routed, $17.52 testnet.
 
 ## 2026-12-07 ~08:55 UTC (14:25 IST): `2150ac7d` LIVE (`miner-8tau0zw06`); sanctions index rebuilt; registration 6347 active
