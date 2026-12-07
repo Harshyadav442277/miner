@@ -37,11 +37,29 @@ test("a release the registry has, with nothing in OSV, is Secure", async () => {
   });
 });
 
-test("a partial npm version is looked up by package name, since the registry has no document for a range", async () => {
+test("a partial npm version is looked up by package name, and a package that exists does not confirm it", async () => {
   await withRegistry(200, async (asked) => {
-    await securityReview("", "lodash@4.17");
+    const r = await securityReview("", "lodash@4.17");
     assert.deepEqual(asked, ["https://registry.npmjs.org/lodash/latest"]);
+    assert.equal(r.confidence, 0.6);
+    assert.match(r.reason, /not confirmed/);
   });
+});
+
+test("a version read from the registry is not looked up a second time", async () => {
+  const real = globalThis.fetch;
+  const asked: string[] = [];
+  globalThis.fetch = (async (u: string | URL | Request) => {
+    const url = String(u);
+    if (url.includes("api.osv.dev")) return new Response(JSON.stringify({ results: [{}] }), { status: 200 });
+    asked.push(url);
+    return new Response(JSON.stringify({ version: "4.17.21" }), { status: 200 });
+  }) as typeof fetch;
+  try {
+    const r = await securityReview("Is the npm package lodash secure?");
+    assert.equal(r.confidence, 0.9);
+    assert.deepEqual(asked, ["https://registry.npmjs.org/lodash/latest"]);
+  } finally { globalThis.fetch = real; }
 });
 
 test("when the registry does not answer, the verdict says the release was not confirmed", async () => {

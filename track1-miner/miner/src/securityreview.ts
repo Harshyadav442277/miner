@@ -129,7 +129,8 @@ async function releaseExists(p: PackageSpec): Promise<boolean | null> {
   try {
     const r = await fetch(url, { headers: { accept: "application/json" }, signal: AbortSignal.timeout(3_000) });
     await r.body?.cancel();
-    return r.ok ? true : r.status === 404 ? false : null;
+    // A package that exists says nothing about "4.17" or "4": only its 404 is an answer then.
+    return r.status === 404 ? false : r.ok && !url.endsWith("/latest") ? true : null;
   } catch {
     return null;
   }
@@ -240,7 +241,8 @@ export function mergeAliases(vulns: OsvVuln[]): OsvVuln[] {
   return groups.map((g) => g.best);
 }
 
-async function reviewPackages(target: string, pkgs: PackageSpec[]): Promise<SecurityReviewResult> {
+/** `published`: the versions were just read from their registry, so it is not asked again (time budget: 15 s in all). */
+async function reviewPackages(target: string, pkgs: PackageSpec[], published = false): Promise<SecurityReviewResult> {
   const base = { target, target_kind: "packages" as const, source: "OSV.dev (GitHub Advisory Database, PyPI, Go and RustSec advisories; CC-BY 4.0, CC0)" };
   let batch: { results?: Array<{ vulns?: Array<{ id?: string }> }> };
   try {
@@ -260,7 +262,7 @@ async function reviewPackages(target: string, pkgs: PackageSpec[]): Promise<Secu
   const top = findings.slice(0, 3).map((f) => `${f.id.replace(/ \(.*\)$/, "")} (${f.severity}${pkgs.length > 1 ? `, ${f.where}` : ""})`).join(", ");
   // OSV lists nothing for a name nobody published either: only a release the registry has can be called Secure.
   const clean = perPkg.filter((x) => !x.ids.length).map((x) => x.p);
-  const exists = await Promise.all(clean.map(releaseExists));
+  const exists = published ? clean.map(() => true) : await Promise.all(clean.map(releaseExists));
   const spec = (ps: PackageSpec[]): string => ps.map((p) => `${p.name}@${p.version}`).join(", ");
   const missing = clean.filter((_, i) => exists[i] === false);
   const unconfirmed = clean.filter((_, i) => exists[i] === null);
@@ -407,7 +409,7 @@ export async function securityReview(question: string, targetParam = ""): Promis
       return { ...none, target: target.slice(0, 200), target_kind: "packages", error: "package_version_unresolved",
         reason: `The latest version of ${bare.name} could not be read from the ${bare.ecosystem === "npm" ? "npm registry" : "PyPI"}, so no advisory check was made. Send the version (${bare.name}@1.2.3 or ${bare.name}==1.2.3) to check an exact release.` };
     }
-    const r = await reviewPackages(target, [{ ecosystem: bare.ecosystem, name: bare.name, version }]);
+    const r = await reviewPackages(target, [{ ecosystem: bare.ecosystem, name: bare.name, version }], true);
     if (r.error) return r;
     const note = `No version was named, so the latest published version, ${version}, was checked; other releases may have other advisories.`;
     return { ...r, summary: `${r.summary} ${note}`, reason: `${r.reason} ${note}`, version_checked: version };
