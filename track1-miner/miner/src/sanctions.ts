@@ -236,7 +236,9 @@ export function screeningSubject(question: string, nameParam = "", whole = false
   };
   const wallet = (cleanName.match(WALLET) ?? cleanFull.match(WALLET))?.[1] ?? generic();
   const quoted = q.match(/['"‘“]([^'"’”]{3,120})['"’”]/)?.[1] ?? "";
-  let name = nameParam.trim() || quoted.split(",")[0]!.trim();
+  // A JSON record names its subject in a field: the first quoted string is the key, and "name" was screened as a person.
+  const field = (s: string): string => (s.includes("{") ? s.match(/"(?:full_?name|name|entity|subject|company|person)"\s*:\s*"([^"]{2,200})"/i)?.[1]?.trim() ?? "" : "");
+  let name = field(nameParam) || nameParam.trim() || field(q) || quoted.split(",")[0]!.trim();
   if (!name) {
     const m =
       q.match(/\b(?:screen|check|search|look\s+up|run)\s+(?:the\s+)?(?:name\s+|person\s+|company\s+|entity\s+|individual\s+)?(.+?)\s+(?:against|on|in|through|for)\b/i) ??
