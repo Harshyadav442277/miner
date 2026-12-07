@@ -1,5 +1,13 @@
 # MEMORY.md — session continuity
 
+## 2026-12-07 ~18:20 UTC: Thesis was broken by the miner renumbering; fixed, redeployed, MCP server added
+
+- Repo `Harshyadav442277/thesis` main: `3baad6b` (ids 6228/5283/6220; refuse before signing if a number moved;
+  LiveCert 6347 labelled related party), `e3c9d84` (MCP server). 225 tests. Owner asked for fix, redeploy and MCP.
+- https://thesis-tripwire-next.vercel.app redeployed ~18:14 UTC; lookups and unpaid quotes verified, sound files gone.
+- OPEN: no paid purchase since the fix (testnet spend needs the owner's yes). UI changes and a Chrome extension are
+  discussed, not approved. Our notes list no Thesis hackathon entry among those submitted (closes Dec 8 08:00 UTC).
+
 ## 2026-12-07 ~18:00 UTC: owner wants every evaluator entered; page now carries 15 more
 
 - Also submitted: malware truth `3293a0b1-42f1-4e82-bb24-626ed657d2a1`, weather truth `890429d8-266f-459b-a0d0-4e1f64b18aa4`.
