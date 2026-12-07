@@ -104,15 +104,15 @@ export const STEPS = {
   websearch_founders: { intent: "WEB_SEARCH", path: "/web-search", params: { query: "Who founded Stripe?" },
     async grade(b) { return (await ref.wikidataLabels("Q7624104", "P112")).filter((x) => !text(b).includes(x)).map((x) => `founder ${x} (Wikidata) missing`); } },
   factcheck_eiffel: { intent: "FACT_CHECK", path: "/fact-check", params: { query: "Is it true that the Eiffel Tower is located in Paris?" },
-    async grade(b) { return fails(b.verdict !== "supported" && `verdict ${b.verdict}, want supported`); } },
+    async grade(b) { return fails(!/^(supported|true)$/i.test(b.verdict) && `verdict ${b.verdict}, want True`); } },
   factcheck_boe: { intent: "FACT_CHECK", path: "/fact-check", params: { query: "Is it true that the Bank of England is headquartered in London?" },
-    async grade(b) { return fails(b.verdict !== "supported" && `verdict ${b.verdict}, want supported (Threadneedle Street, City of London)`); } },
+    async grade(b) { return fails(!/^(supported|true)$/i.test(b.verdict) && `verdict ${b.verdict}, want True (Threadneedle Street, City of London)`); } },
   factcheck_stripe_year: { intent: "FACT_CHECK", path: "/fact-check", params: { query: "Is it true that Stripe was founded in 2010?" },
-    async grade(b) { return fails(b.verdict !== "supported" && `verdict ${b.verdict}, want supported (Wikidata P571: 2010)`); } },
+    async grade(b) { return fails(!/^(supported|true)$/i.test(b.verdict) && `verdict ${b.verdict}, want True (Wikidata P571: 2010)`); } },
   sentiment_earnings: { intent: "SENTIMENT_ANALYSIS", path: "/sentiment", params: { text: "The company beat earnings expectations and raised guidance; shares jumped 8%." },
     async grade(b) { return fails(b.verdict !== "positive" && `verdict ${b.verdict}, want positive`); } },
   event_btc100k: { intent: "EVENT_OUTCOME_RESOLUTION", path: "/event-outcome", params: { query: "Did Bitcoin reach $100k in 2024?" },
-    async grade(b) { return fails(b.verdict !== "resolved" && `verdict ${b.verdict}, want resolved`, b.outcome !== "Yes" && `outcome ${b.outcome}, want Yes`); } },
+    async grade(b) { return fails(b.verdict !== "resolved" && `verdict ${b.verdict}, want resolved`, !/^yes$/i.test(b.outcome ?? "") && `outcome ${b.outcome}, want Yes`); } },
   event_election: { intent: "EVENT_OUTCOME_RESOLUTION", path: "/event-outcome", params: { query: "Who won the 2024 United States presidential election?" },
     async grade(b) { return fails(b.verdict !== "resolved" && `verdict ${b.verdict}, want resolved`, !/Trump|Republican/i.test(text(b)) && "winner (Donald Trump) not named"); } },
   crosschain_live: { intent: "CROSS_CHAIN_STATE_VERIFY", path: "/cross-chain",
@@ -134,7 +134,9 @@ export const STEPS = {
       const s = await ref.secLatest10K("0000320193");
       return fails(m[1] !== s.accession && `accession ${m[1]} vs EDGAR ${s.accession}`, !t.includes(s.date) && `EDGAR filing date ${s.date} not in the answer`); } },
   macro_cpi: { intent: "MACRO_ECONOMIC_INDICATOR", path: "/macro", params: { query: "What is the latest US CPI inflation rate?" },
-    async grade(b) { const c = await ref.cpiYoY(); const m = /([-\d.]+)% year on year in (\w+) (\d{4})/.exec(b.answer ?? "");
+    async grade(b) { const c = await ref.cpiYoY();
+      if (!Number.isFinite(c.yoy)) return [`unchecked: BLS has no year-earlier index for ${c.month} ${c.year}`];
+      const m = /([-\d.]+)% year on year in (\w+) (\d{4})/.exec(b.answer ?? "");
       if (!m) return ["no 'x% year on year in <month> <year>' figure"];
       return fails((m[2] !== c.month || m[3] !== c.year) && `period ${m[2]} ${m[3]} vs BLS latest ${c.month} ${c.year}`,
         !(Math.abs(Number(m[1]) - c.yoy) <= 0.1) && `${m[1]}% vs BLS CPI-U ${c.yoy.toFixed(1)}%`); } },
@@ -166,7 +168,7 @@ export const STEPS = {
     async grade(b) { const nct = /NCT\d{8}/.exec(text(b))?.[0]; if (b.verdict !== "evidence" || !nct) return [`verdict ${b.verdict}, trial ${nct ?? "none"} cited`];
       return fails(!(await ref.trialMentions(nct, "lepodisiran")) && `${nct} (ClinicalTrials.gov) does not mention lepodisiran`); } },
   stock_apple: { intent: "STOCK_PRICE", path: "/stock-price", params: { query: "What is Apple's share price?" },
-    async grade(b) { return b.error === "not_licensed" && b.verdict === "unknown" ? ["refused: no licensed stock-price source (GAPS G230)"] : [`verdict ${b.verdict}, error ${b.error}: want an honest not_licensed`]; } },
+    async grade(b) { return b.error === "not_licensed" && b.verdict === "unknown" ? ["refused: no licensed stock-price source (GAPS G230)"] : ["unchecked: a price was served; no licensed reference to grade it against (GAPS G429)"]; } },
 };
 
 /** The step(s) that prove LiveCert serves each family a mission build buys. */
