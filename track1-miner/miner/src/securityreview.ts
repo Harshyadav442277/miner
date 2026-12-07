@@ -69,8 +69,8 @@ export function parsePackages(target: string): PackageSpec[] {
     out.push({ ecosystem, name, version: v });
   };
   const text = String(target ?? "").slice(0, 4_000);
-  // "npm:lodash@4.17.15", "pypi requests 2.19.0", "maven org.x:y:1.0"
-  for (const m of text.matchAll(new RegExp(String.raw`\b(npm|node|pypi|pip|python|maven|java|go|golang|cargo|crates(?:\.io)?|rust|gem|rubygems|ruby|composer|packagist|nuget)\b[:\s]+(@?[\w./-]+?(?::[\w.-]+)?)(?:@|==|\s+|:)(${VERSION})\b`, "gi"))) {
+  // "npm:lodash@4.17.15", "pypi requests 2.19.0", "maven org.x:y:1.0", "the npm package lodash version 4.17.15"
+  for (const m of text.matchAll(new RegExp(String.raw`\b(npm|node|pypi|pip|python|maven|java|go|golang|cargo|crates(?:\.io)?|rust|gem|rubygems|ruby|composer|packagist|nuget)\b[:\s]+(?:(?:package|module|library|dependency)\s+)?(@?[\w./-]+?(?::[\w.-]+)?)(?:@|==|\s+(?:version\s+)?|:)(${VERSION})\b`, "gi"))) {
     add(ECOSYSTEMS[m[1]!.toLowerCase()]!, m[2]!, m[3]!);
   }
   // package.json: "lodash": "4.17.15" / "^4.17.15"
@@ -114,6 +114,22 @@ export async function latestVersion(pkg: { ecosystem: "npm" | "PyPI"; name: stri
     const j = (await r.json()) as { version?: unknown; info?: { version?: unknown } };
     const v = pkg.ecosystem === "npm" ? j.version : j.info?.version;
     return typeof v === "string" && /^\d/.test(v) ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Whether the registry has this release: false only on its own 404; null when it was not asked or did not answer. */
+async function releaseExists(p: PackageSpec): Promise<boolean | null> {
+  if (p.ecosystem !== "npm" && p.ecosystem !== "PyPI") return null;
+  // npm has a document per exact release only: "4.17" is looked up by name.
+  const url = p.ecosystem === "npm"
+    ? `https://registry.npmjs.org/${encodeURIComponent(p.name).replace(/^%40/, "@")}/${/^\d+\.\d+\.\d+/.test(p.version) ? encodeURIComponent(p.version) : "latest"}`
+    : `https://pypi.org/pypi/${encodeURIComponent(p.name)}/${encodeURIComponent(p.version)}/json`;
+  try {
+    const r = await fetch(url, { headers: { accept: "application/json" }, signal: AbortSignal.timeout(3_000) });
+    await r.body?.cancel();
+    return r.ok ? true : r.status === 404 ? false : null;
   } catch {
     return null;
   }
@@ -242,11 +258,26 @@ async function reviewPackages(target: string, pkgs: PackageSpec[]): Promise<Secu
   const verdict = verdictOf(findings);
   const named = pkgs.map((p) => `${p.name}@${p.version}`).join(", ");
   const top = findings.slice(0, 3).map((f) => `${f.id.replace(/ \(.*\)$/, "")} (${f.severity}${pkgs.length > 1 ? `, ${f.where}` : ""})`).join(", ");
+  // OSV lists nothing for a name nobody published either: only a release the registry has can be called Secure.
+  const clean = perPkg.filter((x) => !x.ids.length).map((x) => x.p);
+  const exists = await Promise.all(clean.map(releaseExists));
+  const spec = (ps: PackageSpec[]): string => ps.map((p) => `${p.name}@${p.version}`).join(", ");
+  const missing = clean.filter((_, i) => exists[i] === false);
+  const unconfirmed = clean.filter((_, i) => exists[i] === null);
+  const absent = missing.length ? `The registry has no release ${spec(missing)}, so no verdict is given for it; check the name and version.` : "";
+  if (missing.length && !findings.length) {
+    const others = clean.filter((p) => !missing.includes(p));
+    return { ...base, verdict: "insufficient_input", vulnerability_count: null, issues: [], findings: [], summary: null, confidence: 0, error: "package_not_found",
+      reason: `${absent}${others.length ? ` OSV.dev lists no known vulnerability for ${spec(others)}.` : ""}` };
+  }
   const summary = findings.length
     ? `${verdict}: ${findings.length} known ${findings.length === 1 ? "vulnerability affects" : "vulnerabilities affect"} ${named}. Most serious: ${top}.`
     : `Secure: OSV.dev lists no known vulnerability for ${named}.`;
-  return { ...base, verdict, vulnerability_count: findings.length, issues: [...new Set(findings.map((f) => f.id))], findings, summary, confidence: 0.9,
-    reason: `${summary}${ids.length > MAX_DETAILS ? ` Details were read for the first ${MAX_DETAILS} of ${ids.length}.` : ""} Known vulnerabilities only: code-level flaws in how a package is used are not checked.` };
+  const doubt = unconfirmed.length ? ` That ${spec(unconfirmed)} was published was not confirmed with its registry.` : "";
+  // 0.6 when a registry that is read did not answer, 0.7 when the ecosystem's registry is never read.
+  const confidence = findings.length || !unconfirmed.length ? 0.9 : unconfirmed.some((p) => p.ecosystem === "npm" || p.ecosystem === "PyPI") ? 0.6 : 0.7;
+  return { ...base, verdict, vulnerability_count: findings.length, issues: [...new Set(findings.map((f) => f.id))], findings, summary, confidence,
+    reason: `${summary}${absent ? ` ${absent}` : ""}${doubt}${ids.length > MAX_DETAILS ? ` Details were read for the first ${MAX_DETAILS} of ${ids.length}.` : ""} Known vulnerabilities only: code-level flaws in how a package is used are not checked.` };
 }
 
 /** Header checks, each with the CWE its absence is filed under. */
