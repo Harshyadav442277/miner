@@ -220,14 +220,17 @@ const mixed = (t: string): boolean => /\d/.test(t) && /[A-Za-z]/.test(t);
 /**
  * The subject of an input that is wholly one JSON object, whose first quoted string is a key ("name" was screened as a person).
  * Null when it is not such an object: text around a record is screened as typed, so a record placed beside a listed name cannot
- * replace it (security review 2026-12-07). Empty when the record has no one name field, which screens nothing and says so.
+ * replace it (security review 2026-12-07). Empty when the record has no one name field, which screens nothing and says so: a
+ * repeated or nested name key counts as more than one (JSON.parse keeps the last), as does a key spelled with \u escapes.
  */
 function recordName(input: string): string | null {
   let o: unknown;
   try { o = JSON.parse(input.trim()); } catch { return null; }
   if (!o || typeof o !== "object" || Array.isArray(o)) return null;
   const names = Object.entries(o).filter(([k]) => /^(?:full_?name|name|entity|subject|company|person)$/i.test(k)).map(([, v]) => v);
-  return names.length === 1 && typeof names[0] === "string" ? names[0].trim() : "";
+  const written = input.match(/"(?:full_?name|name|entity|subject|company|person)"\s*:/gi)?.length ?? 0;
+  const escapedKey = /\\u[0-9a-f]{4}[^"\\]*(?:\\.[^"\\]*)*"\s*:/i.test(input);
+  return names.length === 1 && written === 1 && !escapedKey && typeof names[0] === "string" ? names[0].trim() : "";
 }
 
 /** What to screen, read from the declared name and the question. */
@@ -249,8 +252,10 @@ export function screeningSubject(question: string, nameParam = "", whole = false
   };
   const wallet = (cleanName.match(WALLET) ?? cleanFull.match(WALLET))?.[1] ?? generic();
   const quoted = q.match(/['"‘“]([^'"’”]{3,120})['"’”]/)?.[1] ?? "";
-  let name = nameParam.trim() ? recordName(nameParam) ?? nameParam.trim() : recordName(full) ?? quoted.split(",")[0]!.trim();
-  if (!name) {
+  const record = recordName(nameParam.trim() || full);
+  let name = record ?? (nameParam.trim() || quoted.split(",")[0]!.trim());
+  // A record that names no one party is not then guessed at from the words around it.
+  if (!name && record === null) {
     const m =
       q.match(/\b(?:screen|check|search|look\s+up|run)\s+(?:the\s+)?(?:name\s+|person\s+|company\s+|entity\s+|individual\s+)?(.+?)\s+(?:against|on|in|through|for)\b/i) ??
       q.match(/\b(?:is|are|was|does)\s+(.+?)\s+(?:on|in|listed|sanctioned|subject\s+to|designated|appear)\b/i) ??

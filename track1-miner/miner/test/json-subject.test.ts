@@ -22,6 +22,18 @@ test("a record with two name fields, or none, screens neither a field name nor a
   assert.equal(screeningSubject('{"country":"RU"}').name, "");
 });
 
+test("a repeated, nested or escaped name key screens nothing rather than the last one", () => {
+  for (const q of ['{"name":"Vladimir Putin","name":"John Doe"}', '{"name":"John Doe","other":{"name":"Vladimir Putin"}}',
+    '{"name":"Vladimir Putin","n\\u0061me":"John Doe"}']) {
+    assert.equal(screeningSubject(q).name, "", q);
+  }
+  assert.equal(screeningSubject('{"name":"Jos\\u00e9 Garcia"}').name, "José Garcia", "an escape inside a value is ordinary JSON");
+});
+
+test("an unreadable record in the name field is not replaced by a name from the question", () => {
+  assert.equal(screeningSubject("Screen John Doe against the OFAC list", '{"name":"A B","entity":"C D"}').name, "");
+});
+
 test("a date of birth in a JSON request is still read", () => {
   const s = screeningSubject('{"full_name":"John Smith","dob":"1970-01-02"}');
   assert.equal(s.name, "John Smith");
