@@ -84,7 +84,8 @@ export function foldCompat(s: string): string {
     return c.normalize("NFKC").match(/^\(?([A-Za-z0-9])\)?$/)?.[1] ?? c;
   });
 }
-export const stripInvisible = (s: string): string => foldCompat(String(s ?? "")).replace(INVISIBLE, "");
+// NFKC as well, for wallets and original-script words: a fullwidth address is that address.
+export const stripInvisible = (s: string): string => foldCompat(String(s ?? "")).replace(INVISIBLE, "").normalize("NFKC");
 export const hasInvisible = (s: string): boolean => new RegExp(INVISIBLE.source, "u").test(String(s ?? ""));
 
 /**

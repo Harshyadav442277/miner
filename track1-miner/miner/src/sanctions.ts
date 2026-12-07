@@ -250,8 +250,11 @@ export function screeningSubject(question: string, nameParam = ""): Subject {
   // The wallet leaves the name wherever it is written, also with invisible characters pasted into it; the rest of the name is
   // kept as typed, so that both readings of its own invisible characters are still scored.
   const walletIn = wallet ? new RegExp([...wallet].map((c) => c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join(`(?:${INVISIBLE_SOURCE})*`), "u") : null;
-  if (wallet && walletIn!.test(name)) {
-    name = name.replace(new RegExp(walletIn!.source, "gu"), " ").replace(/\b(?:wallet|address|addr|account|pubkey|and|with|plus|for|crypto|bitcoin|ethereum)\b/gi, " ")
+  // A wallet written in compatibility forms (fullwidth letters) does not match the literal pattern: then the name is read through the
+  // same folding as the wallet and the wallet removed there (that name has one reading).
+  if (wallet && !walletIn!.test(name) && stripInvisible(name).includes(wallet)) name = stripInvisible(name);
+  if (wallet && (walletIn!.test(name) || name.includes(wallet))) {
+    name = name.replace(new RegExp(walletIn!.source, "gu"), " ").split(wallet).join(" ").replace(/\b(?:wallet|address|addr|account|pubkey|and|with|plus|for|crypto|bitcoin|ethereum)\b/gi, " ")
       .replace(/[,;:()]+/g, " ").replace(/\s+/g, " ").trim();
   }
   const dob = (q.match(/\b(?:DOB|born|date\s+of\s+birth)\D{0,15}?((?:19|20)\d{2})\b/i) ?? quoted.match(/\b((?:19|20)\d{2})\b/))?.[1];
@@ -485,6 +488,11 @@ export async function screenSanctions(question: string, nameParam = ""): Promise
   }
   const lists = await sanctionsLists();
   const checked = { ...base, lists_checked: lists.editions, lists_not_checked: [...lists.unavailable, ...lists.not_screened] };
+  if (lists.parties.length === 0 && !subject.wallet && words === 0 && otherScript) {
+    // Still named, and still not cleared: no list could be read to compare it with.
+    return { ...checked, verdict: "unknown", confidence: 0, error: "unsupported_script",
+      reason: `Nothing was screened: "${subject.name.slice(0, 80)}" is written in a script this screen compares only with original-script names, and no list could be read. This is not a clearance.` };
+  }
   if (lists.parties.length === 0) {
     return { ...checked, verdict: "unknown", confidence: 0, error: "upstream_unavailable",
       reason: `${base.subject} could not be screened because none of the OFAC SDN, OFAC non-SDN and UN Security Council lists could be read. This is an availability problem, not a finding that the party is unlisted.` };
