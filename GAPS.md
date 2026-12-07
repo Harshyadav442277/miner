@@ -7,13 +7,19 @@
   (from the parser and its failing test; not probed in that exact wording); (c) a JSON query to `/sanctions-screen` screens the word "name"
   and reports a possible match for an unrelated listed person (probed); (d) `/extract` lists "GBP" as a party (probed); (e) `/url-scan`
   calls a page safe without saying the page was not read (probed); (f) a long translation can come back as one sentence (held-out H179; the
-  guard is unit-only, no model key here). Evidence: unit 1358/1358 outside OneDrive; (a), (b), (e) and the pure-JSON case of (c) also run
-  against the real OSV, npm, PyPI, DNS filters and sanctions lists from this laptop. Nothing run from Vercel.
+  guard is unit-only, no model key here). Evidence: before-probes in
+  `track1-miner/docs/evidence/quality-fixes-2026-12-07/production-2150ac7d-before.txt`; unit 1360/1360 outside OneDrive; (a), (b), (e) and the pure-JSON case of (c) also run
+  against the real OSV, npm, PyPI, DNS filters and sanctions lists from this laptop. Nothing run from Vercel. Gate checks against a
+  local server of this code: intent answers 37/44; the seven failures are the six model routes without a key and `/ip-geolocate`
+  (ip-api did not answer this laptop; route unchanged). Mission fixtures: the sanctions and extract steps pass.
 - **G470 (open):** G461 answered on one production probe (2026-12-07 ~17:53 UTC), with filler to reach the word count ("anytime ever") and
   invented product features. Cause of the earlier failure still unknown. H120 (`/storm-alert` confidence 1 with no gust forecast), G462,
   G463, G464, G465 other than "GBP", and rob-01 in its original wording are untouched. A JSON record with text around it is still
   screened as typed (deliberate: security review). `/security-review` for Go, Maven and other ecosystems does not confirm the release
-  exists and says so at confidence 0.7.
+  exists and says so at confidence 0.7. H123's verdict is still "safe" at 0.8 (only the reason changed). A JSON array, or a
+  record with text around it, still screens a field label as a name. A record whose party sits under an unlisted key ("customer")
+  beside a clean wallet is screened as a wallet only. Every clean npm or PyPI review now calls a registry whose terms are `unread`
+  (G429 class); before, only a package named without a version did.
 - **G471 (open, owner's call):** 130 git worktrees are registered (66 under `C:/Users/hyada/tg-deploy/`, 62 under `.claude/worktrees/`), this
   session's `tg-deploy/maint-99ffb09f` among them. None removed: removal has emptied the main tree's `node_modules` before.
 

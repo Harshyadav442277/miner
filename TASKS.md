@@ -1,9 +1,15 @@
 # TASKS.md — execution board
 
-Season II (H2): Nov 1 00:00 UTC – **Dec 1 23:59 UTC** 2026, every track (`RULES_SEASON2.md`, re-read
-2026-10-29). Goal: miners whose answers are correct, sourced and licensed for paid use. Done and superseded
+Season II (H2): Nov 1 00:00 UTC – **Dec 8 08:00 UTC** 2026, every track (`docs/TELEGRAPH_FACTS.md`, checked
+2026-12-07). Goal: miners whose answers are correct, sourced and licensed for paid use. Done and superseded
 items were cut on 2026-10-17 and 2026-10-29; they are in `git log -p -- TASKS.md`. One task = one change = one
 commit.
+
+## 2026-12-07 — quality and maintenance (G469-G471), branch `PR/livecert-quality-maintenance-4bee32`, not deployed
+
+- [x] Six production defects fixed with tests (G469); release steps and deadline text updated.
+- [ ] Owner: yes to land on `main` and run `release-miner` before Dec 8 08:00 UTC; then re-run the before-probes.
+- [ ] Owner: say whether to remove the leftover worktrees (G471).
 
 ## 2026-12-05 — correctness fixes (G424, G425), branch merged to main, not deployed
 
