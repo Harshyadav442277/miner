@@ -30,6 +30,14 @@ test("a repeated, nested or escaped name key screens nothing rather than the las
   assert.equal(screeningSubject('{"name":"Jos\\u00e9 Garcia"}').name, "José Garcia", "an escape inside a value is ordinary JSON");
 });
 
+test("a record naming several parties is marked, so its clean wallet cannot clear it", async () => {
+  // Security review 2026-12-07: {"name":"Vladimir Putin","entity":"John Doe","wallet":<clean>} read as a wallet check only.
+  const q = '{"name":"Vladimir Putin","entity":"John Doe","wallet":"0x1111111111111111111111111111111111111111"}';
+  assert.equal(screeningSubject(q).ambiguous, true);
+  assert.equal(screeningSubject('{"name":["Vladimir Putin"]}').ambiguous, true);
+  assert.equal(screeningSubject('{"wallet":"0x1111111111111111111111111111111111111111"}').ambiguous, undefined, "a wallet record alone is a wallet check");
+});
+
 test("an unreadable record in the name field is not replaced by a name from the question", () => {
   assert.equal(screeningSubject("Screen John Doe against the OFAC list", '{"name":"A B","entity":"C D"}').name, "");
 });

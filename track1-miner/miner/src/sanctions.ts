@@ -191,6 +191,8 @@ export interface Subject {
   name: string; dob_year: number | null; kind: "individual" | "entity" | null; wallet: string | null;
   /** What the name alone suggests (a title, a legal form). Soft: it caps a mismatched hit below MATCH, it never skips one. */
   softKind?: "individual" | "entity" | null;
+  /** A record naming more than one party: a listed wallet in it is still a match, and nothing else is cleared. */
+  ambiguous?: boolean;
 }
 
 /** Every long alphanumeric token of the input: each is looked up among the listed addresses, whatever its chain. */
@@ -220,17 +222,19 @@ const mixed = (t: string): boolean => /\d/.test(t) && /[A-Za-z]/.test(t);
 /**
  * The subject of an input that is wholly one JSON object, whose first quoted string is a key ("name" was screened as a person).
  * Null when it is not such an object: text around a record is screened as typed, so a record placed beside a listed name cannot
- * replace it (security review 2026-12-07). Empty when the record has no one name field, which screens nothing and says so: a
- * repeated or nested name key counts as more than one (JSON.parse keeps the last), as does a key spelled with \u escapes.
+ * replace it (security review 2026-12-07). The name is empty when the record has no one name field. It is also `ambiguous`, and
+ * then nothing in it is cleared, when it has several: a repeated or nested name key counts (JSON.parse keeps the last), as does
+ * a key spelled with \u escapes or a name that is not text.
  */
-function recordName(input: string): string | null {
+function recordName(input: string): { name: string; ambiguous: boolean } | null {
   let o: unknown;
   try { o = JSON.parse(input.trim()); } catch { return null; }
   if (!o || typeof o !== "object" || Array.isArray(o)) return null;
   const names = Object.entries(o).filter(([k]) => /^(?:full_?name|name|entity|subject|company|person)$/i.test(k)).map(([, v]) => v);
   const written = input.match(/"(?:full_?name|name|entity|subject|company|person)"\s*:/gi)?.length ?? 0;
   const escapedKey = /\\u[0-9a-f]{4}[^"\\]*(?:\\.[^"\\]*)*"\s*:/i.test(input);
-  return names.length === 1 && written === 1 && !escapedKey && typeof names[0] === "string" ? names[0].trim() : "";
+  const ambiguous = written > 1 || names.length > 1 || escapedKey || (names.length === 1 && typeof names[0] !== "string");
+  return { name: !ambiguous && typeof names[0] === "string" ? names[0].trim() : "", ambiguous };
 }
 
 /** What to screen, read from the declared name and the question. */
@@ -253,7 +257,7 @@ export function screeningSubject(question: string, nameParam = "", whole = false
   const wallet = (cleanName.match(WALLET) ?? cleanFull.match(WALLET))?.[1] ?? generic();
   const quoted = q.match(/['"‘“]([^'"’”]{3,120})['"’”]/)?.[1] ?? "";
   const record = recordName(nameParam.trim() || full);
-  let name = record ?? (nameParam.trim() || quoted.split(",")[0]!.trim());
+  let name = record ? record.name : nameParam.trim() || quoted.split(",")[0]!.trim();
   // A record that names no one party is not then guessed at from the words around it.
   if (!name && record === null) {
     const m =
@@ -286,7 +290,8 @@ export function screeningSubject(question: string, nameParam = "", whole = false
   const dob = (q.match(/\b(?:DOB|born|date\s+of\s+birth)\D{0,15}?((?:19|20)\d{2})\b/i) ?? quoted.match(/\b((?:19|20)\d{2})\b/))?.[1];
   const kind = /\b(?:person|individual|man|woman|mr|mrs|ms|national|citizen)\b/i.test(q) ? "individual"
     : /\b(?:company|entity|corporation|firm|bank|organi[sz]ation|ltd|llc|inc|vessel)\b/i.test(q) ? "entity" : null;
-  return { name, dob_year: dob ? Number(dob) : null, kind, wallet, ...(kind ? {} : (s => (s ? { softKind: s } : {}))(kindOfName(name))) };
+  return { name, dob_year: dob ? Number(dob) : null, kind, wallet, ...(record?.ambiguous ? { ambiguous: true } : {}),
+    ...(kind ? {} : (s => (s ? { softKind: s } : {}))(kindOfName(name))) };
 }
 
 /**
@@ -554,6 +559,11 @@ async function screenSubject(subject: Subject, question: string, nameParam: stri
       score: 1, dob_years: hit.dob_years, dob_check: "not_given", nationalities: hit.nationalities, listed_on: hit.listed_on, url: hit.url };
     return { ...checked, subject: listed.address, subject_type: "wallet", verdict: "match", confidence: 0.99, matches: [m], closest: m,
       reason: `Match: wallet ${listed.address} is listed by OFAC as a digital currency address of ${describe(m)}.${screened}` };
+  }
+  // Clearing the wallet of a record whose names were not screened would clear the record (security review 2026-12-07).
+  if (subject.ambiguous) {
+    return { ...checked, subject: null, subject_type: null, verdict: "unknown", confidence: 0, error: "no_subject",
+      reason: "The record names more than one party, so no name was screened and nothing was cleared. Send one party at a time in the name parameter." };
   }
   let walletNote = "";
   if (subject.wallet) {
