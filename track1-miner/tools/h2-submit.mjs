@@ -13,6 +13,7 @@ import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { extraEntries } from "./h2-extra-entries.mjs";
 
 const WALLET = "0xdAd201ef02f5C1FBB8f9e931AE9B7c1bF493A39e";
 const API = "https://backend.telegraphprotocol.com";
@@ -85,7 +86,7 @@ function entries() {
       },
     };
   });
-  return [miner, ...evaluators, ...truthSources()];
+  return [miner, ...evaluators, ...truthSources(), ...extraEntries(SHOWCASE)];
 }
 
 /** The two single-row truth sources for deterministic intents (not in the pack: one row each). */
@@ -153,6 +154,7 @@ button{padding:8px 14px;margin:4px 6px 4px 0}pre{white-space:pre-wrap;background
 <label>Contact name<input id="contactName"></label><label>Contact email<input id="contactEmail" value="hyadav42774@gmail.com"></label>
 <label>Discord username<input id="discordUsername"></label>
 <div class="box"><button data-list>2. Test: list my API entries</button><div id="out-list"></div></div>
+<div class="box"><button id="all"><b>Sign all remaining, one after another</b></button> MetaMask opens once per entry.</div>
 ${list.map((e, i) => `<div class="box"><b>${i + 3}. ${esc(e.body.projectName)}</b> (${e.track} ${e.item.slice(0, 12)})
 <details><summary>What will be sent</summary><pre>${esc(JSON.stringify(e.body, null, 2))}</pre></details>
 ${done.has(e.id) ? `<p class="ok">Already submitted: ${esc(done.get(e.id))}</p>` : `<button data-id="${e.id}">Sign and submit</button><div id="out-${e.id}"></div>`}</div>`).join("")}
@@ -178,6 +180,7 @@ b.disabled=true;show(id,"","waiting for your signature...");const out=await send
 const ok=out.status<300;show(id,ok?"ok":"bad",(ok?"SUBMITTED. entry id "+(out.reply.id??"?"):"refused "+out.status+": "+JSON.stringify(out.reply.message??out.reply)));b.disabled=ok;
 if(!ok&&items[id].track==="EVAL"&&!items[id].item.startsWith("0x")&&(out.status===400||out.status===403)){items[id].item="0x"+items[id].item;b.textContent="Retry with 0x row hash";}
 }catch(e){b.disabled=false;show(id,"bad",e.message)}});
+$("all").onclick=async()=>{$("all").disabled=true;for(const b of document.querySelectorAll("[data-id]")){if(b.disabled)continue;b.scrollIntoView({block:"center"});await b.onclick()}$("all").disabled=false};
 </script>`;
 
 const HOSTS = new Set([`127.0.0.1:${PORT}`, `localhost:${PORT}`]);

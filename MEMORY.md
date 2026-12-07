@@ -1,5 +1,12 @@
 # MEMORY.md — session continuity
 
+## 2026-12-07 ~18:00 UTC: owner wants every evaluator entered; page now carries 15 more
+
+- Also submitted: malware truth `3293a0b1-42f1-4e82-bb24-626ed657d2a1`, weather truth `890429d8-266f-459b-a0d0-4e1f64b18aa4`.
+- Advised against, owner insisted: added adapters 210, 344, 347, 314, 331, 218, 221, 1015 and comparators 139-144
+  (`tools/h2-extra-entries.mjs`), each stating its node result. Left out: comparators 42-47 (the node could not run
+  them) and older versions of an intent already entered. 348 still needs the old website entry withdrawn.
+
 ## 2026-12-07 ~17:50 UTC (23:20 IST): FOUR ENTRIES SUBMITTED by the owner's signature; 348 needs a website fix
 
 - Submitted (API, 201): miner 6347 `447e8bb8-aa20-45aa-8541-09a073c42f61`; 802 `99ab12f9-1344-412e-aa30-deb1107a0ad6`;
