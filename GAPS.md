@@ -1,5 +1,22 @@
 # GAPS.md — honesty ledger
 
+## 2026-12-07 ~18:30 UTC (00:00 IST Dec 8): quality and maintenance pass, committed, NOT deployed; G469-G471
+
+- **G469 (fixed in code, production `2150ac7d` still has all of these):** (a) `/security-review` calls a release nobody published "Secure"
+  (`zzq-no-such-pkg-81723@1.0.0` and `lodash@99.99.99`, probed on production); (b) "npm package lodash 4.17.15" ignores the version
+  (from the parser and its failing test; not probed in that exact wording); (c) a JSON query to `/sanctions-screen` screens the word "name"
+  and reports a possible match for an unrelated listed person (probed); (d) `/extract` lists "GBP" as a party (probed); (e) `/url-scan`
+  calls a page safe without saying the page was not read (probed); (f) a long translation can come back as one sentence (held-out H179; the
+  guard is unit-only, no model key here). Evidence: unit 1358/1358 outside OneDrive; (a), (b), (e) and the pure-JSON case of (c) also run
+  against the real OSV, npm, PyPI, DNS filters and sanctions lists from this laptop. Nothing run from Vercel.
+- **G470 (open):** G461 answered on one production probe (2026-12-07 ~17:53 UTC), with filler to reach the word count ("anytime ever") and
+  invented product features. Cause of the earlier failure still unknown. H120 (`/storm-alert` confidence 1 with no gust forecast), G462,
+  G463, G464, G465 other than "GBP", and rob-01 in its original wording are untouched. A JSON record with text around it is still
+  screened as typed (deliberate: security review). `/security-review` for Go, Maven and other ecosystems does not confirm the release
+  exists and says so at confidence 0.7.
+- **G471 (open, owner's call):** 130 git worktrees are registered (66 under `C:/Users/hyada/tg-deploy/`, 62 under `.claude/worktrees/`), this
+  session's `tg-deploy/maint-99ffb09f` among them. None removed: removal has emptied the main tree's `node_modules` before.
+
 ## 2026-12-07 ~11:10 UTC — submission prep; G467 and G468 new
 
 - **G467 (changed, disclosed in the pack):** `tools/mission-steps.mjs` now accepts the verdict labels the miner serves

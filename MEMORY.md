@@ -1,5 +1,16 @@
 # MEMORY.md — session continuity
 
+## 2026-12-07 ~18:30 UTC (00:00 IST Dec 8): quality fixes committed on `PR/livecert-quality-maintenance-4bee32`; AWAITING THE OWNER'S RELEASE YES
+
+- Owner asked: "improve the quality of livecert and take care of maintainance". Fixes: GAPS G469 (six production defects, the worst a
+  nonexistent package called "Secure"). Unit 1358/1358, typecheck clean, `npm audit` 0. Three automated security-review findings on the
+  JSON reading were reproduced as tests and closed. Production unchanged: `2150ac7d` (`miner-8tau0zw06`), which is also the rollback target.
+- Maintenance: uptime workflow dispatched 17:53 UTC, success, live tests 271 pass 0 fail (code on `main`, not this branch); watch 6347
+  active; `release-miner` skill and the `CLAUDE.md` deadline updated; the live-OFAC wallet test moved out of CI (G430).
+- NEXT: with the owner's yes, `release-miner` for the branch head before 2026-12-08 08:00 UTC (13:30 IST). Then probe the G469 cases on
+  production. No preview was cut and no preflight was run on this code. Whether a release this late affects judging is not known.
+- Open: G470, G471. Owner-only from the 17:50 block below: withdraw the old 348 website entry and sign 348 again.
+
 ## 2026-12-07 ~17:50 UTC (23:20 IST): FOUR ENTRIES SUBMITTED by the owner's signature; 348 needs a website fix
 
 - Submitted (API, 201): miner 6347 `447e8bb8-aa20-45aa-8541-09a073c42f61`; 802 `99ab12f9-1344-412e-aa30-deb1107a0ad6`;
