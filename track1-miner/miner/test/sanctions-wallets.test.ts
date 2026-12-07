@@ -69,6 +69,13 @@ test("an unlisted address of each family is a clearance of the wallet, never a n
   }
 });
 
+test("walletListing answers for /fraud-check from the same lists, with the same case rules", async () => {
+  const { walletListing } = await import("../src/sanctions");
+  assert.equal((await walletListing("0x9697749a9e8d6c119d8eeb0d6268a1b99c40684c")).listed, true);
+  assert.equal((await walletListing("TNiq9AXBp9EjUqhDhrwrfvAA8U3GUQZH81")).listed, true);
+  assert.equal((await walletListing("TNiq9AXBp9EjUqhDhrwrfvAA8U3GUQZH82")).listed, false);
+});
+
 test("a long random word without digits is a name, not a wallet", () => {
   assert.equal(screeningSubject("", "Pneumonoultramicroscopicsilicovolcanoconiosis").wallet, null);
 });

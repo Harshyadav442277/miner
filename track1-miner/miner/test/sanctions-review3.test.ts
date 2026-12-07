@@ -29,6 +29,20 @@ test("a listed wallet written in fullwidth letters and digits is that wallet", a
   assert.equal((await screenSanctions(`Is wallet ${wide(LISTED)} sanctioned?`)).verdict, "match");
 });
 
+test("a listed name beside any long digit-bearing token is screened without it, whatever the token is made of", async () => {
+  // A combining mark inside the address: not a wallet in any reading, and still not a word of the name.
+  const mark = `${CLEAN.slice(0, 12)}́${CLEAN.slice(12)}`;
+  for (const w of [mark, `${wide(CLEAN)}x`, "0000000000000000000000000000000000000000"]) {
+    const r = await screenSanctions("", `Igor Sechin ${w}`);
+    assert.equal(r.verdict, "match", w);
+    assert.equal(r.closest!.id, "16692");
+  }
+  // A listed wallet beside an innocent name is still the wallet match.
+  const wallet = await screenSanctions("", `Maria Lopez ${LISTED}`);
+  assert.equal(wallet.verdict, "match");
+  assert.equal(wallet.subject_type, "wallet");
+});
+
 test("a listed name beside a fullwidth wallet is screened without the wallet as a junk word", async () => {
   for (const w of [wide(CLEAN), wide(CLEAN).slice(0, 10) + "ㅤ" + wide(CLEAN).slice(10)]) {
     const r = await screenSanctions("", `Igor Sechin ${w}`);

@@ -11,7 +11,7 @@
  * its edition, and the lists that were not.
  */
 import { CORE_LISTS, OPTIONAL_LISTS, sanctionsLists, type Edition, type ListedParty, type ListName, type SanctionsLists } from "./sanctions-lists";
-import { DESCRIPTORS, INVISIBLE_SOURCE, editDistance, hasInvisible, nameTokens, stripInvisible } from "./sanctions-names";
+import { DESCRIPTORS, editDistance, hasInvisible, nameTokens, stripInvisible } from "./sanctions-names";
 import { hasOtherScript, nativeHits } from "./sanctions-native";
 
 export { nameTokens };
@@ -247,15 +247,17 @@ export function screeningSubject(question: string, nameParam = ""): Subject {
   }
   // Only the wallet, and the words that introduce it, leave the name: "Igor Sechin, wallet 1A1z..." is still a name to screen
   // (security review 2026-12-06: blanking the whole field cleared the listed name).
-  // The wallet leaves the name wherever it is written, also with invisible characters pasted into it; the rest of the name is
-  // kept as typed, so that both readings of its own invisible characters are still scored.
-  const walletIn = wallet ? new RegExp([...wallet].map((c) => c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join(`(?:${INVISIBLE_SOURCE})*`), "u") : null;
-  // A wallet written in compatibility forms (fullwidth letters) does not match the literal pattern: then the name is read through the
-  // same folding as the wallet and the wallet removed there (that name has one reading).
-  if (wallet && !walletIn!.test(name) && stripInvisible(name).includes(wallet)) name = stripInvisible(name);
-  if (wallet && (walletIn!.test(name) || name.includes(wallet))) {
-    name = name.replace(new RegExp(walletIn!.source, "gu"), " ").split(wallet).join(" ").replace(/\b(?:wallet|address|addr|account|pubkey|and|with|plus|for|crypto|bitcoin|ethereum)\b/gi, " ")
-      .replace(/[,;:()]+/g, " ").replace(/\s+/g, " ").trim();
+  // The wallet is screened as a wallet on its own (walletTokens, listedWallet); the name is screened as typed, minus every word that
+  // is an address-sized token: 20 or more letters and digits with a digit in them, judged after folding and without invisible
+  // characters. Nothing here depends on how the wallet is written, so the two readings cannot differ. Such a word is no name word
+  // (a name matcher ends the name at a word it cannot find), and the rest of the name keeps its own invisible characters, so that
+  // both of their readings are still scored.
+  const addressSized = (w: string): boolean => { const t = stripInvisible(w).replace(/[^A-Za-z0-9]/g, ""); return t.length >= 20 && /\d/.test(t); };
+  if (name) {
+    name = name.split(/\s+/).filter((w) => !addressSized(w)).join(" ");
+    // The words that introduce a wallet leave only when one is there: "Bank for International Settlements" keeps its "for".
+    if (wallet) name = name.replace(/\b(?:wallet|address|addr|account|pubkey|and|with|plus|for|crypto|bitcoin|ethereum)\b/gi, " ").replace(/[,;:()]+/g, " ");
+    name = name.replace(/\s+/g, " ").trim();
   }
   const dob = (q.match(/\b(?:DOB|born|date\s+of\s+birth)\D{0,15}?((?:19|20)\d{2})\b/i) ?? quoted.match(/\b((?:19|20)\d{2})\b/))?.[1];
   const kind = /\b(?:person|individual|man|woman|mr|mrs|ms|national|citizen)\b/i.test(q) ? "individual"
@@ -612,4 +614,16 @@ export async function screenSanctions(question: string, nameParam = ""): Promise
   }
   if (!result) return { ...checked, verdict: "unknown", confidence: 0, error: "no_subject", reason: `No name was read from this request.${screened}` };
   return walletNote ? { ...result, reason: walletNote + result.reason } : result;
+}
+
+/**
+ * Is this address on the OFAC SDN list, read from the same lists /sanctions-screen reads (the index, or the OFAC files directly)?
+ * `listed: null` when no list could be read or the wallet list is known to be incomplete: never a clearance. For /fraud-check.
+ */
+export async function walletListing(address: string): Promise<{ listed: boolean | null; name?: string; id?: string; editions: Edition[] }> {
+  const lists = await sanctionsLists();
+  const party = listedWallet(lists, address);
+  if (party) return { listed: true, name: party.name, id: party.id, editions: lists.editions };
+  const unread = lists.unavailable.includes("OFAC SDN") || lists.parties.length === 0 || lists.wallets_complete === false;
+  return { listed: unread ? null : false, editions: lists.editions };
 }
