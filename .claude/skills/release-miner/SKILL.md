@@ -10,8 +10,9 @@ A deploy is not a push, and neither one is an `updateMiner`.
 
 ## Steps
 
-1. **Land and check the commit.** It must be on a pushed branch cut from `origin/main` (since 2026-11-14 work lands on `main` by PR; `codex/rank1-14-intents` is no longer the release branch). Unit
-   tests must pass on that exact tree: `npm run test:unit` in a worktree at the same commit.
+1. **Land and check the commit.** Work lands on `main` by fast-forward push, no PR. Unit tests must pass on that exact
+   tree: `npm run test:unit` in a worktree at the same commit. A change to the sanctions index builder takes effect
+   only from `main` (`sanctions-index.yml`).
 2. **Make a clean deploy tree outside OneDrive.** OneDrive sync locks break builds.
 
    ```bash
@@ -35,12 +36,14 @@ A deploy is not a push, and neither one is an `updateMiner`.
    ```
 
    - Re-run any failing gate alone before believing it. The badssl live test has flaked once (2026-10-26).
-   - **Known baseline, not regressions** (since 2026-10-31, `330f2af`, all 7/7 green):
-     - intent answers: six intents are graded as honest `not_licensed` refusals (GAPS G230), not failures;
-     - upstream health: the merkle RPC answering 429 is a failover warning only.
-   - Anything else failing means fix it, or roll back to the previous production URL with `vercel promote`.
-7. **Check the registration:** `node track1-miner/tools/watch.mjs --registration-id 5292 --base-url https://miner-wine.vercel.app --once`.
-   `--once` goes last.
+   - **Known environment limits** (checked 2026-12-07), not regressions:
+     - OpenAlex answers HTTP 429 to this laptop, which fails the paper-fraud live tests in the unit+live gate;
+     - the merkle RPC answering 429 is a failover warning only;
+     - model routes answer `upstream_unavailable` under bursts (G464): re-run that intent alone.
+   - Anything else failing: run the same check against the previous build. If it passes there, roll back to that
+     URL with `vercel promote`. Never loosen a check to get a green gate (G428, G467).
+7. **Check the registration:** `node track1-miner/tools/watch.mjs --registration-id <id> --base-url https://miner-wine.vercel.app --once`.
+   `<id>` is the repository variable `REGISTRATION_ID` (`gh variable list`; 6347 on 2026-12-07). `--once` goes last.
 8. **Record the release** in `track1-miner/docs/evidence/release-<date>-<topic>/README.md`:
    - the build commit;
    - preview and production URLs and deployment ids;
@@ -48,7 +51,7 @@ A deploy is not a push, and neither one is an `updateMiner`.
    - a gate table with notes;
    - copies of `preflight.txt` and `watch.txt`.
 
-   Then update MEMORY.md's top block and commit in a worktree, fast-forwarding the main branch. Not pushed.
+   Then update MEMORY.md's top block, commit, and fast-forward `origin/main`.
 
 ## Traps already hit
 
