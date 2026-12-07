@@ -16,3 +16,4 @@ Caveats, stated rather than rounded off:
 - Not tested: capacity on a model-backed route (shares Groq quota with validators' liveness checks, by design), and any concurrency above 10.
 - The model routes took p95 up to 4.8 s from the laptop (translate, papers, research); the slowest laptop call is in the figures file.
 - Repository variable `REGISTRATION_ID` is stale (6126, not 6347): the sweep job does not use it; the `check` job (manual dispatch only) does.
+- The laptop sweep at 2026-12-07 03:41 UTC shows 3 failed calls (`/classify`, `/research-synthesis`, `/fact-check`, status 0, `TypeError` = the fetch itself failed). The unit and live suites were running on the same machine and the laptop's network was degraded (see G456): count these as "no observation", not miner downtime. `availability-figures.md` keeps them in the raw counts.
