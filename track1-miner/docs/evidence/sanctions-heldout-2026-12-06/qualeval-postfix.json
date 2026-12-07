@@ -1,0 +1,215 @@
+{
+ "rec": {
+  "exact": {
+   "n": 207,
+   "match": 201,
+   "possible": 6,
+   "clear": 0,
+   "other": 0
+  },
+  "lower_nopunct": {
+   "n": 207,
+   "match": 187,
+   "possible": 10,
+   "clear": 10,
+   "other": 0
+  },
+  "first_last": {
+   "n": 45,
+   "match": 40,
+   "possible": 5,
+   "clear": 0,
+   "other": 0
+  },
+  "alias": {
+   "n": 112,
+   "match": 110,
+   "possible": 2,
+   "clear": 0,
+   "other": 0
+  },
+  "typo_swap": {
+   "n": 182,
+   "match": 174,
+   "possible": 6,
+   "clear": 2,
+   "other": 0
+  },
+  "drop_middle": {
+   "n": 74,
+   "match": 69,
+   "possible": 2,
+   "clear": 3,
+   "other": 0
+  }
+ },
+ "misses": [
+  {
+   "kind": "lower_nopunct",
+   "q": "nrodn ztovac depozitr nsd",
+   "list": "EU Financial Sanctions Consolidated List",
+   "type": "entity",
+   "listed": "Národný  zúčtovací depozitár, NSD",
+   "verdict": "no_match"
+  },
+  {
+   "kind": "drop_middle",
+   "q": "OBSHCHESTVO OGRANICHENNOI OTVETSTVENNOSTYU FILAKSKOM",
+   "list": "OFAC SDN",
+   "type": "entity",
+   "listed": "OBSHCHESTVO S OGRANICHENNOI OTVETSTVENNOSTYU FILAKSKOM",
+   "verdict": "no_match"
+  },
+  {
+   "kind": "lower_nopunct",
+   "q": "epicf",
+   "list": "OFAC SDN",
+   "type": "aircraft",
+   "listed": "EP-ICF",
+   "verdict": "no_match"
+  },
+  {
+   "kind": "drop_middle",
+   "q": "NEVA JOINT STOCK COMPANY",
+   "list": "OFAC SDN",
+   "type": "entity",
+   "listed": "NEVA ELECTRONICS JOINT STOCK COMPANY",
+   "verdict": "no_match"
+  },
+  {
+   "kind": "lower_nopunct",
+   "q": "omskiy103",
+   "list": "OFAC SDN",
+   "type": "vessel",
+   "listed": "OMSKIY-103",
+   "verdict": "no_match"
+  },
+  {
+   "kind": "typo_swap",
+   "q": "OMSKIY1-03",
+   "list": "OFAC SDN",
+   "type": "vessel",
+   "listed": "OMSKIY-103",
+   "verdict": "no_match"
+  },
+  {
+   "kind": "lower_nopunct",
+   "q": "club deportivo de formacion al futbol gmx sde rl de cv",
+   "list": "OFAC SDN",
+   "type": "entity",
+   "listed": "CLUB DEPORTIVO DE FORMACION AL FUTBOL GMX, S.DE R.L. DE C.V.",
+   "verdict": "no_match"
+  },
+  {
+   "kind": "lower_nopunct",
+   "q": "  i",
+   "list": "EU Financial Sanctions Consolidated List",
+   "type": "individual",
+   "listed": "Олена Миколаївна ШИШКIНА",
+   "verdict": "no_match"
+  },
+  {
+   "kind": "lower_nopunct",
+   "q": "krasnozawodskie zakady chemiczne spka akcyjna",
+   "list": "EU Financial Sanctions Consolidated List",
+   "type": "entity",
+   "listed": "Krasnozawodskie  Zakłady Chemiczne Spółka  Akcyjna",
+   "verdict": "no_match"
+  },
+  {
+   "kind": "lower_nopunct",
+   "q": "mohammad hamdi mohammad sadiq alahdal",
+   "list": "UN Security Council Consolidated",
+   "type": "individual",
+   "listed": "MOHAMMAD HAMDI MOHAMMAD SADIQ AL-AHDAL",
+   "verdict": "no_match"
+  },
+  {
+   "kind": "lower_nopunct",
+   "q": "almarkaziya lisiarafa",
+   "list": "OFAC SDN",
+   "type": "entity",
+   "listed": "AL-MARKAZIYA LI-SIARAFA",
+   "verdict": "no_match"
+  },
+  {
+   "kind": "typo_swap",
+   "q": "Houmam JAZAI'RI",
+   "list": "EU Financial Sanctions Consolidated List",
+   "type": "individual",
+   "listed": "Houmam JAZA'IRI",
+   "verdict": "no_match"
+  },
+  {
+   "kind": "lower_nopunct",
+   "q": "ad pro veejnou bezpenost pi siniangskm sboru pro produkci a budovn",
+   "list": "EU Financial Sanctions Consolidated List",
+   "type": "entity",
+   "listed": "Úřad pro veřejnou bezpečnost při sin-ťiangském sboru pro produkci a budování",
+   "verdict": "no_match"
+  },
+  {
+   "kind": "lower_nopunct",
+   "q": "ilan or",
+   "list": "EU Financial Sanctions Consolidated List",
+   "type": "individual",
+   "listed": "Ilan Šor",
+   "verdict": "no_match"
+  },
+  {
+   "kind": "drop_middle",
+   "q": "LIMITED LIABILITY COMPANY INVESTMENTS",
+   "list": "OFAC SDN",
+   "type": "entity",
+   "listed": "LIMITED LIABILITY COMPANY HS INVESTMENTS",
+   "verdict": "no_match"
+  }
+ ],
+ "neg": {
+  "match": [],
+  "possible": [
+   [
+    "Alphabet Inc.",
+    "ALPHABET INTERNATIONAL DMCC",
+    0.85
+   ],
+   [
+    "Maria Garcia",
+    "GAXIOLA GARCIA, Maria Elena",
+    0.925
+   ],
+   [
+    "Wei Zhang",
+    "WEI, Zhao",
+    1
+   ],
+   [
+    "Ahmed Mohamed",
+    "HARUN, Ahmad Muhammed",
+    0.95
+   ],
+   [
+    "Mohammed Ali",
+    "ALI KONY",
+    1
+   ],
+   [
+    "Carlos Rodriguez",
+    "GUZMAN LOERA, Joaquin",
+    0.913
+   ],
+   [
+    "Olga Ivanova",
+    "KULYGINA, Olga Ivanovna",
+    0.938
+   ],
+   [
+    "Chen Li",
+    "LI, Cheng Yu",
+    0.931
+   ]
+  ],
+  "clear": 79,
+  "other": []
+ }
+}

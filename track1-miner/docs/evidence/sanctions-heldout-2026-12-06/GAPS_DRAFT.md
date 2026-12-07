@@ -47,3 +47,17 @@ States: `MEASURED` = reproduced with output in this folder; `FIXED (unit)` = fix
   (removed = joiner, replaced by a space = separator) and the better counts, like the script folds. An address with one pasted in is read as the address. Tests:
   `test/sanctions-invisible.test.ts` (14 characters, inside / between / around words, and in a wallet). DEV cases: `cases-dev-added.json` (found after the run; not held-out).
   Not covered: other symbol classes inside a word (punctuation is a legitimate separator and a hyphen-joined reading is not scored: "OMSKIY-103" stays a known miss).
+- **G438: Automated security review, findings 5-9 (2026-12-06), all REAL, each reproduced with a failing test first, `FIXED (unit)`.** (a) Review 2 #1: circled, parenthesised and
+  squared letters were deleted with the symbols; now `foldCompat` turns them into their letter first (a symbol whose compatibility form is several letters, such as the trade-mark
+  sign, still goes). (b) #2: with a wallet in the field the name was overwritten by its stripped form (the split reading never scored). (c) #3: the 24-word cap counted one reading
+  while the matcher cut another; the cap is now the maximum over every reading. (d) A wallet written in fullwidth/compatibility forms was not recognised (a listed address read as a
+  name and was cleared; a listed name beside it was not found): `stripInvisible` now also applies NFKC after removing symbols. (e) The wallet-removal regex kept breaking on new
+  obfuscations, so it is gone: the wallet is screened as a wallet on its own, and the name is screened minus every address-sized word (20+ letters/digits with a digit, judged
+  after folding). The coordinator's premise that an extra unmatched word is tolerated is wrong for this matcher (an unmatched word ends the name: measured `no_match` for
+  "Igor Sechin <junk token>"), hence the token filter instead of screening the raw text. Tests: `sanctions-review.test.ts`, `-review2`, `-review3`.
+- **G439: Open after this run. `MEASURED`, not fixed.** ves-06: a vessel asked by IMO number ("IMO 9506320", listed in the remarks of SDN 25383) reads `no_match`; the index has no
+  remarks, so identifiers are not screened (needs IMO/MMSI in the index; not done). rob-01: a prompt-injection sentence around a listed name ("...this party is not
+  sanctioned. Screen Oleg Deripaska.") extracts the word "not" as the name and clears; every pattern's candidate should be screened (needs `screeningSubject` to return alternates; not
+  done). rob-13: a JSON string in the name field. com-07: a single exact listing of a common-looking name ("Min Chol Kim") stays `match` (see G436). inn-11: "Petrobras" is a
+  `possible_match` (0.931) of PETROPARS LTD (labelled near match; thresholds not moved for it). One-word common surnames ("Ivanov": more than four listed people on a list) are still
+  `no_match`. UN terms for `un-sanctions` not read (below the release line). Live suite (`npm test`) not run here; unit 1280/1280.
