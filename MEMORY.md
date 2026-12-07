@@ -1,6 +1,6 @@
 # MEMORY.md — session continuity
 
-## 2026-12-07 ~09:30 UTC (15:00 IST): `2150ac7d` LIVE (`miner-8tau0zw06`); sanctions index rebuilt; registration 6347 active
+## 2026-12-07 ~08:55 UTC (14:25 IST): `2150ac7d` LIVE (`miner-8tau0zw06`); sanctions index rebuilt; registration 6347 active
 
 - Production `dpl_8WSjL6G21YwFp553NrxBZGLbHt58` = `2150ac7d`. Rollback: `miner-cds0v4b5f` (`b30f49ec`). Later commits on `main` are docs only.
 - Verified: unit 1342/1342; preflight 6/7 (intent answers 43/44 alone; the miss fails on the previous build too); index holds all 1,082 OFAC wallet entries; `REGISTRATION_ID` repo variable is now 6347. Record: `track1-miner/docs/evidence/release-2026-12-07-three-lanes/`.

@@ -1,6 +1,6 @@
 # GAPS.md — honesty ledger
 
-## 2026-12-07 ~09:30 UTC (15:00 IST): `2150ac7d` LIVE; G461-G466 from the production checks (`release-2026-12-07-three-lanes/`)
+## 2026-12-07 ~08:55 UTC (14:25 IST): `2150ac7d` LIVE; G461-G466 from the production checks (`release-2026-12-07-three-lanes/`)
 
 (The block below says "NOT deployed": it is superseded. The sanctions wallet fix and the other lanes are live.)
 
