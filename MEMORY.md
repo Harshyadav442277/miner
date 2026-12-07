@@ -1,5 +1,14 @@
 # MEMORY.md — session continuity
 
+## 2026-12-07 ~18:36 UTC: sentiment retrain `ftref` published, waiting for the executor
+
+- All hackathon entries the owner signed are accepted (results in `%TEMP%\h2-submit-results.jsonl`); 348 still 409.
+- SENTIMENT `ftref` step-250, keccak `0x8ff1c946...d5789`, factscore `47b77156`, season2/minicheck-ref/SENTIMENT_ANALYSIS/v1.
+  Held-out vs base: 391/387, 195/193, 388/365. Thin margin; local scores have misled before.
+- The "Last evaluator training" session owns the executor: never restart it from here. Register only after it reports
+  check_executor PASS, with runnable `https://runnable-proxy.vercel.app/SENTIMENT_ANALYSIS`. Owner signs.
+- No new SANCTIONS network registration from our wallet seen at 18:00 UTC.
+
 ## 2026-12-07 ~18:30 UTC (00:00 IST Dec 8): quality fixes committed on `PR/livecert-quality-maintenance-4bee32`; AWAITING THE OWNER'S RELEASE YES
 
 - Owner asked: "improve the quality of livecert and take care of maintainance". Fixes: GAPS G469 (six production defects, the worst a
@@ -22,6 +31,7 @@
 - https://thesis-tripwire-next.vercel.app redeployed ~18:14 UTC; lookups and unpaid quotes verified, sound files gone.
 - OPEN: no paid purchase since the fix (testnet spend needs the owner's yes). UI changes and a Chrome extension are
   discussed, not approved. Our notes list no Thesis hackathon entry among those submitted (closes Dec 8 08:00 UTC).
+
 
 ## 2026-12-07 ~18:00 UTC: owner wants every evaluator entered; page now carries 15 more
 
