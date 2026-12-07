@@ -270,6 +270,9 @@ export function cleanTranslation(raw: string, source: string): string | null {
   if (/\b(?:i cannot|i can't|i am unable|i'm unable|as an ai|i'm sorry|sorry, but)\b/i.test(t)) return null;
   // Far longer than the source means commentary came along with the translation.
   if (t.length > source.length * 4 + 40) return null;
+  // A long text answered with a fraction of it was cut or collapsed (held-out H179: one sentence for 3,000 characters). Chinese
+  // runs to about a third of the English character count, so 0.15 is well under any complete translation.
+  if (source.length >= 600 && t.length < source.length * 0.15) return null;
   // The source handed back unchanged is not a translation. Measured 2026-10-18: two routed
   // "into Ukrainian" requests came back as the English text itself. A one- or two-word source
   // may legitimately survive unchanged (a name, "OK"), so only longer ones are rejected.
