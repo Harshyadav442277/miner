@@ -1,0 +1,39 @@
+preflight against https://miner-wine.vercel.app
+
+  unit + live suite                      PASS
+  verify-deploy                          PASS
+  param shapes (engine-shaped)           PASS
+  intent answers (correctness)           PASS
+  hostile inputs                         PASS
+  upstream health                        FAIL
+  no-regression (8 identical, 0 differ)  PASS
+
+--- upstream health ---
+FAIL  publicnode eth rpc             primary  10ms  fetch failed
+ok    drpc eth rpc                   failover 304ms
+ok    flashbots eth rpc              failover 1129ms
+FAIL  merkle eth rpc                 failover 76ms  HTTP 429
+FAIL  merkle eth rpc                 failover 76ms  HTTP 429
+ok    base rpc                       primary  289ms
+ok    base publicnode rpc            failover 153ms
+ok    arbitrum rpc                   primary  342ms
+FAIL  polygon 1rpc                   failover 558ms  no result: {"jsonrpc":"2.0","id":1,"error":{"code":-32000,"message":"historical s
+
+1 primary failing, 2 failover failing, 16 probed
+...
+ok    drpc eth rpc                   failover 304ms
+ok    flashbots eth rpc              failover 1129ms
+FAIL  merkle eth rpc                 failover 76ms  HTTP 429
+ok    base rpc                       primary  289ms
+ok    base publicnode rpc            failover 153ms
+ok    arbitrum rpc                   primary  342ms
+ok    arbitrum publicnode rpc        failover 247ms
+ok    optimism rpc                   primary  868ms
+ok    optimism publicnode rpc        failover 214ms
+ok    polygon publicnode rpc         primary  313ms
+ok    polygon drpc                   failover 151ms
+FAIL  polygon 1rpc                   failover 558ms  no result: {"jsonrpc":"2.0","id":1,"error":{"code":-32000,"message":"historical s
+
+1 primary failing, 2 failover failing, 16 probed
+
+6/7 gates passed — re-run the failing gate alone before believing it.

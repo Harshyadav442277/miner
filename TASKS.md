@@ -8,7 +8,8 @@ commit.
 ## 2026-12-07 — quality and maintenance (G469-G471), branch `PR/livecert-quality-maintenance-4bee32`, not deployed
 
 - [x] Six production defects fixed with tests (G469); release steps and deadline text updated.
-- [ ] Owner: yes to land on `main` and run `release-miner` before Dec 8 08:00 UTC; then re-run the before-probes.
+- [x] `5e1504bb` released 2026-12-07 ~18:36 UTC; before-probes re-run (`release-2026-12-07-quality-fixes/`).
+- [ ] G472: serve the whole translation in `answer` (needs a new release yes).
 - [ ] Owner: say whether to remove the leftover worktrees (G471).
 
 ## 2026-12-05 — correctness fixes (G424, G425), branch merged to main, not deployed

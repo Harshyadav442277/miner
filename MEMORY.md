@@ -1,5 +1,15 @@
 # MEMORY.md — session continuity
 
+## 2026-12-07 ~18:50 UTC (00:20 IST Dec 8): `5e1504bb` LIVE (`miner-fsdp1gzw2`); registration 6347 active
+
+- Owner said "Yes, release it". Production `dpl_8wJNEJopwBGxAXipSxAz6DZB1hYL` = `5e1504bb`. Rollback: `miner-8tau0zw06` (`2150ac7d`).
+- Verified: unit 1360/1360 on the exact tree; preflight 6/7, the seventh (upstream health) passes when run alone; five
+  before-probes re-run on production. Record: `track1-miner/docs/evidence/release-2026-12-07-quality-fixes/`.
+- H179 was a misgrade (the translation was complete); the new translation guard is harmless but unneeded. Open: G472.
+- No further production release is authorised. Later commits on `main` are docs only.
+- Open: G470-G472. Owner-only before 2026-12-08 08:00 UTC: withdraw the old 348 website entry and sign 348 again. The
+  submitted miner text describes the miner before this release; it was not re-read or edited.
+
 ## 2026-12-07 ~18:36 UTC: sentiment retrain `ftref` published, waiting for the executor
 
 - All hackathon entries the owner signed are accepted (results in `%TEMP%\h2-submit-results.jsonl`); 348 still 409.
@@ -10,6 +20,8 @@
 - No new SANCTIONS network registration from our wallet seen at 18:00 UTC.
 
 ## 2026-12-07 ~18:30 UTC (00:00 IST Dec 8): quality fixes committed on `PR/livecert-quality-maintenance-4bee32`; AWAITING THE OWNER'S RELEASE YES
+
+(Superseded by the 18:50 block: released.)
 
 - Owner asked: "improve the quality of livecert and take care of maintainance". Fixes: GAPS G469 (six production defects, the worst a
   nonexistent package called "Secure"). Unit 1360/1360, typecheck clean, `npm audit` 0. Four automated security-review findings on the

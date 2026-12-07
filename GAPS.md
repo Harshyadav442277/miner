@@ -1,5 +1,13 @@
 # GAPS.md — honesty ledger
 
+## 2026-12-07 ~18:50 UTC: `5e1504bb` LIVE; G469 is fixed in production except as corrected here; G472 new
+
+- **G469 (a)-(e) are live** (`release-2026-12-07-quality-fixes/`). (b) was checked on preview, not on production.
+- **G469 (f) was wrong.** H179 was misgraded: its `translation` field was complete (7,153 characters); only `answer` was one
+  sentence. The guard shipped against it has never been seen to fire. A half-translation would pass it.
+- **G472 (open):** `answer` is the first sentence of the reply on every route (`envelope.ts`), so a translation of several
+  sentences has only its first sentence there. An app reading `answer` gets part of the translation. Not changed.
+
 ## 2026-12-07 ~18:30 UTC (00:00 IST Dec 8): quality and maintenance pass, committed, NOT deployed; G469-G471
 
 - **G469 (fixed in code, production `2150ac7d` still has all of these):** (a) `/security-review` calls a release nobody published "Secure"
