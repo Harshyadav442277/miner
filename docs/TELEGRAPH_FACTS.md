@@ -4,6 +4,16 @@
 verification date. Re-verify anything older than a few days — the canonical intent set and
 contract parameters change on-chain.
 
+**Submission API and deadline, checked 2026-12-07 ~10:45–10:55 UTC** (anjoman.ai/docs/using/hackathon-submission-api,
+page dated Dec 5; anjoman.ai/dashboard/hackathon/season-2/rules and `/timeline`):
+- **Deadline: 2026-12-08 08:00 UTC (13:30 IST)**, all three tracks. Replaces the Dec 1 and Dec 3 dates elsewhere in the repo.
+- `https://backend.telegraphprotocol.com/hackathon/signed/...` submits, edits, withdraws and lists MINER, WASM and EVAL
+  entries (apps use the dashboard). Each call is an EIP-191 message signed by the wallet that registered the item, under 10
+  minutes old, naming the Anjoman account. `list` returns only entries sent through the API by that wallet. For EVAL the
+  item is a row hash; the page does not say whether one entry covers a whole upload.
+- Every track must star `github.com/telegraphprotocol/bounties` and give that GitHub username; section 8 also lists a
+  2–5 minute demo "or accessible equivalent". The Evaluators track accepts an adapter, evaluation material, or both.
+
 **Scoring and three compliance intents, checked 2026-11-04 ~20:40–21:10 UTC** (devnode `/api/miners`,
 `/api/miners/4829`, `/engine/v1/intents/<id>`, `/api/evalpool/status?intent_id=`; anjoman.ai/docs
 `miners/miner-overview`, `miners/miner-registration` (updated Nov 1) and `miners/yaml-config` (updated Nov 3).

@@ -1,5 +1,19 @@
 # MEMORY.md — session continuity
 
+## 2026-12-07 ~10:55 UTC (16:25 IST): submission API read; not needed for us; submission packs are stale. Closes Dec 8 08:00 UTC
+
+- The new signed API (facts in `docs/TELEGRAPH_FACTS.md`) is for items spread over several wallets. Ours (miner 6347, our
+  adapters, eval rows) read under the one LiveCert wallet, so use the dashboard. No signing script; Claude never signs.
+- Read on the devnode: miner 6347 active. Our only active adapter in `/api/wasm` since Dec 2: **802** TEXT_SUMMARIZATION
+  (champion, 23/23 vs foundation 21/23; file hash `09af5fb0…`, NOT the 315 file, so the pack's 315 held-out numbers do
+  not describe it). 315 and 348 superseded. Eval rows eligible: LANGUAGE_TRANSLATION_GENERAL 144,
+  MALWARE_DETECTION_HASH 1, WEATHER_CHECK_TEMPERATURE 1 (scan of 136 intent ids).
+- Stale: `track1-miner/docs/SUBMISSION_PACK.md` (6126, Dec 3, no starred-username); `track2/SUBMISSION_PACK.md` (315/348,
+  "Video: leave empty"; partial correction only on `PR/fact-check-evaluator-f585de`); no text for the eval material.
+- Done: bounties repo starred by `Harshyadav442277` (`gh api user/starred/...` 204); miner demo video 163 s.
+- Not read: `/dashboard/submit` (owner sign-in), so what is already filed and how eval rows appear there is unknown.
+- Next action: refresh both packs for 6347 and 802 and add the eval-material text (asked the owner in this session).
+
 ## 2026-12-07 ~08:55 UTC (14:25 IST): `2150ac7d` LIVE (`miner-8tau0zw06`); sanctions index rebuilt; registration 6347 active
 
 - Production `dpl_8WSjL6G21YwFp553NrxBZGLbHt58` = `2150ac7d`. Rollback: `miner-cds0v4b5f` (`b30f49ec`). Later commits on `main` are docs only.
