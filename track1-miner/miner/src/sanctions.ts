@@ -11,7 +11,7 @@
  * its edition, and the lists that were not.
  */
 import { CORE_LISTS, OPTIONAL_LISTS, sanctionsLists, type Edition, type ListedParty, type ListName, type SanctionsLists } from "./sanctions-lists";
-import { DESCRIPTORS, editDistance, hasInvisible, nameTokens, stripInvisible } from "./sanctions-names";
+import { DESCRIPTORS, INVISIBLE_SOURCE, editDistance, hasInvisible, nameTokens, stripInvisible } from "./sanctions-names";
 import { hasOtherScript, nativeHits } from "./sanctions-native";
 
 export { nameTokens };
@@ -247,9 +247,11 @@ export function screeningSubject(question: string, nameParam = ""): Subject {
   }
   // Only the wallet, and the words that introduce it, leave the name: "Igor Sechin, wallet 1A1z..." is still a name to screen
   // (security review 2026-12-06: blanking the whole field cleared the listed name).
-  if (wallet) name = stripInvisible(name);
-  if (wallet && name.includes(wallet)) {
-    name = name.split(wallet).join(" ").replace(/\b(?:wallet|address|addr|account|pubkey|and|with|plus|for|crypto|bitcoin|ethereum)\b/gi, " ")
+  // The wallet leaves the name wherever it is written, also with invisible characters pasted into it; the rest of the name is
+  // kept as typed, so that both readings of its own invisible characters are still scored.
+  const walletIn = wallet ? new RegExp([...wallet].map((c) => c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join(`(?:${INVISIBLE_SOURCE})*`), "u") : null;
+  if (wallet && walletIn!.test(name)) {
+    name = name.replace(new RegExp(walletIn!.source, "gu"), " ").replace(/\b(?:wallet|address|addr|account|pubkey|and|with|plus|for|crypto|bitcoin|ethereum)\b/gi, " ")
       .replace(/[,;:()]+/g, " ").replace(/\s+/g, " ").trim();
   }
   const dob = (q.match(/\b(?:DOB|born|date\s+of\s+birth)\D{0,15}?((?:19|20)\d{2})\b/i) ?? quoted.match(/\b((?:19|20)\d{2})\b/))?.[1];
@@ -464,7 +466,10 @@ export async function screenSanctions(question: string, nameParam = ""): Promise
     dob_year: subject.dob_year, matches: [] as Match[], closest: null, lists_checked: [] as Edition[],
     lists_not_checked: OPTIONAL_LISTS as string[],
   };
-  const words = nameTokens(subject.name).length;
+  // The most words any reading gives (folds, and invisible characters as joiners or as separators): the cap is checked on that,
+  // since the matcher cuts each reading at MAX_WORDS and the words past it would never be screened.
+  const readings = hasInvisible(subject.name) ? [false, true] : [false];
+  const words = Math.max(...(["auto", "phonetic", "lookalike"] as const).flatMap((f) => readings.map((gap) => nameTokens(subject.name, f, gap).length)));
   // A name in a script this screen does not romanise (Arabic, Persian, Chinese, ...) is compared as an original-script alias
   // (sanctions-native.ts) and is never cleared when it matches none.
   const otherScript = hasOtherScript(subject.name);

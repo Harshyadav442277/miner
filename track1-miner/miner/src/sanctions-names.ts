@@ -68,7 +68,23 @@ const LEET: Record<string, string> = { "0": "o", "1": "i", "3": "e", "4": "a", "
  * in a name; it must never change which party the name is.
  */
 const INVISIBLE = /[\p{Default_Ignorable_Code_Point}\p{Cf}\u2800\p{So}\p{Sk}]/gu;
-export const stripInvisible = (s: string): string => String(s ?? "").replace(INVISIBLE, "");
+/** The character class as a regex source, to let a pattern allow invisible characters between its characters. */
+export const INVISIBLE_SOURCE = INVISIBLE.source;
+
+/**
+ * Symbols that are letters or digits written in another shape (circled, parenthesised, squared, negative circled or squared
+ * letters) are that letter: they must not be deleted with the other symbols. A symbol whose compatibility form is more than one
+ * letter ("\u2122" is "TM") is a symbol and goes with the rest.
+ */
+export function foldCompat(s: string): string {
+  return s.replace(/\p{So}/gu, (c) => {
+    const cp = c.codePointAt(0)!;
+    if (cp >= 0x1f150 && cp <= 0x1f169) return String.fromCharCode(0x41 + cp - 0x1f150);
+    if (cp >= 0x1f170 && cp <= 0x1f189) return String.fromCharCode(0x41 + cp - 0x1f170);
+    return c.normalize("NFKC").match(/^\(?([A-Za-z0-9])\)?$/)?.[1] ?? c;
+  });
+}
+export const stripInvisible = (s: string): string => foldCompat(String(s ?? "")).replace(INVISIBLE, "");
 export const hasInvisible = (s: string): boolean => new RegExp(INVISIBLE.source, "u").test(String(s ?? ""));
 
 /**
@@ -76,7 +92,7 @@ export const hasInvisible = (s: string): boolean => new RegExp(INVISIBLE.source,
  * the other a separator between two ("Viktor<U+2800>Vekselberg"), and a character cannot say which, so screenParties scores both.
  */
 export function nameTokens(s: string, fold: Fold = "auto", gap = false): string[] {
-  const folded = latinise(String(s ?? "").slice(0, 2_000).replace(INVISIBLE, gap ? " " : ""), fold).normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase()
+  const folded = latinise(String(s ?? "").slice(0, 2_000).replace(/\p{So}/gu, (c) => foldCompat(c)).replace(INVISIBLE, gap ? " " : ""), fold).normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase()
     // "Limited liability company" in Russian: one legal form of four words.
     .replace(/\bs\s+ogranichenn\w*\s+otvetstvennost\w*/g, " ")
     .replace(/(?<=[a-z])[013457](?=[a-z])/g, (d) => LEET[d]!);
