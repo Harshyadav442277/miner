@@ -15,6 +15,10 @@
 
 - Repo `Harshyadav442277/thesis` main: `3baad6b` (ids 6228/5283/6220; refuse before signing if a number moved;
   LiveCert 6347 labelled related party), `e3c9d84` (MCP server). 225 tests. Owner asked for fix, redeploy and MCP.
+- **Do not build or deploy Thesis from the `thesis-app` branch or worktree**: it has the old ids and sound files, and
+  its `CONTEXT.md` recipe would undo the fix (not edited: other worktree). Run the recipe from a clone of the public
+  repo. Its `SUBMISSION.md` is stale too (names #4433, no MCP). The command-line and MCP purchase route
+  (`backend.telegraphprotocol.com`) has not been tried with the new ids.
 - https://thesis-tripwire-next.vercel.app redeployed ~18:14 UTC; lookups and unpaid quotes verified, sound files gone.
 - OPEN: no paid purchase since the fix (testnet spend needs the owner's yes). UI changes and a Chrome extension are
   discussed, not approved. Our notes list no Thesis hackathon entry among those submitted (closes Dec 8 08:00 UTC).
