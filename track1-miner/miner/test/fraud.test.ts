@@ -115,7 +115,7 @@ test("a domain a threat feed blocks is high risk (live)", async () => {
   assert.match(r.reason, /malware or phishing/);
 });
 
-test("a Bitcoin address on the OFAC list is high risk, and a clear one says what was not read (audit 2026-12-05)", async () => {
+test("a Bitcoin address on the OFAC list is high risk, and a clear one says what was not read (audit 2026-12-05) (live)", async () => {
   const { assessFraud } = await import("../src/fraud");
   const r = await assessFraud("Is bc1qv7k70u2zynvem59u88ctdlaw7hc735d8xep9rq a fraudulent wallet?");
   assert.equal(r.subject, "bc1qv7k70u2zynvem59u88ctdlaw7hc735d8xep9rq");
