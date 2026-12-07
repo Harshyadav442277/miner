@@ -1,5 +1,14 @@
 # GAPS.md — honesty ledger
 
+## 2026-12-07 ~11:10 UTC — submission prep; G467 and G468 new
+
+- **G467 (changed, disclosed in the pack):** `tools/mission-steps.mjs` now accepts the verdict labels the miner serves
+  (`True`, lower-case `yes`), and two steps became ungraded: US CPI (no October 2025 index) and stock price (it expected
+  a licence refusal; a price is served). Output before the change: `evidence/submission-2026-12-07/mission-fixtures-oldgrader.txt`.
+- **G468 (open, owner's call):** the 144 translation rows in the live ranking pool have been public in
+  `track2/material/out/` since November, so a miner could look up the preferred answers. The rules say not to expose
+  protected evaluation questions. Disclosed in the material entry; the file was not removed.
+
 ## 2026-12-07 ~08:55 UTC (14:25 IST): `2150ac7d` LIVE; G461-G466 from the production checks (`release-2026-12-07-three-lanes/`)
 
 (The block below says "NOT deployed": it is superseded. The sanctions wallet fix and the other lanes are live.)

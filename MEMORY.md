@@ -12,7 +12,14 @@
   "Video: leave empty"; partial correction only on `PR/fact-check-evaluator-f585de`); no text for the eval material.
 - Done: bounties repo starred by `Harshyadav442277` (`gh api user/starred/...` 204); miner demo video 163 s.
 - Not read: `/dashboard/submit` (owner sign-in), so what is already filed and how eval rows appear there is unknown.
-- Next action: refresh both packs for 6347 and 802 and add the eval-material text (asked the owner in this session).
+- ~11:10 UTC, owner: "let's submit new miner id. and with all required things. also submit evaluators(all good ones)".
+  Packs rewritten (`track1-miner/docs/SUBMISSION_PACK.md`, `track2/SUBMISSION_PACK.md`): miner 6347; evaluators 802,
+  346, 348, plus the 144 translation rows. Fresh evidence in `track1-miner/docs/evidence/submission-2026-12-07/`.
+  **Nothing is submitted:** the Browser pane is signed out, no Chrome is connected, and sign-in is the owner's.
+- Next action: owner signs in on the pane at `/dashboard/submit` (verify account and wallet per AGENTS.md), gives
+  contact name, Discord username and showcase choices; Claude reads "My submissions" first, then fills the forms.
+  If the form has no evaluation-material section, the signed API is the only route and the owner signs.
+- Open: consumption figures in the miner pack are the Dec 1 read (today's re-read did not finish).
 
 ## 2026-12-07 ~08:55 UTC (14:25 IST): `2150ac7d` LIVE (`miner-8tau0zw06`); sanctions index rebuilt; registration 6347 active
 
