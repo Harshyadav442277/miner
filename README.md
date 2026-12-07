@@ -3,15 +3,14 @@
 A Telegraph miner and its evaluators, from wallet `0xdAd201ef02f5C1FBB8f9e931AE9B7c1bF493A39e`.
 Required account: `hyadav42774@gmail.com`. Only this account and the LiveCert wallet above may
 be used for this repo; see [AGENTS.md](AGENTS.md).
-Season II (H2) runs from Nov 1 00:00 UTC on the Ethereum Sepolia testnet (V2). The rules page says Dec 1 23:59 UTC, but
-the organisers' final announcement (Discord, 2026-12-04 01:15 IST, seen by the owner) opens the submission form on the Anjoman
-dashboard by Fri Dec 4 08:00 UTC and closes entries Tue Dec 8 08:00 UTC. Rules, read
+Season II (H2) runs 1 November to 8 December 2026 on the Ethereum Sepolia testnet (V2); entries close Dec 8 08:00 UTC
+([rules](https://anjoman.ai/dashboard/hackathon/season-2/rules), read 2026-12-07). Our copy of the rules, read
 2026-10-29: [RULES_SEASON2.md](RULES_SEASON2.md). Protocol docs: <https://anjoman.ai/docs>.
 
 | Track | What | Start here |
 |---|---|---|
-| **Miner** | LiveCert: 44 intents on 43 endpoints, registration **6126**, <https://miner-wine.vercel.app> | [Quick start](track1-miner/docs/QUICKSTART.md), then [`track1-miner/README.md`](track1-miner/README.md) |
-| **Evaluators** | Two MiniCheck LoRA adapters, active and canonical on the devnode: **315** `TEXT_SUMMARIZATION` (node score 0.9565) and **348** `FACT_CHECK` (0.7667). Files, results and limits: [`telegraph-factscore`](https://github.com/Harshyadav442277/telegraph-factscore). This folder also holds 31 comparators for deterministic intents and the training recipes | [`track2/SUBMISSION_PACK.md`](track2/SUBMISSION_PACK.md), [`track2/README.md`](track2/README.md) |
+| **Miner** | LiveCert: 44 intents on 43 endpoints, registration **6347**, <https://miner-wine.vercel.app> | [Quick start](track1-miner/docs/QUICKSTART.md), then [`track1-miner/README.md`](track1-miner/README.md) |
+| **Evaluators** | `TEXT_SUMMARIZATION` adapter **802**, champion on the devnode (2026-12-07); `SENTIMENT_ANALYSIS` 346 and `FACT_CHECK` 348, champions until superseded; 144 translation [evaluation pairs](track2/material/README.md). Files: [`telegraph-factscore`](https://github.com/Harshyadav442277/telegraph-factscore) | [`track2/SUBMISSION_PACK.md`](track2/SUBMISSION_PACK.md), [`track2/README.md`](track2/README.md) |
 | **Apps & Agents** | Season II: Thesis, a tripwire for an investment thesis that buys evidence through Telegraph (testnet). Season I: Morse, a Telegram front end to the network | [`thesis`](https://github.com/Harshyadav442277/thesis), [`telegraph-morse`](https://github.com/Harshyadav442277/telegraph-morse) |
 
 X: [`@hyadav42774`](https://x.com/hyadav42774)
@@ -27,10 +26,10 @@ open are listed in the [Track 1 README](track1-miner/README.md#sources-and-licen
 
 ## Assumptions & Limitations
 
-On 2026-12-03 all 44 intents were tested against primary sources; 17 had a fault, and each is fixed, partly fixed or
-listed in the Track 1 README. Still open: weather's model fallback, Base holder counts, SSL revocation, the wallet
-`token` parameter, resale-barred sources for stocks and IP lookups, and two intents judged by evaluators we built.
-Details: [Track 1 README](track1-miner/README.md#assumptions--limitations).
+Testnet only; no paying production use is claimed. Open on 2026-12-07: weather's model fallback, the wallet `token`
+parameter, model-backed routes answering "unavailable" under bursts, resale-barred sources for stocks and IP lookups,
+and several intents that score near zero with the network's judges.
+Details: [Track 1 README](track1-miner/README.md#assumptions--limitations) and [GAPS.md](GAPS.md).
 
 ## Where things are
 

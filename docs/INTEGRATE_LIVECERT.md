@@ -1,20 +1,18 @@
 # Call LiveCert from an app
 
-LiveCert is miner **4433** (slug `livecert`, registration 5152) on `devnode.telegraphprotocol.com`.
+LiveCert is miner **4433** (slug `livecert`, registration **6347**) on `devnode.telegraphprotocol.com`.
 Callers need no API key. A call costs $0.01 USDC (`min_price_usdc: 10000`), paid per request over x402
 in Telegraph's test USDC on **Ethereum Sepolia** (`0xcc194e1a843B658526D0D5C431f670028582Ae17`, from the
 anjoman.ai faucet), or from escrow. Payment details: https://anjoman.ai/docs/using/x402-inference (read
 2026-11-04, page updated 2026-11-01).
 
-**State on 2026-11-04.** Registration 4829 declares **36 intents**. On devnode's epoch 2013, 32 are scored:
-3 at rank 1, 13 in the top 3. Some intents answer every request, or some questions, with `error:
-"not_licensed"`, because their only source forbids resale: STOCK_PRICE, NEWS_HEADLINES, NEWS_SEARCH,
-IP_GEOLOCATION, news questions under WEB_SEARCH, and listed-company prices under FINANCIAL_DATA. They are
-marked *refuses* below. Do not buy them for those questions.
+**State on 2026-12-07.** Registration 6347 declares **44 intents** on 43 endpoints. Some sources' terms bar resale
+(stock prices, IP geolocation and others); they are called because Season II payments are testnet. Check
+`https://miner-wine.vercel.app/sources` before using an answer commercially.
 
 ## Machine-readable description
 
-[`docs/openapi.json`](openapi.json) is an OpenAPI 3.1 description of all 42 endpoints and the 43 intents they
+[`docs/openapi.json`](openapi.json) is an OpenAPI 3.1 description of all 43 endpoints and the 44 intents they
 serve: every query parameter, the shared answer fields and the receipt. It is generated from `miner.yaml` by
 `track1-miner/tools/openapi.py`. Each route's own fields are typed from a real production answer and marked
 `x-observed`: they describe one answer, not every case. Load the file into any OpenAPI client generator.
@@ -60,12 +58,12 @@ Mission counts are from the fifteen mission pages at hackathon.telegraphprotocol
 
 | Intent | Missions | Endpoint | Send | Key fields back |
 |---|---:|---|---|---|
-| WEB_SEARCH (*refuses news questions*) | 7 | `/web-search` | `query` | `articles` (title, publisher, date), `background` |
+| WEB_SEARCH | 7 | `/web-search` | `query` | `articles` (title, publisher, date), `background` |
 | SANCTIONS_SCREENING_MATCH | 5 | `/sanctions-screen` | `name` or `wallet`, `query` | `matches` (list, id, matched name, programmes, score, birth-year check, OFAC URL), `lists_checked` with editions, `lists_not_checked` |
 | CORPORATE_REGISTRY_LOOKUP | 5 | `/company-registry` | `company`, `company_number`, `query` | `entity_status`, `company_number`, `register`, `registered_address`, `registered_agent`, `incorporated`, `direct_parent`, `ultimate_parent`, `lei`, `us_filer` |
 | QUESTION_ANSWERING | 5 | `/answer` | `query`, optional `context` | `citations` (title, URL), `method` (model-phrased or extracted) |
 | FACT_CHECK | 4 | `/fact-check` | `claim`, `query` | `verdict`, `source_url`, `evidence` |
-| FINANCIAL_DATA (*refuses listed-company prices*) | 4 | `/financial` | `symbol` or `address`, `query` | `data` (price, market cap, volume, ranges), `fundamentals` from the 10-K |
+| FINANCIAL_DATA | 4 | `/financial` | `symbol` or `address`, `query` | `data` (price, market cap, volume, ranges), `fundamentals` from the 10-K |
 | REGULATORY_FILING_MONITOR | 4 | `/sec-filings` | `company`, `form`, `query` | `filing` (form, filed, accepted, accession, period, 8-K items, URL), `figures` from its XBRL, `prior_year_figures` |
 | CRYPTO_TRANSFER_VERIFY | 3 | `/transfer-verify` | `hash`, `chain` | `transaction` (status, from, to, value, block, `confirmations`, `fee_wei`, `base_fee_wei`, `base_fee_burned`) |
 | MACRO_ECONOMIC_INDICATOR | 3 | `/macro` | `indicator`, `country`, `query` | `indicators` (value, `value_high` for a range, period, frequency, series, source) |
@@ -76,7 +74,7 @@ Mission counts are from the fifteen mission pages at hackathon.telegraphprotocol
 | EVENT_OUTCOME_RESOLUTION | 2 | `/event-outcome` | `event` | `outcome`, `winner`, `market`, `venue`, `closes_at` |
 | CROSS_CHAIN_STATE_VERIFY | 2 | `/cross-chain` | `tx_hash` | `message` (chains, sender, receiver, both transactions) |
 | TEXT_CLASSIFICATION | 2 | `/classify` | `text`, `labels` | `label` |
-| STOCK_PRICE (*refuses every request*) | 1 | `/stock-price` | `symbol` | `price`, `currency`, `exchange`, `market_open` |
+| STOCK_PRICE | 1 | `/stock-price` | `symbol` | `price`, `currency`, `exchange`, `market_open` |
 | GAS_PRICE | 1 | `/gas-price` | `chain` | Gwei, base and priority fee, block |
 | SENTIMENT_ANALYSIS | 1 | `/sentiment` | `text` | `positive_words`, `negative_words`, `tones` |
 | LANGUAGE_TRANSLATION | 1 | `/translate` | `text`, `target_language` | `translation`, `source_text`, `target_language`, `target_code` |
@@ -108,7 +106,7 @@ replay of 2026-11-04 is in `track1-miner/docs/evidence/audit-replay-2026-11-04/`
 ```
 
 What these do not cover, by design:
-- Sanctions screening reads OFAC SDN and the UN list, not the EU or UK lists, and every answer says so.
+- Sanctions screening reports which lists it read, with their dates, in `lists_checked`; a name match is not proof of identity.
 - The company register has no directors or beneficial owners.
 - SEC filings are EDGAR only.
 - Policy rates are for the US and the euro area only.
@@ -158,5 +156,13 @@ sources still states, with the source host.
 
 A catalog the miner already held in memory, such as CISA KEV for `/vuln-triage`, appears in the receipt with
 `status: null` and a `result` saying when it was read.
+
+## Costs, troubleshooting and next steps
+
+- **Cost:** direct HTTPS calls are free. Through Telegraph a call is $0.01 in test USDC; get it from the anjoman.ai faucet.
+- **`error: "upstream_unavailable"`:** a source or the model was busy. Retry after a minute; no value is guessed.
+- **`error: "no_subject"`:** send the structured parameter named in the table as well as `query`.
+- **Next:** run `node track1-miner/tools/mission-fixtures.mjs` to grade the mission workflows yourself, then report a
+  wrong answer, with the request URL, at https://github.com/Harshyadav442277/miner/issues.
 
 Real usage only: the hackathon rules disqualify artificial traffic, and so do we.

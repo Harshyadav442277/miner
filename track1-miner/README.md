@@ -98,27 +98,25 @@ one request per second and gets HTTP 429 (G196). The latest release's gate outpu
 
 ## Assumptions & Limitations
 
-Open as of 2026-12-03, after a quality audit of all 44 intents against primary sources (GAPS G414, G415):
+Open as of 2026-12-07 (production `2150ac7d`; GAPS G429, G461-G466):
 
-- **Weather:** current temperature falls back to MET Norway's model value when the NOAA AWC station feed is slow, so
-  the same place can get a model value or a station reading depending on AWC latency.
-- **TOKEN_HOLDER_COUNT on Base fails:** `base.blockscout.com` answers 403 (G332).
-- **SSL:** `/ssl-check` does not check revocation (no OCSP or CRL read); a revoked certificate can be reported valid.
-- **Wallet balance:** `/wallet-balance` ignores a `token` parameter and reads the native coin. The registered manifest
-  declares no `token`, so a token contract reaches it only inside `query`; declaring it needs an on-chain
-  `updateMiner` (G371a).
-- **Licences:** stock prices (Yahoo) and IP geolocation, among others, come from sources whose terms bar resale (G230,
-  G189). They are called because payments are testnet; full list in "Sources and licences" and at `/sources`.
-- **Self-built judges (G402):** FACT_CHECK and SENTIMENT_ANALYSIS are scored on the network by evaluator adapters 348 and
-  346, which the same owner built and registered from the same wallet. Weigh those two scores with that in mind.
+- **Weather:** current temperature falls back to MET Norway's model value when the NOAA AWC station feed is slow.
+- **Solana:** token supply is not served.
 - **Fact check:** when the model is unavailable, the word-rule fallback can show an unrelated passage as evidence under
   an Unverified verdict (G400).
-- **Partly fixed on 2026-12-03:** macro (World Bank timeouts are now reported as such, not avoided), url-scan (an
-  unreachable site says it was not checked; verdict still safe at confidence 0.5), Solana token supply (named
-  unsupported, not served), web search for current office-holders (an undated holder now falls to news). Research on
-  FDA outcomes and extraction of absent fields are addressed in `dd0e643` (released ~19:35 UTC per `docs/evidence/release-2026-12-03-second-batch/`). Per-intent status: [docs/SUBMISSION_PACK.md](docs/SUBMISSION_PACK.md#2026-12-03-quality-audit).
-- **Model-backed answers** (chat, fact-check judge, QA citations) changed on 2026-12-03 are verified by unit tests only,
-  not on real traffic. Free-tier model keys are rate-limited, so a burst can get `unknown`.
+- **Wallet balance:** `/wallet-balance` ignores a `token` parameter and reads the native coin; declaring it needs an
+  on-chain `updateMiner` (G371a).
+- **Model-backed routes** answer `upstream_unavailable` under bursts (free-tier model key); their capacity is not
+  measured. A non-English factual question can be answered in English, and a plot can be invented for a novel that
+  does not exist.
+- **Macro:** the latest US CPI year-over-year served is September 2026, because the October 2025 index was never
+  published and October 2026 has no year-earlier base.
+- **Weak intents:** several score near zero with the network's current judges (weather forecast, cross-chain,
+  research query, gas price, fraud detection, content extraction, news headlines, wallet balance).
+- **Licences:** stock prices (Yahoo) and IP geolocation, among others, come from sources whose terms bar resale (G230,
+  G189, G429). They are called because payments are testnet; full list in "Sources and licences" and at `/sources`.
+- **Self-built judges, past (G402):** our adapters judged FACT_CHECK (348) and SENTIMENT_ANALYSIS (346) for part of
+  Season II; both are superseded and no judge built by us scores this miner now.
 
 Assumed, not verified: the network's routing and scoring formulas (not published). Full ledger: [GAPS.md](../GAPS.md).
 

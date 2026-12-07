@@ -1,6 +1,6 @@
 # LiveCert quick start — call a Telegraph miner in five minutes
 
-LiveCert is a miner on the Telegraph network (registration 6126, slug `livecert`). It answers 44 intents, each read
+LiveCert is a miner on the Telegraph network (registration 6347, slug `livecert`). It answers 44 intents, each read
 live from a named primary source. Apps normally reach it through Telegraph, which routes each request to the
 best-ranked miner for its intent. You can also call it directly, as below, to see what an app receives.
 
