@@ -1,5 +1,14 @@
 # MEMORY.md — session continuity
 
+## 2026-12-07 ~17:50 UTC (23:20 IST): FOUR ENTRIES SUBMITTED by the owner's signature; 348 needs a website fix
+
+- Submitted (API, 201): miner 6347 `447e8bb8-aa20-45aa-8541-09a073c42f61`; 802 `99ab12f9-1344-412e-aa30-deb1107a0ad6`;
+  346 `e4b164fa-46fc-4e28-9f2b-376f4ba23dfe`; translation material `83012ebf-4a3f-42a8-abf4-b740ee0cb272`.
+- 348: 409, an earlier website entry exists (text unseen; the Dec 1 text calls it champion, which is no longer true).
+  Owner: withdraw it on the website, then sign 348 again. Check there for old 315 and 6126 entries too.
+- Not adding more evaluators: node public-pair checks failed 344 (6/15), 314 (9/15), 347 (9/15) and 345 (37.9%) despite
+  high local held-out scores; 331 was never evaluated; 210 cannot run on the current foundation.
+
 ## 2026-12-07 ~10:55 UTC (16:25 IST): submission API read; not needed for us; submission packs are stale. Closes Dec 8 08:00 UTC
 
 - The new signed API (facts in `docs/TELEGRAPH_FACTS.md`) is for items spread over several wallets. Ours (miner 6347, our
