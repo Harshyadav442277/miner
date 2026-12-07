@@ -172,3 +172,9 @@ test("nothing reached: the answer claims only the blocklists, never 'appears saf
   const reached = classify(base({}));
   assert.match(reached.reason, /^Yes, .* appears safe to visit\./, "a reached site keeps the plain answer");
 });
+
+test("a safe verdict on a page says the page itself was not read; on a bare domain it does not (2026-12-07)", () => {
+  const page = classify(base({ url: new URL("http://testsafebrowsing.appspot.com/s/malware.html") }));
+  assert.match(page.reason, /The page itself was not read/);
+  assert.doesNotMatch(classify(base({ url: new URL("https://github.com/") })).reason, /was not read/);
+});

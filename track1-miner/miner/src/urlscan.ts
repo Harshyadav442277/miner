@@ -312,9 +312,12 @@ function verdictOf(e: Evidence): UrlScanResult {
       reason: `${shown} is not on any blocklist checked, but it could not be reached, so its ${e.url.protocol === "https:" ? "certificate and " : ""}content were not checked. ${notListed}, and no lookalike markers were found.${silent}${transport} No blocklist can prove a site safe.`,
     };
   }
+  // The blocklists judge the host and the body is never read (urlscan-net.ts), so a page on a clean host is not cleared:
+  // Google's own malware test page was answered "appears safe" with no word of that (held-out H123).
+  const unread = e.url.pathname !== "/" || e.url.search ? " The page itself was not read: only its address and host were checked." : "";
   return {
     url: e.url.href, verdict: "safe", confidence: 0.8,
-    reason: `Yes, ${shown} appears safe to visit. ${notListed}, and no lookalike markers were found.${transport}${silent}${moved}${leftSite} No blocklist can prove a site safe.`,
+    reason: `Yes, ${shown} appears safe to visit. ${notListed}, and no lookalike markers were found.${transport}${silent}${moved}${leftSite}${unread} No blocklist can prove a site safe.`,
   };
 }
 
