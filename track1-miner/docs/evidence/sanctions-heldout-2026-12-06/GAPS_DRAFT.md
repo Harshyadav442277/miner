@@ -61,3 +61,10 @@ States: `MEASURED` = reproduced with output in this folder; `FIXED (unit)` = fix
   done). rob-13: a JSON string in the name field. com-07: a single exact listing of a common-looking name ("Min Chol Kim") stays `match` (see G436). inn-11: "Petrobras" is a
   `possible_match` (0.931) of PETROPARS LTD (labelled near match; thresholds not moved for it). One-word common surnames ("Ivanov": more than four listed people on a list) are still
   `no_match`. UN terms for `un-sanctions` not read (below the release line). Live suite (`npm test`) not run here; unit 1280/1280.
+- **G440: Review finding 10 (address-sized words deleted from the name). REAL; `FIXED (unit)`.** `addressSized` dropped any whitespace word of 20+ letters and digits with a digit, also a
+  name written with digits for letters and joined by hyphens ("S3chin-Ig0r-Konstantinovich-Vladimirovich" was deleted whole and the answer was `unknown`, no match). Now: only a word
+  made of letters, digits and marks alone (no hyphen, underscore or other punctuation) counts as address-sized for the filtered reading, and `screenSanctions` screens a second reading,
+  the name exactly as typed with nothing removed, whenever the two differ; the more serious verdict (match, possible, unknown, no match) counts. A name over the word cap in the
+  typed reading is therefore refused as `unknown`. Cost: a request that carries a wallet or an address-sized word is screened twice (about 0.3 s). Test: `sanctions-review4.test.ts`.
+  Wallet/name parsing is not iterated further (coordinator's instruction); known residue: an address-sized pure-alphanumeric word that is also a joined name ("Sechin1960Igor...")
+  is not decoded in either reading.

@@ -218,7 +218,7 @@ const WALLET_WORD = /\b(?:wallet|address|addr|pubkey|solana|sol|account)\b/i;
 const mixed = (t: string): boolean => /\d/.test(t) && /[A-Za-z]/.test(t);
 
 /** What to screen, read from the declared name and the question. */
-export function screeningSubject(question: string, nameParam = ""): Subject {
+export function screeningSubject(question: string, nameParam = "", whole = false): Subject {
   // The name patterns backtrack, so they read the first 500 characters. The
   // wallet pattern is linear and reads further, so a wallet late in a long
   // question is still screened as a wallet.
@@ -252,8 +252,14 @@ export function screeningSubject(question: string, nameParam = ""): Subject {
   // characters. Nothing here depends on how the wallet is written, so the two readings cannot differ. Such a word is no name word
   // (a name matcher ends the name at a word it cannot find), and the rest of the name keeps its own invisible characters, so that
   // both of their readings are still scored.
-  const addressSized = (w: string): boolean => { const t = stripInvisible(w).replace(/[^A-Za-z0-9]/g, ""); return t.length >= 20 && /\d/.test(t); };
-  if (name) {
+  // A word with a hyphen, underscore, dot or other punctuation in it is not an address ("S3chin-Ig0r-..." is a name): the whole
+  // reading below screens it as typed anyway.
+  const addressSized = (w: string): boolean => {
+    const t = stripInvisible(w);
+    return /^[\p{L}\p{N}\p{M}]+$/u.test(t) && t.replace(/\p{M}/gu, "").length >= 20 && /\d/.test(t);
+  };
+  // `whole`: the name exactly as read from the request, nothing removed; screenSanctions screens both readings and keeps the stricter.
+  if (name && !whole) {
     name = name.split(/\s+/).filter((w) => !addressSized(w)).join(" ");
     // The words that introduce a wallet leave only when one is there: "Bank for International Settlements" keeps its "for".
     if (wallet) name = name.replace(/\b(?:wallet|address|addr|account|pubkey|and|with|plus|for|crypto|bitcoin|ethereum)\b/gi, " ").replace(/[,;:()]+/g, " ");
@@ -464,8 +470,23 @@ function findListedWallet(lists: SanctionsLists, candidates: string[]): { addres
   return null;
 }
 
+const SERIOUS: Record<SanctionsResult["verdict"], number> = { match: 3, possible_match: 2, unknown: 1, no_match: 0 };
+
+/**
+ * The name is read twice when the request carries address-sized words: without them (so a wallet beside a name does not end the
+ * name at a word no list has) and exactly as typed (so no word of a name is ever dropped unseen). The more serious verdict counts:
+ * match, then possible match, then unknown, then no match.
+ */
 export async function screenSanctions(question: string, nameParam = ""): Promise<SanctionsResult> {
   const subject = screeningSubject(question, nameParam);
+  const first = await screenSubject(subject, question, nameParam);
+  const whole = screeningSubject(question, nameParam, true);
+  if (!whole.name || whole.name === subject.name) return first;
+  const second = await screenSubject({ ...whole, wallet: null }, question, nameParam);
+  return SERIOUS[second.verdict] > SERIOUS[first.verdict] ? second : first;
+}
+
+async function screenSubject(subject: Subject, question: string, nameParam: string): Promise<SanctionsResult> {
   const base = {
     subject: subject.wallet ?? (subject.name || null), subject_type: subject.wallet ? "wallet" : subject.kind,
     dob_year: subject.dob_year, matches: [] as Match[], closest: null, lists_checked: [] as Edition[],
