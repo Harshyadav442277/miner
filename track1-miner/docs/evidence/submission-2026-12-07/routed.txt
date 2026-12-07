@@ -1,0 +1,12 @@
+oldest read 2026-11-27T21:02:30.439826Z | livecert rows since 11-28: 1838
+source {
+  user: 943,
+  'collector-clinicaltrials:industry_trial_update': 268,
+  'collector-openfda-adverse-events:serious_adverse_event': 9,
+  'collector-openfda-approvals:fda_drug_approval': 103,
+  'collector-hackernews:popular_tech_story': 515
+}
+routing_mode { auto: 1791, direct: 47 }
+type { direct: 943, daemon: 895 }
+status { success: 1834, error: 4 }
+paid usd 17.52 | distinct intents 35

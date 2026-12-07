@@ -19,7 +19,7 @@
 - Next action: owner signs in on the pane at `/dashboard/submit` (verify account and wallet per AGENTS.md), gives
   contact name, Discord username and showcase choices; Claude reads "My submissions" first, then fills the forms.
   If the form has no evaluation-material section, the signed API is the only route and the owner signs.
-- Open: consumption figures in the miner pack are the Dec 1 read (today's re-read did not finish).
+- Pushed to `origin/main` (docs, tests, evidence; no deploy). Consumption re-read 11:08 UTC: 1,838 routed, $17.52 testnet.
 
 ## 2026-12-07 ~08:55 UTC (14:25 IST): `2150ac7d` LIVE (`miner-8tau0zw06`); sanctions index rebuilt; registration 6347 active
 
