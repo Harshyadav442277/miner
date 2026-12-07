@@ -208,6 +208,7 @@ const PLACES = new Set(("new york|london|paris|berlin|tokyo|beijing|shanghai|del
   "united states|united kingdom|uk|usa|us|europe|asia|africa").split("|"));
 const PLACE_PREP = new Set(["in", "near", "from", "across", "to", "into", "outside", "around", "throughout", "visited"]);
 const ORG_PREP = new Set(["for", "joined", "by", "with", "founded", "acquired", "partnered"]);
+const CURRENCY_CODE = /^(?:USD|EUR|GBP|JPY|CHF|CAD|AUD|NZD|INR|CNY|SEK|NOK|DKK|SGD|HKD)$/;
 
 function entities(s: string): { people: string[]; orgs: string[]; places: string[] } {
   const people: string[] = [];
@@ -233,6 +234,8 @@ function entities(s: string): { people: string[]; orgs: string[]; places: string
   const midSentence = new Set(spans.filter((x) => !x.start).map((x) => x.text));
   for (const { text: n, before, start, titled } of spans) {
     if (!named.has(n) || people.includes(n) || orgs.includes(n) || places.includes(n)) continue;
+    // "GBP" in "for GBP 12,500" is the amount's currency, not a party (all-capitals words are otherwise organisations).
+    if (CURRENCY_CODE.test(n)) continue;
     const lower = n.toLowerCase();
     if (PLACES.has(lower) || PLACE_HINT.test(n)) { places.push(n); continue; }
     // "Bidirectional Encoder Representations from Transformers" is one title

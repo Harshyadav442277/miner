@@ -24,3 +24,13 @@ test("an amount written with its currency code is an amount, and the parties are
   assert.match(all, /Contoso Ltd/);
   assert.match(all, /14 March 2026|March 14, 2026/);
 });
+
+test("a currency code is not a party to an agreement", () => {
+  // Production, 2026-12-07: "Parties: Contoso Ltd and Fabrikam Inc and GBP."
+  const e = extractContent("Extract the parties and amount: This agreement is between Contoso Ltd and Fabrikam Inc for GBP 12,500.");
+  const parties = JSON.stringify(e.fields["parties"]);
+  assert.match(parties, /Contoso Ltd/);
+  assert.match(parties, /Fabrikam Inc/);
+  assert.doesNotMatch(parties, /GBP/);
+  assert.match(JSON.stringify(e.fields["amount"]), /GBP 12,500/);
+});
