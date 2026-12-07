@@ -73,7 +73,7 @@ export function reverseName(ip: string): string | null {
   const v4 = String(ip ?? "").trim().match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
   if (v4) return v4.slice(1).every((o) => Number(o) <= 255) ? `${v4.slice(1).reverse().map(Number).join(".")}.in-addr.arpa` : null;
   if (isIP(String(ip ?? "").trim()) !== 6) return null;
-  const [head, tail = ""] = String(ip).trim().toLowerCase().split("::");
+  const [head = "", tail = ""] = String(ip).trim().toLowerCase().split("::");
   const groups = (x: string): string[] => (x ? x.split(":") : []);
   const h = groups(head), t = groups(tail);
   const full = String(ip).includes("::") ? [...h, ...Array(8 - h.length - t.length).fill("0"), ...t] : h;

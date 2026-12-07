@@ -712,17 +712,25 @@ export async function getFinancialData(query: string, addressParam = "", symbolP
     const filed = filingsOutage ? Promise.resolve([]) : filedSnapshot(ticker);
     const capped = await withMarketCap(eq, ticker, query);
     const snapshot = await filed;
-    if (capped) return withFiled(capped, snapshot);
-    eq = withFiled(eq, snapshot);
+    // Both branches fall through to the P/E below: the market-cap branch used to return first, so a P/E asked of a company whose cap
+    // was read was never computed and the answer opened with a day range (held-out H055, 2026-12-06).
+    eq = capped ? withFiled(capped, snapshot) : withFiled(eq, snapshot);
   }
   // A P/E asked on its own: the market data already holds the price, so only the EPS is fetched.
   if (eq.verdict === "financial_data" && asksFundamentals(query).includes("price-to-earnings ratio")) {
     const pe = await trailingPE(ticker, eq.reason);
-    if (pe) {
-      return { ...eq, reason: `${eq.reason.replace(/ The price-to-earnings ratio (?:and [^.]*?)?was not retrieved:[^.]*\./, "").replace(/ The price-to-earnings ratio and /, " The ")} ${pe}` };
-    }
+    if (pe) return { ...eq, reason: leadWithPE(eq.reason, pe, String(eq.name ?? ticker)) };
   }
   return eq;
+}
+
+/**
+ * A computed P/E sentence first, and the "not retrieved" notice it replaces removed: asked for the ratio, the answer's first sentence
+ * is the ratio (it was the day range). Pure.
+ */
+export function leadWithPE(reason: string, pe: string, who: string): string {
+  const rest = reason.replace(/ The price-to-earnings ratio (?:and [^.]*?)?was not retrieved:[^.]*\./, "").replace(/ The price-to-earnings ratio and /, " The ");
+  return `${pe.replace(/^Its /, `${who}'s `)} ${rest}`;
 }
 
 /**
