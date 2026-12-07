@@ -9,7 +9,7 @@
  *   node track1-miner/tools/h2-submit.mjs [results.jsonl]      then open http://127.0.0.1:8787 in the wallet browser
  *   node track1-miner/tools/h2-submit.mjs --check              field check with a dummy signature; submits nothing
  */
-import { appendFileSync, readFileSync } from "node:fs";
+import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -85,7 +85,30 @@ function entries() {
       },
     };
   });
-  return [miner, ...evaluators];
+  return [miner, ...evaluators, ...truthSources()];
+}
+
+/** The two single-row truth sources for deterministic intents (not in the pack: one row each). */
+function truthSources() {
+  const entry = (id, item, intent, missions, what) => ({
+    id, track: "EVAL", item, path: "/hackathon/signed/eval-submissions",
+    body: {
+      projectName: `LiveCert truth source: ${intent}`,
+      githubUrl: "https://github.com/Harshyadav442277/miner", ...(missions.length ? { missions } : {}),
+      accessUrl: `https://devnode.telegraphprotocol.com/api/evalpool/status?intent_id=${intent}`,
+      publicSummary: what,
+      evidence: `One truth_source row for ${intent}, row hash ${item}, status eligible on 2026-12-07. Read with GET /api/evalpool/submissions/mine?submitter=${WALLET}&intent_id=${intent}. We do not claim it has been used in a ranking.
+GitHub user that starred the bounties repository: Harshyadav442277.
+${SHOWCASE}`,
+    },
+  });
+  return [
+    entry("truth-malware", "3346d426f0bed4d4202590ae18ab0630d1655b50b05fdf2e6489aae22a8e060b", "MALWARE_DETECTION_HASH", [],
+      "A truth source for file-hash malware checks: CIRCL hashlookup's KnownMalicious field by SHA-256 (data licensed CC BY by CIRCL). A hit names a malware database; no field is not evidence either way."),
+    entry("truth-weather", "d11ea784442e4c6e758b4fa30d0c328bc356fd17a110d8f56ec26c0aaa23711a", "WEATHER_CHECK_TEMPERATURE",
+      ["stablecoin", "resources-and-agriculture", "personal-agent", "mining-and-power"],
+      "A truth source for current temperature checks, uploaded on 2026-11-02 and eligible in the node's pool."),
+  ];
 }
 
 const message = (action, entry, issued) => [
@@ -110,14 +133,18 @@ if (CHECK) {
   for (const e of entries()) {
     const dummy = { contactName: "Field Check", contactEmail: "check@example.com", discordUsername: "field_check" };
     const out = await post(e.path, { ...e.body, ...dummy, message: message("submit", e, new Date().toISOString()), signature: `0x${"0".repeat(130)}` });
-    const sizes = [e.body.evidence, e.body.howToRun, e.body.publicSummary].map((s) => s.length).join("/");
-    console.log(e.id, out.status, JSON.stringify(out.reply.message ?? out.reply).slice(0, 400), `| chars ${sizes} | ${e.body.missions.length} missions`);
+    const sizes = [e.body.evidence, e.body.howToRun, e.body.publicSummary].map((s) => s?.length ?? 0).join("/");
+    console.log(e.id, out.status, JSON.stringify(out.reply.message ?? out.reply).slice(0, 400), `| chars ${sizes} | ${e.body.missions?.length ?? 0} missions`);
   }
   process.exit(0);
 }
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-const page = (list) => `<!doctype html><meta charset="utf-8"><title>LiveCert H2 submit</title>
+/** Entry ids already accepted, from the results file. */
+const accepted = () => new Map(!existsSync(RESULTS) ? [] : readFileSync(RESULTS, "utf8").split(/\r?\n/).filter(Boolean)
+  .map((l) => JSON.parse(l)).filter((r) => r.entryId).map((r) => [r.id, r.entryId]));
+
+const page = (list, done = accepted()) => `<!doctype html><meta charset="utf-8"><title>LiveCert H2 submit</title>
 <style>body{font:15px system-ui;max-width:820px;margin:24px auto;padding:0 16px}input{width:100%;padding:8px;margin:4px 0 10px}
 button{padding:8px 14px;margin:4px 6px 4px 0}pre{white-space:pre-wrap;background:#f4f4f4;padding:10px;font-size:12px}
 .box{border:1px solid #ccc;border-radius:8px;padding:12px;margin:12px 0}.ok{color:#0a7a2f}.bad{color:#b00020}</style>
@@ -128,10 +155,11 @@ button{padding:8px 14px;margin:4px 6px 4px 0}pre{white-space:pre-wrap;background
 <div class="box"><button data-list>2. Test: list my API entries</button><div id="out-list"></div></div>
 ${list.map((e, i) => `<div class="box"><b>${i + 3}. ${esc(e.body.projectName)}</b> (${e.track} ${e.item.slice(0, 12)})
 <details><summary>What will be sent</summary><pre>${esc(JSON.stringify(e.body, null, 2))}</pre></details>
-<button data-id="${e.id}">Sign and submit</button><div id="out-${e.id}"></div></div>`).join("")}
+${done.has(e.id) ? `<p class="ok">Already submitted: ${esc(done.get(e.id))}</p>` : `<button data-id="${e.id}">Sign and submit</button><div id="out-${e.id}"></div>`}</div>`).join("")}
 <script>
 const WALLET=${JSON.stringify(WALLET)};const items=${JSON.stringify(Object.fromEntries(list.map((e) => [e.id, { track: e.track, item: e.item }])))};
 const $=(i)=>document.getElementById(i);let account=null;
+for(const k of ["contactName","discordUsername"]){try{$(k).value=localStorage.getItem(k)||""}catch{}$(k).oninput=()=>{try{localStorage.setItem(k,$(k).value)}catch{}}}
 const show=(id,cls,text)=>{const d=$("out-"+id);d.className=cls;d.textContent=text};
 async function connect(){if(!window.ethereum)throw new Error("No wallet in this browser. Open this page where MetaMask is installed.");
 const a=await ethereum.request({method:"eth_requestAccounts"});if(a[0].toLowerCase()!==WALLET.toLowerCase()){account=null;throw new Error("Wrong account "+a[0]+". Switch MetaMask to "+WALLET+".")}
