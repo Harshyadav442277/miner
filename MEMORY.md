@@ -1,5 +1,13 @@
 # MEMORY.md — session continuity
 
+## 2026-12-07 ~05:00 UTC (10:30 IST): all three lanes integrated on the controller branch; AWAITING THE OWNER'S RELEASE YES
+
+- Controller branch `PR/livecert-miner-controller-5a18ab`, code head `c01ed3f1` (docs-only commits after it), NOT pushed. `origin/main` = `f6d8507c`. Production = `b30f49ec` (`miner-cds0v4b5f`), registration 6347 active. Fresh deploy tree with this code: `C:/Users/hyada/tg-deploy/mc01ed3f1` (output `full-c01ed3f1.txt`): full suite 1457/1470 pass; the 7 failures are explained in GAPS (OpenAlex 429, two flakes that pass alone, laptop TLS on port 443 reproduced on the tree without the QUALITY change).
+- Worker lanes finished (worktrees `.claude/worktrees/agent-{a2cc6c502c0535b06 sanctions, afce0341cebb77273 chat, ae040e508894becf1 quality}`), cherry-picked in order chat, llm hang patch, quality, handler patch, sanctions. Not applied: QUALITY's `sources.ts` patch (terms read via a page summariser).
+- Biggest finding: the sanctions wallet list lacked 554 of 1,082 OFAC addresses (SDN_COMMENTS.CSV overflow never read). Fix is in code; the repair needs the index rebuilt (`sanctions-index.yml` runs the builder from `main`).
+- RELEASE PLAN (each step needs the owner's yes for the named commit): (1) fast-forward push of the controller branch to `origin/main`; (2) `gh workflow run sanctions-index` and check the rebuilt index has `wallets_complete` and the 1,082 addresses; (3) preview, probe with `vercel curl` (preview has NO Groq key: chat model paths cannot be tested there), then prod, promote, background full preflight, held-out audits on production for chat and quality; (4) set repo variable `REGISTRATION_ID` 6126 to 6347; roll back to `miner-cds0v4b5f` if a gate fails for a reason that is not an explained environment limit. `gh auth status` showed a failed keyring login yet `gh variable list` worked: write access untested.
+- Owner-only: miner form (6126 to 6347), X-post URLs in SUBMISSION_PACK, G429 licence-gate decision, wallet actions. Entries close 2026-12-08 08:00 UTC (owner's date; the live rules page was not re-read).
+
 ## 2026-12-06 ~11:30 UTC (17:00 IST): controller session running three workers (SANCTIONS, CHAT, QUALITY); production unchanged
 
 - Production `b30f49ec` (`dpl_8NxT8vfcVzhChYpWyhzATwqKro49`, checked via `vercel inspect` 10:50 UTC); registration 6347 active. Controller branch `PR/livecert-miner-controller-5a18ab` at `9498f7dc` (ARCHITECTURE A4 corrected: generative routes exist; registration 6347, 44 intents), not pushed. `origin/main` = `f6d8507c`.
