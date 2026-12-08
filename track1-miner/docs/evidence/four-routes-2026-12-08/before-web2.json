@@ -1,0 +1,761 @@
+[
+ {
+  "id": "w17",
+  "route": "/web-search",
+  "params": {
+   "query": "What did the Federal Reserve decide at its last meeting?"
+  },
+  "status": 200,
+  "ms": 5312,
+  "body": {
+   "answer": "The most relevant available reports are \"What makes the Federal Reserve decide to raise or lower interest rates?\"",
+   "articles": [
+    {
+     "title": "What makes the Federal Reserve decide to raise or lower interest rates?",
+     "source": "Chase Bank",
+     "published": "2026-09-28T07:00:00.000Z",
+     "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxNYmNGVDdWOHB0Y2E3TVNGSVdZbHBqdllnVE9XMXRKRmE5V0l0b3NvZkh0MTR3a0JtdnZMazVKN2FfR1NIdlB5LXZvRkxTaF9jV1ZQVnU5dERKNGNlM2lXdGU4NDluVE5CZmlTLVZENlJBZ1ZXV2NiYXNPWDNTTEhSMlZROVQ3aVhkTzVxNFlLaHF3cUh0dGxwTnFVa0FBY1BNczg1bnpSZVA1eURnbXZ2ag?oc=5"
+    },
+    {
+     "title": "Will the Federal Reserve raise interest rates? Here is what experts predict for July's meeting.",
+     "source": "CBS News",
+     "published": "2026-07-29T07:00:00.000Z",
+     "url": "https://news.google.com/rss/articles/CBMieEFVX3lxTE8tcVhJU0V0QWZhMEN3R1FBVnJycVh3Q2Y1UlBpamRuZUNCdE5RbnE0R1ZfQkRuVHgyeElMTnBvTXdxWjBVazhYdVpKYU82MnFINUc0QzEzM0l4aTRKMXMtaVNrMEhMQVdmTkdGVFU1NWxrR0EyN1J5Qg?oc=5"
+    }
+   ],
+   "sources": [
+    "https://news.google.com/rss/articles/CBMisAFBVV95cUxNYmNGVDdWOHB0Y2E3TVNGSVdZbHBqdllnVE9XMXRKRmE5V0l0b3NvZkh0MTR3a0JtdnZMazVKN2FfR1NIdlB5LXZvRkxTaF9jV1ZQVnU5dERKNGNlM2lXdGU4NDluVE5CZmlTLVZENlJBZ1ZXV2NiYXNPWDNTTEhSMlZROVQ3aVhkTzVxNFlLaHF3cUh0dGxwTnFVa0FBY1BNczg1bnpSZVA1eURnbXZ2ag?oc=5",
+    "https://news.google.com/rss/articles/CBMieEFVX3lxTE8tcVhJU0V0QWZhMEN3R1FBVnJycVh3Q2Y1UlBpamRuZUNCdE5RbnE0R1ZfQkRuVHgyeElMTnBvTXdxWjBVazhYdVpKYU82MnFINUc0QzEzM0l4aTRKMXMtaVNrMEhMQVdmTkdGVFU1NWxrR0EyN1J5Qg?oc=5"
+   ],
+   "background": "The Federal Reserve System is the central banking system of the United States.",
+   "verdict": "answered",
+   "confidence": 0.8,
+   "direct_answer": null,
+   "reason": "The most relevant available reports are \"What makes the Federal Reserve decide to raise or lower interest rates?\" (Chase Bank, 28 September 2026) and \"Will the Federal Reserve raise interest rates? Here is what experts predict for July's meeting.\" (CBS News, 29 July 2026). Source: Google News search.",
+   "brief": "What makes the Federal Reserve decide to raise or lower interest rates?",
+   "checked_at": "2026-12-08T06:00:18.410Z",
+   "receipt": {
+    "id": "d65700a0-d42d-4cf3-9837-ab52312cdc65",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T06:00:18.410Z",
+    "upstream": [
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*&gsrsearch=Federal%20Reserve",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:00:13.613Z",
+      "ms": 247
+     },
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*&gsrsearch=What%20did%20the%20Federal%20Reserve%20decide%20at%20its%20last%20meeting%3F",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:00:13.614Z",
+      "ms": 316
+     },
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*&gsrsearch=federal%20reserve%20decide%20last%20meeting",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:00:13.614Z",
+      "ms": 244
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:00:13.932Z",
+      "ms": 506
+     },
+     {
+      "url": "https://news.google.com/rss/search?q=Federal%20Reserve%20decide%20at%20its%20last%20meeting",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:00:14.439Z",
+      "ms": 602
+     },
+     {
+      "url": "https://en.wikipedia.org/api/rest_v1/page/summary/Federal_Reserve",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:00:14.441Z",
+      "ms": 3
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:00:15.047Z",
+      "ms": 504
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:00:15.553Z",
+      "ms": 2856
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:00:15.553Z",
+      "ms": 2013
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "w18",
+  "route": "/web-search",
+  "params": {
+   "query": "What is the current interest rate of the European Central Bank?"
+  },
+  "status": 200,
+  "ms": 4300,
+  "body": {
+   "answer": "The ECB may need to raise rates at its upcoming meeting.",
+   "articles": [
+    {
+     "title": "French Central Bank Governor Moulin Says ECB May Need to Raise Rates This Month",
+     "source": "TradingView",
+     "published": "2026-12-07T01:05:00.000Z",
+     "url": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxNU0JOaGQxaV9zNFJ3VmRFcFhYbU5MWUdXcFM0S01mb3dQZkRqMGRfUkc1WG93MU9IRTBwelUwX2xfN0ZMclc0Tm1LWWU5OXpmdWZIbDVaamdtMUtYcTg4V2RqOFhCZEp5NDZHNW54em1CUzlaa0ZiOFRYODNuOW91eXFvem5hMmRHNExacERfRWtUdUJLVEVYZ3lucVNrYlFLWkhKbHV5RzNoZXVDUXJuZTlEdGw4SjVOeHdONjhrYzdKaGhYSmJVWjkxbnRVNnIyeEFmVzduRjRGQQ?oc=5"
+    },
+    {
+     "title": "ECB’s Moulin says central bank will likely need to hike rates at upcoming meeting",
+     "source": "FXStreet",
+     "published": "2026-12-07T00:47:46.000Z",
+     "url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxNSGNWOEYtRnByVldvWGxTRDR0YXpkVjBDTXJOSTBaS20yb25yeFlWdVFvaFRUN2h6VFJoVU9xNjhyV2VuNlRjWnBsNUw1NU5SRWxYMlU0QTBTaldaVVVLZ0M0dnBOVks0a2NzcWtvaWVYVWxNUjJXdklXWDdjcElmUEhrMUwtOU92U3NwX2tuUHVmZ0R0cnhqNnJQUThZNWt0SUFOd0tEX0U5ZGVSUkFfM2UxNFlUQ0lBVkVvR3BtZ08?oc=5"
+    }
+   ],
+   "sources": [
+    "https://news.google.com/rss/articles/CBMi2gFBVV95cUxNU0JOaGQxaV9zNFJ3VmRFcFhYbU5MWUdXcFM0S01mb3dQZkRqMGRfUkc1WG93MU9IRTBwelUwX2xfN0ZMclc0Tm1LWWU5OXpmdWZIbDVaamdtMUtYcTg4V2RqOFhCZEp5NDZHNW54em1CUzlaa0ZiOFRYODNuOW91eXFvem5hMmRHNExacERfRWtUdUJLVEVYZ3lucVNrYlFLWkhKbHV5RzNoZXVDUXJuZTlEdGw4SjVOeHdONjhrYzdKaGhYSmJVWjkxbnRVNnIyeEFmVzduRjRGQQ?oc=5",
+    "https://news.google.com/rss/articles/CBMiwAFBVV95cUxNSGNWOEYtRnByVldvWGxTRDR0YXpkVjBDTXJOSTBaS20yb25yeFlWdVFvaFRUN2h6VFJoVU9xNjhyV2VuNlRjWnBsNUw1NU5SRWxYMlU0QTBTaldaVVVLZ0M0dnBOVks0a2NzcWtvaWVYVWxNUjJXdklXWDdjcElmUEhrMUwtOU92U3NwX2tuUHVmZ0R0cnhqNnJQUThZNWt0SUFOd0tEX0U5ZGVSUkFfM2UxNFlUQ0lBVkVvR3BtZ08?oc=5"
+   ],
+   "background": "The European Central Bank (ECB) is the central component of the Eurosystem and the European System of Central Banks (ESCB) as well as one of seven institutions of the European Union.",
+   "verdict": "answered",
+   "confidence": 0.8,
+   "direct_answer": "The ECB may need to raise rates at its upcoming meeting.",
+   "reason": "The ECB may need to raise rates at its upcoming meeting. The most relevant current reports are \"French Central Bank Governor Moulin Says ECB May Need to Raise Rates This Month\" (TradingView, 7 December 2026) and \"ECB’s Moulin says central bank will likely need to hike rates at upcoming meeting\" (FXStreet, 7 December 2026). Source: Google News search.",
+   "brief": "The ECB may need to raise rates at its upcoming meeting.",
+   "checked_at": "2026-12-08T06:00:26.799Z",
+   "receipt": {
+    "id": "72a412a8-f9e0-4bfe-b096-61db948791e1",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T06:00:26.799Z",
+    "upstream": [
+     {
+      "url": "https://news.google.com/rss/search?q=interest%20rate%20of%20the%20European%20Central%20Bank%20when%3A30d",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:00:22.865Z",
+      "ms": 672
+     },
+     {
+      "url": "https://en.wikipedia.org/api/rest_v1/page/summary/European_Central_Bank",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:00:22.866Z",
+      "ms": 12
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:00:23.554Z",
+      "ms": 239
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:00:23.797Z",
+      "ms": 1970
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": null,
+      "started_at": "2026-12-08T06:00:23.798Z",
+      "ms": 3001
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "w19",
+  "route": "/web-search",
+  "params": {
+   "query": "Is Python 3.9 still supported?"
+  },
+  "status": 200,
+  "ms": 1306,
+  "body": {
+   "answer": "Python 3.9 is no longer officially supported.",
+   "articles": [],
+   "sources": [],
+   "background": null,
+   "direct_answer": "Python 3.9 is no longer officially supported.",
+   "brief_basis": "one sentence written by a language model (Groq) from general knowledge: the search did not answer the question",
+   "verdict": "no_results",
+   "confidence": 0.4,
+   "reason": "Python 3.9 is no longer officially supported. That is from general knowledge, not from this search. No current report or encyclopedia article about Python matching this question was found in Google News or Wikipedia. That is an absence in those two sources, not proof that nothing has been published.",
+   "brief": "Python 3.9 is no longer officially supported.",
+   "checked_at": "2026-12-08T06:00:32.130Z",
+   "receipt": {
+    "id": "1f93215e-1f51-4164-9a0f-9d79ded6e050",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T06:00:32.130Z",
+    "upstream": [
+     {
+      "url": "https://news.google.com/rss/search?q=Python%203.9%20still%20supported",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:00:31.282Z",
+      "ms": 352
+     },
+     {
+      "url": "https://en.wikipedia.org/api/rest_v1/page/summary/Python",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:00:31.283Z",
+      "ms": 28
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:00:31.637Z",
+      "ms": 492
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "w20",
+  "route": "/web-search",
+  "params": {
+   "query": "When is Node.js 20 end of life?"
+  },
+  "status": 200,
+  "ms": 3883,
+  "body": {
+   "answer": "Node.js 20 reaches end of life in April 2026.",
+   "articles": [
+    {
+     "title": "Meteor 3.0 Migration Helped Rocket.Chat Move Off End-of-Life Node.js Runtime",
+     "source": "Hackread",
+     "published": "2026-06-19T07:00:00.000Z",
+     "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTE96WlhIeGtWWENzUzVlM2RMRC1DWHJHd3R1cVNGSjlVcmZxX014aTZITWVnV1FBZUZ3VlpvbDctUHduNnY1YWRQU040bEVkQjE1cW9pcHdmcUQ4ZmltT3F0VWxLcmZSclkwdlhLQ0lBSTRVbVVqY0hLWnVB?oc=5"
+    },
+    {
+     "title": "Announcing the end of support for Node.js 18.x in AWS CDK",
+     "source": "Amazon Web Services (AWS)",
+     "published": "2025-07-14T07:00:00.000Z",
+     "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxOejhPcXFwaWNVZ0FxTTk2UlB5bVYzd1d4RlFJTzNNM2pId0NaeFc4UFBHMWZlVUh2TFdzSnBDNTFNazk1aGJTeHo5ekxORS1TSWl5VGdCN0hFeWtYQXdUUERacTlqTE14VUJBWEk2dWNOVVdLVFRkdzRFTmpjd0hHeGxHeVJiUEVwc20tbXhTcEswSUhpa2FCczRB?oc=5"
+    }
+   ],
+   "sources": [
+    "https://news.google.com/rss/articles/CBMiekFVX3lxTE96WlhIeGtWWENzUzVlM2RMRC1DWHJHd3R1cVNGSjlVcmZxX014aTZITWVnV1FBZUZ3VlpvbDctUHduNnY1YWRQU040bEVkQjE1cW9pcHdmcUQ4ZmltT3F0VWxLcmZSclkwdlhLQ0lBSTRVbVVqY0hLWnVB?oc=5",
+    "https://news.google.com/rss/articles/CBMimgFBVV95cUxOejhPcXFwaWNVZ0FxTTk2UlB5bVYzd1d4RlFJTzNNM2pId0NaeFc4UFBHMWZlVUh2TFdzSnBDNTFNazk1aGJTeHo5ekxORS1TSWl5VGdCN0hFeWtYQXdUUERacTlqTE14VUJBWEk2dWNOVVdLVFRkdzRFTmpjd0hHeGxHeVJiUEVwc20tbXhTcEswSUhpa2FCczRB?oc=5"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.8,
+   "direct_answer": "Node.js 20 reaches end of life in April 2026.",
+   "brief_basis": "one sentence written by a language model (Groq) from general knowledge: the search did not answer the question",
+   "reason": "Node.js 20 reaches end of life in April 2026. The most relevant available reports are \"Meteor 3.0 Migration Helped Rocket.Chat Move Off End-of-Life Node.js Runtime\" (Hackread, 19 June 2026) and \"Announcing the end of support for Node.js 18.x in AWS CDK\" (Amazon Web Services (AWS), 14 July 2025). Source: Google News search.",
+   "brief": "Node.js 20 reaches end of life in April 2026.",
+   "checked_at": "2026-12-08T06:00:40.025Z",
+   "receipt": {
+    "id": "f6e0fbe2-dc25-4aa9-9582-93e1111a0ea8",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T06:00:40.025Z",
+    "upstream": [
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*&gsrsearch=When%20is%20Node.js%2020%20end%20of%20life%3F",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:00:36.483Z",
+      "ms": 272
+     },
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*&gsrsearch=node%20js%2020%20end%20life",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:00:36.484Z",
+      "ms": 345
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:00:36.830Z",
+      "ms": 1313
+     },
+     {
+      "url": "https://news.google.com/rss/search?q=When%20is%20Node.js%2020%20end%20of%20life",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:00:38.144Z",
+      "ms": 387
+     },
+     {
+      "url": "https://en.wikipedia.org/api/rest_v1/page/summary/Node",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:00:38.145Z",
+      "ms": 3
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:00:38.535Z",
+      "ms": 253
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:00:38.790Z",
+      "ms": 466
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:00:38.790Z",
+      "ms": 346
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:00:39.256Z",
+      "ms": 269
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:00:39.526Z",
+      "ms": 498
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "w21",
+  "route": "/web-search",
+  "params": {
+   "query": "Has Apple released a foldable iPhone?"
+  },
+  "status": 200,
+  "ms": 2242,
+  "body": {
+   "answer": "Apple is testing a Duo feature on non-foldable iPhone models and that repair parts for a foldable iPhone Duo are running dry, but no release is mentioned.",
+   "articles": [
+    {
+     "title": "Apple reportedly tests a Duo feature on non-foldable iPhone models that can save you time",
+     "source": "PhoneArena",
+     "published": "2026-12-07T22:24:05.000Z",
+     "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxNbGpPRWFFNXdFUXpJckl1bTJXYVozZFA3ejFhcVdNb3NXdFd1dmh2THNNMFN2cld1Q0sxWHhEWXFoUDlXckptSmhWZjRCR2VkaHdXWDE1T1FXZTFTUVZ6REtsZ1NKcWdpM0ZsbUhmUFBHdDAwR29nc3lQSDBnZHVneFlRN3E4ZzFGcVBxR3ZLVjl0dnU3NXFUSEI1aDZ1RkZtZzBQM2VjS2NpM0E?oc=5"
+    },
+    {
+     "title": "Apple's Foldable 'iPhone Duo' Repair Parts Run Dry; Stores Revert to New-Unit Replacements",
+     "source": "BigGo Finance",
+     "published": "2026-12-07T21:55:00.000Z",
+     "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE9yY05jamh2d2ZJOUx6dlpBQkswYzdEa0ZoQ1BPNU1kd080QmdhUnI4Y0dyUjdlLU1Rai1ZTl9EM21mdlJXS1BVZlRUWVcydVZuQ3pFbDRZSThQcFg2aWtPampxXzZodmo2QVprbWJkT0xienpJOGc?oc=5"
+    }
+   ],
+   "sources": [
+    "https://news.google.com/rss/articles/CBMiqwFBVV95cUxNbGpPRWFFNXdFUXpJckl1bTJXYVozZFA3ejFhcVdNb3NXdFd1dmh2THNNMFN2cld1Q0sxWHhEWXFoUDlXckptSmhWZjRCR2VkaHdXWDE1T1FXZTFTUVZ6REtsZ1NKcWdpM0ZsbUhmUFBHdDAwR29nc3lQSDBnZHVneFlRN3E4ZzFGcVBxR3ZLVjl0dnU3NXFUSEI1aDZ1RkZtZzBQM2VjS2NpM0E?oc=5",
+    "https://news.google.com/rss/articles/CBMidkFVX3lxTE9yY05jamh2d2ZJOUx6dlpBQkswYzdEa0ZoQ1BPNU1kd080QmdhUnI4Y0dyUjdlLU1Rai1ZTl9EM21mdlJXS1BVZlRUWVcydVZuQ3pFbDRZSThQcFg2aWtPampxXzZodmo2QVprbWJkT0xienpJOGc?oc=5"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.8,
+   "direct_answer": "Apple is testing a Duo feature on non-foldable iPhone models and that repair parts for a foldable iPhone Duo are running dry, but no release is mentioned.",
+   "reason": "Apple is testing a Duo feature on non-foldable iPhone models and that repair parts for a foldable iPhone Duo are running dry, but no release is mentioned. The most relevant current reports are \"Apple reportedly tests a Duo feature on non-foldable iPhone models that can save you time\" (PhoneArena, 7 December 2026) and \"Apple's Foldable 'iPhone Duo' Repair Parts Run Dry; Stores Revert to New-Unit Replacements\" (BigGo Finance, 7 December 2026). Source: Google News search.",
+   "brief": "Apple is testing a Duo feature on non-foldable iPhone models and that repair.",
+   "checked_at": "2026-12-08T06:00:46.260Z",
+   "receipt": {
+    "id": "9f4b4c56-9f25-4871-bf51-1acebb863811",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T06:00:46.260Z",
+    "upstream": [
+     {
+      "url": "https://news.google.com/rss/search?q=Apple%20released%20a%20foldable%20iPhone",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:00:44.359Z",
+      "ms": 535
+     },
+     {
+      "url": "https://en.wikipedia.org/api/rest_v1/page/summary/Apple",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:00:44.361Z",
+      "ms": 11
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:00:44.911Z",
+      "ms": 106
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:00:45.019Z",
+      "ms": 700
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:00:45.020Z",
+      "ms": 604
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:00:45.720Z",
+      "ms": 539
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "w22",
+  "route": "/web-search",
+  "params": {
+   "query": "Who won the 2026 Nobel Prize in Physics?"
+  },
+  "status": 200,
+  "ms": 4524,
+  "body": {
+   "answer": "The 2026 Nobel Prize in Physics relates to exploring the universe with 1km³ of Antarctic ice.",
+   "articles": [
+    {
+     "title": "Decoding the 2026 Nobel Prize in Physics: Exploring the universe with 1km³ of Antarctic ice",
+     "source": "The National Tribune",
+     "published": "2026-12-08T01:08:11.000Z",
+     "url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxPZXY3ZUJFMlFhWlJRNjNteTZtY2NCV1MwbEtvWjlmUjY3WDB5RzROUk1Kb0piOGNFWVhrdHo1Q0d6Zm9kWVlQYjVKWmhqMzVlemlDVFVTdTV2blp1RllqV1lxUDNId25Ecm9Qa0JESUlOQUY0Vm8wWkk4ZFgtUWpzVjcxa21sdnljbThIS3h0emo5OEg5ZUdTV09OS1RrZlBhYTluV29uRW9fQ0Nab1A0dzlMdndjTzVSM2xhdER4UWJVWXc?oc=5"
+    },
+    {
+     "title": "2026 Nobel Prize in Physics: One-minute crash course",
+     "source": "NobelPrize.org",
+     "published": "2026-11-20T16:38:49.000Z",
+     "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTE5xY3dCLTFrZXF0V0NHWmt2NFlSOHVuTHFMbnhoM095cTVNVGc0Ujh1Sk5NX0treF9jb1pvWm5jVHlpTEZlbXVXRFg3ZjJneFdVeGZRa0NuSUJfaU90OVZmRTcyMmUyTjdxMzExSVBIZ2dnNHc?oc=5"
+    }
+   ],
+   "sources": [
+    "https://news.google.com/rss/articles/CBMiwwFBVV95cUxPZXY3ZUJFMlFhWlJRNjNteTZtY2NCV1MwbEtvWjlmUjY3WDB5RzROUk1Kb0piOGNFWVhrdHo1Q0d6Zm9kWVlQYjVKWmhqMzVlemlDVFVTdTV2blp1RllqV1lxUDNId25Ecm9Qa0JESUlOQUY0Vm8wWkk4ZFgtUWpzVjcxa21sdnljbThIS3h0emo5OEg5ZUdTV09OS1RrZlBhYTluV29uRW9fQ0Nab1A0dzlMdndjTzVSM2xhdER4UWJVWXc?oc=5",
+    "https://news.google.com/rss/articles/CBMic0FVX3lxTE5xY3dCLTFrZXF0V0NHWmt2NFlSOHVuTHFMbnhoM095cTVNVGc0Ujh1Sk5NX0treF9jb1pvWm5jVHlpTEZlbXVXRFg3ZjJneFdVeGZRa0NuSUJfaU90OVZmRTcyMmUyTjdxMzExSVBIZ2dnNHc?oc=5"
+   ],
+   "background": "The Nobel Prizes are awards administered by the Nobel Foundation and granted in accordance with the principle of \"for the greatest benefit to humankind\".",
+   "verdict": "answered",
+   "confidence": 0.8,
+   "direct_answer": "The 2026 Nobel Prize in Physics relates to exploring the universe with 1km³ of Antarctic ice.",
+   "reason": "The 2026 Nobel Prize in Physics relates to exploring the universe with 1km³ of Antarctic ice. The most relevant current reports are \"Decoding the 2026 Nobel Prize in Physics: Exploring the universe with 1km³ of Antarctic ice\" (The National Tribune, 8 December 2026) and \"2026 Nobel Prize in Physics: One-minute crash course\" (NobelPrize.org, 20 November 2026). Source: Google News search.",
+   "brief": "The 2026 Nobel Prize in Physics relates to exploring the universe with 1km³.",
+   "checked_at": "2026-12-08T06:00:54.796Z",
+   "receipt": {
+    "id": "3f2c86e1-101e-4db0-a27c-e2dc8448dfab",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T06:00:54.796Z",
+    "upstream": [
+     {
+      "url": "https://www.wikidata.org/w/api.php?format=json&action=wbsearchentities&language=en&type=item&limit=7&search=2026+Nobel+Prize+in+Physics",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:00:50.626Z",
+      "ms": 126
+     },
+     {
+      "url": "https://news.google.com/rss/search?q=won%20the%202026%20Nobel%20Prize%20in%20Physics",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:00:50.753Z",
+      "ms": 473
+     },
+     {
+      "url": "https://en.wikipedia.org/api/rest_v1/page/summary/Nobel_Prize",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:00:50.753Z",
+      "ms": 3
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:00:51.243Z",
+      "ms": 550
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:00:51.795Z",
+      "ms": 585
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": null,
+      "started_at": "2026-12-08T06:00:51.795Z",
+      "ms": 3001
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "w23",
+  "route": "/web-search",
+  "params": {
+   "query": "Who won the 2026 Ballon d'Or?"
+  },
+  "status": 200,
+  "ms": 2420,
+  "body": {
+   "answer": "Kane won the 2026 Ballon d'Or.",
+   "articles": [
+    {
+     "title": "Ballon d'Or 2026 Ceremony: Here's Who Won",
+     "source": "Yahoo Sports",
+     "published": "2026-10-31T07:00:00.000Z",
+     "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxPZlktUGl6UWdxSlZXVnV1c0RwcG84VUhEbG1ONGY2aV9VSXFlcjlfbW1lT0tzcl9tQXBnTFlBOVNOOEZoUFlzWWhiTHVvend3ZjZzYkpXVTF6S2w4SV9CdkZwa0tnZjZsWTJadmxhaFRPUUY2X054UC10R2V6ejNFa3BKMXRaZw?oc=5"
+    },
+    {
+     "title": "Watch the highlights that won Kane the 2026 Ballon d’Or 🎥",
+     "source": "Yahoo Sports",
+     "published": "2026-10-27T07:00:00.000Z",
+     "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxNMjJ3dUdhVEhoNTdHTjBkM0FGY1J1LVRoaDh0NVd6bmVnZHJhTW00RFlIQ1V4WGVZdlJBek81RF9qRVFKcHV5VHBzVWEwVC0xdFMzTmhwakFoRm55ZG90WXh3OHRvYzJUWFh4ZVZuRS1HaHdZSl9vUkhVQXhtWnBCanJaeTFPUQ?oc=5"
+    }
+   ],
+   "sources": [
+    "https://news.google.com/rss/articles/CBMihgFBVV95cUxPZlktUGl6UWdxSlZXVnV1c0RwcG84VUhEbG1ONGY2aV9VSXFlcjlfbW1lT0tzcl9tQXBnTFlBOVNOOEZoUFlzWWhiTHVvend3ZjZzYkpXVTF6S2w4SV9CdkZwa0tnZjZsWTJadmxhaFRPUUY2X054UC10R2V6ejNFa3BKMXRaZw?oc=5",
+    "https://news.google.com/rss/articles/CBMihgFBVV95cUxNMjJ3dUdhVEhoNTdHTjBkM0FGY1J1LVRoaDh0NVd6bmVnZHJhTW00RFlIQ1V4WGVZdlJBek81RF9qRVFKcHV5VHBzVWEwVC0xdFMzTmhwakFoRm55ZG90WXh3OHRvYzJUWFh4ZVZuRS1HaHdZSl9vUkhVQXhtWnBCanJaeTFPUQ?oc=5"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.8,
+   "direct_answer": "Kane won the 2026 Ballon d'Or.",
+   "brief_basis": "one sentence written by a language model (Groq) from what this search found",
+   "reason": "Kane won the 2026 Ballon d'Or. The most relevant available reports are \"Ballon d'Or 2026 Ceremony: Here's Who Won\" (Yahoo Sports, 31 October 2026) and \"Watch the highlights that won Kane the 2026 Ballon d’Or 🎥\" (Yahoo Sports, 27 October 2026). Source: Google News search.",
+   "brief": "Kane won the 2026 Ballon d'Or.",
+   "checked_at": "2026-12-08T06:01:01.212Z",
+   "receipt": {
+    "id": "8254a58e-48c3-4210-8d61-880d7750e1ca",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T06:01:01.212Z",
+    "upstream": [
+     {
+      "url": "https://www.wikidata.org/w/api.php?format=json&action=wbsearchentities&language=en&type=item&limit=7&search=2026+Ballon+d%27Or",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:00:59.147Z",
+      "ms": 110
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?format=json&action=wbgetentities&props=claims%7Clabels&languages=en%7Cmul&ids=Q134726007%7CQ141924670",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:00:59.258Z",
+      "ms": 49
+     },
+     {
+      "url": "https://news.google.com/rss/search?q=won%20the%202026%20Ballon%20d%27",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:00:59.309Z",
+      "ms": 483
+     },
+     {
+      "url": "https://en.wikipedia.org/api/rest_v1/page/summary/Ballon",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:00:59.310Z",
+      "ms": 19
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:00:59.805Z",
+      "ms": 558
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:01:00.364Z",
+      "ms": 260
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:01:00.624Z",
+      "ms": 232
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:01:00.858Z",
+      "ms": 353
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:01:00.858Z",
+      "ms": 142
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "w24",
+  "route": "/web-search",
+  "params": {
+   "query": "Who is the CEO of Apple?"
+  },
+  "status": 200,
+  "ms": 635,
+  "body": {
+   "answer": "The current CEO of Apple Inc. is John Ternus, in office since 2026.",
+   "articles": [],
+   "sources": [
+    "https://www.wikidata.org/wiki/Q312"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.9,
+   "reason": "The current CEO of Apple Inc. is John Ternus, in office since 2026. Source: Wikidata.",
+   "brief": "The current CEO of Apple Inc. is John Ternus, in office since 2026.",
+   "checked_at": "2026-12-08T06:01:05.857Z",
+   "receipt": {
+    "id": "ce80721d-62c4-44c9-9172-75af0c098c08",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T06:01:05.857Z",
+    "upstream": [
+     {
+      "url": "https://www.wikidata.org/w/api.php?action=wbsearchentities&search=Apple&language=en&format=json&limit=3",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:01:05.565Z",
+      "ms": 127
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?action=wbgetclaims&entity=Q312&property=P169&format=json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:01:05.693Z",
+      "ms": 73
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?action=wbgetclaims&entity=Q89&property=P169&format=json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:01:05.694Z",
+      "ms": 46
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q106028933&props=labels&languages=en%7Cmul&format=json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:01:05.767Z",
+      "ms": 89
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?action=wbgetclaims&entity=Q106028933&property=P570&format=json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:01:05.767Z",
+      "ms": 68
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ }
+]

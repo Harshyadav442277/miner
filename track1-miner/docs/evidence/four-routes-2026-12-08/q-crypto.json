@@ -1,0 +1,20 @@
+[
+ {"id":"c01","route":"/crypto-price","params":{"symbol":"BTC","query":"Compare BTC and ETH prices right now"}},
+ {"id":"c02","route":"/crypto-price","params":{"symbol":"BNB","query":"What is BNB trading at, and where do you think it will be next week?"}},
+ {"id":"c03","route":"/crypto-price","params":{"symbol":"BNB"}},
+ {"id":"c04","route":"/crypto-price","params":{"symbol":"ETH","query":"How much ETH can I buy with $500?"}},
+ {"id":"c05","route":"/crypto-price","params":{"symbol":"BTC","query":"What is one bitcoin worth in Indian rupees?"}},
+ {"id":"c06","route":"/crypto-price","params":{"symbol":"SOL","query":"What is the ratio of SOL to ETH?"}},
+ {"id":"c07","route":"/crypto-price","params":{"symbol":"DOGE","query":"Has dogecoin gone up or down today?"}},
+ {"id":"c08","route":"/crypto-price","params":{"symbol":"BTC","query":"What was bitcoin's price at the end of 2024?"}},
+ {"id":"c09","route":"/crypto-price","params":{"symbol":"ETH","query":"ETH price yesterday"}},
+ {"id":"c10","route":"/crypto-price","params":{"symbol":"PEPE","query":"current PEPE price"}},
+ {"id":"c11","route":"/crypto-price","params":{"symbol":"HYPE","query":"What is the Hyperliquid token price?"}},
+ {"id":"c12","route":"/crypto-price","params":{"symbol":"bitcoin cash"}},
+ {"id":"c13","route":"/crypto-price","params":{"symbol":"USDC","query":"Is USDC still pegged?"}},
+ {"id":"c14","route":"/crypto-price","params":{"symbol":"ETH and SOL"}},
+ {"id":"c15","route":"/crypto-price","params":{"symbol":"BTC","query":"BTC price on 15 March 2025"}},
+ {"id":"c16","route":"/crypto-price","params":{"query":"how much is a litecoin"}},
+ {"id":"c17","route":"/crypto-price","params":{"symbol":"WIF","query":"price of dogwifhat"}},
+ {"id":"c18","route":"/crypto-price","params":{"symbol":"TRUMP","query":"What is the TRUMP coin worth?"}}
+]

@@ -1,0 +1,666 @@
+[
+ {
+  "id": "f1",
+  "route": "/chat",
+  "params": {
+   "message": "What day of the week is it today?"
+  },
+  "ms_with_cli": 5542,
+  "body": {
+   "answer": "It is Tuesday.",
+   "reply": "It is Tuesday. Today is 8 December 2026, which falls on a Tuesday.",
+   "brief": "It is Tuesday.",
+   "confidence": 0.7,
+   "source": "Groq (gpt-oss-120b, falling back to qwen3.8-27b and gpt-oss-20b)",
+   "reason": "It is Tuesday. Today is 8 December 2026, which falls on a Tuesday.",
+   "checked_at": "2026-12-08T06:57:02.190Z",
+   "receipt": {
+    "id": "8672a3cd-70a0-4f54-8735-bab499028079",
+    "deployment": "miner-61rpunc9i-wukong4.vercel.app",
+    "answered_at": "2026-12-08T06:57:02.190Z",
+    "upstream": [
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:57:01.353Z",
+      "ms": 473
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:57:01.835Z",
+      "ms": 351
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources"
+   }
+  }
+ },
+ {
+  "id": "f2",
+  "route": "/chat",
+  "params": {
+   "message": "Which weekday is today, and what is tomorrow's date?"
+  },
+  "ms_with_cli": 4221,
+  "body": {
+   "answer": "Tuesday, 8 Dec 2026; tomorrow is 9 Dec 2026.",
+   "reply": "Tuesday, 8 Dec 2026; tomorrow is 9 Dec 2026. Today is Tuesday, 8 December 2026 (UTC), so the next day, Wednesday, will be 9 December 2026.",
+   "brief": "Tuesday, 8 Dec 2026; tomorrow is 9 Dec 2026.",
+   "confidence": 0.7,
+   "source": "Groq (gpt-oss-120b, falling back to qwen3.8-27b and gpt-oss-20b)",
+   "reason": "Tuesday, 8 Dec 2026; tomorrow is 9 Dec 2026. Today is Tuesday, 8 December 2026 (UTC), so the next day, Wednesday, will be 9 December 2026.",
+   "checked_at": "2026-12-08T06:57:11.402Z",
+   "receipt": {
+    "id": "93943f2f-7234-4d7e-b987-a61f703fc1b4",
+    "deployment": "miner-61rpunc9i-wukong4.vercel.app",
+    "answered_at": "2026-12-08T06:57:11.402Z",
+    "upstream": [
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:57:10.821Z",
+      "ms": 573
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources"
+   }
+  }
+ },
+ {
+  "id": "f3",
+  "route": "/chat",
+  "params": {
+   "message": "What is the capital of Japan?"
+  },
+  "ms_with_cli": 4782,
+  "body": {
+   "answer": "Tokyo is the capital city of Japan, located on the eastern coast of the island of Honshu.",
+   "reply": "Tokyo is the capital city of Japan, located on the eastern coast of the island of Honshu.",
+   "brief": "Answer: Tokyo is the capital of Japan.",
+   "confidence": 0.7,
+   "source": "Groq (gpt-oss-120b, falling back to qwen3.8-27b and gpt-oss-20b)",
+   "reason": "Tokyo is the capital city of Japan, located on the eastern coast of the island of Honshu.",
+   "checked_at": "2026-12-08T06:57:21.169Z",
+   "receipt": {
+    "id": "1a58f3aa-07dc-4e24-a2e3-ea88e172b576",
+    "deployment": "miner-61rpunc9i-wukong4.vercel.app",
+    "answered_at": "2026-12-08T06:57:21.169Z",
+    "upstream": [
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:57:20.314Z",
+      "ms": 479
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:57:20.795Z",
+      "ms": 372
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources"
+   }
+  }
+ },
+ {
+  "id": "f4",
+  "route": "/web-search",
+  "params": {
+   "query": "When does PostgreSQL 14 reach end of life?"
+  },
+  "ms_with_cli": 3991,
+  "body": {
+   "answer": "PostgreSQL 14 reached end of life on 12 November 2026.",
+   "articles": [],
+   "sources": [
+    "https://endoflife.date/postgresql"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.9,
+   "reason": "PostgreSQL 14 reached end of life on 12 November 2026. Source: endoflife.date.",
+   "brief": "PostgreSQL 14 reached end of life on 12 November 2026.",
+   "checked_at": "2026-12-08T06:57:30.176Z",
+   "receipt": {
+    "id": "b24c5058-4ea7-4c8f-9d56-a99b1ff731aa",
+    "deployment": "miner-61rpunc9i-wukong4.vercel.app",
+    "answered_at": "2026-12-08T06:57:30.176Z",
+    "upstream": [
+     {
+      "url": "https://endoflife.date/api/postgresql.json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:57:30.144Z",
+      "ms": 30
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "f5",
+  "route": "/sanctions-screen",
+  "params": {
+   "name": "Vladimir Putin"
+  },
+  "ms_with_cli": 9736,
+  "body": {
+   "answer": "\"Vladimir Putin\" is a match for \"PUTIN, Vladimir\" (individual) on the US Treasury OFAC Specially Designated Nationals (SDN) list under the program RUSSIA-EO14024, screened against 33983 records, match score 1. A name match alone does not establish identity. This does not rule out other sanctions or watch lists.",
+   "subject": "Vladimir Putin",
+   "subject_type": null,
+   "dob_year": null,
+   "matches": [
+    {
+     "list": "OFAC SDN",
+     "id": "35096",
+     "name": "PUTIN, Vladimir Vladimirovich",
+     "matched_name": "PUTIN, Vladimir",
+     "type": "individual",
+     "programs": [
+      "RUSSIA-EO14024"
+     ],
+     "score": 1,
+     "dob_years": [
+      1952
+     ],
+     "dob_check": "not_given",
+     "nationalities": [
+      "Russia",
+      "Russia"
+     ],
+     "listed_on": null,
+     "url": "https://sanctionssearch.ofac.treas.gov/Details.aspx?id=35096"
+    },
+    {
+     "list": "UK Sanctions List",
+     "id": "RUS0251",
+     "name": "Vladimir Vladimirovich PUTIN",
+     "matched_name": "Vladimir Putin",
+     "type": "individual",
+     "programs": [
+      "The Russia (Sanctions) (EU Exit) Regulations 2019"
+     ],
+     "score": 1,
+     "dob_years": [
+      1952
+     ],
+     "dob_check": "not_given",
+     "nationalities": [
+      "Russia"
+     ],
+     "listed_on": "2022-02-25",
+     "url": "https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.xml"
+    },
+    {
+     "list": "EU Financial Sanctions Consolidated List",
+     "id": "EU.7510.16",
+     "name": "Влади́мир Влади́мирович ПУ́ТИН",
+     "matched_name": "Влади́мир Влади́мирович ПУ́ТИН",
+     "type": "individual",
+     "programs": [
+      "UKR"
+     ],
+     "score": 0.95,
+     "dob_years": [
+      1952
+     ],
+     "dob_check": "not_given",
+     "nationalities": [],
+     "listed_on": "2022-02-25",
+     "url": "https://webgate.ec.europa.eu/fsd/fsf/public/files/xmlFullSanctionsList_1_1/content?token=dG9rZW4tMjAxNw"
+    },
+    {
+     "list": "UK Sanctions List",
+     "id": "RUS1128",
+     "name": "Maria Vladimirovna VORONTSOVA",
+     "matched_name": "Maria Vladimirovna PUTINA",
+     "type": "individual",
+     "programs": [
+      "The Russia (Sanctions) (EU Exit) Regulations 2019"
+     ],
+     "score": 0.902,
+     "dob_years": [
+      1985
+     ],
+     "dob_check": "not_given",
+     "nationalities": [
+      "Russia"
+     ],
+     "listed_on": "2022-04-08",
+     "url": "https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.xml"
+    },
+    {
+     "list": "UK Sanctions List",
+     "id": "RUS1129",
+     "name": "Katerina Vladimirovna TIKHONOVA",
+     "matched_name": "Yekaterina Vladimirovna Putina",
+     "type": "individual",
+     "programs": [
+      "The Russia (Sanctions) (EU Exit) Regulations 2019"
+     ],
+     "score": 0.902,
+     "dob_years": [
+      1986
+     ],
+     "dob_check": "not_given",
+     "nationalities": [
+      "Russia"
+     ],
+     "listed_on": "2022-04-08",
+     "url": "https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.xml"
+    }
+   ],
+   "closest": {
+    "list": "OFAC SDN",
+    "id": "35096",
+    "name": "PUTIN, Vladimir Vladimirovich",
+    "matched_name": "PUTIN, Vladimir",
+    "type": "individual",
+    "programs": [
+     "RUSSIA-EO14024"
+    ],
+    "score": 1,
+    "dob_years": [
+     1952
+    ],
+    "dob_check": "not_given",
+    "nationalities": [
+     "Russia",
+     "Russia"
+    ],
+    "listed_on": null,
+    "url": "https://sanctionssearch.ofac.treas.gov/Details.aspx?id=35096"
+   },
+   "lists_checked": [
+    {
+     "list": "OFAC SDN",
+     "published": "2026-12-04",
+     "entries": 19567
+    },
+    {
+     "list": "OFAC Consolidated (non-SDN)",
+     "published": "2026-12-04",
+     "entries": 486
+    },
+    {
+     "list": "UN Security Council Consolidated",
+     "published": "2026-12-06",
+     "entries": 1008
+    },
+    {
+     "list": "UK Sanctions List",
+     "published": "2026-12-07",
+     "entries": 6475
+    },
+    {
+     "list": "EU Financial Sanctions Consolidated List",
+     "published": "2026-12-07",
+     "entries": 6447
+    }
+   ],
+   "lists_not_checked": [],
+   "verdict": "match",
+   "confidence": 0.97,
+   "reason": "Potential match: \"Vladimir Putin\" matches PUTIN, Vladimir Vladimirovich on the OFAC SDN list (RUSSIA-EO14024, individual, born 1952, Russia / Russia, reference 35096), score 1. A name match alone does not establish identity, so confirm it on further identifiers before acting. Screened against OFAC SDN (published 2026-12-04, 19,567 entries), OFAC Consolidated (non-SDN) (published 2026-12-04, 486 entries), UN Security Council Consolidated (generated 2026-12-06, 1,008 entries), UK Sanctions List (generated 2026-12-07, 6,475 entries) and EU Financial Sanctions Consolidated List (generated 2026-12-07, 6,447 entries), names and aliases.",
+   "name": "Vladimir Putin",
+   "matched": true,
+   "lists": [
+    "OFAC SDN",
+    "OFAC Consolidated (non-SDN)",
+    "UN Security Council Consolidated",
+    "UK Sanctions List",
+    "EU Financial Sanctions Consolidated List"
+   ],
+   "match_score": 1,
+   "checked_at": "2026-12-08T06:57:44.931Z",
+   "receipt": {
+    "id": "c90fa762-ab29-4704-8301-8ca4f97f6f33",
+    "deployment": "miner-61rpunc9i-wukong4.vercel.app",
+    "answered_at": "2026-12-08T06:57:44.931Z",
+    "upstream": [
+     {
+      "url": "https://raw.githubusercontent.com/Harshyadav442277/miner/sanctions-data/sanctions-index.json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:57:39.924Z",
+      "ms": 295
+     }
+    ],
+    "from_cache": false
+   },
+   "summary": "\"Vladimir Putin\" is a match for \"PUTIN, Vladimir\" (individual) on the US Treasury OFAC Specially Designated Nationals (SDN) list under the program RUSSIA-EO14024, screened against 33983 records, match score 1. A name match alone does not establish identity. This does not rule out other sanctions or watch lists.",
+   "attribution": "UK Sanctions List: public sector information licensed under the Open Government Licence v3.0. EU financial sanctions list: (c) European Union, reused under CC BY 4.0.",
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources",
+    "notices": [
+     "EU financial sanctions list: © European Union, reused under CC BY 4.0; names re-encoded into a search index.",
+     "UK Sanctions List (FCDO): contains public sector information licensed under the Open Government Licence v3.0."
+    ]
+   }
+  }
+ },
+ {
+  "id": "f6",
+  "route": "/sanctions-screen",
+  "params": {
+   "name": "Is Vladimir Putin currently sanctioned?"
+  },
+  "ms_with_cli": 5412,
+  "body": {
+   "answer": "\"Vladimir Putin\" is a match for \"PUTIN, Vladimir\" (individual) on the US Treasury OFAC Specially Designated Nationals (SDN) list under the program RUSSIA-EO14024, screened against 33983 records, match score 1. A name match alone does not establish identity. This does not rule out other sanctions or watch lists.",
+   "subject": "Vladimir Putin",
+   "subject_type": null,
+   "dob_year": null,
+   "matches": [
+    {
+     "list": "OFAC SDN",
+     "id": "35096",
+     "name": "PUTIN, Vladimir Vladimirovich",
+     "matched_name": "PUTIN, Vladimir",
+     "type": "individual",
+     "programs": [
+      "RUSSIA-EO14024"
+     ],
+     "score": 1,
+     "dob_years": [
+      1952
+     ],
+     "dob_check": "not_given",
+     "nationalities": [
+      "Russia",
+      "Russia"
+     ],
+     "listed_on": null,
+     "url": "https://sanctionssearch.ofac.treas.gov/Details.aspx?id=35096"
+    },
+    {
+     "list": "UK Sanctions List",
+     "id": "RUS0251",
+     "name": "Vladimir Vladimirovich PUTIN",
+     "matched_name": "Vladimir Putin",
+     "type": "individual",
+     "programs": [
+      "The Russia (Sanctions) (EU Exit) Regulations 2019"
+     ],
+     "score": 1,
+     "dob_years": [
+      1952
+     ],
+     "dob_check": "not_given",
+     "nationalities": [
+      "Russia"
+     ],
+     "listed_on": "2022-02-25",
+     "url": "https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.xml"
+    },
+    {
+     "list": "EU Financial Sanctions Consolidated List",
+     "id": "EU.7510.16",
+     "name": "Влади́мир Влади́мирович ПУ́ТИН",
+     "matched_name": "Влади́мир Влади́мирович ПУ́ТИН",
+     "type": "individual",
+     "programs": [
+      "UKR"
+     ],
+     "score": 0.95,
+     "dob_years": [
+      1952
+     ],
+     "dob_check": "not_given",
+     "nationalities": [],
+     "listed_on": "2022-02-25",
+     "url": "https://webgate.ec.europa.eu/fsd/fsf/public/files/xmlFullSanctionsList_1_1/content?token=dG9rZW4tMjAxNw"
+    },
+    {
+     "list": "UK Sanctions List",
+     "id": "RUS1128",
+     "name": "Maria Vladimirovna VORONTSOVA",
+     "matched_name": "Maria Vladimirovna PUTINA",
+     "type": "individual",
+     "programs": [
+      "The Russia (Sanctions) (EU Exit) Regulations 2019"
+     ],
+     "score": 0.902,
+     "dob_years": [
+      1985
+     ],
+     "dob_check": "not_given",
+     "nationalities": [
+      "Russia"
+     ],
+     "listed_on": "2022-04-08",
+     "url": "https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.xml"
+    },
+    {
+     "list": "UK Sanctions List",
+     "id": "RUS1129",
+     "name": "Katerina Vladimirovna TIKHONOVA",
+     "matched_name": "Yekaterina Vladimirovna Putina",
+     "type": "individual",
+     "programs": [
+      "The Russia (Sanctions) (EU Exit) Regulations 2019"
+     ],
+     "score": 0.902,
+     "dob_years": [
+      1986
+     ],
+     "dob_check": "not_given",
+     "nationalities": [
+      "Russia"
+     ],
+     "listed_on": "2022-04-08",
+     "url": "https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.xml"
+    }
+   ],
+   "closest": {
+    "list": "OFAC SDN",
+    "id": "35096",
+    "name": "PUTIN, Vladimir Vladimirovich",
+    "matched_name": "PUTIN, Vladimir",
+    "type": "individual",
+    "programs": [
+     "RUSSIA-EO14024"
+    ],
+    "score": 1,
+    "dob_years": [
+     1952
+    ],
+    "dob_check": "not_given",
+    "nationalities": [
+     "Russia",
+     "Russia"
+    ],
+    "listed_on": null,
+    "url": "https://sanctionssearch.ofac.treas.gov/Details.aspx?id=35096"
+   },
+   "lists_checked": [
+    {
+     "list": "OFAC SDN",
+     "published": "2026-12-04",
+     "entries": 19567
+    },
+    {
+     "list": "OFAC Consolidated (non-SDN)",
+     "published": "2026-12-04",
+     "entries": 486
+    },
+    {
+     "list": "UN Security Council Consolidated",
+     "published": "2026-12-06",
+     "entries": 1008
+    },
+    {
+     "list": "UK Sanctions List",
+     "published": "2026-12-07",
+     "entries": 6475
+    },
+    {
+     "list": "EU Financial Sanctions Consolidated List",
+     "published": "2026-12-07",
+     "entries": 6447
+    }
+   ],
+   "lists_not_checked": [],
+   "verdict": "match",
+   "confidence": 0.97,
+   "reason": "Potential match: \"Vladimir Putin\" matches PUTIN, Vladimir Vladimirovich on the OFAC SDN list (RUSSIA-EO14024, individual, born 1952, Russia / Russia, reference 35096), score 1. A name match alone does not establish identity, so confirm it on further identifiers before acting. Screened against OFAC SDN (published 2026-12-04, 19,567 entries), OFAC Consolidated (non-SDN) (published 2026-12-04, 486 entries), UN Security Council Consolidated (generated 2026-12-06, 1,008 entries), UK Sanctions List (generated 2026-12-07, 6,475 entries) and EU Financial Sanctions Consolidated List (generated 2026-12-07, 6,447 entries), names and aliases.",
+   "name": "Vladimir Putin",
+   "matched": true,
+   "lists": [
+    "OFAC SDN",
+    "OFAC Consolidated (non-SDN)",
+    "UN Security Council Consolidated",
+    "UK Sanctions List",
+    "EU Financial Sanctions Consolidated List"
+   ],
+   "match_score": 1,
+   "checked_at": "2026-12-08T06:57:55.342Z",
+   "receipt": {
+    "id": "49a945d1-04f1-475e-9e09-15b2693e2741",
+    "deployment": "miner-61rpunc9i-wukong4.vercel.app",
+    "answered_at": "2026-12-08T06:57:55.342Z",
+    "upstream": [],
+    "from_cache": false,
+    "note": "No upstream request was made for this answer: it was computed from the question alone, or from data this instance already held from an earlier request (for example sanctions lists, the ECB rate table, a weather forecast, a place lookup or a model reply). The answer's own source fields name where that data came from."
+   },
+   "summary": "\"Vladimir Putin\" is a match for \"PUTIN, Vladimir\" (individual) on the US Treasury OFAC Specially Designated Nationals (SDN) list under the program RUSSIA-EO14024, screened against 33983 records, match score 1. A name match alone does not establish identity. This does not rule out other sanctions or watch lists.",
+   "attribution": "UK Sanctions List: public sector information licensed under the Open Government Licence v3.0. EU financial sanctions list: (c) European Union, reused under CC BY 4.0.",
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources",
+    "notices": [
+     "EU financial sanctions list: © European Union, reused under CC BY 4.0; names re-encoded into a search index.",
+     "UK Sanctions List (FCDO): contains public sector information licensed under the Open Government Licence v3.0."
+    ]
+   }
+  }
+ },
+ {
+  "id": "f7",
+  "route": "/crypto-price",
+  "params": {
+   "symbol": "BTC"
+  },
+  "ms_with_cli": 4252,
+  "body": {
+   "answer": "Bitcoin (BTC) is $47,568.05 USD, the last Bitstamp trade at 2026-12-08 06:58:02 UTC.",
+   "asset": "Bitcoin",
+   "symbol": "BTC",
+   "verdict": "price",
+   "confidence": 0.9,
+   "price": 47568.05,
+   "quote": "USD",
+   "price_at": "2026-12-08T06:58:02.000Z",
+   "source_url": "https://www.bitstamp.net/api/v2/ticker/btcusd/",
+   "source": "Bitstamp",
+   "bid": 47568.05,
+   "ask": 47568.06,
+   "volume_24h": 3417.92126692,
+   "reason": "Bitcoin (BTC) is $47,568.05 USD, the last Bitstamp trade at 2026-12-08 06:58:02 UTC. This is a live market quote from one exchange and moves between reads.",
+   "price_usd": 47568.05,
+   "checked_at": "2026-12-08T06:58:04.635Z",
+   "receipt": {
+    "id": "3cebf8c2-f298-48ff-bc44-d1579cf049be",
+    "deployment": "miner-61rpunc9i-wukong4.vercel.app",
+    "answered_at": "2026-12-08T06:58:04.635Z",
+    "upstream": [
+     {
+      "url": "https://www.bitstamp.net/api/v2/ticker/btcusd/",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:58:04.608Z",
+      "ms": 24
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "conditional",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "f8",
+  "route": "/ssl-check",
+  "params": {
+   "domain": "github.com"
+  },
+  "ms_with_cli": 3486,
+  "body": {
+   "answer": "The TLS/SSL certificate configuration for github.com is valid and expires on 2027-01-27.",
+   "domain": "github.com",
+   "verdict": "valid",
+   "valid": true,
+   "chain_complete": true,
+   "issuer": "Sectigo Limited",
+   "valid_to": "2027-01-27",
+   "days_remaining": 50,
+   "confidence": 1,
+   "reason": "The TLS/SSL certificate configuration for github.com is valid and expires on 2027-01-27. Certificate validity: the certificate is currently valid, expiring in 50 days on 2027-01-27, issued by Sectigo Limited. Chain trust: the server presented a complete chain of 4 certificates including intermediates, building a trusted path to a root. Hostname verification: passes against DNS:github.com. The connection negotiated TLSv1.3. Revocation: not revoked, according to the CA's OCSP (http://ocsp.sectigo.com).",
+   "checked_at": "2026-12-08T06:58:13.088Z",
+   "revocation": "not_revoked",
+   "revocation_source": "OCSP http://ocsp.sectigo.com",
+   "certificate_valid": true,
+   "receipt": {
+    "id": "50aadfbd-2f9f-4944-91c3-6fe64c92a1de",
+    "deployment": "miner-61rpunc9i-wukong4.vercel.app",
+    "answered_at": "2026-12-08T06:58:13.129Z",
+    "upstream": [
+     {
+      "url": "tls://github.com:443",
+      "method": "TLS",
+      "status": null,
+      "result": "valid",
+      "started_at": "2026-12-08T06:58:13.079Z",
+      "ms": 9
+     },
+     {
+      "url": "http://ocsp.sectigo.com/",
+      "method": "POST",
+      "status": 200,
+      "result": "279 bytes",
+      "started_at": "2026-12-08T06:58:13.110Z",
+      "ms": 18
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "licensed",
+    "ledger": "/sources"
+   }
+  }
+ }
+]

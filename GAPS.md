@@ -1,5 +1,23 @@
 # GAPS.md — honesty ledger
 
+## 2026-12-08 ~07:05 UTC: four routes fixed on preview, NOT deployed; G479-G483
+
+- Record: `track1-miner/docs/evidence/four-routes-2026-12-08/`. Fixed in `68526940`, production still `4d5c5bc1`.
+- **G479 (open, in production until a release):** sanctions questions about listed parties are cleared at 0.85 ("Is
+  Vladimir Putin currently sanctioned?", "our client Oleg Deripaska", Sberbank with two apostrophes, "Hamas and Hezbollah").
+- **G480 (open after the fix):** sanctions: an unlisted party in a phrasing the old patterns do not read stays `unknown`;
+  an injection string and country questions are `unknown`; IMO numbers are not screened; "Ahmed al-Sharaa" is a possible
+  match for AL-SHARAFI (also when sent as the name); G470's JSON array and `customer` key cases are untouched.
+- **G481 (open):** web search: the 2026 Physics Nobel (Francis Halzen) is still a headline sentence that names nobody (the
+  Nobel API's terms page answered 403, so it was not added); model sentences for the Louvre's hours, Starship's date and the
+  Ballon d'Or are unchecked; the ECB change history timed out from Vercel, so the answer states the rate in force and not
+  whether the last meeting changed it; the Fed answer states the last change, not the last meeting.
+- **G482 (open):** G464 (model routes under bursts) was neither measured nor changed. The Fed reader puts `nyfed`, whose
+  terms are `unread`, on `/web-search`. `miner.yaml` says web search paraphrases nothing with a model and that the price
+  route reads Coinbase first; neither matches the code (not edited).
+- **G483 (open):** G462 and G463 are fixed in the cases probed only. Language is named for Hindi, Spanish and a few others by
+  script or question word; the no-record check needs a quoted title; `/crypto-price` still declines a period ("end of 2024").
+
 ## 2026-12-08 ~05:40 UTC: `4d5c5bc1` LIVE (web search, crypto price); G473 closed; G475-G478 new
 
 - Record: `track1-miner/docs/evidence/release-2026-12-08-websearch-price/`.

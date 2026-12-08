@@ -1,0 +1,64 @@
+intent answers against http://localhost:8791
+
+  coverage: 44 declared intents, 44 cases
+
+  SSL_VERIFICATION       PASS
+  STORM_ALERT            PASS
+  WEATHER_FORECAST       PASS
+  GAS_PRICE              PASS
+  FINANCIAL_DATA         PASS
+  FRAUD_DETECTION        PASS
+  CURRENCY_EXCHANGE      PASS
+  NEWS_SEARCH            PASS
+  CVE_LOOKUP             PASS
+  ONCHAIN_TX_LOOKUP      PASS
+  WEATHER_CHECK          PASS
+  IP_GEOLOCATION         FAIL
+      - 142.251.42.174: ip-api did not answer (HTTP null)
+  LANGUAGE_TRANSLATION   FAIL
+      - reason "A translation for the supplied text could not be retrieved right now because the upstream data provider did not respond successfully. This is a temporary data availability problem, not a statement about the supplied text. Retrying shortly should succeed." is not the French translation
+      - answer "A translation for the supplied text could not be retrieved right now because the upstream data provider did not respond successfully." is not the bare translation
+      - languages not returned as fields: [null,null,null]
+      - Japanese translation returned no Japanese script
+  ACADEMIC_SEARCH        PASS
+  CONTENT_EXTRACTION     PASS
+  NEWS_HEADLINES         PASS
+  FACT_CHECK             PASS
+  WALLET_BALANCE_CHECK   PASS
+  TOKEN_HOLDER_COUNT     PASS
+  RESEARCH_QUERY         PASS
+  CRYPTO_PRICE           PASS
+  STOCK_PRICE            PASS
+  CROSS_CHAIN_STATE_VERIFY PASS
+  EVENT_OUTCOME_RESOLUTION 
+      (Polymarket unreachable from the checker — EVENT_OUTCOME checked for honesty only)
+PASS
+  URL_SCAN               PASS
+  WEB_SEARCH             FAIL
+      - Fed question -> unknown, want answered
+      - no cited report carries a publisher and a date
+  SENTIMENT_ANALYSIS     PASS
+  TEXT_CLASSIFICATION    PASS
+  RESEARCH_SYNTHESIS     PASS
+  SANCTIONS_SCREENING_MATCH PASS
+  CORPORATE_REGISTRY_LOOKUP PASS
+  REGULATORY_FILING_MONITOR PASS
+  CRYPTO_TRANSFER_VERIFY PASS
+  MACRO_ECONOMIC_INDICATOR PASS
+  URL_SAFE               PASS
+  QUESTION_ANSWERING     PASS
+  DNS_RECORD_LOOKUP      PASS
+  TOKEN_TOTAL_SUPPLY_VERIFY PASS
+  CHAT_COMPLETION        FAIL
+      - the model did not answer (Groq quota or outage)
+  CODE_REVIEW            FAIL
+      - the model did not answer (Groq quota or outage)
+  SECURITY_REVIEW        FAIL
+      - the model did not answer (Groq quota or outage)
+  SMART_CONTRACT_AUDIT   FAIL
+      - the model did not answer (Groq quota or outage)
+  TEXT_GENERATION        FAIL
+      - the model did not answer (Groq quota or outage)
+  ONCHAIN_METRIC_VERIFY  PASS
+
+36/44 intents answering correctly.
