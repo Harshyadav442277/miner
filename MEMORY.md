@@ -11,6 +11,13 @@
   `2150ac7d`, 1342 tests; the signing page cannot edit an entry).
 - Open: G470-G472, G475-G478. Main folder backup: `C:/Users/hyada/tg-deploy/main-folder-backup-2026-12-08/`.
 
+## 2026-12-08 ~06:00 UTC: Thesis redeployed after the owner's real wallet check
+
+- Thesis repo `32fd6ca` live (deployed 05:57 UTC, example files kept; previous deploy folder copy is only in a scratchpad).
+  Fixed: zero filings read UNKNOWN; automatic checks are one button; no pop-ups once money is set aside. 231 tests.
+- Real browser-wallet payment now confirmed. Automatic checks never run with real funds. Owner wants more real value
+  (what happened, not a price); news miners returned junk, so nothing of that was added.
+
 ## 2026-12-08 ~01:45 UTC: 1130 pending; its entry is on the signing page; 348 IS accepted
 
 - Correction: 348 was accepted (201) at 2026-12-07 17:58 UTC; the "still 409" notes below are wrong.

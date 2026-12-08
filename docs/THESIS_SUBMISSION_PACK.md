@@ -6,7 +6,7 @@ submit page), signed in with the LiveCert wallet account. The signed API does no
 No length limit is documented.
 
 **Before submitting:**
-1. Run one check on the live page with your wallet. It is the only path no one has run for real, and a reviewer will.
+1. (Done 8 Dec: a real wallet check worked.)
 2. Open the submit page and confirm this account can file an Apps & Agents entry.
 3. Upload the video (see Demo video) and paste its link.
 
@@ -61,7 +61,7 @@ Checking by hand gets skipped. Thesis does the check and speaks when a status ch
 
 ## What does it do today?
 
-Buys three kinds of answer through Telegraph (`STOCK_PRICE_US_EQUITY`, `REGULATORY_FILING_MONITOR_GENERAL`,
+Lists the company's recent SEC 8-K filings with dates and links. Buys three kinds of answer through Telegraph (`STOCK_PRICE_US_EQUITY`, `REGULATORY_FILING_MONITOR_GENERAL`,
 `FINANCIAL_DATA_GENERAL`), judges them with fixed rules, buys one routed second opinion for bad news about a price or
 market value, keeps every receipt, enforces spending caps ($0.60 per run, $2.00 per thesis and overall) and never
 buys the same thing twice in a window. Runs on the web (your wallet signs each purchase), the command line, an MCP
@@ -126,8 +126,8 @@ All purchases below are the author's own test runs on testnet, not external user
 - One first-choice miner per question. If it cannot answer, the result is UNKNOWN (seen 8 Dec: the market value
   miner's own price source was rate-limiting it).
 - The first source is a miner the app names; Telegraph's ranking picks only the second opinion.
-- No purchase signed by a real browser wallet has been recorded. The web payment path is tested with a stand-in wallet
-  and real payment challenges from the node. Automatic checks in the browser have not run with a funded wallet.
+- Paying from a real browser wallet was confirmed by the author on 8 Dec (price and filing answers). Automatic checks
+  in the browser have not run with a funded wallet. "Why I own it" is a note; nothing checks it.
 - The OpenClaw runs are command jobs: no agent turn, no chat channel, one unattended firing.
 - A filing is a flag to read, not a verdict. Testnet only. No external user yet.
 
