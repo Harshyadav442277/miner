@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { releaseProduct, releaseDateAsked, currentFactSourced } from "../src/currentfacts";
 import { isQuotePage, searchQuestion, trimUnanswered } from "../src/web-ask";
 import { webBrief } from "../src/answer-brief";
+import { headlineSentence } from "../src/websearch";
 import { groqReply, withGroqKey } from "./groq-fixtures";
 
 test("a topic is not glued onto a question that names its own subject", () => {
@@ -60,6 +61,8 @@ test("a model sentence from memory never reports that something has not happened
       say(brief, "knowledge");
       assert.equal(await withGroqKey(() => webBrief("q", "")), null, brief);
     }
+    say("FDA approval for MK-2870 has not been reported yet.", "knowledge");
+    assert.ok(await withGroqKey(() => webBrief("Will MK-2870 receive FDA approval?", "")), "for a 'Will…' question it is the answer to the question");
     say("The ECB has not announced a change to its rates.", "found");
     assert.ok(await withGroqKey(() => webBrief("q", "found text")), "what the search found may say so");
     say("Canberra is the capital of Australia.", "knowledge");
@@ -73,6 +76,10 @@ test("a stock quote page is not a report, unless a quote was asked for", () => {
   assert.ok(isQuotePage("Shopify Inc. (307.DE) Stock Price, News, Quote & History", "recent Shopify news"));
   assert.ok(!isQuotePage("Shopify stock price jumps after earnings", "recent Shopify news"));
   assert.ok(!isQuotePage("Shopify Inc. (SHOP) Stock Price, News, Quote & History", "Shopify stock quote"));
+});
+
+test("'They report that' is a preamble, not part of the answer", () => {
+  assert.equal(headlineSentence("They report that MK-2870 is being explored for cervical cancer."), "MK-2870 is being explored for cervical cancer.");
 });
 
 test("a model sentence loses its remark about what the headlines lack", () => {

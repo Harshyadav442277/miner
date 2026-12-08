@@ -56,8 +56,9 @@ export async function webBrief(question: string, found: string, deadlineMs = BRI
   if (!brief) return null;
   const basis = parseObject(raw!)?.basis === "found" ? "found" : "knowledge";
   // The model's memory ends before today, so "not reported yet" from it is a claim nobody checked: the last ECB
-  // decision was served as "has not been reported yet" (production, 2026-12-08).
-  return basis === "knowledge" && UNHEARD.test(brief) ? null : { brief, basis };
+  // decision was served as "has not been reported yet" (production, 2026-12-08). A "Will…?" question is the exception:
+  // that sentence is what answers it.
+  return basis === "knowledge" && UNHEARD.test(brief) && !/^(?:will|would)\b/i.test(q) ? null : { brief, basis };
 }
 
 const UNHEARD = /\bnot\s+(?:yet\s+)?(?:been\s+)?(?:reported|announced|disclosed|published|stated|confirmed|released|known|available)\b|\bno\s+[\w\s-]{0,40}?(?:reported|announced)\b/i;

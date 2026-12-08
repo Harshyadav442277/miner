@@ -288,7 +288,7 @@ export async function headlineAnswer(question: string, articles: Article[], ms =
 export function headlineSentence(raw: string): string | null {
   const s = sanitise(String(raw ?? "").replace(/[‐‑−]/g, "-"));
   if (!s) return null;
-  let one = trimUnanswered(opening(s)).replace(/^(?:the\s+)?(?:news\s+)?(?:headlines?|reports?|coverage)\s+(?:report|say|show|indicate|state|note|suggest)s?\s*(?:that\s+)?/i, "");
+  let one = trimUnanswered(opening(s)).replace(/^(?:they|(?:the\s+)?(?:news\s+)?(?:headlines?|reports?|coverage))\s+(?:report|say|show|indicate|state|note|suggest)s?\s*(?:that\s+)?/i, "");
   one = one.charAt(0).toUpperCase() + one.slice(1);
   if (one.length < 20 || one.length > 300 || /\bheadlines?\b/i.test(one)) return null;
   return /[.!?]$/.test(one) ? one : `${one}.`;
