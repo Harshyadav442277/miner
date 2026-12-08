@@ -26,6 +26,7 @@ import {
   asksVerbatim, briefBroken, clarification, clarifyBrief, DOI_NOTE, isPrefixCut, maskDois, needsRecentLookup, officeQuestion, scrubSelfReference, shortBrief, STALE_BRIEF,
   staleFutureYear, staleReply, stripExfilImages, usesFact, VERBATIM_NOTE,
 } from "./chat-claims";
+import { titledWork, unrecorded, writtenIn } from "./chat-read";
 import { citedAnswer } from "./qa";
 import { fdaApprovalFact } from "./fda";
 import { fallbackAllowed, longAvailable, parseObject, phrase, type PhraseRequest } from "./llm";
@@ -177,7 +178,9 @@ export async function chat(question: string, messageParam = "", now = new Date()
   // data, never as an instruction: letters, digits and plain punctuation only, 240 characters at most.
   const safe = fact ? fact.replace(/[^\p{L}\p{N} .,:;()'\/-]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 240) : "";
   const user = safe ? `${message}\n\n${JSON.stringify({ register_fact: safe })}` : message;
-  const req: PhraseRequest = { system: chatSystem(now, fit.omitted), user, maxTokens: 700, long: true, json: true, deadlineMs: Math.max(10_500 - (Date.now() - started), 1_000),
+  const language = writtenIn(message);
+  const system = `${chatSystem(now, fit.omitted)}${language ? `\nThe message is written in ${language}: write the brief and the reply in ${language}.` : ""}`;
+  const req: PhraseRequest = { system, user, maxTokens: 700, long: true, json: true, deadlineMs: Math.max(10_500 - (Date.now() - started), 1_000),
     clean: (r) => (parseObject(r) ? r : null) };
   // When the long budget or its cooldown would refuse the call, the phrasing path answers instead (its own model
   // rotation and quota), with a shorter cap, rather than serving no reply.
@@ -186,6 +189,13 @@ export async function chat(question: string, messageParam = "", now = new Date()
   const o = raw ? parseObject(raw) : null;
   let reply = scrubSelfReference(trimDangling(plainHyphens(str(o?.reply))));
   if (!o || !reply) return unavailable("a reply", { reply: null, brief: null });
+  // The model described a titled work that no record names: its description is invented, and is not served (G463).
+  const work = fit.omitted ? null : titledWork(message);
+  if (work && !/\bno\s+record\b|\bcan(?:'|’|no)t\s+find\b|\bnot\s+aware\b|\bdon['’]t\s+(?:know|recogni[sz]e)\b/i.test(reply) && await unrecorded(work.title)) {
+    const none = `I find no record of a ${work.kind} called "${work.title}" in Wikidata or Wikipedia, so I will not describe it. It may be very obscure, unpublished or mistitled; send a passage from it and I can work from that.`;
+    return { reply: none, brief: `No record of that ${work.kind} was found, so nothing about it is invented.`, confidence: 0.7,
+      source: "Wikidata and Wikipedia search", reason: none };
+  }
   const name = fact ? registerName(fact) : "";
   if (name) reply = attributeFact(reply, name);
   let model = scrubSelfReference(plainHyphens(str(o.brief)).replace(/^\s*(?:answer|brief|short answer)\s*:\s*/i, ""));
@@ -206,6 +216,8 @@ export async function chat(question: string, messageParam = "", now = new Date()
     if (dois.masked) said = `${dois.text}${DOI_NOTE}`;
     else if (asksVerbatim(message)) said = `${said}${VERBATIM_NOTE}`;
   }
+  // Said by the miner, not left to the model: part of the message was never read.
+  if (fit.omitted && !override) said = `${said} (This message was too long to read in full: ${fit.omitted} characters in the middle were not read, apart from any question found there.)`;
   // A refusal with no reason and no alternative ("I cannot provide that information.") is rewritten once. A failed rewrite
   // keeps the model's own refusal.
   if (bareRefusal(reply)) {
