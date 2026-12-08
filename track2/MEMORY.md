@@ -8,6 +8,24 @@ and files were deleted on 2026-10-18/23 and its links no longer resolved: `git l
 
 ---
 
+## 2026-12-07 ~18:20 UTC (23:50 IST): last evaluator = INVOICE_LEDGER_RECONCILE; server restored; entries close Dec 8 08:00 UTC
+
+- The scoring server (watchdog, tunnel, front, backend) had been dead since ~11:20 UTC. Restored ~17:58 UTC
+  (`tg-eval/mc/executor`: start `watchdog.ps1` detached, then `& extend_fc.ps1 -Phase start`). `check_executor.py` PASS
+  through `runnable-proxy.vercel.app` for CHAT_COMPLETION (1056) and sanctions. The node called 1056 right after.
+- This session owns the executor (agreed with the "Anjoman hackathon submission API" session, which is retraining
+  SENTIMENT_ANALYSIS in `runs/SENTIMENT_ANALYSIS/ftref`).
+- Training: `runs/INVOICE_LEDGER_RECONCILE_ft/ft1` on foundation `ec915083…`. Bare foundation on the node's 45 captured
+  public pairs: 34/45 (eval only; training rows share no 8-word run with them).
+- **01:35 UTC Dec 8 result: do not register invoices.** `ft1/step-475` (keccak `0xde3b07c7…c741`, never published or
+  served): val 74.5% to 84.8% on our generator, but **33/45 against the bare foundation's 34/45** on the node's pairs.
+- 1056 (chat) was rejected: 23/23 against the foundation's 22/23 (needs +2).
+- The owner registered **1130** SENTIMENT_ANALYSIS (18:48 UTC), served by this PC (`check_executor.py` PASS 01:35 UTC).
+  32 pending ahead, about 6 decided an hour, so a verdict around 06:30 UTC is likely, not certain. 1122 (another
+  team, same intent) is ahead of it. Keep the PC on, awake and online until 1130 is decided.
+- Tunnel dropped ~01:20 to 01:34 UTC (DNS lookup of `api.trycloudflare.com` failed); the watchdog recovered it.
+- Next: if 1130 is active before 08:00 UTC, the owner adds it to the Evaluator entry; if not, change nothing.
+
 ## 2026-12-01 ~19:10 UTC — pack checked; not yet submitted as far as this session knows
 
 - Branch `PR/evaluator-submission-552e2c` (`8a37ef6` + this note, pushed; contains PR #84). 315 and 348 re-read active
