@@ -14,8 +14,9 @@ Code `68526940` (branch `PR/livecert-route-quality-df51b1`), preview `miner-61rp
 | 160 sentences about 20 innocent parties, real lists | `sanctions-real-lists-after.txt`: 0 false matches, 0 wrong names; 80 `no_match`, 80 `unknown` (`real-sanctions.cjs`) |
 | Intent checks, local build, no model key | `intent-answers-local-68526940.txt` 36/44. Failures: five model routes and translation (no key), ip-api (laptop), and WEB_SEARCH once (news fetch; the first run passed it and the same question answered 3/3 afterwards) |
 
-New tests were run against the old code (or stubs) and failed before each fix, except that the first web and
-crypto red runs came after the test and before the source existed.
+New tests were written first and seen to fail before the fix for sanctions, price, chat and the ECB fallback. The
+first web search tests were written first, but were run against the old code only after the fix had been written (8 of
+8 failed there).
 
 ## Primary sources used to grade
 
