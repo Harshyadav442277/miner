@@ -5,7 +5,7 @@
 - **G479 (closed):** sentence-form sanctions questions match on production (`release-2026-12-08-four-routes/`).
 - **G485 (open, owner's call):** `68a1f8ee` was deployed at about 08:04 UTC, after the 08:00 UTC deadline. Our notes of the
   rules hold no statement either way about changing a live miner after the close; the live rules page was not re-read.
-  `origin/main` still has `7073eaa4`'s code, so the repository and production differ by the chat prompt's weekday sentence.
+  The owner kept the build and had the revert pushed (~08:27 UTC), so `origin/main`'s miner code matches production.
 
 ## 2026-12-08 ~07:05 UTC: four routes fixed on preview, NOT deployed; G479-G483
 
