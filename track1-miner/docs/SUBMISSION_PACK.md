@@ -100,7 +100,7 @@ Known limitations: current temperature falls back to the MET Norway model value 
 
 ```
 Registration 6347, active, 44 intents, owner 0xdAd201ef02f5C1FBB8f9e931AE9B7c1bF493A39e. GET https://devnode.telegraphprotocol.com/api/miners/6347
-Production build 2150ac7d (2026-12-07), unit tests 1342/1342. Release gates 6 of 7; the seventh, intent answers, passed 43/44 when re-run (one text-generation prompt returns unavailable). Record: track1-miner/docs/evidence/release-2026-12-07-three-lanes/
+Production build 4d5c5bc1 (2026-12-08), unit tests 1380/1380. Release gates 6 of 7 in one run; the seventh, deploy verification, passed when re-run alone. Record: track1-miner/docs/evidence/release-2026-12-08-websearch-price/
 
 Quality, from the network's own scores, epochs 121-137 (since 6347 registered on 2026-12-05): 658 intent-epoch scores over 43 intents (STOCK_PRICE has no score rows). Counting only scores of 0.5 or more (371 of them; on a low-scoring epoch a rank means little): rank 1 in 98, top 3 in 228, rank 1 at least once on 31 intents. No judge built by us scores this miner in these epochs, but 144 of the 338 eligible rows in the LANGUAGE_TRANSLATION evaluation pool are ours, so weigh that intent's score with this in mind.
 - LANGUAGE_TRANSLATION mean 1.00 (rank 1 in 8 of 16); CHAT_COMPLETION 0.99; CRYPTO_PRICE_USD 0.97; CURRENCY_EXCHANGE_CONVERT 0.92; WEATHER_CHECK_TEMPERATURE 0.89; DNS 0.87; SANCTIONS 0.84; SSL 1.00

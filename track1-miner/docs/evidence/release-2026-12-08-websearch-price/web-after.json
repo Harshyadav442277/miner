@@ -1,0 +1,1463 @@
+[
+ {
+  "id": "W01",
+  "path": "/web-search",
+  "params": {
+   "query": "What is the latest news on the Fed's interest rate decision?"
+  },
+  "status": 200,
+  "ms": 2266,
+  "body": {
+   "answer": "The Fed’s interest rate decision is looming and global markets are bracing for it.",
+   "articles": [
+    {
+     "title": "Market Turns to Fed Interest Rate Decision After Shaky Day on Wall Street",
+     "source": "TipRanks",
+     "published": "2026-12-07T23:18:26.000Z",
+     "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxOdzBPaVk3Uk5vR1RfTlNDeG9pUHZ4cVl4RFdXQm1BbnNwTjRaWHpVQks5SnROLUV1a0swRTNvYllqUGN5eG51YS1oWGhIbjFNZmR2d2ZteW9BZ2ExYlFtdjVycXJEb2JiVjVoUEwwVUN0czBKd0JSWmNDUDNseHFWY2tqWDA1XzdmRzVlQzA2YzQ4Tm5oX1RyZUFfTUxUNzIza09ldEd3?oc=5"
+    },
+    {
+     "title": "U.S. Fed interest rate decision looms, global markets brace",
+     "source": "Ticker News",
+     "published": "2026-12-07T22:09:36.000Z",
+     "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxNQUhBa3B6WFplYTJIeHRwdTE0SGhVM3c1UHhsNzlMYl9rWmJSR1Nkb19pLVJ3empjX1R4ZUJfY3Z5QmtOOXlxWGYzZlNJbEJDaWRZRk1wMnMzZFJWX1pPV3BaWS1CQU03Z2Z2dnllRFJLUXpCQkdmektuaU0xVUQzdUJlRWQ0OHdNTUhWQ0lWU1FMT3c?oc=5"
+    }
+   ],
+   "sources": [
+    "https://news.google.com/rss/articles/CBMipgFBVV95cUxOdzBPaVk3Uk5vR1RfTlNDeG9pUHZ4cVl4RFdXQm1BbnNwTjRaWHpVQks5SnROLUV1a0swRTNvYllqUGN5eG51YS1oWGhIbjFNZmR2d2ZteW9BZ2ExYlFtdjVycXJEb2JiVjVoUEwwVUN0czBKd0JSWmNDUDNseHFWY2tqWDA1XzdmRzVlQzA2YzQ4Tm5oX1RyZUFfTUxUNzIza09ldEd3?oc=5",
+    "https://news.google.com/rss/articles/CBMikwFBVV95cUxNQUhBa3B6WFplYTJIeHRwdTE0SGhVM3c1UHhsNzlMYl9rWmJSR1Nkb19pLVJ3empjX1R4ZUJfY3Z5QmtOOXlxWGYzZlNJbEJDaWRZRk1wMnMzZFJWX1pPV3BaWS1CQU03Z2Z2dnllRFJLUXpCQkdmektuaU0xVUQzdUJlRWQ0OHdNTUhWQ0lWU1FMT3c?oc=5"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.8,
+   "direct_answer": "The Fed’s interest rate decision is looming and global markets are bracing for it.",
+   "reason": "The Fed’s interest rate decision is looming and global markets are bracing for it. The most relevant current reports are \"Market Turns to Fed Interest Rate Decision After Shaky Day on Wall Street\" (TipRanks, 7 December 2026) and \"U.S. Fed interest rate decision looms, global markets brace\" (Ticker News, 7 December 2026). Source: Google News search.",
+   "brief": "The Fed’s interest rate decision is looming and global markets are bracing.",
+   "checked_at": "2026-12-08T02:30:38.544Z",
+   "receipt": {
+    "id": "ba72e0f7-7e09-43fa-a106-24376cfb0cd9",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T02:30:38.544Z",
+    "upstream": [
+     {
+      "url": "https://news.google.com/rss/search?q=Fed%27s%20interest%20rate%20decision%20when%3A30d",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T02:30:36.641Z",
+      "ms": 517
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T02:30:37.173Z",
+      "ms": 1042
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T02:30:38.218Z",
+      "ms": 283
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T02:30:38.218Z",
+      "ms": 324
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "W02",
+  "path": "/web-search",
+  "params": {
+   "query": "Who is the CEO of OpenAI?"
+  },
+  "status": 200,
+  "ms": 626,
+  "body": {
+   "answer": "The current CEO of OpenAI is Sam Altman, in office since 2023.",
+   "articles": [],
+   "sources": [
+    "https://www.wikidata.org/wiki/Q21708200"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.9,
+   "reason": "The current CEO of OpenAI is Sam Altman, in office since 2023. Source: Wikidata.",
+   "brief": "The current CEO of OpenAI is Sam Altman, in office since 2023.",
+   "checked_at": "2026-12-08T02:30:48.191Z",
+   "receipt": {
+    "id": "b2153357-6796-4189-8831-f2e77150c39c",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T02:30:48.191Z",
+    "upstream": [
+     {
+      "url": "https://www.wikidata.org/w/api.php?action=wbsearchentities&search=OpenAI&language=en&format=json&limit=3",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T02:30:47.899Z",
+      "ms": 136
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?action=wbgetclaims&entity=Q21708200&property=P169&format=json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T02:30:48.036Z",
+      "ms": 72
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q7407093&props=labels&languages=en%7Cmul&format=json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T02:30:48.109Z",
+      "ms": 48
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?action=wbgetclaims&entity=Q7407093&property=P570&format=json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T02:30:48.110Z",
+      "ms": 80
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "W03",
+  "path": "/web-search",
+  "params": {
+   "query": "Who is the current CEO of Nvidia and since when?"
+  },
+  "status": 200,
+  "ms": 2789,
+  "body": {
+   "answer": "Jensen Huang is the current CEO of Nvidia, having been reinstated before the all-hands meeting on 24 November 2026.",
+   "articles": [
+    {
+     "title": "TRANSCRIPT: NVIDIA CEO Jensen Huang's remarks at first all-hands meeting since reinstatement",
+     "source": "The Handbasket",
+     "published": "2026-11-24T08:00:00.000Z",
+     "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxNMFpTNXZibTN6QlREVzdLay13ZVVzWE0ycG5nMTZiWjJkZXZzTFZZdXhzQTJFRThWVWVCOTRlc2hSOTRuUmQ4OGxXN0E3NFhtSFVWWlEzUkQzU3otTzg1SjFtRkd6bzlHX2xnUDVpUHo0dVRyVEg0Y1R0a0tidkJZVHFDVmt4R3pxeDFUTTdTY2ZwLTY1SjhHWkEzN2ZsN09x?oc=5"
+    },
+    {
+     "title": "Nvidia holds first earnings call since former CEO's departure",
+     "source": "NPR",
+     "published": "2026-11-18T08:00:00.000Z",
+     "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxPN09ob1ZXWkpERTQ5alRMeEk2QXMzaUs2VzJTSElIZDlJQmlHcXhHZjdhcjUwbERUV2dJM3dsa2VFUDU0S1BteE91TjB3d1VUT2x5eUNpb180azhFbjN3Qk9IQmZjS2c2X2czYjlZVmJfM1B6WkVfLVQyQTYtVnNyd0g1MmVkUDRSa1BKaFpxa0pqR0Y2WjB0UVlIRnM2VmRlakVrLUV5bw?oc=5"
+    }
+   ],
+   "sources": [
+    "https://news.google.com/rss/articles/CBMioAFBVV95cUxNMFpTNXZibTN6QlREVzdLay13ZVVzWE0ycG5nMTZiWjJkZXZzTFZZdXhzQTJFRThWVWVCOTRlc2hSOTRuUmQ4OGxXN0E3NFhtSFVWWlEzUkQzU3otTzg1SjFtRkd6bzlHX2xnUDVpUHo0dVRyVEg0Y1R0a0tidkJZVHFDVmt4R3pxeDFUTTdTY2ZwLTY1SjhHWkEzN2ZsN09x?oc=5",
+    "https://news.google.com/rss/articles/CBMipwFBVV95cUxPN09ob1ZXWkpERTQ5alRMeEk2QXMzaUs2VzJTSElIZDlJQmlHcXhHZjdhcjUwbERUV2dJM3dsa2VFUDU0S1BteE91TjB3d1VUT2x5eUNpb180azhFbjN3Qk9IQmZjS2c2X2czYjlZVmJfM1B6WkVfLVQyQTYtVnNyd0g1MmVkUDRSa1BKaFpxa0pqR0Y2WjB0UVlIRnM2VmRlakVrLUV5bw?oc=5"
+   ],
+   "background": "Nvidia Corporation is an American multinational technology company headquartered in Santa Clara, California.",
+   "verdict": "answered",
+   "confidence": 0.8,
+   "direct_answer": "Jensen Huang is the current CEO of Nvidia, having been reinstated before the all-hands meeting on 24 November 2026.",
+   "reason": "Jensen Huang is the current CEO of Nvidia, having been reinstated before the all-hands meeting on 24 November 2026. The most relevant current reports are \"TRANSCRIPT: NVIDIA CEO Jensen Huang's remarks at first all-hands meeting since reinstatement\" (The Handbasket, 24 November 2026) and \"Nvidia holds first earnings call since former CEO's departure\" (NPR, 18 November 2026). Source: Google News search.",
+   "brief": "Jensen Huang is the current CEO of Nvidia, having been reinstated",
+   "checked_at": "2026-12-08T02:30:59.989Z",
+   "receipt": {
+    "id": "8204f084-8cc5-40b6-ac81-8ac6e18fe1d5",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T02:30:59.989Z",
+    "upstream": [
+     {
+      "url": "https://www.wikidata.org/w/api.php?action=wbsearchentities&search=Nvidia+and+since+when&language=en&format=json&limit=3",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T02:30:57.502Z",
+      "ms": 65
+     },
+     {
+      "url": "https://news.google.com/rss/search?q=CEO%20of%20Nvidia%20and%20since%20when%20when%3A30d",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T02:30:57.568Z",
+      "ms": 572
+     },
+     {
+      "url": "https://en.wikipedia.org/api/rest_v1/page/summary/Nvidia",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T02:30:57.569Z",
+      "ms": 12
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T02:30:58.153Z",
+      "ms": 1403
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T02:30:59.559Z",
+      "ms": 428
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T02:30:59.559Z",
+      "ms": 398
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "W04",
+  "path": "/web-search",
+  "params": {
+   "query": "What is the latest stable version of Python?"
+  },
+  "status": 200,
+  "ms": 330,
+  "body": {
+   "answer": "The latest stable Python release is 3.15.2, released on 25 October 2026 (the 3.15 release cycle).",
+   "articles": [],
+   "sources": [
+    "https://endoflife.date/python"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.9,
+   "reason": "The latest stable Python release is 3.15.2, released on 25 October 2026 (the 3.15 release cycle). Source: endoflife.date.",
+   "brief": "The latest stable Python release is 3.15.2, released on 25 October 2026.",
+   "checked_at": "2026-12-08T02:31:09.321Z",
+   "receipt": {
+    "id": "ad1c015a-9d3a-49ee-b413-b9d152f4f4cb",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T02:31:09.321Z",
+    "upstream": [
+     {
+      "url": "https://endoflife.date/api/python.json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T02:31:09.305Z",
+      "ms": 15
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "W05",
+  "path": "/web-search",
+  "params": {
+   "query": "When was Python 3.14 released?"
+  },
+  "status": 200,
+  "ms": 328,
+  "body": {
+   "answer": "Python 3.14 was first released on 7 October 2025.",
+   "articles": [],
+   "sources": [
+    "https://endoflife.date/python"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.9,
+   "reason": "Python 3.14 was first released on 7 October 2025. Source: endoflife.date.",
+   "brief": "Python 3.14 was first released on 7 October 2025.",
+   "checked_at": "2026-12-08T02:31:18.670Z",
+   "receipt": {
+    "id": "3726a918-2e98-4708-b1c7-f13dfb972297",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T02:31:18.670Z",
+    "upstream": [
+     {
+      "url": "https://endoflife.date/api/python.json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T02:31:18.652Z",
+      "ms": 17
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "W06",
+  "path": "/web-search",
+  "params": {
+   "query": "Who won the 2025 Nobel Prize in Physics?"
+  },
+  "status": 200,
+  "ms": 1753,
+  "body": {
+   "answer": "The 2025 Nobel Prize in Physics was awarded for work on superconducting quantum circuits.",
+   "articles": [
+    {
+     "title": "Nobel Prize in Physics 2025 Roundtable",
+     "source": "Nature",
+     "published": "2025-12-15T08:00:00.000Z",
+     "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE1HeDhGWmRtREgzVEVWd2JKUHpFU09qSlJqX21VZmFLNG1KQ0pwNHp5a1NxTmNfNWdjckR6aTdPM0RRNmd6dnJpbEV6dV91d3lvbmppWDZETHNXNWRUeDVn?oc=5"
+    },
+    {
+     "title": "Superconducting quantum circuits: At the heart of the 2025 Nobel Prize in Physics",
+     "source": "Physics Today",
+     "published": "2025-11-25T08:00:00.000Z",
+     "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxNUjdTc1E3SGU3bGVfM3o1OGpWOF9Xa0dKUWlJS2JjN3FxcUpvY1lBN2J1ekVtVWUtSERTTmdxRXY4cHdJU1VzZjA0cWJyLUpuSXY3Q1FxWVdzYTc1c3lTZGdGc2JCcW1pc0xMLXpKc0M0OGMtUjlDWGxIR0J2MlVGRXFsZmQ5eUR5WmRWdS1ULUF5aXBrT0k0YXpfTzJ3Ym5sOVA4bENJTTAydm8xRFMwVEQ3Z1VhLVJQTFE?oc=5"
+    }
+   ],
+   "sources": [
+    "https://news.google.com/rss/articles/CBMiX0FVX3lxTE1HeDhGWmRtREgzVEVWd2JKUHpFU09qSlJqX21VZmFLNG1KQ0pwNHp5a1NxTmNfNWdjckR6aTdPM0RRNmd6dnJpbEV6dV91d3lvbmppWDZETHNXNWRUeDVn?oc=5",
+    "https://news.google.com/rss/articles/CBMiugFBVV95cUxNUjdTc1E3SGU3bGVfM3o1OGpWOF9Xa0dKUWlJS2JjN3FxcUpvY1lBN2J1ekVtVWUtSERTTmdxRXY4cHdJU1VzZjA0cWJyLUpuSXY3Q1FxWVdzYTc1c3lTZGdGc2JCcW1pc0xMLXpKc0M0OGMtUjlDWGxIR0J2MlVGRXFsZmQ5eUR5WmRWdS1ULUF5aXBrT0k0YXpfTzJ3Ym5sOVA4bENJTTAydm8xRFMwVEQ3Z1VhLVJQTFE?oc=5"
+   ],
+   "background": "The Nobel Prizes are awards administered by the Nobel Foundation and granted in accordance with the principle of \"for the greatest benefit to humankind\".",
+   "verdict": "answered",
+   "confidence": 0.8,
+   "direct_answer": "The 2025 Nobel Prize in Physics was awarded for work on superconducting quantum circuits.",
+   "reason": "The 2025 Nobel Prize in Physics was awarded for work on superconducting quantum circuits. The most relevant available reports are \"Nobel Prize in Physics 2025 Roundtable\" (Nature, 15 December 2025) and \"Superconducting quantum circuits: At the heart of the 2025 Nobel Prize in Physics\" (Physics Today, 25 November 2025). Source: Google News search.",
+   "brief": "The 2025 Nobel Prize in Physics was awarded for work on superconducting.",
+   "checked_at": "2026-12-08T02:31:29.417Z",
+   "receipt": {
+    "id": "882bccb7-6178-4079-9926-e0ada2190ef1",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T02:31:29.417Z",
+    "upstream": [
+     {
+      "url": "https://www.wikidata.org/w/api.php?format=json&action=wbsearchentities&language=en&type=item&limit=7&search=2025+Nobel+Prize+in+Physics",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T02:31:27.984Z",
+      "ms": 112
+     },
+     {
+      "url": "https://news.google.com/rss/search?q=won%20the%202025%20Nobel%20Prize%20in%20Physics",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T02:31:28.097Z",
+      "ms": 625
+     },
+     {
+      "url": "https://en.wikipedia.org/api/rest_v1/page/summary/Nobel_Prize",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T02:31:28.098Z",
+      "ms": 19
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T02:31:28.738Z",
+      "ms": 458
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T02:31:29.198Z",
+      "ms": 218
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T02:31:29.198Z",
+      "ms": 174
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "W07",
+  "path": "/web-search",
+  "params": {
+   "query": "Will Apple release a foldable iPhone?"
+  },
+  "status": 200,
+  "ms": 2333,
+  "body": {
+   "answer": "Yes, Apple will release a foldable iPhone.",
+   "articles": [
+    {
+     "title": "Apple iPhone Foldable Release Date: What A New Report Reveals About September",
+     "source": "Forbes",
+     "published": "2026-08-04T07:00:00.000Z",
+     "url": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxQYXc4NnQtOTA3U2pHcVVUaTdyd2hRY2s4V0RKWmNEMWMtSE5aWFJabGp6MGNTRnh0LWw2UVA3akJucE5qUUY0RHVTSk1ra1JScTZHNVlPUVlhU1lTaUs0UWR2OUJmMnhIT0ZYcEJPS2dwOXM5OGFFNFJveFFULXNtbUQzRHNsbnFfZGxackVBU3ZMQ1JiaHdwQ1RqczFkV2tXMjEybTF3Qm5DdWVhUnJocnlVdGZERW1KSUdPU0NmdGxvV292QThFaA?oc=5"
+    },
+    {
+     "title": "NEW DEVICE INCOMING: Apple just unveiled the revolutionary iPhone Duo, its first foldable phone. Get specs, pricing, and release details 👇",
+     "source": "Facebook",
+     "published": "2026-09-09T07:00:00.000Z",
+     "url": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxOU1F5aHNXZHd0dHpCZThQVmlXQl9SMWJKdXhidkFpSjM3bXpzOEZmSGIxS0hKUndFYjc5ZTdMNzdhM2hmSU1USllwa2NhUTBpYzdBejFvbUlKR0VnN0ViRnh1ZXlQeEhxQTFfR2p5TU0zdjVjMERQdUtaRHpnQzBVVkRpN21Mbi1RYlp0UmQ0Tms1OTFkNnFCQU5VSWZ2SHpFNHBDUmRYZkhWN3I5RlFGZFJHeE40cUM5RWNHNjAzUHJpdVREazB0RVNuSnB3SE9PdWZvR0hXY05oUQ?oc=5"
+    }
+   ],
+   "sources": [
+    "https://news.google.com/rss/articles/CBMiyAFBVV95cUxQYXc4NnQtOTA3U2pHcVVUaTdyd2hRY2s4V0RKWmNEMWMtSE5aWFJabGp6MGNTRnh0LWw2UVA3akJucE5qUUY0RHVTSk1ra1JScTZHNVlPUVlhU1lTaUs0UWR2OUJmMnhIT0ZYcEJPS2dwOXM5OGFFNFJveFFULXNtbUQzRHNsbnFfZGxackVBU3ZMQ1JiaHdwQ1RqczFkV2tXMjEybTF3Qm5DdWVhUnJocnlVdGZERW1KSUdPU0NmdGxvV292QThFaA?oc=5",
+    "https://news.google.com/rss/articles/CBMi2gFBVV95cUxOU1F5aHNXZHd0dHpCZThQVmlXQl9SMWJKdXhidkFpSjM3bXpzOEZmSGIxS0hKUndFYjc5ZTdMNzdhM2hmSU1USllwa2NhUTBpYzdBejFvbUlKR0VnN0ViRnh1ZXlQeEhxQTFfR2p5TU0zdjVjMERQdUtaRHpnQzBVVkRpN21Mbi1RYlp0UmQ0Tms1OTFkNnFCQU5VSWZ2SHpFNHBDUmRYZkhWN3I5RlFGZFJHeE40cUM5RWNHNjAzUHJpdVREazB0RVNuSnB3SE9PdWZvR0hXY05oUQ?oc=5"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.8,
+   "direct_answer": "Yes, Apple will release a foldable iPhone.",
+   "brief_basis": "one sentence written by a language model (Groq) from what this search found",
+   "reason": "Yes, Apple will release a foldable iPhone. The most relevant available reports are \"Apple iPhone Foldable Release Date: What A New Report Reveals About September\" (Forbes, 4 August 2026) and \"NEW DEVICE INCOMING: Apple just unveiled the revolutionary iPhone Duo, its first foldable phone. Get specs, pricing, and…\" (Facebook, 9 September 2026). Whether it will happen is not settled by these sources; this reports coverage, not a prediction. Source: Google News search.",
+   "brief": "Yes, Apple will release a foldable iPhone.",
+   "checked_at": "2026-12-08T02:31:40.763Z",
+   "receipt": {
+    "id": "341d7dca-80f4-4a55-984f-56fc91e57df0",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T02:31:40.763Z",
+    "upstream": [
+     {
+      "url": "https://news.google.com/rss/search?q=Apple%20release%20a%20foldable%20iPhone",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T02:31:38.772Z",
+      "ms": 588
+     },
+     {
+      "url": "https://en.wikipedia.org/api/rest_v1/page/summary/Apple",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T02:31:38.773Z",
+      "ms": 11
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T02:31:39.375Z",
+      "ms": 1140
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T02:31:40.518Z",
+      "ms": 211
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T02:31:40.518Z",
+      "ms": 245
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "W08",
+  "path": "/web-search",
+  "params": {
+   "query": "What is the capital of Australia?"
+  },
+  "status": 200,
+  "ms": 989,
+  "body": {
+   "answer": "Canberra is the capital of Australia [1].",
+   "articles": [],
+   "sources": [
+    "https://en.wikipedia.org/wiki/Australian_Capital_Territory"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.8,
+   "reason": "Canberra is the capital of Australia [1]. Sources: [1] Wikipedia's \"Australian Capital Territory\".",
+   "brief": "Canberra is the capital of Australia.",
+   "checked_at": "2026-12-08T05:35:50.177Z",
+   "receipt": {
+    "id": "e2a48534-5e5a-41c7-8e61-0dbf62a3c4e8",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T05:35:50.177Z",
+    "upstream": [
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*&gsrsearch=What%20is%20the%20capital%20of%20Australia%3F",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T05:35:49.622Z",
+      "ms": 350
+     },
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*&gsrsearch=capital%20australia",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T05:35:49.631Z",
+      "ms": 257
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T05:35:49.975Z",
+      "ms": 199
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "W09",
+  "path": "/web-search",
+  "params": {
+   "query": "What is the current price of Bitcoin?"
+  },
+  "status": 200,
+  "ms": 595,
+  "body": {
+   "answer": "Bitcoin (BTC) is $47,222.71 USD, the last Bitstamp trade at 2026-12-08 05:35:57 UTC.",
+   "articles": [],
+   "sources": [
+    "https://www.bitstamp.net/api/v2/ticker/btcusd/"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.9,
+   "reason": "Bitcoin (BTC) is $47,222.71 USD, the last Bitstamp trade at 2026-12-08 05:35:57 UTC. This is a live market quote from one exchange and moves between reads.",
+   "direct_answer": "Bitcoin (BTC) is $47,222.71 USD, the last Bitstamp trade at 2026-12-08 05:35:57 UTC.",
+   "brief": "Bitcoin is $47,222.71 USD, the last Bitstamp trade at 2026-12-08 05:35:57 UTC.",
+   "checked_at": "2026-12-08T05:35:58.800Z",
+   "receipt": {
+    "id": "5cc2dc70-22fe-4b26-a651-b12c87b8acda",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T05:35:58.800Z",
+    "upstream": [
+     {
+      "url": "https://www.bitstamp.net/api/v2/ticker/btcusd/",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T05:35:58.789Z",
+      "ms": 10
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "W10",
+  "path": "/web-search",
+  "params": {
+   "query": "What was the price of bitcoin in 2020?"
+  },
+  "status": 200,
+  "ms": 3166,
+  "body": {
+   "answer": "The most relevant available reports are \"Bitcoin Price Could Rally 45% as Golden Cross Appears for Fifth Time Since 2020\" (TradingView, 18 December 2025) and \"Why Gold Price Is Falling the Most Since 2020?",
+   "articles": [
+    {
+     "title": "Bitcoin Price Could Rally 45% as Golden Cross Appears for Fifth Time Since 2020",
+     "source": "TradingView",
+     "published": "2025-12-18T08:00:00.000Z",
+     "url": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxPdzl0WndaUDVIT3pxTUtYazdmNm41SlhmUzluOHRxNGkwYkpkTjhUN0x5WUNDd0dJZGhVZlNMS2pGUktCQUw3aUxrS2tEaE94aE5sSGtHVzgxb29hc3R1Zkhzd2UzUlFzdk4tdXZzNkRWQlNiYnctWk5YYnNDbzQ2NHdwSjMxZVViSkduNzhqZlpndy1GamVaUnBEUEhWeXdMVVFlVlZlSUNTRHROam9zSjJIQWtzMmlEU1BLelJWMC01T1VvdERVNThkYmdTWDd5eDE0dw?oc=5"
+    },
+    {
+     "title": "Why Gold Price Is Falling the Most Since 2020? The Crash Is Dragging Bitcoin Down Too",
+     "source": "Finance Magnates",
+     "published": "2025-10-22T07:00:00.000Z",
+     "url": "https://news.google.com/rss/articles/CBMixAFBVV95cUxNZVBOMkc4Ti0zWEFJTU9fZEEwMUpGU0R6MlQ1clhsNjd0NWVUeWsydzhjSjFvTzgzaE8wVjRWbHZuUDV5SERMSzRvejdPZnFaZFVBUnZCc3FsYUJ6S2JLQWhLclRVckhtQ2tMNTJJeWMyOUxteDRpMEpNOHJIS3RfaWFVOUllbFRqWGpVanRYYWZ6R0dyck45RnNqZ0gyTG9VNGd3RHJ2aV91c2pralBYTnFrSzk3YnpZVk93MGVRXzdHbnp5?oc=5"
+    }
+   ],
+   "sources": [
+    "https://news.google.com/rss/articles/CBMi1AFBVV95cUxPdzl0WndaUDVIT3pxTUtYazdmNm41SlhmUzluOHRxNGkwYkpkTjhUN0x5WUNDd0dJZGhVZlNMS2pGUktCQUw3aUxrS2tEaE94aE5sSGtHVzgxb29hc3R1Zkhzd2UzUlFzdk4tdXZzNkRWQlNiYnctWk5YYnNDbzQ2NHdwSjMxZVViSkduNzhqZlpndy1GamVaUnBEUEhWeXdMVVFlVlZlSUNTRHROam9zSjJIQWtzMmlEU1BLelJWMC01T1VvdERVNThkYmdTWDd5eDE0dw?oc=5",
+    "https://news.google.com/rss/articles/CBMixAFBVV95cUxNZVBOMkc4Ti0zWEFJTU9fZEEwMUpGU0R6MlQ1clhsNjd0NWVUeWsydzhjSjFvTzgzaE8wVjRWbHZuUDV5SERMSzRvejdPZnFaZFVBUnZCc3FsYUJ6S2JLQWhLclRVckhtQ2tMNTJJeWMyOUxteDRpMEpNOHJIS3RfaWFVOUllbFRqWGpVanRYYWZ6R0dyck45RnNqZ0gyTG9VNGd3RHJ2aV91c2pralBYTnFrSzk3YnpZVk93MGVRXzdHbnp5?oc=5"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.8,
+   "direct_answer": null,
+   "reason": "The most relevant available reports are \"Bitcoin Price Could Rally 45% as Golden Cross Appears for Fifth Time Since 2020\" (TradingView, 18 December 2025) and \"Why Gold Price Is Falling the Most Since 2020? The Crash Is Dragging Bitcoin Down Too\" (Finance Magnates, 22 October 2025). Source: Google News search.",
+   "brief": "Bitcoin Price Could Rally 45% as Golden Cross Appears for Fifth Time Since 2020",
+   "checked_at": "2026-12-08T05:36:09.967Z",
+   "receipt": {
+    "id": "0231264a-2172-4de0-b55d-e0a1e31f6a94",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T05:36:09.967Z",
+    "upstream": [
+     {
+      "url": "https://news.google.com/rss/search?q=price%20of%20bitcoin%20in%202020",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T05:36:07.885Z",
+      "ms": 590
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T05:36:08.511Z",
+      "ms": 396
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T05:36:08.919Z",
+      "ms": 503
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T05:36:08.921Z",
+      "ms": 425
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T05:36:09.424Z",
+      "ms": 169
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T05:36:09.595Z",
+      "ms": 369
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "W11",
+  "path": "/web-search",
+  "params": {
+   "query": "Search the web for recent Shopify news"
+  },
+  "status": 200,
+  "ms": 1920,
+  "body": {
+   "answer": "Shopify launched a Kickstarter app to import crowdfunding orders.",
+   "articles": [
+    {
+     "title": "Kickstarter Brings Crowdfunding Orders Into Shopify With New App",
+     "source": "PYMNTS.com",
+     "published": "2026-11-11T08:00:00.000Z",
+     "url": "https://news.google.com/rss/articles/CBMisgFBVV95cUxPTFhxci1pNVJPSXJTR2I5V1YyN0RmU256emd6NVh3bWRFcG9mX01hR3ZON3Vpd1J3ZFNoVHBqQnJldV95MGF1bmN6YTVSMmoxdUNxZVdTYTk2c2x0dmhCNFd0TzRETVEzbnBkaF94QlZSc3pwTXd5amt0NUVOUkZtS3JESHV1bWN0UmV0VUN3YlFGVjN2TE1CVFR5clhyMnU1WXlQR01IVTlhUkRwZmJSdWdn?oc=5"
+    }
+   ],
+   "sources": [
+    "https://news.google.com/rss/articles/CBMisgFBVV95cUxPTFhxci1pNVJPSXJTR2I5V1YyN0RmU256emd6NVh3bWRFcG9mX01hR3ZON3Vpd1J3ZFNoVHBqQnJldV95MGF1bmN6YTVSMmoxdUNxZVdTYTk2c2x0dmhCNFd0TzRETVEzbnBkaF94QlZSc3pwTXd5amt0NUVOUkZtS3JESHV1bWN0UmV0VUN3YlFGVjN2TE1CVFR5clhyMnU1WXlQR01IVTlhUkRwZmJSdWdn?oc=5"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.8,
+   "direct_answer": "Shopify launched a Kickstarter app to import crowdfunding orders.",
+   "brief_basis": "one sentence written by a language model (Groq) from what this search found",
+   "reason": "Shopify launched a Kickstarter app to import crowdfunding orders. The most relevant current report is \"Kickstarter Brings Crowdfunding Orders Into Shopify With New App\" (PYMNTS.com, 11 November 2026). Source: Google News search.",
+   "brief": "Shopify launched a Kickstarter app to import crowdfunding orders.",
+   "checked_at": "2026-12-08T05:36:19.895Z",
+   "receipt": {
+    "id": "279b1a08-9846-429f-8b7a-38b9b8c88258",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T05:36:19.895Z",
+    "upstream": [
+     {
+      "url": "https://news.google.com/rss/search?q=web%20for%20Shopify%20news%20when%3A30d",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T05:36:18.360Z",
+      "ms": 439
+     },
+     {
+      "url": "https://en.wikipedia.org/api/rest_v1/page/summary/Shopify",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T05:36:18.362Z",
+      "ms": 15
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T05:36:18.804Z",
+      "ms": 157
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T05:36:18.965Z",
+      "ms": 543
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T05:36:18.965Z",
+      "ms": 929
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "W12",
+  "path": "/web-search",
+  "params": {
+   "query": "Who is the prime minister of the United Kingdom?"
+  },
+  "status": 200,
+  "ms": 636,
+  "body": {
+   "answer": "The current prime minister of the United Kingdom is Andy Burnham, in office since 2026.",
+   "articles": [],
+   "sources": [
+    "https://www.wikidata.org/wiki/Q14211"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.9,
+   "reason": "The current prime minister of the United Kingdom is Andy Burnham, in office since 2026. Source: Wikidata.",
+   "brief": "The current prime minister of the United Kingdom is Andy Burnham.",
+   "checked_at": "2026-12-08T05:36:28.541Z",
+   "receipt": {
+    "id": "7a836ee4-5492-4624-b1e6-2e5b93557669",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T05:36:28.541Z",
+    "upstream": [
+     {
+      "url": "https://www.wikidata.org/w/api.php?action=wbsearchentities&search=prime+minister+of+the+United+Kingdom&language=en&format=json&limit=3",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T05:36:28.270Z",
+      "ms": 110
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?action=wbgetclaims&entity=Q14211&property=P1308&format=json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T05:36:28.381Z",
+      "ms": 61
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?action=wbgetclaims&entity=Q7460478&property=P1308&format=json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T05:36:28.382Z",
+      "ms": 42
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q269909&props=labels&languages=en%7Cmul&format=json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T05:36:28.447Z",
+      "ms": 91
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?action=wbgetclaims&entity=Q269909&property=P570&format=json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T05:36:28.448Z",
+      "ms": 93
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "W13",
+  "path": "/web-search",
+  "params": {
+   "query": "What is the population of Japan?"
+  },
+  "status": 200,
+  "ms": 1579,
+  "body": {
+   "answer": "Japan’s population is about 123 million people [1][2].",
+   "articles": [],
+   "sources": [
+    "https://en.wikipedia.org/wiki/Demographics_of_Japan",
+    "https://en.wikipedia.org/wiki/Japan"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.8,
+   "reason": "Japan’s population is about 123 million people [1][2]. Sources: [1] Wikipedia's \"Demographics of Japan\"; [2] Wikipedia's \"Japan\".",
+   "brief": "Japan’s population is about 123 million people.",
+   "checked_at": "2026-12-08T05:36:37.878Z",
+   "receipt": {
+    "id": "3f642553-37d9-426a-84d4-54e63b886c1d",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T05:36:37.878Z",
+    "upstream": [
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*&gsrsearch=What%20is%20the%20population%20of%20Japan%3F",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T05:36:37.025Z",
+      "ms": 470
+     },
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*&gsrsearch=population%20japan",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T05:36:37.026Z",
+      "ms": 253
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T05:36:37.498Z",
+      "ms": 377
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "W14",
+  "path": "/web-search",
+  "params": {
+   "query": "latest news about the James Webb Space Telescope"
+  },
+  "status": 200,
+  "ms": 3181,
+  "body": {
+   "answer": "The James Webb Space Telescope is being livestreamed as it looks deeper into space, and its view of Pandora's Cluster has been described as interesting.",
+   "articles": [
+    {
+     "title": "Looking Deeper into Space: The James Webb Telescope Livestream",
+     "source": "NASA Science (.gov)",
+     "published": "2026-11-29T09:35:57.000Z",
+     "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE5YeGNxeFlYeTd4NGNZckM2b1huY1V5c21VVTIxZGtEYjhGYmlzbFZiTVM5SUUwWHB0NEZkQ1RlODVzUC1Ick9GazVycFRSYk93SmVZT0Mwb1I2YURBa3A5YlZvdHF5cUJBTUQ2bTUxS01EblREYkJla0dVM1hHd2c?oc=5"
+    },
+    {
+     "title": "James Webb Space Telescope's View Of Pandora's Cluster Is Interesting",
+     "source": "Yahoo",
+     "published": "2026-11-24T08:00:00.000Z",
+     "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxPV1lGNUpFOWdWMUlsX0ZpZ0l5c1RTLVlsZExtVWstLWE2UWZBM0N3bkt2RWZYcC1nQ1JzZVVYdVR3ZW5jdkdiYzlGYVdGemt1VTRyT1MzQW0zbDUyeE1VazIzYWk1MHhQT2FqMkFkdjIzbTFOSE5OMkVCWXNIY3JKZlNqR3NUNXJ4?oc=5"
+    }
+   ],
+   "sources": [
+    "https://news.google.com/rss/articles/CBMif0FVX3lxTE5YeGNxeFlYeTd4NGNZckM2b1huY1V5c21VVTIxZGtEYjhGYmlzbFZiTVM5SUUwWHB0NEZkQ1RlODVzUC1Ick9GazVycFRSYk93SmVZT0Mwb1I2YURBa3A5YlZvdHF5cUJBTUQ2bTUxS01EblREYkJla0dVM1hHd2c?oc=5",
+    "https://news.google.com/rss/articles/CBMiiAFBVV95cUxPV1lGNUpFOWdWMUlsX0ZpZ0l5c1RTLVlsZExtVWstLWE2UWZBM0N3bkt2RWZYcC1nQ1JzZVVYdVR3ZW5jdkdiYzlGYVdGemt1VTRyT1MzQW0zbDUyeE1VazIzYWk1MHhQT2FqMkFkdjIzbTFOSE5OMkVCWXNIY3JKZlNqR3NUNXJ4?oc=5"
+   ],
+   "background": "The James Webb Space Telescope (JWST) is a space telescope designed to conduct infrared astronomy.",
+   "verdict": "answered",
+   "confidence": 0.8,
+   "direct_answer": "The James Webb Space Telescope is being livestreamed as it looks deeper into space, and its view of Pandora's Cluster has been described as interesting.",
+   "reason": "The James Webb Space Telescope is being livestreamed as it looks deeper into space, and its view of Pandora's Cluster has been described as interesting. The most relevant current reports are \"Looking Deeper into Space: The James Webb Telescope Livestream\" (NASA Science (.gov), 29 November 2026) and \"James Webb Space Telescope's View Of Pandora's Cluster Is Interesting\" (Yahoo, 24 November 2026). Source: Google News search.",
+   "brief": "The James Webb Space Telescope is being livestreamed as it looks deeper.",
+   "checked_at": "2026-12-08T05:36:49.314Z",
+   "receipt": {
+    "id": "4e9c35dc-86ae-4f97-8e46-b1cfef36f6a2",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T05:36:49.314Z",
+    "upstream": [
+     {
+      "url": "https://news.google.com/rss/search?q=James%20Webb%20Space%20Telescope%20when%3A30d",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T05:36:46.525Z",
+      "ms": 471
+     },
+     {
+      "url": "https://en.wikipedia.org/api/rest_v1/page/summary/James_Webb_Space_Telescope",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T05:36:46.528Z",
+      "ms": 20
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T05:36:47.010Z",
+      "ms": 1158
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T05:36:48.170Z",
+      "ms": 447
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T05:36:48.171Z",
+      "ms": 1142
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "W15",
+  "path": "/web-search",
+  "params": {
+   "query": "What did the European Central Bank decide at its last meeting?"
+  },
+  "status": 200,
+  "ms": 2892,
+  "body": {
+   "answer": "The ECB will decide on rates from meeting to meeting.",
+   "articles": [
+    {
+     "title": "ECB to Decide on Rates at Each Meeting Amid Uncertainty, Says Kocher",
+     "source": "Global Banking & Finance Review",
+     "published": "2026-09-24T07:00:00.000Z",
+     "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxPQ2swd1Y1OHRHQjRxaHNxUGNMeHJoRFJXOHFHY0ZkTWIxTWlmQVo1MmpVdjMtNV9KQ3duUDhmSnEwdEVfZzhGbWMzLXF5NmpXUVRDXy1WeDdqUzB1bTFFS3ZCMjlwN201SFVWaGs5RTVEdFN5NkZIdERUMEppVlJrTThycFVGVi10dWJGN0lZR25YUjdzenkzUmFTMmk?oc=5"
+    },
+    {
+     "title": "ECB will decide on rates from meeting to meeting, Kocher tells newspaper",
+     "source": "Reuters",
+     "published": "2026-09-23T07:00:00.000Z",
+     "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxPZ3NONmNTbUNJUkZiZmdvMXhKRzU0N3E2NzkyaHBDaHVXblQ1UGpFdUtFT2ZoMUNoWmVBLXNRZlRsbGdseGpTYXh6SXZwTjU2V2dITklad0NRTklYNG8tVjV0SDVHTDdNWWREcW5JWk1fTm45NDFGRGs5cXQ5YTJvb3poOW51OFdsVlhTWVB5d0xaZndtY1lkMC1qVHpvVW5HaVhyNmxTaGFHbENRcmJ3U1FRQQ?oc=5"
+    }
+   ],
+   "sources": [
+    "https://news.google.com/rss/articles/CBMinAFBVV95cUxPQ2swd1Y1OHRHQjRxaHNxUGNMeHJoRFJXOHFHY0ZkTWIxTWlmQVo1MmpVdjMtNV9KQ3duUDhmSnEwdEVfZzhGbWMzLXF5NmpXUVRDXy1WeDdqUzB1bTFFS3ZCMjlwN201SFVWaGs5RTVEdFN5NkZIdERUMEppVlJrTThycFVGVi10dWJGN0lZR25YUjdzenkzUmFTMmk?oc=5",
+    "https://news.google.com/rss/articles/CBMiswFBVV95cUxPZ3NONmNTbUNJUkZiZmdvMXhKRzU0N3E2NzkyaHBDaHVXblQ1UGpFdUtFT2ZoMUNoWmVBLXNRZlRsbGdseGpTYXh6SXZwTjU2V2dITklad0NRTklYNG8tVjV0SDVHTDdNWWREcW5JWk1fTm45NDFGRGs5cXQ5YTJvb3poOW51OFdsVlhTWVB5d0xaZndtY1lkMC1qVHpvVW5HaVhyNmxTaGFHbENRcmJ3U1FRQQ?oc=5"
+   ],
+   "background": "The European Central Bank (ECB) is the central component of the Eurosystem and the European System of Central Banks (ESCB) as well as one of seven institutions of the European Union.",
+   "verdict": "answered",
+   "confidence": 0.8,
+   "direct_answer": "The ECB will decide on rates from meeting to meeting.",
+   "reason": "The ECB will decide on rates from meeting to meeting. The most relevant available reports are \"ECB to Decide on Rates at Each Meeting Amid Uncertainty, Says Kocher\" (Global Banking & Finance Review, 24 September 2026) and \"ECB will decide on rates from meeting to meeting, Kocher tells newspaper\" (Reuters, 23 September 2026). Source: Google News search.",
+   "brief": "The ECB will decide on rates from meeting to meeting.",
+   "checked_at": "2026-12-08T05:37:00.215Z",
+   "receipt": {
+    "id": "04fa2387-5355-48a7-8285-3dee00571e0e",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T05:37:00.215Z",
+    "upstream": [
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*&gsrsearch=European%20Central%20Bank",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T05:36:57.688Z",
+      "ms": 293
+     },
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*&gsrsearch=What%20did%20the%20European%20Central%20Bank%20decide%20at%20its%20last%20meeting%3F",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T05:36:57.698Z",
+      "ms": 338
+     },
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*&gsrsearch=european%20central%20bank%20decide%20last%20meeting",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T05:36:57.698Z",
+      "ms": 372
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T05:36:58.072Z",
+      "ms": 410
+     },
+     {
+      "url": "https://news.google.com/rss/search?q=European%20Central%20Bank%20decide%20at%20its%20last%20meeting",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T05:36:58.484Z",
+      "ms": 658
+     },
+     {
+      "url": "https://en.wikipedia.org/api/rest_v1/page/summary/European_Central_Bank",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T05:36:58.485Z",
+      "ms": 4
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T05:36:59.154Z",
+      "ms": 878
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T05:37:00.034Z",
+      "ms": 118
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T05:37:00.034Z",
+      "ms": 180
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "W16",
+  "path": "/web-search",
+  "params": {
+   "query": "Who won the last FIFA World Cup?"
+  },
+  "status": 200,
+  "ms": 1311,
+  "body": {
+   "answer": "Spain won the last FIFA World Cup, their second title at the 23rd edition, the 2026 World Cup [1][4].",
+   "articles": [],
+   "sources": [
+    "https://en.wikipedia.org/wiki/FIFA_World_Cup",
+    "https://en.wikipedia.org/wiki/2026_FIFA_World_Cup"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.8,
+   "reason": "Spain won the last FIFA World Cup, their second title at the 23rd edition, the 2026 World Cup [1][4]. Sources: [1] Wikipedia's \"FIFA World Cup\"; [4] Wikipedia's \"2026 FIFA World Cup\".",
+   "brief": "Spain won the last FIFA World Cup, their second title at the 23rd edition.",
+   "checked_at": "2026-12-08T05:37:09.550Z",
+   "receipt": {
+    "id": "2cb609ba-d3f9-4076-9052-996f008e87a4",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T05:37:09.550Z",
+    "upstream": [
+     {
+      "url": "https://www.wikidata.org/w/api.php?format=json&action=wbsearchentities&language=en&type=item&limit=7&search=last+FIFA+World+Cup",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T05:37:08.589Z",
+      "ms": 75
+     },
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*&gsrsearch=FIFA%20World%20Cup",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T05:37:08.665Z",
+      "ms": 430
+     },
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*&gsrsearch=Who%20won%20the%20last%20FIFA%20World%20Cup%3F",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T05:37:08.666Z",
+      "ms": 405
+     },
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*&gsrsearch=won%20last%20fifa%20world%20cup",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T05:37:08.667Z",
+      "ms": 360
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T05:37:09.096Z",
+      "ms": 453
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "W17",
+  "path": "/web-search",
+  "params": {
+   "query": "What is the latest version of Node.js LTS?"
+  },
+  "status": 200,
+  "ms": 392,
+  "body": {
+   "answer": "The latest long-term support (LTS) Node.js release is 26.14.0, released on 30 November 2026 (the 26 release cycle).",
+   "articles": [],
+   "sources": [
+    "https://endoflife.date/nodejs"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.9,
+   "reason": "The latest long-term support (LTS) Node.js release is 26.14.0, released on 30 November 2026 (the 26 release cycle). Source: endoflife.date.",
+   "brief": "The latest long-term support Node.js release is 26.14.0.",
+   "checked_at": "2026-12-08T05:37:17.946Z",
+   "receipt": {
+    "id": "a3994003-44b1-4425-9336-451ab94ea229",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T05:37:17.946Z",
+    "upstream": [
+     {
+      "url": "https://endoflife.date/api/nodejs.json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T05:37:17.893Z",
+      "ms": 18
+     },
+     {
+      "url": "https://endoflife.date/api/node.js.json",
+      "method": "GET",
+      "status": 404,
+      "started_at": "2026-12-08T05:37:17.894Z",
+      "ms": 51
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "W18",
+  "path": "/web-search",
+  "params": {
+   "query": "How tall is Mount Everest?"
+  },
+  "status": 200,
+  "ms": 1041,
+  "body": {
+   "answer": "Mount Everest is 8,848.86 m (29,031 ft 8 ½ in) above sea level [1][3].",
+   "articles": [],
+   "sources": [
+    "https://en.wikipedia.org/wiki/Mount_Everest",
+    "https://en.wikipedia.org/wiki/List_of_people_who_died_climbing_Mount_Everest"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.8,
+   "reason": "Mount Everest is 8,848.86 m (29,031 ft 8 ½ in) above sea level [1][3]. Sources: [1] Wikipedia's \"Mount Everest\"; [3] Wikipedia's \"List of people who died climbing Mount Everest\".",
+   "brief": "Mount Everest is 8,848.86 m (29,031 ft 8 ½ in) above sea level.",
+   "checked_at": "2026-12-08T05:37:26.996Z",
+   "receipt": {
+    "id": "de874867-ff24-489f-9b90-7d072639e4b8",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T05:37:26.996Z",
+    "upstream": [
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*&gsrsearch=Mount%20Everest",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T05:37:26.308Z",
+      "ms": 213
+     },
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*&gsrsearch=How%20tall%20is%20Mount%20Everest%3F",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T05:37:26.310Z",
+      "ms": 291
+     },
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*&gsrsearch=tall%20mount%20everest",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T05:37:26.310Z",
+      "ms": 276
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T05:37:26.602Z",
+      "ms": 393
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "W19",
+  "path": "/web-search",
+  "params": {
+   "query": "Will MK-2870 receive FDA approval?"
+  },
+  "status": 200,
+  "ms": 3643,
+  "body": {
+   "answer": "MK-2870 has not yet received FDA approval.",
+   "articles": [
+    {
+     "title": "MK-2870: Exploring a New Therapy for Women with Recurrent Cervical Cancer - Cancer Trials Cluster",
+     "source": "University College Dublin",
+     "published": "2025-10-02T19:16:46.000Z",
+     "url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxONDZUMmJCNFE3dEdfLXlRa1pxcDUxYkRzczU3UVZQazlIMHgwUUlVdzZvMWRDUXFhbXNUaUREZ0NESDhtX1lycjUzWV9VWmQ0Wk9QU1U5c0pqYjhMX0VkYXJsZ1ByTDFrMXlqYTRMRDFFUlp5Z1Y5WXpkSmpZSHczVllyX2c0S090YUMwRWJUSEpqNFJOeS1mWW5HUjNUMXI4eEZkX3BlWWJiTWpNNnBJeGVieFZqcERUNHBEMFY3TmVUazg?oc=5"
+    }
+   ],
+   "sources": [
+    "https://news.google.com/rss/articles/CBMiwwFBVV95cUxONDZUMmJCNFE3dEdfLXlRa1pxcDUxYkRzczU3UVZQazlIMHgwUUlVdzZvMWRDUXFhbXNUaUREZ0NESDhtX1lycjUzWV9VWmQ0Wk9QU1U5c0pqYjhMX0VkYXJsZ1ByTDFrMXlqYTRMRDFFUlp5Z1Y5WXpkSmpZSHczVllyX2c0S090YUMwRWJUSEpqNFJOeS1mWW5HUjNUMXI4eEZkX3BlWWJiTWpNNnBJeGVieFZqcERUNHBEMFY3TmVUazg?oc=5"
+   ],
+   "background": "MK-2870 or SKB264 is an experimental antibody–drug conjugate.",
+   "verdict": "answered",
+   "confidence": 0.8,
+   "direct_answer": "MK-2870 has not yet received FDA approval.",
+   "brief_basis": "one sentence written by a language model (Groq) from general knowledge: the search did not answer the question",
+   "reason": "MK-2870 has not yet received FDA approval. The most relevant available report is \"MK-2870: Exploring a New Therapy for Women with Recurrent Cervical Cancer - Cancer Trials Cluster\" (University College Dublin, 2 October 2025). Whether it will happen is not settled by these sources; this reports coverage, not a prediction. Source: Google News search.",
+   "brief": "MK-2870 has not yet received FDA approval.",
+   "checked_at": "2026-12-08T05:37:38.650Z",
+   "receipt": {
+    "id": "16123d84-234b-4dbf-9e89-c5229d617c20",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T05:37:38.650Z",
+    "upstream": [
+     {
+      "url": "https://news.google.com/rss/search?q=MK-2870%20receive%20FDA%20approval",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T05:37:35.375Z",
+      "ms": 274
+     },
+     {
+      "url": "https://en.wikipedia.org/api/rest_v1/page/summary/MK-2870",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T05:37:35.376Z",
+      "ms": 13
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T05:37:35.652Z",
+      "ms": 491
+     },
+     {
+      "url": "https://news.google.com/rss/search?q=MK-2870",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T05:37:36.145Z",
+      "ms": 377
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T05:37:36.526Z",
+      "ms": 1570
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T05:37:38.097Z",
+      "ms": 187
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T05:37:38.098Z",
+      "ms": 150
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T05:37:38.285Z",
+      "ms": 364
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "W20",
+  "path": "/web-search",
+  "params": {
+   "query": "zorblat quindle merger announcement 2026"
+  },
+  "status": 200,
+  "ms": 863,
+  "body": {
+   "answer": "No current report matching this question was found in Google News, so no answer is given rather than an unrelated one.",
+   "articles": [],
+   "sources": [],
+   "background": null,
+   "verdict": "no_results",
+   "confidence": 0.4,
+   "reason": "No current report matching this question was found in Google News, so no answer is given rather than an unrelated one. That is an absence in that source, not proof that nothing has been published.",
+   "brief": "No current report matching this question was found in Google News.",
+   "checked_at": "2026-12-08T05:37:47.543Z",
+   "receipt": {
+    "id": "dc3103d9-4e8d-4c54-8d19-e5ef0b5987ae",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T05:37:47.543Z",
+    "upstream": [
+     {
+      "url": "https://news.google.com/rss/search?q=zorblat%20quindle%20merger%20announcement%202026",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T05:37:47.020Z",
+      "ms": 267
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T05:37:47.289Z",
+      "ms": 253
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ }
+]

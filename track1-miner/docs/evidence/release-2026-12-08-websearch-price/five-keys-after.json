@@ -1,0 +1,106 @@
+{
+ "base": "https://miner-wine.vercel.app",
+ "at": "2026-12-08T02:18:39.962Z",
+ "rows": [
+  {
+   "key": "BTC",
+   "shape": "symbol",
+   "price_usd": 47203.59,
+   "source": "Bitstamp",
+   "vs_coinbase_bps": 3,
+   "vs_kraken_bps": 0,
+   "bitstamp_spread_bps": 0,
+   "error": null
+  },
+  {
+   "key": "BTC",
+   "shape": "question",
+   "price_usd": 47203.59,
+   "source": "Bitstamp",
+   "vs_coinbase_bps": 3,
+   "vs_kraken_bps": 2,
+   "bitstamp_spread_bps": 0,
+   "error": null
+  },
+  {
+   "key": "ETH",
+   "shape": "symbol",
+   "price_usd": 1440.18,
+   "source": "Bitstamp",
+   "vs_coinbase_bps": 9,
+   "vs_kraken_bps": 10,
+   "bitstamp_spread_bps": 0,
+   "error": null
+  },
+  {
+   "key": "ETH",
+   "shape": "question",
+   "price_usd": 1440.18,
+   "source": "Bitstamp",
+   "vs_coinbase_bps": 8,
+   "vs_kraken_bps": 11,
+   "bitstamp_spread_bps": 0,
+   "error": null
+  },
+  {
+   "key": "SOL",
+   "shape": "symbol",
+   "price_usd": 59.47,
+   "source": "Bitstamp",
+   "vs_coinbase_bps": 3,
+   "vs_kraken_bps": 2,
+   "bitstamp_spread_bps": 0,
+   "error": null
+  },
+  {
+   "key": "SOL",
+   "shape": "question",
+   "price_usd": 59.47,
+   "source": "Bitstamp",
+   "vs_coinbase_bps": 3,
+   "vs_kraken_bps": 2,
+   "bitstamp_spread_bps": 0,
+   "error": null
+  },
+  {
+   "key": "BNB",
+   "shape": "symbol",
+   "price_usd": 445.948,
+   "source": "Bitstamp",
+   "vs_coinbase_bps": 55,
+   "vs_kraken_bps": 50,
+   "bitstamp_spread_bps": 5,
+   "error": null
+  },
+  {
+   "key": "BNB",
+   "shape": "question",
+   "price_usd": 445.948,
+   "source": "Bitstamp",
+   "vs_coinbase_bps": 55,
+   "vs_kraken_bps": 50,
+   "bitstamp_spread_bps": 5,
+   "error": null
+  },
+  {
+   "key": "XRP",
+   "shape": "symbol",
+   "price_usd": 0.78933,
+   "source": "Bitstamp",
+   "vs_coinbase_bps": 3,
+   "vs_kraken_bps": 2,
+   "bitstamp_spread_bps": 0,
+   "error": null
+  },
+  {
+   "key": "XRP",
+   "shape": "question",
+   "price_usd": 0.78933,
+   "source": "Bitstamp",
+   "vs_coinbase_bps": 3,
+   "vs_kraken_bps": 2,
+   "bitstamp_spread_bps": 0,
+   "error": null
+  }
+ ]
+}

@@ -5,6 +5,13 @@ Season II (H2): Nov 1 00:00 UTC – **Dec 8 08:00 UTC** 2026, every track (`docs
 items were cut on 2026-10-17 and 2026-10-29; they are in `git log -p -- TASKS.md`. One task = one change = one
 commit.
 
+## 2026-12-08 — web search and crypto price (G476-G478), `4d5c5bc1` live
+
+- [x] Main folder moved to `main` with its local work kept (G473).
+- [x] Fixes released and probed on production (`release-2026-12-08-websearch-price/`).
+- [ ] G476: web search non-answers and unchecked model sentences.
+- [ ] Owner: commit or drop the main folder's uncommitted notes (G475).
+
 ## 2026-12-07 — quality and maintenance (G469-G471), branch `PR/livecert-quality-maintenance-4bee32`, not deployed
 
 - [x] Six production defects fixed with tests (G469); release steps and deadline text updated.

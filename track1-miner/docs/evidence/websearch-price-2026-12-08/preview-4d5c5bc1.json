@@ -1,0 +1,1081 @@
+[
+ {
+  "id": "K-BTC",
+  "body": {
+   "answer": "Bitcoin (BTC) is $47,184.66 USD, the last Bitstamp trade at 2026-12-08 02:13:45 UTC.",
+   "asset": "Bitcoin",
+   "symbol": "BTC",
+   "verdict": "price",
+   "confidence": 0.9,
+   "price": 47184.66,
+   "quote": "USD",
+   "price_at": "2026-12-08T02:13:45.000Z",
+   "source_url": "https://www.bitstamp.net/api/v2/ticker/btcusd/",
+   "source": "Bitstamp",
+   "bid": 47174.45,
+   "ask": 47174.46,
+   "volume_24h": 3816.68988512,
+   "reason": "Bitcoin (BTC) is $47,184.66 USD, the last Bitstamp trade at 2026-12-08 02:13:45 UTC. This is a live market quote from one exchange and moves between reads.",
+   "price_usd": 47184.66,
+   "checked_at": "2026-12-08T02:13:46.902Z",
+   "receipt": {
+    "id": "b19e1e9e-5776-4f41-8f1a-0d630b4e2787",
+    "deployment": "miner-4qeoc8cw3-wukong4.vercel.app",
+    "answered_at": "2026-12-08T02:13:46.902Z",
+    "upstream": [
+     {
+      "url": "https://www.bitstamp.net/api/v2/ticker/btcusd/",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T02:13:46.834Z",
+      "ms": 56
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "conditional",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "K-ETH",
+  "body": {
+   "answer": "Ethereum (ETH) is $1,436.72 USD, the last Bitstamp trade at 2026-12-08 02:13:55 UTC.",
+   "asset": "Ethereum",
+   "symbol": "ETH",
+   "verdict": "price",
+   "confidence": 0.9,
+   "price": 1436.72,
+   "quote": "USD",
+   "price_at": "2026-12-08T02:13:55.000Z",
+   "source_url": "https://www.bitstamp.net/api/v2/ticker/ethusd/",
+   "source": "Bitstamp",
+   "bid": 1436.71,
+   "ask": 1436.72,
+   "volume_24h": 24611.355033,
+   "reason": "Ethereum (ETH) is $1,436.72 USD, the last Bitstamp trade at 2026-12-08 02:13:55 UTC. This is a live market quote from one exchange and moves between reads.",
+   "price_usd": 1436.72,
+   "checked_at": "2026-12-08T02:13:56.796Z",
+   "receipt": {
+    "id": "574205eb-ddb2-446a-9eec-df98954981bc",
+    "deployment": "miner-4qeoc8cw3-wukong4.vercel.app",
+    "answered_at": "2026-12-08T02:13:56.796Z",
+    "upstream": [
+     {
+      "url": "https://www.bitstamp.net/api/v2/ticker/ethusd/",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T02:13:56.781Z",
+      "ms": 13
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "conditional",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "K-SOL",
+  "body": {
+   "answer": "Solana (SOL) is $59.37 USD, the last Bitstamp trade at 2026-12-08 02:14:05 UTC.",
+   "asset": "Solana",
+   "symbol": "SOL",
+   "verdict": "price",
+   "confidence": 0.9,
+   "price": 59.365,
+   "quote": "USD",
+   "price_at": "2026-12-08T02:14:05.000Z",
+   "source_url": "https://www.bitstamp.net/api/v2/ticker/solusd/",
+   "source": "Bitstamp",
+   "bid": 59.384,
+   "ask": 59.385,
+   "volume_24h": 394924.12015,
+   "reason": "Solana (SOL) is $59.37 USD, the last Bitstamp trade at 2026-12-08 02:14:05 UTC. This is a live market quote from one exchange and moves between reads.",
+   "price_usd": 59.365,
+   "checked_at": "2026-12-08T02:14:06.603Z",
+   "receipt": {
+    "id": "2a927a25-9d95-4220-845b-4d16fd8a6de2",
+    "deployment": "miner-4qeoc8cw3-wukong4.vercel.app",
+    "answered_at": "2026-12-08T02:14:06.603Z",
+    "upstream": [
+     {
+      "url": "https://www.bitstamp.net/api/v2/ticker/solusd/",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T02:14:06.588Z",
+      "ms": 13
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "conditional",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "K-BNB",
+  "body": {
+   "answer": "BNB is $445.95 USD, the last Bitstamp trade at 2026-12-08 02:14:15 UTC.",
+   "asset": "BNB",
+   "symbol": "BNB",
+   "verdict": "price",
+   "confidence": 0.9,
+   "price": 445.948,
+   "quote": "USD",
+   "price_at": "2026-12-08T02:14:15.000Z",
+   "source_url": "https://www.bitstamp.net/api/v2/ticker/bnbusd/",
+   "source": "Bitstamp",
+   "bid": 447.494,
+   "ask": 447.67,
+   "volume_24h": 286.36895,
+   "reason": "BNB is $445.95 USD, the last Bitstamp trade at 2026-12-08 02:14:15 UTC. This is a live market quote from one exchange and moves between reads.",
+   "price_usd": 445.948,
+   "checked_at": "2026-12-08T02:14:16.490Z",
+   "receipt": {
+    "id": "57086d79-12d6-4364-b8d6-449707d7de67",
+    "deployment": "miner-4qeoc8cw3-wukong4.vercel.app",
+    "answered_at": "2026-12-08T02:14:16.490Z",
+    "upstream": [
+     {
+      "url": "https://www.bitstamp.net/api/v2/ticker/bnbusd/",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T02:14:16.476Z",
+      "ms": 12
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "conditional",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "K-XRP",
+  "body": {
+   "answer": "XRP is $0.7885 USD, the last Bitstamp trade at 2026-12-08 02:14:25 UTC.",
+   "asset": "XRP",
+   "symbol": "XRP",
+   "verdict": "price",
+   "confidence": 0.9,
+   "price": 0.78847,
+   "quote": "USD",
+   "price_at": "2026-12-08T02:14:25.000Z",
+   "source_url": "https://www.bitstamp.net/api/v2/ticker/xrpusd/",
+   "source": "Bitstamp",
+   "bid": 0.78839,
+   "ask": 0.7884,
+   "volume_24h": 24817803.97287709,
+   "reason": "XRP is $0.7885 USD, the last Bitstamp trade at 2026-12-08 02:14:25 UTC. This is a live market quote from one exchange and moves between reads.",
+   "price_usd": 0.78847,
+   "checked_at": "2026-12-08T02:14:26.370Z",
+   "receipt": {
+    "id": "6db44c28-c1bc-4138-b72d-532242f97f8e",
+    "deployment": "miner-4qeoc8cw3-wukong4.vercel.app",
+    "answered_at": "2026-12-08T02:14:26.370Z",
+    "upstream": [
+     {
+      "url": "https://www.bitstamp.net/api/v2/ticker/xrpusd/",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T02:14:26.264Z",
+      "ms": 102
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "conditional",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "C02",
+  "body": {
+   "answer": "Ethereum (ETH) is $1,437.35 USD, the last Bitstamp trade at 2026-12-08 02:14:35 UTC.",
+   "asset": "Ethereum",
+   "symbol": "ETH",
+   "verdict": "price",
+   "confidence": 0.9,
+   "price": 1437.35,
+   "quote": "USD",
+   "price_at": "2026-12-08T02:14:35.000Z",
+   "source_url": "https://www.bitstamp.net/api/v2/ticker/ethusd/",
+   "source": "Bitstamp",
+   "bid": 1437.37,
+   "ask": 1437.38,
+   "volume_24h": 24616.701711,
+   "reason": "Ethereum (ETH) is $1,437.35 USD, the last Bitstamp trade at 2026-12-08 02:14:35 UTC. ETHUSDT is read as the pair for ETH, priced in US dollars. This is a live market quote from one exchange and moves between reads.",
+   "price_usd": 1437.35,
+   "checked_at": "2026-12-08T02:14:36.180Z",
+   "receipt": {
+    "id": "70a913e4-87f5-45b4-a346-1164f27f7b40",
+    "deployment": "miner-4qeoc8cw3-wukong4.vercel.app",
+    "answered_at": "2026-12-08T02:14:36.180Z",
+    "upstream": [
+     {
+      "url": "https://www.bitstamp.net/api/v2/ticker/ethusdtusd/",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T02:14:35.954Z",
+      "ms": 108
+     },
+     {
+      "url": "https://api.coinbase.com/v2/prices/ETHUSDT-USD/spot",
+      "method": "GET",
+      "status": 404,
+      "started_at": "2026-12-08T02:14:36.104Z",
+      "ms": 68
+     },
+     {
+      "url": "https://www.bitstamp.net/api/v2/ticker/ethusd/",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T02:14:36.172Z",
+      "ms": 7
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "conditional",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "C12",
+  "body": {
+   "answer": "No price is given: \"in 2020\" is a span of time, and Bitcoin (BTC) is quoted here for now or for one UTC day, not for a period.",
+   "asset": "Bitcoin",
+   "symbol": "BTC",
+   "verdict": "unknown",
+   "confidence": 0,
+   "error": "period_not_priced",
+   "reason": "No price is given: \"in 2020\" is a span of time, and Bitcoin (BTC) is quoted here for now or for one UTC day, not for a period. Name a day as YYYY-MM-DD.",
+   "price_usd": null,
+   "checked_at": "2026-12-08T02:14:45.940Z",
+   "receipt": {
+    "id": "443dfd99-dbe3-4618-8e32-c3597adf7142",
+    "deployment": "miner-4qeoc8cw3-wukong4.vercel.app",
+    "answered_at": "2026-12-08T02:14:45.940Z",
+    "upstream": [],
+    "from_cache": false,
+    "note": "No upstream request was made for this answer: it was computed from the question alone, or from data this instance already held from an earlier request (for example sanctions lists, the ECB rate table, a weather forecast, a place lookup or a model reply). The answer's own source fields name where that data came from."
+   },
+   "licensing": {
+    "endpoint_status": "conditional",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "C16",
+  "body": {
+   "answer": "On 2025-01-01, Ethereum (ETH) opened at $3,330.80 USD and closed at $3,354.40 USD on Bitstamp for the UTC day.",
+   "asset": "Ethereum",
+   "symbol": "ETH",
+   "verdict": "historical_price",
+   "confidence": 0.85,
+   "date": "2025-01-01",
+   "quote": "USD",
+   "price": 3354.4,
+   "open": 3330.8,
+   "close": 3354.4,
+   "source": "Bitstamp",
+   "source_url": "https://www.bitstamp.net/api/v2/ohlc/ethusd/?step=86400&limit=1&start=1735689600",
+   "reason": "On 2025-01-01, Ethereum (ETH) opened at $3,330.80 USD and closed at $3,354.40 USD on Bitstamp for the UTC day. These are historical figures for that day, not a current price.",
+   "price_usd": 3354.4,
+   "checked_at": "2026-12-08T02:14:56.391Z",
+   "receipt": {
+    "id": "07f9b121-1fdc-46c1-99e0-0cb3d79e7677",
+    "deployment": "miner-4qeoc8cw3-wukong4.vercel.app",
+    "answered_at": "2026-12-08T02:14:56.391Z",
+    "upstream": [
+     {
+      "url": "https://www.bitstamp.net/api/v2/ohlc/ethusd/?step=86400&limit=1&start=1735689600",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T02:14:55.989Z",
+      "ms": 398
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "conditional",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "T02",
+  "body": {
+   "answer": "The latest stable Python release is 3.15.2, released on 25 October 2026 (the 3.15 release cycle).",
+   "articles": [],
+   "sources": [
+    "https://endoflife.date/python"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.9,
+   "reason": "The latest stable Python release is 3.15.2, released on 25 October 2026 (the 3.15 release cycle). Source: endoflife.date.",
+   "brief": "The latest stable Python release is 3.15.2, released on 25 October 2026.",
+   "checked_at": "2026-12-08T02:15:06.445Z",
+   "receipt": {
+    "id": "45c33881-a69f-44a8-9c4f-952957b9b37a",
+    "deployment": "miner-4qeoc8cw3-wukong4.vercel.app",
+    "answered_at": "2026-12-08T02:15:06.445Z",
+    "upstream": [
+     {
+      "url": "https://endoflife.date/api/python.json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T02:15:06.416Z",
+      "ms": 21
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "T03",
+  "body": {
+   "answer": "The current prime minister of the United Kingdom is Andy Burnham, in office since 2026.",
+   "articles": [],
+   "sources": [
+    "https://www.wikidata.org/wiki/Q14211"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.9,
+   "reason": "The current prime minister of the United Kingdom is Andy Burnham, in office since 2026. Source: Wikidata.",
+   "brief": "The current prime minister of the United Kingdom is Andy Burnham.",
+   "checked_at": "2026-12-08T02:15:16.399Z",
+   "receipt": {
+    "id": "3c5e1a96-54ad-476d-ad09-bf66d6e83574",
+    "deployment": "miner-4qeoc8cw3-wukong4.vercel.app",
+    "answered_at": "2026-12-08T02:15:16.399Z",
+    "upstream": [
+     {
+      "url": "https://www.wikidata.org/w/api.php?action=wbsearchentities&search=prime+minister+of+the+United+Kingdom&language=en&format=json&limit=3",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T02:15:16.127Z",
+      "ms": 101
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?action=wbgetclaims&entity=Q14211&property=P1308&format=json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T02:15:16.232Z",
+      "ms": 89
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?action=wbgetclaims&entity=Q7460478&property=P1308&format=json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T02:15:16.233Z",
+      "ms": 50
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q269909&props=labels&languages=en%7Cmul&format=json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T02:15:16.326Z",
+      "ms": 65
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?action=wbgetclaims&entity=Q269909&property=P570&format=json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T02:15:16.327Z",
+      "ms": 71
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "T06",
+  "body": {
+   "answer": "JWST imaged Pandora's Cluster and studied a merger in Andromeda.",
+   "articles": [
+    {
+     "title": "James Webb Space Telescope's View Of Pandora's Cluster Is Interesting",
+     "source": "Yahoo",
+     "published": "2026-11-24T08:00:00.000Z",
+     "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxPV1lGNUpFOWdWMUlsX0ZpZ0l5c1RTLVlsZExtVWstLWE2UWZBM0N3bkt2RWZYcC1nQ1JzZVVYdVR3ZW5jdkdiYzlGYVdGemt1VTRyT1MzQW0zbDUyeE1VazIzYWk1MHhQT2FqMkFkdjIzbTFOSE5OMkVCWXNIY3JKZlNqR3NUNXJ4?oc=5"
+    },
+    {
+     "title": "James Webb Space Telescope Study in Nature Reconstructs Stellar Merger in Andromeda Galaxy",
+     "source": "CASRAI",
+     "published": "2026-11-22T01:21:23.000Z",
+     "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxNQU9zX0VETGU5Z1hmQnlNZDFjLXpZcTBvWG5DSHZxaEJzaFFxakY2SVhkTE5BSXBWTnVMaUpIOXRiOUViV3NvRDhwamhXeDBOM2oyQXdqQVU4OXBxZmVqTkVwSGxvT3dPVVNIUFlyRFVKblpSajNsV2JkcnBhaGhtNUpGVWJqNUotLURBdHFWVQ?oc=5"
+    }
+   ],
+   "sources": [
+    "https://news.google.com/rss/articles/CBMiiAFBVV95cUxPV1lGNUpFOWdWMUlsX0ZpZ0l5c1RTLVlsZExtVWstLWE2UWZBM0N3bkt2RWZYcC1nQ1JzZVVYdVR3ZW5jdkdiYzlGYVdGemt1VTRyT1MzQW0zbDUyeE1VazIzYWk1MHhQT2FqMkFkdjIzbTFOSE5OMkVCWXNIY3JKZlNqR3NUNXJ4?oc=5",
+    "https://news.google.com/rss/articles/CBMijwFBVV95cUxNQU9zX0VETGU5Z1hmQnlNZDFjLXpZcTBvWG5DSHZxaEJzaFFxakY2SVhkTE5BSXBWTnVMaUpIOXRiOUViV3NvRDhwamhXeDBOM2oyQXdqQVU4OXBxZmVqTkVwSGxvT3dPVVNIUFlyRFVKblpSajNsV2JkcnBhaGhtNUpGVWJqNUotLURBdHFWVQ?oc=5"
+   ],
+   "background": "The James Webb Space Telescope (JWST) is a space telescope designed to conduct infrared astronomy.",
+   "verdict": "answered",
+   "confidence": 0.8,
+   "direct_answer": "JWST imaged Pandora's Cluster and studied a merger in Andromeda.",
+   "brief_basis": "one sentence written by a language model (Groq) from what this search found",
+   "reason": "JWST imaged Pandora's Cluster and studied a merger in Andromeda. The most relevant current reports are \"James Webb Space Telescope's View Of Pandora's Cluster Is Interesting\" (Yahoo, 24 November 2026) and \"James Webb Space Telescope Study in Nature Reconstructs Stellar Merger in Andromeda Galaxy\" (CASRAI, 22 November 2026). Source: Google News search.",
+   "brief": "JWST imaged Pandora's Cluster and studied a merger in Andromeda.",
+   "checked_at": "2026-12-08T02:15:29.249Z",
+   "receipt": {
+    "id": "fbe96a68-3ce4-4e6a-967b-c6e86b5906bf",
+    "deployment": "miner-4qeoc8cw3-wukong4.vercel.app",
+    "answered_at": "2026-12-08T02:15:29.249Z",
+    "upstream": [
+     {
+      "url": "https://news.google.com/rss/search?q=%3F%20James%20Webb%20Space%20Telescope%20when%3A30d",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T02:15:26.032Z",
+      "ms": 474
+     },
+     {
+      "url": "https://en.wikipedia.org/api/rest_v1/page/summary/James_Webb_Space_Telescope",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T02:15:26.035Z",
+      "ms": 24
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T02:15:26.534Z",
+      "ms": 1070
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T02:15:27.608Z",
+      "ms": 557
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T02:15:27.608Z",
+      "ms": 1640
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "T07",
+  "body": {
+   "answer": "The European left denounced the EU Parliament vote outcome as an attack on the right to asylum.",
+   "articles": [
+    {
+     "title": "Chat monitoring: The European Parliament faces another vote with an uncertain outcome",
+     "source": "Table.Briefings",
+     "published": "2026-03-26T07:00:00.000Z",
+     "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxNczhzQVpTVkpIUDR1THloTWVnYnJJM0lYazZ5TlBJV2hlZV8yNXRjc2pVSjFKZjBaS1J6VXRReE1ZQ2R1VFRiczdtWFNRa1k1bHpzYUg4Ui0zVXc4TFJpYlNVNDVfN2tsa196bUZjZ25iYng5WmdvWkY4NUhzUlpxTHlkUW5jT0lUS0NMOEsxMEFFR3BsUWk4UDJSNjZXci0wOXhzNlJKcmNKMGxuUjBOM0RJZmJ1TEVwOC13eUhYMA?oc=5"
+    },
+    {
+     "title": "European left denounces EU Parliament vote outcome as attack on right to asylum",
+     "source": "Peoples Dispatch",
+     "published": "2026-02-12T08:00:00.000Z",
+     "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxNcDdDV1JmMjkxZVd0cU9vSTFIQWRLLVZTNXZlWDM5VDdYY29uelJZRTF0Y0JBZmJ2RGstNG5SSmhnbGlvc2pvS1NKbTJYRmg2YURDQ0ZVQnJCZjNTUzREdm9RU1pPN21xUmp3WEZnckN1Tks0X3BZYjlqaEU0ZF91bjhUeGxUTWxFYnU1MU9ZZXpBNGkxR2J3cHNiVWlLRjJJUWt1c0x3RWxoOURxX0V4SnB5Q1ZxaFFoVG84?oc=5"
+    }
+   ],
+   "sources": [
+    "https://news.google.com/rss/articles/CBMivwFBVV95cUxNczhzQVpTVkpIUDR1THloTWVnYnJJM0lYazZ5TlBJV2hlZV8yNXRjc2pVSjFKZjBaS1J6VXRReE1ZQ2R1VFRiczdtWFNRa1k1bHpzYUg4Ui0zVXc4TFJpYlNVNDVfN2tsa196bUZjZ25iYng5WmdvWkY4NUhzUlpxTHlkUW5jT0lUS0NMOEsxMEFFR3BsUWk4UDJSNjZXci0wOXhzNlJKcmNKMGxuUjBOM0RJZmJ1TEVwOC13eUhYMA?oc=5",
+    "https://news.google.com/rss/articles/CBMiuwFBVV95cUxNcDdDV1JmMjkxZVd0cU9vSTFIQWRLLVZTNXZlWDM5VDdYY29uelJZRTF0Y0JBZmJ2RGstNG5SSmhnbGlvc2pvS1NKbTJYRmg2YURDQ0ZVQnJCZjNTUzREdm9RU1pPN21xUmp3WEZnckN1Tks0X3BZYjlqaEU0ZF91bjhUeGxUTWxFYnU1MU9ZZXpBNGkxR2J3cHNiVWlLRjJJUWt1c0x3RWxoOURxX0V4SnB5Q1ZxaFFoVG84?oc=5"
+   ],
+   "background": "The European Parliament (EP) is one of the two legislative bodies of the European Union (EU) and one of its seven institutions.",
+   "verdict": "answered",
+   "confidence": 0.8,
+   "direct_answer": "The European left denounced the EU Parliament vote outcome as an attack on the right to asylum.",
+   "reason": "The European left denounced the EU Parliament vote outcome as an attack on the right to asylum. The most relevant available reports are \"Chat monitoring: The European Parliament faces another vote with an uncertain outcome\" (Table.Briefings, 26 March 2026) and \"European left denounces EU Parliament vote outcome as attack on right to asylum\" (Peoples Dispatch, 12 February 2026). Source: Google News search.",
+   "brief": "The European left denounced the EU Parliament vote outcome as an attack.",
+   "checked_at": "2026-12-08T02:15:47.538Z",
+   "receipt": {
+    "id": "0cd69b5c-8093-4b71-9dec-762023a140fc",
+    "deployment": "miner-4qeoc8cw3-wukong4.vercel.app",
+    "answered_at": "2026-12-08T02:15:47.538Z",
+    "upstream": [
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*&gsrsearch=European%20Parliament",
+      "method": "GET",
+      "status": null,
+      "started_at": "2026-12-08T02:15:38.788Z",
+      "ms": 4001
+     },
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*&gsrsearch=What%20was%20the%20outcome%20of%20the%20vote%3F%20European%20Parliament",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T02:15:38.790Z",
+      "ms": 300
+     },
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*&gsrsearch=outcome%20vote%20european%20parliament",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T02:15:38.790Z",
+      "ms": 1191
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T02:15:42.791Z",
+      "ms": 250
+     },
+     {
+      "url": "https://news.google.com/rss/search?q=outcome%20of%20the%20vote%3F%20European%20Parliament",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T02:15:43.044Z",
+      "ms": 738
+     },
+     {
+      "url": "https://en.wikipedia.org/api/rest_v1/page/summary/European_Parliament",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T02:15:43.045Z",
+      "ms": 12
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T02:15:43.795Z",
+      "ms": 738
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T02:15:44.536Z",
+      "ms": 1084
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": null,
+      "started_at": "2026-12-08T02:15:44.536Z",
+      "ms": 3002
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "W15",
+  "body": {
+   "answer": "ECB will decide on rates from meeting to meeting.",
+   "articles": [
+    {
+     "title": "ECB to Decide on Rates at Each Meeting Amid Uncertainty, Says Kocher",
+     "source": "Global Banking & Finance Review",
+     "published": "2026-09-24T07:00:00.000Z",
+     "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxPQ2swd1Y1OHRHQjRxaHNxUGNMeHJoRFJXOHFHY0ZkTWIxTWlmQVo1MmpVdjMtNV9KQ3duUDhmSnEwdEVfZzhGbWMzLXF5NmpXUVRDXy1WeDdqUzB1bTFFS3ZCMjlwN201SFVWaGs5RTVEdFN5NkZIdERUMEppVlJrTThycFVGVi10dWJGN0lZR25YUjdzenkzUmFTMmk?oc=5"
+    },
+    {
+     "title": "ECB will decide on rates from meeting to meeting, Kocher tells newspaper",
+     "source": "Reuters",
+     "published": "2026-09-23T07:00:00.000Z",
+     "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxPZ3NONmNTbUNJUkZiZmdvMXhKRzU0N3E2NzkyaHBDaHVXblQ1UGpFdUtFT2ZoMUNoWmVBLXNRZlRsbGdseGpTYXh6SXZwTjU2V2dITklad0NRTklYNG8tVjV0SDVHTDdNWWREcW5JWk1fTm45NDFGRGs5cXQ5YTJvb3poOW51OFdsVlhTWVB5d0xaZndtY1lkMC1qVHpvVW5HaVhyNmxTaGFHbENRcmJ3U1FRQQ?oc=5"
+    }
+   ],
+   "sources": [
+    "https://news.google.com/rss/articles/CBMinAFBVV95cUxPQ2swd1Y1OHRHQjRxaHNxUGNMeHJoRFJXOHFHY0ZkTWIxTWlmQVo1MmpVdjMtNV9KQ3duUDhmSnEwdEVfZzhGbWMzLXF5NmpXUVRDXy1WeDdqUzB1bTFFS3ZCMjlwN201SFVWaGs5RTVEdFN5NkZIdERUMEppVlJrTThycFVGVi10dWJGN0lZR25YUjdzenkzUmFTMmk?oc=5",
+    "https://news.google.com/rss/articles/CBMiswFBVV95cUxPZ3NONmNTbUNJUkZiZmdvMXhKRzU0N3E2NzkyaHBDaHVXblQ1UGpFdUtFT2ZoMUNoWmVBLXNRZlRsbGdseGpTYXh6SXZwTjU2V2dITklad0NRTklYNG8tVjV0SDVHTDdNWWREcW5JWk1fTm45NDFGRGs5cXQ5YTJvb3poOW51OFdsVlhTWVB5d0xaZndtY1lkMC1qVHpvVW5HaVhyNmxTaGFHbENRcmJ3U1FRQQ?oc=5"
+   ],
+   "background": "The European Central Bank (ECB) is the central component of the Eurosystem and the European System of Central Banks (ESCB) as well as one of seven institutions of the European Union.",
+   "verdict": "answered",
+   "confidence": 0.8,
+   "direct_answer": "ECB will decide on rates from meeting to meeting.",
+   "reason": "ECB will decide on rates from meeting to meeting. The most relevant available reports are \"ECB to Decide on Rates at Each Meeting Amid Uncertainty, Says Kocher\" (Global Banking & Finance Review, 24 September 2026) and \"ECB will decide on rates from meeting to meeting, Kocher tells newspaper\" (Reuters, 23 September 2026). Source: Google News search.",
+   "brief": "ECB will decide on rates from meeting to meeting.",
+   "checked_at": "2026-12-08T02:15:59.725Z",
+   "receipt": {
+    "id": "0cd958f8-ce01-4cdb-98b4-2824e4ca5fe6",
+    "deployment": "miner-4qeoc8cw3-wukong4.vercel.app",
+    "answered_at": "2026-12-08T02:15:59.725Z",
+    "upstream": [
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*&gsrsearch=European%20Central%20Bank",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T02:15:57.075Z",
+      "ms": 378
+     },
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*&gsrsearch=What%20did%20the%20European%20Central%20Bank%20decide%20at%20its%20last%20meeting%3F",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T02:15:57.077Z",
+      "ms": 316
+     },
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*&gsrsearch=european%20central%20bank%20decide%20last%20meeting",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T02:15:57.077Z",
+      "ms": 330
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T02:15:57.455Z",
+      "ms": 277
+     },
+     {
+      "url": "https://news.google.com/rss/search?q=European%20Central%20Bank%20decide%20at%20its%20last%20meeting",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T02:15:57.733Z",
+      "ms": 887
+     },
+     {
+      "url": "https://en.wikipedia.org/api/rest_v1/page/summary/European_Central_Bank",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T02:15:57.735Z",
+      "ms": 18
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T02:15:58.633Z",
+      "ms": 801
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T02:15:59.436Z",
+      "ms": 242
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T02:15:59.437Z",
+      "ms": 286
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "W17",
+  "body": {
+   "answer": "The latest long-term support (LTS) Node.js release is 26.14.0, released on 30 November 2026 (the 26 release cycle).",
+   "articles": [],
+   "sources": [
+    "https://endoflife.date/nodejs"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.9,
+   "reason": "The latest long-term support (LTS) Node.js release is 26.14.0, released on 30 November 2026 (the 26 release cycle). Source: endoflife.date.",
+   "brief": "The latest long-term support Node.js release is 26.14.0.",
+   "checked_at": "2026-12-08T02:16:09.379Z",
+   "receipt": {
+    "id": "2c720146-8a55-4112-a99d-43426f555d1b",
+    "deployment": "miner-4qeoc8cw3-wukong4.vercel.app",
+    "answered_at": "2026-12-08T02:16:09.379Z",
+    "upstream": [
+     {
+      "url": "https://endoflife.date/api/nodejs.json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T02:16:09.245Z",
+      "ms": 17
+     },
+     {
+      "url": "https://endoflife.date/api/node.js.json",
+      "method": "GET",
+      "status": 404,
+      "started_at": "2026-12-08T02:16:09.248Z",
+      "ms": 130
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "W19",
+  "body": {
+   "answer": "FDA approval for MK-2870 has not been reported yet.",
+   "articles": [
+    {
+     "title": "MK-2870: Exploring a New Therapy for Women with Recurrent Cervical Cancer - Cancer Trials Cluster",
+     "source": "University College Dublin",
+     "published": "2025-10-02T19:16:46.000Z",
+     "url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxONDZUMmJCNFE3dEdfLXlRa1pxcDUxYkRzczU3UVZQazlIMHgwUUlVdzZvMWRDUXFhbXNUaUREZ0NESDhtX1lycjUzWV9VWmQ0Wk9QU1U5c0pqYjhMX0VkYXJsZ1ByTDFrMXlqYTRMRDFFUlp5Z1Y5WXpkSmpZSHczVllyX2c0S090YUMwRWJUSEpqNFJOeS1mWW5HUjNUMXI4eEZkX3BlWWJiTWpNNnBJeGVieFZqcERUNHBEMFY3TmVUazg?oc=5"
+    }
+   ],
+   "sources": [
+    "https://news.google.com/rss/articles/CBMiwwFBVV95cUxONDZUMmJCNFE3dEdfLXlRa1pxcDUxYkRzczU3UVZQazlIMHgwUUlVdzZvMWRDUXFhbXNUaUREZ0NESDhtX1lycjUzWV9VWmQ0Wk9QU1U5c0pqYjhMX0VkYXJsZ1ByTDFrMXlqYTRMRDFFUlp5Z1Y5WXpkSmpZSHczVllyX2c0S090YUMwRWJUSEpqNFJOeS1mWW5HUjNUMXI4eEZkX3BlWWJiTWpNNnBJeGVieFZqcERUNHBEMFY3TmVUazg?oc=5"
+   ],
+   "background": "MK-2870 or SKB264 is an experimental antibody–drug conjugate.",
+   "verdict": "answered",
+   "confidence": 0.8,
+   "direct_answer": "FDA approval for MK-2870 has not been reported yet.",
+   "brief_basis": "one sentence written by a language model (Groq) from general knowledge: the search did not answer the question",
+   "reason": "FDA approval for MK-2870 has not been reported yet. The most relevant available report is \"MK-2870: Exploring a New Therapy for Women with Recurrent Cervical Cancer - Cancer Trials Cluster\" (University College Dublin, 2 October 2025). Whether it will happen is not settled by these sources; this reports coverage, not a prediction. Source: Google News search.",
+   "brief": "FDA approval for MK-2870 has not been reported yet.",
+   "checked_at": "2026-12-08T02:16:21.468Z",
+   "receipt": {
+    "id": "018716ce-b0e7-455d-b47c-1669113a6a33",
+    "deployment": "miner-4qeoc8cw3-wukong4.vercel.app",
+    "answered_at": "2026-12-08T02:16:21.468Z",
+    "upstream": [
+     {
+      "url": "https://news.google.com/rss/search?q=MK-2870%20receive%20FDA%20approval",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T02:16:18.895Z",
+      "ms": 319
+     },
+     {
+      "url": "https://en.wikipedia.org/api/rest_v1/page/summary/MK-2870",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T02:16:18.897Z",
+      "ms": 21
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T02:16:19.217Z",
+      "ms": 1331
+     },
+     {
+      "url": "https://news.google.com/rss/search?q=MK-2870",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T02:16:20.550Z",
+      "ms": 299
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T02:16:20.854Z",
+      "ms": 193
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T02:16:21.048Z",
+      "ms": 419
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T02:16:21.049Z",
+      "ms": 355
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "W20",
+  "body": {
+   "answer": "No current report matching this question was found in Google News, so no answer is given rather than an unrelated one.",
+   "articles": [],
+   "sources": [],
+   "background": null,
+   "verdict": "no_results",
+   "confidence": 0.4,
+   "reason": "No current report matching this question was found in Google News, so no answer is given rather than an unrelated one. That is an absence in that source, not proof that nothing has been published.",
+   "brief": "No current report matching this question was found in Google News.",
+   "checked_at": "2026-12-08T02:16:31.559Z",
+   "receipt": {
+    "id": "0f28f6ab-ec3d-4170-a37f-64a2c59a0a5a",
+    "deployment": "miner-4qeoc8cw3-wukong4.vercel.app",
+    "answered_at": "2026-12-08T02:16:31.559Z",
+    "upstream": [
+     {
+      "url": "https://news.google.com/rss/search?q=zorblat%20quindle%20merger%20announcement%202026",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T02:16:31.030Z",
+      "ms": 280
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T02:16:31.313Z",
+      "ms": 244
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "W-static",
+  "body": {
+   "answer": "This request is a request to explain a concept from static knowledge, which is CHAT_COMPLETION, not a web search, so no search was run and no answer was substituted for it.",
+   "articles": [],
+   "sources": [],
+   "background": null,
+   "verdict": "out_of_scope",
+   "confidence": 0.6,
+   "error": "out_of_scope",
+   "reason": "This request is a request to explain a concept from static knowledge, which is CHAT_COMPLETION, not a web search, so no search was run and no answer was substituted for it.",
+   "brief": "This request is a request to explain a concept from static knowledge.",
+   "checked_at": "2026-12-08T02:16:41.133Z",
+   "receipt": {
+    "id": "882fdf90-a9ac-4f4d-acd4-dee0ad0578d4",
+    "deployment": "miner-4qeoc8cw3-wukong4.vercel.app",
+    "answered_at": "2026-12-08T02:16:41.133Z",
+    "upstream": [],
+    "from_cache": false,
+    "note": "No upstream request was made for this answer: it was computed from the question alone, or from data this instance already held from an earlier request (for example sanctions lists, the ECB rate table, a weather forecast, a place lookup or a model reply). The answer's own source fields name where that data came from."
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "U-ssl",
+  "body": {
+   "answer": "The TLS/SSL certificate configuration for github.com is valid and expires on 2027-01-27.",
+   "domain": "github.com",
+   "verdict": "valid",
+   "valid": true,
+   "chain_complete": true,
+   "issuer": "Sectigo Limited",
+   "valid_to": "2027-01-27",
+   "days_remaining": 50,
+   "confidence": 1,
+   "reason": "The TLS/SSL certificate configuration for github.com is valid and expires on 2027-01-27. Certificate validity: the certificate is currently valid, expiring in 50 days on 2027-01-27, issued by Sectigo Limited. Chain trust: the server presented a complete chain of 4 certificates including intermediates, building a trusted path to a root. Hostname verification: passes against DNS:github.com. The connection negotiated TLSv1.3. Revocation: not revoked, according to the CA's OCSP (http://ocsp.sectigo.com).",
+   "checked_at": "2026-12-08T02:16:50.676Z",
+   "revocation": "not_revoked",
+   "revocation_source": "OCSP http://ocsp.sectigo.com",
+   "certificate_valid": true,
+   "receipt": {
+    "id": "77b16018-96b5-44a8-bd4f-f83af5892c08",
+    "deployment": "miner-4qeoc8cw3-wukong4.vercel.app",
+    "answered_at": "2026-12-08T02:16:50.701Z",
+    "upstream": [
+     {
+      "url": "tls://github.com:443",
+      "method": "TLS",
+      "status": null,
+      "result": "valid",
+      "started_at": "2026-12-08T02:16:50.669Z",
+      "ms": 8
+     },
+     {
+      "url": "http://ocsp.sectigo.com/",
+      "method": "POST",
+      "status": 200,
+      "result": "279 bytes",
+      "started_at": "2026-12-08T02:16:50.680Z",
+      "ms": 19
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "licensed",
+    "ledger": "/sources"
+   }
+  }
+ },
+ {
+  "id": "U-sanctions",
+  "body": {
+   "answer": "No match for \"Zzyzx Quillfeather\" was found on the OFAC SDN, OFAC Consolidated (non-SDN), UN Security Council Consolidated, UK Sanctions List, EU Financial Sanctions Consolidated List lists, screened against 33983 records. This does not rule out other sanctions or watch lists.",
+   "subject": "Zzyzx Quillfeather",
+   "subject_type": null,
+   "dob_year": null,
+   "matches": [],
+   "closest": null,
+   "lists_checked": [
+    {
+     "list": "OFAC SDN",
+     "published": "2026-12-04",
+     "entries": 19567
+    },
+    {
+     "list": "OFAC Consolidated (non-SDN)",
+     "published": "2026-12-04",
+     "entries": 486
+    },
+    {
+     "list": "UN Security Council Consolidated",
+     "published": "2026-12-06",
+     "entries": 1008
+    },
+    {
+     "list": "UK Sanctions List",
+     "published": "2026-12-07",
+     "entries": 6475
+    },
+    {
+     "list": "EU Financial Sanctions Consolidated List",
+     "published": "2026-12-07",
+     "entries": 6447
+    }
+   ],
+   "lists_not_checked": [],
+   "verdict": "no_match",
+   "confidence": 0.85,
+   "reason": "No match: \"Zzyzx Quillfeather\" does not closely match any name or alias on these lists. Screened against OFAC SDN (published 2026-12-04, 19,567 entries), OFAC Consolidated (non-SDN) (published 2026-12-04, 486 entries), UN Security Council Consolidated (generated 2026-12-06, 1,008 entries), UK Sanctions List (generated 2026-12-07, 6,475 entries) and EU Financial Sanctions Consolidated List (generated 2026-12-07, 6,447 entries), names and aliases.",
+   "name": "Zzyzx Quillfeather",
+   "matched": false,
+   "lists": [
+    "OFAC SDN",
+    "OFAC Consolidated (non-SDN)",
+    "UN Security Council Consolidated",
+    "UK Sanctions List",
+    "EU Financial Sanctions Consolidated List"
+   ],
+   "match_score": 0,
+   "checked_at": "2026-12-08T02:17:04.236Z",
+   "receipt": {
+    "id": "52082921-e518-4359-8ae2-05b466f5d3a1",
+    "deployment": "miner-4qeoc8cw3-wukong4.vercel.app",
+    "answered_at": "2026-12-08T02:17:04.236Z",
+    "upstream": [
+     {
+      "url": "https://raw.githubusercontent.com/Harshyadav442277/miner/sanctions-data/sanctions-index.json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T02:17:00.345Z",
+      "ms": 261
+     }
+    ],
+    "from_cache": false
+   },
+   "summary": "No match for \"Zzyzx Quillfeather\" was found on the OFAC SDN, OFAC Consolidated (non-SDN), UN Security Council Consolidated, UK Sanctions List, EU Financial Sanctions Consolidated List lists, screened against 33983 records. This does not rule out other sanctions or watch lists.",
+   "attribution": "UK Sanctions List: public sector information licensed under the Open Government Licence v3.0. EU financial sanctions list: (c) European Union, reused under CC BY 4.0.",
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources",
+    "notices": [
+     "EU financial sanctions list: © European Union, reused under CC BY 4.0; names re-encoded into a search index.",
+     "UK Sanctions List (FCDO): contains public sector information licensed under the Open Government Licence v3.0."
+    ]
+   }
+  }
+ }
+]

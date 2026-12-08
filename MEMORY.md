@@ -1,5 +1,15 @@
 # MEMORY.md — session continuity
 
+## 2026-12-08 ~05:40 UTC (11:10 IST): `4d5c5bc1` LIVE (`miner-o0rui5uqd`); registration 6347 active
+
+- Owner asked to update the main folder, then work on web search and crypto price and deploy. Done. Production
+  `dpl_G96PyisRn7vJz1bMgaosYMmgZ7bA`; rollback `miner-fsdp1gzw2` (`5e1504bb`). Unit 1380/1380; preflight 6/7, verify-deploy
+  passes alone. Record: `track1-miner/docs/evidence/release-2026-12-08-websearch-price/`.
+- No further production release is authorised.
+- Owner-only before 08:00 UTC (13:30 IST): withdraw the old 348 website entry and sign 348 again; optionally update the
+  miner entry's build line (it names `2150ac7d`, 1342 tests; the signing page cannot edit an entry).
+- Open: G470-G472, G475-G478. Main folder backup: `C:/Users/hyada/tg-deploy/main-folder-backup-2026-12-08/`.
+
 ## 2026-12-08 ~01:45 UTC: 1130 pending; its entry is on the signing page; 348 IS accepted
 
 - Correction: 348 was accepted (201) at 2026-12-07 17:58 UTC; the "still 409" notes below are wrong.

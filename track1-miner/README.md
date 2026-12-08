@@ -94,11 +94,15 @@ node track1-miner/tools/preflight.mjs https://miner-wine.vercel.app
 
 Run the live suite (`npm.cmd run test:live`) one file at a time: in parallel it exceeds Nominatim's
 one request per second and gets HTTP 429 (G196). The latest release's gate output is under
-`docs/evidence/release-2026-12-03-quality-audit/` (`433d513`, released 2026-12-03 ~15:20 UTC).
+`docs/evidence/release-2026-12-08-websearch-price/` (`4d5c5bc1`, released 2026-12-08 ~02:17 UTC).
 
 ## Assumptions & Limitations
 
-Open as of 2026-12-07 (production `2150ac7d`; GAPS G429, G461-G466):
+Open as of 2026-12-08 (production `4d5c5bc1`; GAPS G429, G461-G466, G476-G478):
+
+- **Web search:** some questions get a headline that does not answer them, or a one-sentence model reading that is not
+  checked against a record (G476).
+- **Crypto price:** one venue's price for now or for one UTC day, not for a period; one coin per question (G477).
 
 - **Weather:** current temperature falls back to MET Norway's model value when the NOAA AWC station feed is slow.
 - **Solana:** token supply is not served.

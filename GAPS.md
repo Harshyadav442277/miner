@@ -1,5 +1,24 @@
 # GAPS.md — honesty ledger
 
+## 2026-12-08 ~05:40 UTC: `4d5c5bc1` LIVE (web search, crypto price); G473 closed; G475-G478 new
+
+- Record: `track1-miner/docs/evidence/release-2026-12-08-websearch-price/`.
+- **G473 (closed).** The main checkout was moved to `main` at `def64c46`. It held five modified and 14 untracked files, not
+  the two I first reported; all are in place, the three notes entries re-inserted by hand. Backup:
+  `C:/Users/hyada/tg-deploy/main-folder-backup-2026-12-08/` (patch, files, bundle). Three commits exist only on the local
+  branch `codex/rank1-14-intents`; they were not pushed to the public repository.
+- **G475 (open, owner's call):** because those notes are uncommitted, the main folder cannot fast-forward past commits
+  that touch `GAPS.md`, `MEMORY.md` or `TASKS.md`, so it is behind again.
+- **G476 (open):** web search still gives non-answers or unchecked model sentences: the 2020 bitcoin price question is
+  briefed with an unrelated headline; "Yes, Apple will release a foldable iPhone"; "MK-2870 has not yet received FDA
+  approval"; the ECB decision is not stated; Nobel winners are not named.
+- **G477 (open):** Bitstamp's last BNB trade can sit still for 30 minutes (55 basis points off at 02:18 UTC, tolerance
+  100). The price source was not changed. "Compare BTC and ETH" prices only BTC. A question asking for the price now and a
+  forecast gets no price.
+- **G478 (unverified):** what the engine puts in `topic` is not known (the feed shows no parameters); only the exact
+  readers get the bare question. No automated security review has reported on this release's commits. The LTS change in
+  `releaseProduct` also reaches `/chat` and `/answer`.
+
 ## 2026-12-08 ~01:40 UTC: last evaluator round; G474 new
 
 - **G474 (closed: do not register). The invoice retrain does not beat the bare foundation. `FACT`.**

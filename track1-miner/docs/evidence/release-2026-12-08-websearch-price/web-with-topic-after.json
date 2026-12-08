@@ -1,0 +1,292 @@
+[
+ {
+  "id": "T01",
+  "path": "/web-search",
+  "params": {
+   "query": "Who is the CEO of OpenAI?",
+   "topic": "artificial intelligence"
+  },
+  "status": 200,
+  "ms": 640,
+  "body": {
+   "answer": "The current CEO of OpenAI is Sam Altman, in office since 2023.",
+   "articles": [],
+   "sources": [
+    "https://www.wikidata.org/wiki/Q21708200"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.9,
+   "reason": "The current CEO of OpenAI is Sam Altman, in office since 2023. Source: Wikidata.",
+   "brief": "The current CEO of OpenAI is Sam Altman, in office since 2023.",
+   "checked_at": "2026-12-08T02:18:40.516Z",
+   "receipt": {
+    "id": "cbc9a956-0f13-4c2c-bded-557ed613fd9b",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T02:18:40.516Z",
+    "upstream": [
+     {
+      "url": "https://www.wikidata.org/w/api.php?action=wbsearchentities&search=OpenAI&language=en&format=json&limit=3",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T02:18:40.276Z",
+      "ms": 109
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?action=wbgetclaims&entity=Q21708200&property=P169&format=json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T02:18:40.388Z",
+      "ms": 72
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q7407093&props=labels&languages=en%7Cmul&format=json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T02:18:40.463Z",
+      "ms": 52
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?action=wbgetclaims&entity=Q7407093&property=P570&format=json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T02:18:40.464Z",
+      "ms": 45
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "T02",
+  "path": "/web-search",
+  "params": {
+   "query": "What is the latest stable version of Python?",
+   "topic": "programming"
+  },
+  "status": 200,
+  "ms": 360,
+  "body": {
+   "answer": "The latest stable Python release is 3.15.2, released on 25 October 2026 (the 3.15 release cycle).",
+   "articles": [],
+   "sources": [
+    "https://endoflife.date/python"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.9,
+   "reason": "The latest stable Python release is 3.15.2, released on 25 October 2026 (the 3.15 release cycle). Source: endoflife.date.",
+   "brief": "The latest stable Python release is 3.15.2, released on 25 October 2026.",
+   "checked_at": "2026-12-08T02:18:48.892Z",
+   "receipt": {
+    "id": "ad7acf17-d71f-47e9-9a22-55b69bc7bbb0",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T02:18:48.892Z",
+    "upstream": [
+     {
+      "url": "https://endoflife.date/api/python.json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T02:18:48.865Z",
+      "ms": 19
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "T03",
+  "path": "/web-search",
+  "params": {
+   "query": "Who is the prime minister of the United Kingdom?",
+   "topic": "UK politics"
+  },
+  "status": 200,
+  "ms": 574,
+  "body": {
+   "answer": "The current prime minister of the United Kingdom is Andy Burnham, in office since 2026.",
+   "articles": [],
+   "sources": [
+    "https://www.wikidata.org/wiki/Q14211"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.9,
+   "reason": "The current prime minister of the United Kingdom is Andy Burnham, in office since 2026. Source: Wikidata.",
+   "brief": "The current prime minister of the United Kingdom is Andy Burnham.",
+   "checked_at": "2026-12-08T02:18:57.469Z",
+   "receipt": {
+    "id": "f386419d-6201-4054-9916-d497bbe86891",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T02:18:57.469Z",
+    "upstream": [
+     {
+      "url": "https://www.wikidata.org/w/api.php?action=wbsearchentities&search=prime+minister+of+the+United+Kingdom&language=en&format=json&limit=3",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T02:18:57.216Z",
+      "ms": 105
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?action=wbgetclaims&entity=Q14211&property=P1308&format=json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T02:18:57.323Z",
+      "ms": 65
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?action=wbgetclaims&entity=Q7460478&property=P1308&format=json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T02:18:57.324Z",
+      "ms": 50
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q269909&props=labels&languages=en%7Cmul&format=json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T02:18:57.393Z",
+      "ms": 76
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?action=wbgetclaims&entity=Q269909&property=P570&format=json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T02:18:57.394Z",
+      "ms": 69
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "T04",
+  "path": "/web-search",
+  "params": {
+   "query": "What is the capital of Australia?",
+   "topic": "geography"
+  },
+  "status": 200,
+  "ms": 1245,
+  "body": {
+   "answer": "Canberra is the capital of Australia [2][3].",
+   "articles": [],
+   "sources": [
+    "https://en.wikipedia.org/wiki/Australian_Capital_Territory",
+    "https://en.wikipedia.org/wiki/Canberra"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.8,
+   "reason": "Canberra is the capital of Australia [2][3]. Sources: [2] Wikipedia's \"Australian Capital Territory\"; [3] Wikipedia's \"Canberra\".",
+   "brief": "Canberra is the capital of Australia.",
+   "checked_at": "2026-12-08T02:19:06.724Z",
+   "receipt": {
+    "id": "7d341865-2fe1-48c7-b5bf-ab0f89c461f9",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T02:19:06.724Z",
+    "upstream": [
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*&gsrsearch=What%20is%20the%20capital%20of%20Australia%3F%20geography",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T02:19:05.812Z",
+      "ms": 511
+     },
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*&gsrsearch=capital%20australia%20geography",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T02:19:05.814Z",
+      "ms": 377
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T02:19:06.326Z",
+      "ms": 395
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "T05",
+  "path": "/web-search",
+  "params": {
+   "query": "What is the current price of Bitcoin?",
+   "topic": "crypto"
+  },
+  "status": 200,
+  "ms": 342,
+  "body": {
+   "answer": "Bitcoin (BTC) is $47,163.93 USD, the last Bitstamp trade at 2026-12-08 02:19:14 UTC.",
+   "articles": [],
+   "sources": [
+    "https://www.bitstamp.net/api/v2/ticker/btcusd/"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.9,
+   "reason": "Bitcoin (BTC) is $47,163.93 USD, the last Bitstamp trade at 2026-12-08 02:19:14 UTC. This is a live market quote from one exchange and moves between reads.",
+   "direct_answer": "Bitcoin (BTC) is $47,163.93 USD, the last Bitstamp trade at 2026-12-08 02:19:14 UTC.",
+   "brief": "Bitcoin is $47,163.93 USD, the last Bitstamp trade at 2026-12-08 02:19:14 UTC.",
+   "checked_at": "2026-12-08T02:19:15.072Z",
+   "receipt": {
+    "id": "ed98d87c-1930-4199-8cd3-9a096e57d9f3",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T02:19:15.072Z",
+    "upstream": [
+     {
+      "url": "https://www.bitstamp.net/api/v2/ticker/btcusd/",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T02:19:15.058Z",
+      "ms": 13
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ }
+]

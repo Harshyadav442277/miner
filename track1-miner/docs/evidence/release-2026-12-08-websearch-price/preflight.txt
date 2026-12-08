@@ -1,0 +1,28 @@
+preflight against https://miner-wine.vercel.app
+
+  unit + live suite                      PASS
+  verify-deploy                          FAIL
+  param shapes (engine-shaped)           PASS
+  intent answers (correctness)           PASS
+  hostile inputs                         PASS
+  upstream health                        PASS
+  no-regression (8 identical, 0 differ)  PASS
+
+--- verify-deploy ---
+...
+  PASS  missing ip -> honest 200 — got 200
+
+  translate:
+  PASS  French "good morning" -> Bonjour — got Bonjour, 439ms
+  PASS  missing text -> honest 200 — got 200
+
+  papers:
+  PASS  bare topic -> real papers — 5 papers in prose, 1350ms
+  PASS  missing topic -> honest 200 — got 200
+
+  latency: median 831ms, p95 8175ms, max 8175ms
+  !! p95 above 5s — validators spot-check every ~20s; this will cost score.
+
+1 CHECK(S) FAILED — fix before registering.
+
+6/7 gates passed — re-run the failing gate alone before believing it.
