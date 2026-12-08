@@ -19,6 +19,17 @@
   `2150ac7d`, 1342 tests; the signing page cannot edit an entry).
 - Open: G470-G472, G475-G478. Main folder backup: `C:/Users/hyada/tg-deploy/main-folder-backup-2026-12-08/`.
 
+## 2026-12-08 ~07:06 UTC: Thesis now checks the owner's stated reasons; video re-cut
+
+- Owner rejected the price-and-filing build: their idea (ranked list, no. 11) was assumptions, contrary evidence and
+  deteriorating fundamentals, then an alert. Thesis repo `2e5bcab`, live: free checks of sales, profit, margin, cash,
+  debt and share count from SEC company facts, with filing links; MCP tool `thesis_reasons`; market value box removed.
+  238 tests pass. Seen live for Tesla, Alphabet, Apple.
+- Not through Telegraph (said on the page, README, pack). Four test asks first, three paid ($0.03): no usable figure.
+- `thesis-demo.mp4` is now 2:54 (new 42 s at the front). Previous: `%LOCALAPPDATA%\thesis-video\thesis-demo-before-reasons.mp4`.
+- Open, owner only: upload the video, paste its link, submit on the website before 08:00 UTC. Not built: news,
+  sentiment, research, scheduled reason checks. Browser-wallet payment not re-run after the form change.
+
 ## 2026-12-08 ~06:00 UTC: Thesis redeployed after the owner's real wallet check
 
 - Thesis repo `32fd6ca` live (deployed 05:57 UTC, example files kept; previous deploy folder copy is only in a scratchpad).

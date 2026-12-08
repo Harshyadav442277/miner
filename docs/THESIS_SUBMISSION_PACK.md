@@ -1,8 +1,8 @@
 # Thesis: Apps & Agents entry, ready to paste
 
 **Closes 2026-12-08 08:00 UTC (13:30 IST).** Apps are submitted on the website only (anjoman.ai dashboard, hackathon
-submit page), signed in with the LiveCert wallet account. The signed API does not take apps. Written 2026-12-08
-~02:00 UTC. The app form itself has not been seen. Field names in brackets are the ones the miner API uses.
+submit page), signed in with the LiveCert wallet account. The signed API does not take apps. Last updated 2026-12-08
+~07:10 UTC. The app form itself has not been seen. Field names in brackets are the ones the miner API uses.
 No length limit is documented.
 
 **Before submitting:**
@@ -21,7 +21,7 @@ Thesis
 
 ## Track and mission (missions)
 
-Apps & Agents. Mission: **asset-management** (13): every figure carries a receipt an investor's agent can check.
+Apps & Agents. Mission: **asset-management** (13): every Telegraph answer carries a receipt, and every company figure links to its SEC filing.
 
 ## GitHub repository (githubUrl)
 
@@ -33,9 +33,10 @@ https://thesis-tripwire-next.vercel.app
 
 ## Demo video (demoUrl)
 
-**PENDING.** The file is `thesis-demo.mp4` (2 min 12 s), at the root of this worktree and in
+**PENDING.** The file is `thesis-demo.mp4` (2 min 54 s, re-cut 8 Dec 07:05 UTC), at the root of this worktree and in
 `%LOCALAPPDATA%\thesis-video\`. Upload it (YouTube, as for the miner video, or a release on the thesis repository) and
-paste the link here. It shows recorded purchases and typeset real command output; no browser wallet payment.
+paste the link here. It opens with 42 seconds of the live reason check, then shows recorded purchases and typeset real command output (the
+older part still shows the earlier form); no browser wallet payment.
 
 ## GitHub username that starred telegraphprotocol/bounties
 
@@ -43,43 +44,47 @@ Harshyadav442277
 
 ## Short public summary (publicSummary)
 
-Thesis is a tripwire for the reasons you own a stock. You pick a US company and say what should worry you: a price
-or market value drop, or a new SEC 8-K filing. Thesis buys each answer through Telegraph, applies fixed rules with no
-language model, and reports HOLDING, WEAKENING, BROKEN or UNKNOWN with the receipt behind it. A missing or doubtful
-answer is UNKNOWN, never fine. Try it on the web page, from the command line, from any MCP agent, or as an OpenClaw
-job. Telegraph testnet, test USDC on Ethereum Sepolia.
+Thesis checks whether the reasons you own a stock are still true. Say "sales keep growing and debt stays low" and it
+compares the company's latest SEC reports with a year earlier, shows the evidence against you and links the filing
+(free, from the SEC's public data). It also watches the price and new 8-K filings with answers bought through
+Telegraph, each with a receipt. Fixed rules, no language model: HOLDING, WEAKENING, BROKEN or UNKNOWN. A missing answer
+is never shown as fine. The reason check is on the web page and over MCP; the alerts also run from the command line and OpenClaw.
+Telegraph testnet.
 
 ## Who is it for, and how often?
 
 An analyst, portfolio manager or private investor holding a concentrated position for stated reasons. The reasons need
-re-checking several times a day to weekly; scheduled runs default to every 6 hours.
+re-checking several times a day to weekly; scheduled alert runs default to every 6 hours. The reason check runs on demand.
 
 ## What does it improve?
 
 A reason for holding a stock goes stale quietly: a price slips, a company files an 8-K, the market value drifts.
-Checking by hand gets skipped. Thesis does the check and speaks when a status changes.
+Checking by hand gets skipped. Thesis does the check, and for scheduled alerts speaks when a status changes.
 
 ## What does it do today?
 
-Lists the company's recent SEC 8-K filings with dates and links. Buys three kinds of answer through Telegraph (`STOCK_PRICE_US_EQUITY`, `REGULATORY_FILING_MONITOR_GENERAL`,
+Checks six stated reasons (sales, profit, profit per sale, cash, debt, share count) against the company's own SEC
+reports, free and without a wallet. Lists recent SEC 8-K filings with dates and links. Buys three kinds of answer through Telegraph (`STOCK_PRICE_US_EQUITY`, `REGULATORY_FILING_MONITOR_GENERAL`,
 `FINANCIAL_DATA_GENERAL`), judges them with fixed rules, buys one routed second opinion for bad news about a price or
 market value, keeps every receipt, enforces spending caps ($0.60 per run, $2.00 per thesis and overall) and never
-buys the same thing twice in a window. Runs on the web (your wallet signs each purchase), the command line, an MCP
+buys the same thing twice in a window. Alerts run on the web (your wallet signs each purchase), the command line, an MCP
 server and an OpenClaw automation.
 
 ## Why would someone adopt it?
 
-Every finding names the purchase and signed record behind it, so it can be checked by someone else. About one test
-cent per reason. It refuses to guess: wrong company, refused answer or related-party-only evidence is UNKNOWN. Before
+It answers "is my reason still true?" with the company's own numbers and a link to the filing, free. Every bought
+alert names the purchase and signed record behind it, at about one test cent each. It refuses to guess: wrong company, refused answer or related-party-only evidence is UNKNOWN. Before
 any signature it confirms the miner is still the one it expects.
 
 ## How can someone try it? (howToRun)
 
-No wallet: open the link and press "See a real result, no wallet needed".
+No wallet: open the link, pick a company (try TSLA), type "sales and profit keep growing", press "Check my reasons".
+For the bought Telegraph answers, press "See a real result, no wallet needed".
 
 With a wallet (Ethereum Sepolia, free test money): connect, get test ETH from a Sepolia faucet, press "Get test
 USDC" and "Add funds" in the wallet menu, pick AAPL, keep "drops by 10%", press Check now and sign each message.
-Expected: a status card per reason; the first percent check records the starting point.
+(That is the alerts part; the reason check above needs none of this.)
+Expected: a status card per alert; the first percent check records the starting point.
 
 No wallet, no key, offline (Node 24, no packages):
 
@@ -98,9 +103,14 @@ Network: Telegraph testnet (devnode). Costs: $0.01 test USDC per purchase.
 
 ## Evidence (evidence)
 
+- Reason check, live: https://thesis-tripwire-next.vercel.app/api/facts?cik=1318605 (Tesla). Code: commit `111a8e0`;
+  238 tests pass at `2e5bcab`.
+- What company figures looked like when bought (8 Dec, three paid asks, $0.03, one refused unpaid):
+  https://github.com/Harshyadav442277/thesis/blob/main/apps/thesis/evidence/fundamentals-probe-2026-12-08/answers.json
+
 All purchases below are the author's own test runs on testnet, not external users or demand.
 
-- 16 recorded purchases ($0.16 test USDC): 10 on 1 Dec, 3 on 7 Dec, 3 on 8 Dec, plus 3 probe asks on 1 Dec outside
+- 16 recorded alert purchases ($0.16 test USDC, not counting the three above): 10 on 1 Dec, 3 on 7 Dec, 3 on 8 Dec, plus 3 probe asks on 1 Dec outside
   the ledger. Receipts: https://github.com/Harshyadav442277/thesis/tree/main/apps/thesis/evidence
 - Unattended purchase (a scheduled OpenClaw job nobody triggered), 8 Dec 01:45 UTC:
   https://github.com/Harshyadav442277/thesis/blob/main/apps/thesis/evidence/openclaw/unattended-run-2026-12-08.json
@@ -122,12 +132,15 @@ All purchases below are the author's own test runs on testnet, not external user
 
 ## Limitations
 
-- Only price, market value and SEC 8-K filings. No revenue, margins, guidance or news.
+- The reason checks use the SEC's public data directly, not Telegraph, and have no Telegraph receipt: company figures
+  could not be bought reliably (8 Dec: no figure, "Unverified", and a verdict from 2023 numbers).
+- Telegraph supplies price and 8-K filings (market value too from the command line). No products, guidance, news or sentiment.
 - One first-choice miner per question. If it cannot answer, the result is UNKNOWN (seen 8 Dec: the market value
   miner's own price source was rate-limiting it).
 - The first source is a miner the app names; Telegraph's ranking picks only the second opinion.
 - Paying from a real browser wallet was confirmed by the author on 8 Dec (price and filing answers). Automatic checks
-  in the browser have not run with a funded wallet. "Why I own it" is a note; nothing checks it.
+  in the browser have not run with a funded wallet. Wallet payment was not re-run after the 8 Dec 07:00 UTC form change.
+- The reason check runs only when asked: no schedule and no notification.
 - The OpenClaw runs are command jobs: no agent turn, no chat channel, one unattended firing.
 - A filing is a flag to read, not a verdict. Testnet only. No external user yet.
 

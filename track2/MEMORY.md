@@ -8,6 +8,15 @@ and files were deleted on 2026-10-18/23 and its links no longer resolved: `git l
 
 ---
 
+## 2026-12-08 ~06:55 UTC: server restarted again; signing page restarted
+
+- The watchdog, front and tunnel had been dead since ~02:31 UTC (cause not read; the 10-minute watcher had failed
+  and sent no alert). Restarted 06:54; sentiment and sanctions `check_executor.py` PASS through the proxy.
+- 1130 pending, 15 ahead, none decided since 05:42 UTC: no verdict expected before 08:00. 1210 (sanctions n2b,
+  registered 01:56 by the owner) pending.
+- Signing page restarted (127.0.0.1:8787, from the `anjoman-submission-api-bcb806` worktree). It has a 1130 entry;
+  `h2-submit-results.jsonl` shows no 201 for 1130 yet.
+
 ## 2026-12-07 ~18:20 UTC (23:50 IST): last evaluator = INVOICE_LEDGER_RECONCILE; server restored; entries close Dec 8 08:00 UTC
 
 - The scoring server (watchdog, tunnel, front, backend) had been dead since ~11:20 UTC. Restored ~17:58 UTC
