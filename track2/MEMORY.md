@@ -23,7 +23,9 @@ and files were deleted on 2026-10-18/23 and its links no longer resolved: `git l
 - The owner registered **1130** SENTIMENT_ANALYSIS (18:48 UTC), served by this PC (`check_executor.py` PASS 01:35 UTC).
   32 pending ahead, about 6 decided an hour, so a verdict around 06:30 UTC is likely, not certain. 1122 (another
   team, same intent) is ahead of it. Keep the PC on, awake and online until 1130 is decided.
-- Tunnel dropped ~01:20 to 01:34 UTC (DNS lookup of `api.trycloudflare.com` failed); the watchdog recovered it.
+- **Outage 20:00:57 to 01:34:01 UTC (5.5 h), correcting the first note of 14 min:** Wi-Fi `VIT` disconnected at 20:00
+  and the PC rejoined (`G-VIT`) at 01:32 (Windows WLAN events 8003/8001). It stayed awake; the tunnel could not resolve
+  `api.trycloudflare.com`. 1130 was not reached in that time. Its registered file, runnable URL and hash match ours.
 - Next: if 1130 is active before 08:00 UTC, the owner adds it to the Evaluator entry; if not, change nothing.
 
 ## 2026-12-01 ~19:10 UTC — pack checked; not yet submitted as far as this session knows
