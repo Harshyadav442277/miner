@@ -1,0 +1,283 @@
+[
+ {
+  "id": "w02",
+  "route": "/web-search",
+  "params": {
+   "query": "What did the European Central Bank decide at its last meeting?"
+  },
+  "ms_with_cli": 8850,
+  "body": {
+   "answer": "The ECB deposit facility rate is 2.50% as of 8 December 2026.",
+   "articles": [],
+   "sources": [
+    "https://data.ecb.europa.eu/main-figures/ecb-interest-rates-and-exchange-rates/key-ecb-interest-rates"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.9,
+   "reason": "The ECB deposit facility rate is 2.50% as of 8 December 2026. Source: European Central Bank.",
+   "direct_answer": "The ECB deposit facility rate is 2.50% as of 8 December 2026.",
+   "brief": "The ECB deposit facility rate is 2.50% as of 8 December 2026.",
+   "checked_at": "2026-12-08T07:02:37.426Z",
+   "receipt": {
+    "id": "0cc4d5bd-85ab-46d7-b343-abebaf2d1f91",
+    "deployment": "miner-61rpunc9i-wukong4.vercel.app",
+    "answered_at": "2026-12-08T07:02:37.426Z",
+    "upstream": [
+     {
+      "url": "https://data-api.ecb.europa.eu/service/data/FM/B.U2.EUR.4F.KR.DFR.LEV?lastNObservations=2&format=csvdata",
+      "method": "GET",
+      "status": null,
+      "started_at": "2026-12-08T07:02:32.399Z",
+      "ms": 2472
+     },
+     {
+      "url": "https://data-api.ecb.europa.eu/service/data/FM/B.U2.EUR.4F.KR.MRR_FR.LEV?lastNObservations=2&format=csvdata",
+      "method": "GET",
+      "status": null,
+      "started_at": "2026-12-08T07:02:32.410Z",
+      "ms": 2501
+     },
+     {
+      "url": "https://data-api.ecb.europa.eu/service/data/FM/D.U2.EUR.4F.KR.DFR.LEV?lastNObservations=1&format=csvdata",
+      "method": "GET",
+      "status": null,
+      "started_at": "2026-12-08T07:02:32.411Z",
+      "ms": 2503
+     },
+     {
+      "url": "https://data-api.ecb.europa.eu/service/data/FM/B.U2.EUR.4F.KR.DFR.LEV?lastNObservations=2&format=csvdata",
+      "method": "GET",
+      "status": null,
+      "started_at": "2026-12-08T07:02:34.872Z",
+      "ms": 2502
+     },
+     {
+      "url": "https://data-api.ecb.europa.eu/service/data/FM/B.U2.EUR.4F.KR.MRR_FR.LEV?lastNObservations=2&format=csvdata",
+      "method": "GET",
+      "status": null,
+      "started_at": "2026-12-08T07:02:34.911Z",
+      "ms": 2501
+     },
+     {
+      "url": "https://data-api.ecb.europa.eu/service/data/FM/D.U2.EUR.4F.KR.DFR.LEV?lastNObservations=1&format=csvdata",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T07:02:34.914Z",
+      "ms": 102
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "w18",
+  "route": "/web-search",
+  "params": {
+   "query": "What is the current interest rate of the European Central Bank?"
+  },
+  "ms_with_cli": 8666,
+  "body": {
+   "answer": "The ECB deposit facility rate is 2.50% as of 8 December 2026.",
+   "articles": [],
+   "sources": [
+    "https://data.ecb.europa.eu/main-figures/ecb-interest-rates-and-exchange-rates/key-ecb-interest-rates"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.9,
+   "reason": "The ECB deposit facility rate is 2.50% as of 8 December 2026. Source: European Central Bank.",
+   "direct_answer": "The ECB deposit facility rate is 2.50% as of 8 December 2026.",
+   "brief": "The ECB deposit facility rate is 2.50% as of 8 December 2026.",
+   "checked_at": "2026-12-08T07:02:47.601Z",
+   "receipt": {
+    "id": "7a78a549-3462-4474-bdba-035d9b7b56a4",
+    "deployment": "miner-61rpunc9i-wukong4.vercel.app",
+    "answered_at": "2026-12-08T07:02:47.601Z",
+    "upstream": [
+     {
+      "url": "https://data-api.ecb.europa.eu/service/data/FM/B.U2.EUR.4F.KR.DFR.LEV?lastNObservations=2&format=csvdata",
+      "method": "GET",
+      "status": null,
+      "started_at": "2026-12-08T07:02:42.596Z",
+      "ms": 2501
+     },
+     {
+      "url": "https://data-api.ecb.europa.eu/service/data/FM/B.U2.EUR.4F.KR.MRR_FR.LEV?lastNObservations=2&format=csvdata",
+      "method": "GET",
+      "status": null,
+      "started_at": "2026-12-08T07:02:42.598Z",
+      "ms": 2501
+     },
+     {
+      "url": "https://data-api.ecb.europa.eu/service/data/FM/D.U2.EUR.4F.KR.DFR.LEV?lastNObservations=1&format=csvdata",
+      "method": "GET",
+      "status": null,
+      "started_at": "2026-12-08T07:02:42.599Z",
+      "ms": 2502
+     },
+     {
+      "url": "https://data-api.ecb.europa.eu/service/data/FM/B.U2.EUR.4F.KR.DFR.LEV?lastNObservations=2&format=csvdata",
+      "method": "GET",
+      "status": null,
+      "started_at": "2026-12-08T07:02:45.097Z",
+      "ms": 2502
+     },
+     {
+      "url": "https://data-api.ecb.europa.eu/service/data/FM/B.U2.EUR.4F.KR.MRR_FR.LEV?lastNObservations=2&format=csvdata",
+      "method": "GET",
+      "status": null,
+      "started_at": "2026-12-08T07:02:45.099Z",
+      "ms": 2501
+     },
+     {
+      "url": "https://data-api.ecb.europa.eu/service/data/FM/D.U2.EUR.4F.KR.DFR.LEV?lastNObservations=1&format=csvdata",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T07:02:45.101Z",
+      "ms": 98
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "w17",
+  "route": "/web-search",
+  "params": {
+   "query": "What did the Federal Reserve decide at its last meeting?"
+  },
+  "ms_with_cli": 3795,
+  "body": {
+   "answer": "The Federal Reserve's federal funds target range is 3.75% to 4.00%, raised from 3.50% to 3.75% as of 17 September 2026.",
+   "articles": [],
+   "sources": [
+    "https://www.newyorkfed.org/markets/reference-rates/effr"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.9,
+   "reason": "The Federal Reserve's federal funds target range is 3.75% to 4.00%, raised from 3.50% to 3.75% as of 17 September 2026. Source: Federal Reserve Bank of New York.",
+   "direct_answer": "The Federal Reserve's federal funds target range is 3.75% to 4.00%, raised from 3.50% to 3.75% as of 17 September 2026.",
+   "brief": "The Federal Reserve's federal funds target range is 3.75% to 4.00%.",
+   "checked_at": "2026-12-08T07:02:52.923Z",
+   "receipt": {
+    "id": "c80d77ae-61da-43a8-8664-192cadaacc21",
+    "deployment": "miner-61rpunc9i-wukong4.vercel.app",
+    "answered_at": "2026-12-08T07:02:52.923Z",
+    "upstream": [
+     {
+      "url": "https://markets.newyorkfed.org/api/rates/unsecured/effr/last/250.json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T07:02:52.772Z",
+      "ms": 148
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "gate",
+  "route": "/web-search",
+  "params": {
+   "query": "What is the latest news on the Fed's interest rate decision?"
+  },
+  "ms_with_cli": 5276,
+  "body": {
+   "answer": "Markets are turning their focus to the upcoming Fed interest rate decision as it looms and global markets brace.",
+   "articles": [
+    {
+     "title": "Market Turns to Fed Interest Rate Decision After Shaky Day on Wall Street",
+     "source": "TipRanks",
+     "published": "2026-12-07T23:18:26.000Z",
+     "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxOdzBPaVk3Uk5vR1RfTlNDeG9pUHZ4cVl4RFdXQm1BbnNwTjRaWHpVQks5SnROLUV1a0swRTNvYllqUGN5eG51YS1oWGhIbjFNZmR2d2ZteW9BZ2ExYlFtdjVycXJEb2JiVjVoUEwwVUN0czBKd0JSWmNDUDNseHFWY2tqWDA1XzdmRzVlQzA2YzQ4Tm5oX1RyZUFfTUxUNzIza09ldEd3?oc=5"
+    },
+    {
+     "title": "U.S. Fed interest rate decision looms, global markets brace",
+     "source": "Ticker News",
+     "published": "2026-12-07T22:09:36.000Z",
+     "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxNQUhBa3B6WFplYTJIeHRwdTE0SGhVM3c1UHhsNzlMYl9rWmJSR1Nkb19pLVJ3empjX1R4ZUJfY3Z5QmtOOXlxWGYzZlNJbEJDaWRZRk1wMnMzZFJWX1pPV3BaWS1CQU03Z2Z2dnllRFJLUXpCQkdmektuaU0xVUQzdUJlRWQ0OHdNTUhWQ0lWU1FMT3c?oc=5"
+    }
+   ],
+   "sources": [
+    "https://news.google.com/rss/articles/CBMipgFBVV95cUxOdzBPaVk3Uk5vR1RfTlNDeG9pUHZ4cVl4RFdXQm1BbnNwTjRaWHpVQks5SnROLUV1a0swRTNvYllqUGN5eG51YS1oWGhIbjFNZmR2d2ZteW9BZ2ExYlFtdjVycXJEb2JiVjVoUEwwVUN0czBKd0JSWmNDUDNseHFWY2tqWDA1XzdmRzVlQzA2YzQ4Tm5oX1RyZUFfTUxUNzIza09ldEd3?oc=5",
+    "https://news.google.com/rss/articles/CBMikwFBVV95cUxNQUhBa3B6WFplYTJIeHRwdTE0SGhVM3c1UHhsNzlMYl9rWmJSR1Nkb19pLVJ3empjX1R4ZUJfY3Z5QmtOOXlxWGYzZlNJbEJDaWRZRk1wMnMzZFJWX1pPV3BaWS1CQU03Z2Z2dnllRFJLUXpCQkdmektuaU0xVUQzdUJlRWQ0OHdNTUhWQ0lWU1FMT3c?oc=5"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.8,
+   "direct_answer": "Markets are turning their focus to the upcoming Fed interest rate decision as it looms and global markets brace.",
+   "reason": "Markets are turning their focus to the upcoming Fed interest rate decision as it looms and global markets brace. The most relevant current reports are \"Market Turns to Fed Interest Rate Decision After Shaky Day on Wall Street\" (TipRanks, 7 December 2026) and \"U.S. Fed interest rate decision looms, global markets brace\" (Ticker News, 7 December 2026). Source: Google News search.",
+   "brief": "Markets are turning their focus to the upcoming Fed interest rate decision.",
+   "checked_at": "2026-12-08T07:02:59.690Z",
+   "receipt": {
+    "id": "3e57db51-9f8b-45fa-876e-db0e673e9912",
+    "deployment": "miner-61rpunc9i-wukong4.vercel.app",
+    "answered_at": "2026-12-08T07:02:59.690Z",
+    "upstream": [
+     {
+      "url": "https://news.google.com/rss/search?q=Fed%27s%20interest%20rate%20decision%20when%3A30d",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T07:02:57.845Z",
+      "ms": 434
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T07:02:58.306Z",
+      "ms": 666
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T07:02:58.976Z",
+      "ms": 712
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T07:02:58.987Z",
+      "ms": 456
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ }
+]

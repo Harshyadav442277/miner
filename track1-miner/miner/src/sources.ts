@@ -169,7 +169,7 @@ export const ENDPOINT_SOURCES: Record<string, string[]> = {
   "/cross-chain": ["4byte", "blockscout", "chain-rpcs", "drpc", "layerzero", "merkle", "openchain", "publicnode"],
   "/event-outcome": ["bitstamp", "coinbase", "ecb", "espn", "frankfurter", "groq", "manifold", "nyfed", "polymarket", "wikidata"],
   "/url-scan": ["dns-resolvers"],
-  "/web-search": ["bitstamp", "clinicaltrials", "coinbase", "ebi", "ecb", "endoflife", "frankfurter", "google-news", "groq", "ncbi", "openfda", "tech-docs", "wikidata", "wikipedia"],
+  "/web-search": ["bitstamp", "clinicaltrials", "coinbase", "ebi", "ecb", "endoflife", "frankfurter", "google-news", "groq", "ncbi", "nyfed", "openfda", "tech-docs", "wikidata", "wikipedia"],
   "/sentiment": ["groq"],
   "/security-review": ["dns-resolvers", "groq", "npm-registry", "osv", "pypi"],
   "/classify": ["datamuse", "groq"],

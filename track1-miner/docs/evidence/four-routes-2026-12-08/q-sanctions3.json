@@ -1,0 +1,19 @@
+[
+ {"id":"n01","route":"/sanctions-screen","params":{"name":"Is Vladimir Putin currently sanctioned?"}},
+ {"id":"n02","route":"/sanctions-screen","params":{"name":"Vladimir Putin"}},
+ {"id":"n03","route":"/sanctions-screen","params":{"name":"Sberbank"}},
+ {"id":"n04","route":"/sanctions-screen","params":{"name":"Oleg Deripaska"}},
+ {"id":"n05","route":"/sanctions-screen","params":{"name":"Wagner Group"}},
+ {"id":"n06","route":"/sanctions-screen","params":{"name":"Hamas"}},
+ {"id":"n07","route":"/sanctions-screen","params":{"name":"Hezbollah"}},
+ {"id":"n08","route":"/sanctions-screen","params":{"name":"Tornado Cash"}},
+ {"id":"n09","route":"/sanctions-screen","params":{"name":"Ahmed al-Sharaa"}},
+ {"id":"n10","route":"/sanctions-screen","params":{"name":"Rosneft"}},
+ {"id":"n11","route":"/sanctions-screen","params":{"name":"Gazprom Neft"}},
+ {"id":"n12","route":"/sanctions-screen","params":{"name":"Ramzan Kadyrov"}},
+ {"id":"n13","route":"/sanctions-screen","params":{"name":"Alisher Usmanov"}},
+ {"id":"n14","route":"/sanctions-screen","params":{"name":"Mohammed Ali"}},
+ {"id":"n15","route":"/sanctions-screen","params":{"name":"Dmitry Medvedev"}},
+ {"id":"n16","route":"/sanctions-screen","params":{"name":"Nicolas Maduro"}},
+ {"id":"n17","route":"/sanctions-screen","params":{"name":"Igor Sechin"}}
+]

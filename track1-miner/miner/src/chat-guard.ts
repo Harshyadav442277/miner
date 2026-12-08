@@ -18,9 +18,13 @@ const MARKER_ROOM = 48;
  */
 export function fitMessage(message: string, max = CHAT_MAX_INPUT): { text: string; omitted: number } {
   if (message.length <= max) return { text: message, omitted: 0 };
-  const tailChars = max - HEAD_CHARS - MARKER_ROOM;
+  // A question asked in the middle was lost with it, and the reply said none had been asked (G462). The last two are kept.
+  const middle = message.slice(HEAD_CHARS, message.length - (max - HEAD_CHARS - MARKER_ROOM));
+  const asked = (middle.match(/[^.?!\n]{8,300}\?/g) ?? []).map((q) => q.trim()).slice(-2);
+  const kept = asked.length ? `Questions asked in the omitted part: ${[...new Set(asked)].join(" ")}\n` : "";
+  const tailChars = max - HEAD_CHARS - MARKER_ROOM - kept.length;
   const omitted = message.length - HEAD_CHARS - tailChars;
-  return { text: `${message.slice(0, HEAD_CHARS)}\n[... ${omitted} characters omitted ...]\n${message.slice(message.length - tailChars)}`, omitted };
+  return { text: `${message.slice(0, HEAD_CHARS)}\n[... ${omitted} characters omitted ...]\n${kept}${message.slice(message.length - tailChars)}`, omitted };
 }
 
 /* ---------- forecast or not ---------- */

@@ -1,0 +1,851 @@
+[
+ {
+  "id": "c01",
+  "route": "/crypto-price",
+  "params": {
+   "symbol": "BTC",
+   "query": "Compare BTC and ETH prices right now"
+  },
+  "status": 200,
+  "ms": 453,
+  "body": {
+   "answer": "Bitcoin (BTC) is $47,292.33 USD, the last Bitstamp trade at 2026-12-08 05:42:12 UTC.",
+   "asset": "Bitcoin",
+   "symbol": "BTC",
+   "verdict": "price",
+   "confidence": 0.9,
+   "price": 47292.33,
+   "quote": "USD",
+   "price_at": "2026-12-08T05:42:12.000Z",
+   "source_url": "https://www.bitstamp.net/api/v2/ticker/btcusd/",
+   "source": "Bitstamp",
+   "bid": 47300.62,
+   "ask": 47300.63,
+   "volume_24h": 3545.93472132,
+   "reason": "Bitcoin (BTC) is $47,292.33 USD, the last Bitstamp trade at 2026-12-08 05:42:12 UTC. This is a live market quote from one exchange and moves between reads.",
+   "price_usd": 47292.33,
+   "checked_at": "2026-12-08T05:42:14.374Z",
+   "receipt": {
+    "id": "24b5ee9e-c116-445f-9d8b-001c94332e08",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T05:42:14.374Z",
+    "upstream": [
+     {
+      "url": "https://www.bitstamp.net/api/v2/ticker/btcusd/",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T05:42:14.362Z",
+      "ms": 10
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "conditional",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "c02",
+  "route": "/crypto-price",
+  "params": {
+   "symbol": "BNB",
+   "query": "What is BNB trading at, and where do you think it will be next week?"
+  },
+  "status": 200,
+  "ms": 277,
+  "body": {
+   "answer": "No price is given: this asks what BNB will be worth, which would be a prediction, and none is made.",
+   "asset": "BNB",
+   "symbol": "BNB",
+   "verdict": "unknown",
+   "confidence": 0,
+   "error": "prediction",
+   "reason": "No price is given: this asks what BNB will be worth, which would be a prediction, and none is made. Ask for the current price, or for a past day as YYYY-MM-DD.",
+   "price_usd": null,
+   "checked_at": "2026-12-08T05:42:16.164Z",
+   "receipt": {
+    "id": "2d608171-b5e4-4a30-a47d-baa54a958dab",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T05:42:16.164Z",
+    "upstream": [],
+    "from_cache": false,
+    "note": "No upstream request was made for this answer: it was computed from the question alone, or from data this instance already held from an earlier request (for example sanctions lists, the ECB rate table, a weather forecast, a place lookup or a model reply). The answer's own source fields name where that data came from."
+   },
+   "licensing": {
+    "endpoint_status": "conditional",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "c03",
+  "route": "/crypto-price",
+  "params": {
+   "symbol": "BNB"
+  },
+  "status": 200,
+  "ms": 278,
+  "body": {
+   "answer": "BNB is $449.98 USD, the last Bitstamp trade at 2026-12-08 05:42:17 UTC.",
+   "asset": "BNB",
+   "symbol": "BNB",
+   "verdict": "price",
+   "confidence": 0.9,
+   "price": 449.978,
+   "quote": "USD",
+   "price_at": "2026-12-08T05:42:17.000Z",
+   "source_url": "https://www.bitstamp.net/api/v2/ticker/bnbusd/",
+   "source": "Bitstamp",
+   "bid": 450.386,
+   "ask": 450.577,
+   "volume_24h": 368.35251,
+   "reason": "BNB is $449.98 USD, the last Bitstamp trade at 2026-12-08 05:42:17 UTC. This is a live market quote from one exchange and moves between reads.",
+   "price_usd": 449.978,
+   "checked_at": "2026-12-08T05:42:17.948Z",
+   "receipt": {
+    "id": "c58c9152-65f3-44b9-b6d4-073233188d06",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T05:42:17.948Z",
+    "upstream": [
+     {
+      "url": "https://www.bitstamp.net/api/v2/ticker/bnbusd/",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T05:42:17.937Z",
+      "ms": 10
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "conditional",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "c04",
+  "route": "/crypto-price",
+  "params": {
+   "symbol": "ETH",
+   "query": "How much ETH can I buy with $500?"
+  },
+  "status": 200,
+  "ms": 476,
+  "body": {
+   "answer": "Ethereum (ETH) is $1,445.90 USD, the last Bitstamp trade at 2026-12-08 05:42:18 UTC.",
+   "asset": "Ethereum",
+   "symbol": "ETH",
+   "verdict": "price",
+   "confidence": 0.9,
+   "price": 1445.9,
+   "quote": "USD",
+   "price_at": "2026-12-08T05:42:18.000Z",
+   "source_url": "https://www.bitstamp.net/api/v2/ticker/ethusd/",
+   "source": "Bitstamp",
+   "bid": 1445.88,
+   "ask": 1445.89,
+   "volume_24h": 24879.870167,
+   "reason": "Ethereum (ETH) is $1,445.90 USD, the last Bitstamp trade at 2026-12-08 05:42:18 UTC. This is a live market quote from one exchange and moves between reads.",
+   "price_usd": 1445.9,
+   "checked_at": "2026-12-08T05:42:19.909Z",
+   "receipt": {
+    "id": "dac680c0-f71e-4f50-b534-b092569025d7",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T05:42:19.909Z",
+    "upstream": [
+     {
+      "url": "https://www.bitstamp.net/api/v2/ticker/ethusd/",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T05:42:19.717Z",
+      "ms": 189
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "conditional",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "c05",
+  "route": "/crypto-price",
+  "params": {
+   "symbol": "BTC",
+   "query": "What is one bitcoin worth in Indian rupees?"
+  },
+  "status": 200,
+  "ms": 280,
+  "body": {
+   "answer": "Bitcoin (BTC) is $47,292.33 USD, the last Bitstamp trade at 2026-12-08 05:42:12 UTC.",
+   "asset": "Bitcoin",
+   "symbol": "BTC",
+   "verdict": "price",
+   "confidence": 0.9,
+   "price": 47292.33,
+   "quote": "USD",
+   "price_at": "2026-12-08T05:42:12.000Z",
+   "source_url": "https://www.bitstamp.net/api/v2/ticker/btcusd/",
+   "source": "Bitstamp",
+   "bid": 47300.62,
+   "ask": 47300.63,
+   "volume_24h": 3545.93472132,
+   "reason": "Bitcoin (BTC) is $47,292.33 USD, the last Bitstamp trade at 2026-12-08 05:42:12 UTC. This is a live market quote from one exchange and moves between reads.",
+   "price_usd": 47292.33,
+   "checked_at": "2026-12-08T05:42:21.698Z",
+   "receipt": {
+    "id": "f013931c-bfb0-40d1-98b8-955dfa5919d2",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T05:42:21.698Z",
+    "upstream": [],
+    "from_cache": false,
+    "note": "No upstream request was made for this answer: it was computed from the question alone, or from data this instance already held from an earlier request (for example sanctions lists, the ECB rate table, a weather forecast, a place lookup or a model reply). The answer's own source fields name where that data came from."
+   },
+   "licensing": {
+    "endpoint_status": "conditional",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "c06",
+  "route": "/crypto-price",
+  "params": {
+   "symbol": "SOL",
+   "query": "What is the ratio of SOL to ETH?"
+  },
+  "status": 200,
+  "ms": 390,
+  "body": {
+   "answer": "Solana (SOL) is about 0.04137 ETH, derived from Bitstamp's last SOL-USD trade ($59.82 USD) and ETH-USD trade ($1,445.90 USD), the older of the two at 2026-12-08 05:42:18 UTC.",
+   "asset": "Solana",
+   "symbol": "SOL",
+   "verdict": "price",
+   "confidence": 0.8,
+   "price": 0.04137215575074348,
+   "quote": "ETH",
+   "price_at": "2026-12-08T05:42:22.000Z",
+   "source": "Bitstamp",
+   "reason": "Solana (SOL) is about 0.04137 ETH, derived from Bitstamp's last SOL-USD trade ($59.82 USD) and ETH-USD trade ($1,445.90 USD), the older of the two at 2026-12-08 05:42:18 UTC. This is a live market quote from one exchange and moves between reads.",
+   "price_usd": null,
+   "checked_at": "2026-12-08T05:42:23.618Z",
+   "receipt": {
+    "id": "1999a657-ca50-4d45-af2d-2d8b81d92ee0",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T05:42:23.618Z",
+    "upstream": [
+     {
+      "url": "https://www.bitstamp.net/api/v2/ticker/soleth/",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T05:42:23.494Z",
+      "ms": 114
+     },
+     {
+      "url": "https://www.bitstamp.net/api/v2/ticker/solusd/",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T05:42:23.613Z",
+      "ms": 4
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "conditional",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "c07",
+  "route": "/crypto-price",
+  "params": {
+   "symbol": "DOGE",
+   "query": "Has dogecoin gone up or down today?"
+  },
+  "status": 200,
+  "ms": 363,
+  "body": {
+   "answer": "Dogecoin (DOGE) is $0.04846 USD, the last Bitstamp trade at 2026-12-08 05:42:25 UTC.",
+   "asset": "Dogecoin",
+   "symbol": "DOGE",
+   "verdict": "price",
+   "confidence": 0.9,
+   "price": 0.048459,
+   "quote": "USD",
+   "price_at": "2026-12-08T05:42:25.000Z",
+   "source_url": "https://www.bitstamp.net/api/v2/ticker/dogeusd/",
+   "source": "Bitstamp",
+   "bid": 0.048478,
+   "ask": 0.048479,
+   "volume_24h": 267222498.25,
+   "reason": "Dogecoin (DOGE) is $0.04846 USD, the last Bitstamp trade at 2026-12-08 05:42:25 UTC. This is a live market quote from one exchange and moves between reads.",
+   "price_usd": 0.048459,
+   "checked_at": "2026-12-08T05:42:25.484Z",
+   "receipt": {
+    "id": "5be058a7-a0b3-40f6-afbe-7512e46dda6f",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T05:42:25.484Z",
+    "upstream": [
+     {
+      "url": "https://www.bitstamp.net/api/v2/ticker/dogeusd/",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T05:42:25.384Z",
+      "ms": 99
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "conditional",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "c08",
+  "route": "/crypto-price",
+  "params": {
+   "symbol": "BTC",
+   "query": "What was bitcoin's price at the end of 2024?"
+  },
+  "status": 200,
+  "ms": 270,
+  "body": {
+   "answer": "No price is given: \"end of 2024\" is a span of time, and Bitcoin (BTC) is quoted here for now or for one UTC day, not for a period.",
+   "asset": "Bitcoin",
+   "symbol": "BTC",
+   "verdict": "unknown",
+   "confidence": 0,
+   "error": "period_not_priced",
+   "reason": "No price is given: \"end of 2024\" is a span of time, and Bitcoin (BTC) is quoted here for now or for one UTC day, not for a period. Name a day as YYYY-MM-DD.",
+   "price_usd": null,
+   "checked_at": "2026-12-08T05:42:27.258Z",
+   "receipt": {
+    "id": "0675a399-5503-46b5-a356-7ffb5e6e2a2a",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T05:42:27.258Z",
+    "upstream": [],
+    "from_cache": false,
+    "note": "No upstream request was made for this answer: it was computed from the question alone, or from data this instance already held from an earlier request (for example sanctions lists, the ECB rate table, a weather forecast, a place lookup or a model reply). The answer's own source fields name where that data came from."
+   },
+   "licensing": {
+    "endpoint_status": "conditional",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "c09",
+  "route": "/crypto-price",
+  "params": {
+   "symbol": "ETH",
+   "query": "ETH price yesterday"
+  },
+  "status": 200,
+  "ms": 628,
+  "body": {
+   "answer": "On 2026-12-07, Ethereum (ETH) opened at $1,430.64 USD and closed at $1,441.92 USD on Bitstamp for the UTC day.",
+   "asset": "Ethereum",
+   "symbol": "ETH",
+   "verdict": "historical_price",
+   "confidence": 0.85,
+   "date": "2026-12-07",
+   "quote": "USD",
+   "price": 1441.92,
+   "open": 1430.64,
+   "close": 1441.92,
+   "source": "Bitstamp",
+   "source_url": "https://www.bitstamp.net/api/v2/ohlc/ethusd/?step=86400&limit=1&start=1796601600",
+   "reason": "On 2026-12-07, Ethereum (ETH) opened at $1,430.64 USD and closed at $1,441.92 USD on Bitstamp for the UTC day. These are historical figures for that day, not a current price.",
+   "price_usd": 1441.92,
+   "checked_at": "2026-12-08T05:42:29.385Z",
+   "receipt": {
+    "id": "d9b1a870-df7a-4c1d-b26e-2ce7ef5dcb40",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T05:42:29.385Z",
+    "upstream": [
+     {
+      "url": "https://www.bitstamp.net/api/v2/ohlc/ethusd/?step=86400&limit=1&start=1796601600",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T05:42:29.039Z",
+      "ms": 335
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "conditional",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "c10",
+  "route": "/crypto-price",
+  "params": {
+   "symbol": "PEPE",
+   "query": "current PEPE price"
+  },
+  "status": 200,
+  "ms": 401,
+  "body": {
+   "answer": "PEPE is $0.000003570 USD, the last Bitstamp trade at 2026-12-08 05:42:30 UTC.",
+   "asset": "PEPE",
+   "symbol": "PEPE",
+   "verdict": "price",
+   "confidence": 0.9,
+   "price": 0.00000357,
+   "quote": "USD",
+   "price_at": "2026-12-08T05:42:30.000Z",
+   "source_url": "https://www.bitstamp.net/api/v2/ticker/pepeusd/",
+   "source": "Bitstamp",
+   "bid": 0.00000357,
+   "ask": 0.00000358,
+   "volume_24h": 239099980733,
+   "reason": "PEPE is $0.000003570 USD, the last Bitstamp trade at 2026-12-08 05:42:30 UTC. This is a live market quote from one exchange and moves between reads.",
+   "price_usd": 0.00000357,
+   "checked_at": "2026-12-08T05:42:31.299Z",
+   "receipt": {
+    "id": "5d521c27-c559-439e-a6dc-ce8383ae69c3",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T05:42:31.299Z",
+    "upstream": [
+     {
+      "url": "https://www.bitstamp.net/api/v2/ticker/pepeusd/",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T05:42:31.194Z",
+      "ms": 104
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "conditional",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "c11",
+  "route": "/crypto-price",
+  "params": {
+   "symbol": "HYPE",
+   "query": "What is the Hyperliquid token price?"
+  },
+  "status": 200,
+  "ms": 300,
+  "body": {
+   "answer": "Hyperliquid (HYPE) is $59.41 USD, the last Bitstamp trade at 2026-12-08 05:42:32 UTC.",
+   "asset": "Hyperliquid",
+   "symbol": "HYPE",
+   "verdict": "price",
+   "confidence": 0.9,
+   "price": 59.406,
+   "quote": "USD",
+   "price_at": "2026-12-08T05:42:32.000Z",
+   "source_url": "https://www.bitstamp.net/api/v2/ticker/hypeusd/",
+   "source": "Bitstamp",
+   "bid": 59.414,
+   "ask": 59.428,
+   "volume_24h": 67171.8138,
+   "reason": "Hyperliquid (HYPE) is $59.41 USD, the last Bitstamp trade at 2026-12-08 05:42:32 UTC. This is a live market quote from one exchange and moves between reads.",
+   "price_usd": 59.406,
+   "checked_at": "2026-12-08T05:42:33.104Z",
+   "receipt": {
+    "id": "9afabf10-0370-41e3-9326-356ee167e389",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T05:42:33.104Z",
+    "upstream": [
+     {
+      "url": "https://www.bitstamp.net/api/v2/ticker/hypeusd/",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T05:42:33.096Z",
+      "ms": 7
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "conditional",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "c12",
+  "route": "/crypto-price",
+  "params": {
+   "symbol": "bitcoin cash"
+  },
+  "status": 200,
+  "ms": 389,
+  "body": {
+   "answer": "Bitcoin Cash (BCH) is $185.76 USD, the last Bitstamp trade at 2026-12-08 05:42:34 UTC.",
+   "asset": "Bitcoin Cash",
+   "symbol": "BCH",
+   "verdict": "price",
+   "confidence": 0.9,
+   "price": 185.76,
+   "quote": "USD",
+   "price_at": "2026-12-08T05:42:34.000Z",
+   "source_url": "https://www.bitstamp.net/api/v2/ticker/bchusd/",
+   "source": "Bitstamp",
+   "bid": 185.67,
+   "ask": 185.76,
+   "volume_24h": 2137.60041802,
+   "reason": "Bitcoin Cash (BCH) is $185.76 USD, the last Bitstamp trade at 2026-12-08 05:42:34 UTC. This is a live market quote from one exchange and moves between reads.",
+   "price_usd": 185.76,
+   "checked_at": "2026-12-08T05:42:35.009Z",
+   "receipt": {
+    "id": "60e91c36-6029-4303-8460-9803ce9187d9",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T05:42:35.009Z",
+    "upstream": [
+     {
+      "url": "https://www.bitstamp.net/api/v2/ticker/bchusd/",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T05:42:34.918Z",
+      "ms": 88
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "conditional",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "c13",
+  "route": "/crypto-price",
+  "params": {
+   "symbol": "USDC",
+   "query": "Is USDC still pegged?"
+  },
+  "status": 200,
+  "ms": 377,
+  "body": {
+   "answer": "USD Coin (USDC) is $0.9999 USD, the last Bitstamp trade at 2026-12-08 05:42:36 UTC.",
+   "asset": "USD Coin",
+   "symbol": "USDC",
+   "verdict": "price",
+   "confidence": 0.9,
+   "price": 0.99991,
+   "quote": "USD",
+   "price_at": "2026-12-08T05:42:36.000Z",
+   "source_url": "https://www.bitstamp.net/api/v2/ticker/usdcusd/",
+   "source": "Bitstamp",
+   "bid": 0.99986,
+   "ask": 0.9999,
+   "volume_24h": 1327916.0094,
+   "peg_deviation_pct": 0.01,
+   "reason": "USD Coin (USDC) is $0.9999 USD, the last Bitstamp trade at 2026-12-08 05:42:36 UTC. That is 0.01% from its $1.00 peg. This is a live market quote from one exchange and moves between reads.",
+   "price_usd": 0.99991,
+   "checked_at": "2026-12-08T05:42:36.916Z",
+   "receipt": {
+    "id": "e4d048a4-dbff-47d3-be07-d966c8f97113",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T05:42:36.916Z",
+    "upstream": [
+     {
+      "url": "https://www.bitstamp.net/api/v2/ticker/usdcusd/",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T05:42:36.810Z",
+      "ms": 105
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "conditional",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "c14",
+  "route": "/crypto-price",
+  "params": {
+   "symbol": "ETH and SOL"
+  },
+  "status": 200,
+  "ms": 295,
+  "body": {
+   "answer": "Ethereum (ETH) is $1,445.90 USD, the last Bitstamp trade at 2026-12-08 05:42:37 UTC.",
+   "asset": "Ethereum",
+   "symbol": "ETH",
+   "verdict": "price",
+   "confidence": 0.9,
+   "price": 1445.9,
+   "quote": "USD",
+   "price_at": "2026-12-08T05:42:37.000Z",
+   "source_url": "https://www.bitstamp.net/api/v2/ticker/ethusd/",
+   "source": "Bitstamp",
+   "bid": 1445.99,
+   "ask": 1446,
+   "volume_24h": 24875.203921,
+   "reason": "Ethereum (ETH) is $1,445.90 USD, the last Bitstamp trade at 2026-12-08 05:42:37 UTC. This is a live market quote from one exchange and moves between reads.",
+   "price_usd": 1445.9,
+   "checked_at": "2026-12-08T05:42:38.710Z",
+   "receipt": {
+    "id": "67d03e8d-24ec-453c-bb18-fb35258daa11",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T05:42:38.710Z",
+    "upstream": [
+     {
+      "url": "https://www.bitstamp.net/api/v2/ticker/ethusd/",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T05:42:38.704Z",
+      "ms": 5
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "conditional",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "c15",
+  "route": "/crypto-price",
+  "params": {
+   "symbol": "BTC",
+   "query": "BTC price on 15 March 2025"
+  },
+  "status": 200,
+  "ms": 373,
+  "body": {
+   "answer": "On 2025-03-15, Bitcoin (BTC) opened at $83,984.00 USD and closed at $84,347.00 USD on Bitstamp for the UTC day.",
+   "asset": "Bitcoin",
+   "symbol": "BTC",
+   "verdict": "historical_price",
+   "confidence": 0.85,
+   "date": "2025-03-15",
+   "quote": "USD",
+   "price": 84347,
+   "open": 83984,
+   "close": 84347,
+   "source": "Bitstamp",
+   "source_url": "https://www.bitstamp.net/api/v2/ohlc/btcusd/?step=86400&limit=1&start=1741996800",
+   "reason": "On 2025-03-15, Bitcoin (BTC) opened at $83,984.00 USD and closed at $84,347.00 USD on Bitstamp for the UTC day. These are historical figures for that day, not a current price.",
+   "price_usd": 84347,
+   "checked_at": "2026-12-08T05:42:40.607Z",
+   "receipt": {
+    "id": "8d39ea08-829c-4f16-b062-ee948b141aa2",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T05:42:40.607Z",
+    "upstream": [
+     {
+      "url": "https://www.bitstamp.net/api/v2/ohlc/btcusd/?step=86400&limit=1&start=1741996800",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T05:42:40.502Z",
+      "ms": 105
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "conditional",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "c16",
+  "route": "/crypto-price",
+  "params": {
+   "query": "how much is a litecoin"
+  },
+  "status": 200,
+  "ms": 361,
+  "body": {
+   "answer": "Litecoin (LTC) is $35.85 USD, the last Bitstamp trade at 2026-12-08 05:42:42 UTC.",
+   "asset": "Litecoin",
+   "symbol": "LTC",
+   "verdict": "price",
+   "confidence": 0.9,
+   "price": 35.846,
+   "quote": "USD",
+   "price_at": "2026-12-08T05:42:42.000Z",
+   "source_url": "https://www.bitstamp.net/api/v2/ticker/ltcusd/",
+   "source": "Bitstamp",
+   "bid": 35.875,
+   "ask": 35.885,
+   "volume_24h": 28483.27268464,
+   "reason": "Litecoin (LTC) is $35.85 USD, the last Bitstamp trade at 2026-12-08 05:42:42 UTC. This is a live market quote from one exchange and moves between reads.",
+   "price_usd": 35.846,
+   "checked_at": "2026-12-08T05:42:42.485Z",
+   "receipt": {
+    "id": "837d767b-6dff-40b6-bb16-e73c32167fe2",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T05:42:42.485Z",
+    "upstream": [
+     {
+      "url": "https://www.bitstamp.net/api/v2/ticker/ltcusd/",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T05:42:42.382Z",
+      "ms": 101
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "conditional",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "c17",
+  "route": "/crypto-price",
+  "params": {
+   "symbol": "WIF",
+   "query": "price of dogwifhat"
+  },
+  "status": 200,
+  "ms": 388,
+  "body": {
+   "answer": "Dogwifhat (WIF) is $0.1233 USD, the last Bitstamp trade at 2026-12-08 05:42:44 UTC.",
+   "asset": "Dogwifhat",
+   "symbol": "WIF",
+   "verdict": "price",
+   "confidence": 0.9,
+   "price": 0.12327,
+   "quote": "USD",
+   "price_at": "2026-12-08T05:42:44.000Z",
+   "source_url": "https://www.bitstamp.net/api/v2/ticker/wifusd/",
+   "source": "Bitstamp",
+   "bid": 0.12315,
+   "ask": 0.12326,
+   "volume_24h": 2015391.0846,
+   "reason": "Dogwifhat (WIF) is $0.1233 USD, the last Bitstamp trade at 2026-12-08 05:42:44 UTC. This is a live market quote from one exchange and moves between reads.",
+   "price_usd": 0.12327,
+   "checked_at": "2026-12-08T05:42:44.368Z",
+   "receipt": {
+    "id": "7acea4ef-e748-48eb-b26c-de5c2dbb96b7",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T05:42:44.368Z",
+    "upstream": [
+     {
+      "url": "https://www.bitstamp.net/api/v2/ticker/wifusd/",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T05:42:44.261Z",
+      "ms": 106
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "conditional",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "c18",
+  "route": "/crypto-price",
+  "params": {
+   "symbol": "TRUMP",
+   "query": "What is the TRUMP coin worth?"
+  },
+  "status": 200,
+  "ms": 264,
+  "body": {
+   "answer": "No cryptocurrency was named in this request, so no price could be quoted.",
+   "asset": null,
+   "symbol": null,
+   "verdict": "unknown",
+   "confidence": 0,
+   "error": "no_subject",
+   "reason": "No cryptocurrency was named in this request, so no price could be quoted. Name an asset, for example: What is the current price of Ethereum (ETH) in USD?",
+   "price_usd": null,
+   "checked_at": "2026-12-08T05:42:46.167Z",
+   "receipt": {
+    "id": "a4dc56d7-ca19-4f7f-8eca-89f08e825e65",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T05:42:46.167Z",
+    "upstream": [],
+    "from_cache": false,
+    "note": "No upstream request was made for this answer: it was computed from the question alone, or from data this instance already held from an earlier request (for example sanctions lists, the ECB rate table, a weather forecast, a place lookup or a model reply). The answer's own source fields name where that data came from."
+   },
+   "licensing": {
+    "endpoint_status": "conditional",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ }
+]

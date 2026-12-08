@@ -1,0 +1,5 @@
+[
+ {"id":"e1","route":"/web-search","params":{"query":"What is the ECB interest rate right now?"}},
+ {"id":"e2","route":"/web-search","params":{"query":"What did the ECB decide on rates?"}},
+ {"id":"m1","route":"/macro","params":{"query":"What is the ECB deposit facility rate?"}}
+]

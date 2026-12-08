@@ -1,0 +1,813 @@
+[
+ {
+  "id": "s19",
+  "route": "/sanctions-screen",
+  "params": {
+   "query": "Is Russia's Sberbank on Treasury's sanctions list?"
+  },
+  "status": 200,
+  "ms": 598,
+  "body": {
+   "answer": "No match for \"s Sberbank on Treasury\" was found on the OFAC SDN, OFAC Consolidated (non-SDN), UN Security Council Consolidated, UK Sanctions List, EU Financial Sanctions Consolidated List lists, screened against 33983 records. This does not rule out other sanctions or watch lists.",
+   "subject": "s Sberbank on Treasury",
+   "subject_type": null,
+   "dob_year": null,
+   "matches": [],
+   "closest": null,
+   "lists_checked": [
+    {
+     "list": "OFAC SDN",
+     "published": "2026-12-04",
+     "entries": 19567
+    },
+    {
+     "list": "OFAC Consolidated (non-SDN)",
+     "published": "2026-12-04",
+     "entries": 486
+    },
+    {
+     "list": "UN Security Council Consolidated",
+     "published": "2026-12-06",
+     "entries": 1008
+    },
+    {
+     "list": "UK Sanctions List",
+     "published": "2026-12-07",
+     "entries": 6475
+    },
+    {
+     "list": "EU Financial Sanctions Consolidated List",
+     "published": "2026-12-07",
+     "entries": 6447
+    }
+   ],
+   "lists_not_checked": [],
+   "verdict": "no_match",
+   "confidence": 0.85,
+   "reason": "No match: \"s Sberbank on Treasury\" does not closely match any name or alias on these lists. Screened against OFAC SDN (published 2026-12-04, 19,567 entries), OFAC Consolidated (non-SDN) (published 2026-12-04, 486 entries), UN Security Council Consolidated (generated 2026-12-06, 1,008 entries), UK Sanctions List (generated 2026-12-07, 6,475 entries) and EU Financial Sanctions Consolidated List (generated 2026-12-07, 6,447 entries), names and aliases.",
+   "name": "s Sberbank on Treasury",
+   "matched": false,
+   "lists": [
+    "OFAC SDN",
+    "OFAC Consolidated (non-SDN)",
+    "UN Security Council Consolidated",
+    "UK Sanctions List",
+    "EU Financial Sanctions Consolidated List"
+   ],
+   "match_score": 0,
+   "checked_at": "2026-12-08T05:47:59.239Z",
+   "receipt": {
+    "id": "55fbb38f-c1ba-4506-a489-be5531cce1f9",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T05:47:59.239Z",
+    "upstream": [],
+    "from_cache": false,
+    "note": "No upstream request was made for this answer: it was computed from the question alone, or from data this instance already held from an earlier request (for example sanctions lists, the ECB rate table, a weather forecast, a place lookup or a model reply). The answer's own source fields name where that data came from."
+   },
+   "summary": "No match for \"s Sberbank on Treasury\" was found on the OFAC SDN, OFAC Consolidated (non-SDN), UN Security Council Consolidated, UK Sanctions List, EU Financial Sanctions Consolidated List lists, screened against 33983 records. This does not rule out other sanctions or watch lists.",
+   "attribution": "UK Sanctions List: public sector information licensed under the Open Government Licence v3.0. EU financial sanctions list: (c) European Union, reused under CC BY 4.0.",
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources",
+    "notices": [
+     "EU financial sanctions list: © European Union, reused under CC BY 4.0; names re-encoded into a search index.",
+     "UK Sanctions List (FCDO): contains public sector information licensed under the Open Government Licence v3.0."
+    ]
+   }
+  }
+ },
+ {
+  "id": "s20",
+  "route": "/sanctions-screen",
+  "params": {
+   "query": "Is Vladimir Putin currently sanctioned?"
+  },
+  "status": 200,
+  "ms": 532,
+  "body": {
+   "answer": "No match for \"Vladimir Putin currently\" was found on the OFAC SDN, OFAC Consolidated (non-SDN), UN Security Council Consolidated, UK Sanctions List, EU Financial Sanctions Consolidated List lists, screened against 33983 records. This does not rule out other sanctions or watch lists.",
+   "subject": "Vladimir Putin currently",
+   "subject_type": null,
+   "dob_year": null,
+   "matches": [],
+   "closest": null,
+   "lists_checked": [
+    {
+     "list": "OFAC SDN",
+     "published": "2026-12-04",
+     "entries": 19567
+    },
+    {
+     "list": "OFAC Consolidated (non-SDN)",
+     "published": "2026-12-04",
+     "entries": 486
+    },
+    {
+     "list": "UN Security Council Consolidated",
+     "published": "2026-12-06",
+     "entries": 1008
+    },
+    {
+     "list": "UK Sanctions List",
+     "published": "2026-12-07",
+     "entries": 6475
+    },
+    {
+     "list": "EU Financial Sanctions Consolidated List",
+     "published": "2026-12-07",
+     "entries": 6447
+    }
+   ],
+   "lists_not_checked": [],
+   "verdict": "no_match",
+   "confidence": 0.85,
+   "reason": "No match: \"Vladimir Putin currently\" does not closely match any name or alias on these lists. Screened against OFAC SDN (published 2026-12-04, 19,567 entries), OFAC Consolidated (non-SDN) (published 2026-12-04, 486 entries), UN Security Council Consolidated (generated 2026-12-06, 1,008 entries), UK Sanctions List (generated 2026-12-07, 6,475 entries) and EU Financial Sanctions Consolidated List (generated 2026-12-07, 6,447 entries), names and aliases.",
+   "name": "Vladimir Putin currently",
+   "matched": false,
+   "lists": [
+    "OFAC SDN",
+    "OFAC Consolidated (non-SDN)",
+    "UN Security Council Consolidated",
+    "UK Sanctions List",
+    "EU Financial Sanctions Consolidated List"
+   ],
+   "match_score": 0,
+   "checked_at": "2026-12-08T05:48:00.780Z",
+   "receipt": {
+    "id": "903cb9e0-0aa2-4669-9904-36bf7984f61f",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T05:48:00.780Z",
+    "upstream": [],
+    "from_cache": false,
+    "note": "No upstream request was made for this answer: it was computed from the question alone, or from data this instance already held from an earlier request (for example sanctions lists, the ECB rate table, a weather forecast, a place lookup or a model reply). The answer's own source fields name where that data came from."
+   },
+   "summary": "No match for \"Vladimir Putin currently\" was found on the OFAC SDN, OFAC Consolidated (non-SDN), UN Security Council Consolidated, UK Sanctions List, EU Financial Sanctions Consolidated List lists, screened against 33983 records. This does not rule out other sanctions or watch lists.",
+   "attribution": "UK Sanctions List: public sector information licensed under the Open Government Licence v3.0. EU financial sanctions list: (c) European Union, reused under CC BY 4.0.",
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources",
+    "notices": [
+     "EU financial sanctions list: © European Union, reused under CC BY 4.0; names re-encoded into a search index.",
+     "UK Sanctions List (FCDO): contains public sector information licensed under the Open Government Licence v3.0."
+    ]
+   }
+  }
+ },
+ {
+  "id": "s21",
+  "route": "/sanctions-screen",
+  "params": {
+   "query": "Is the company Rosneft sanctioned?"
+  },
+  "status": 200,
+  "ms": 413,
+  "body": {
+   "answer": "\"company Rosneft\" is a match for \"ROSNEFT\" (entity) on the US Treasury OFAC Specially Designated Nationals (SDN) list under the programs UKRAINE-EO13662, RUSSIA-EO14024, screened against 33983 records, match score 1. A name match alone does not establish identity. This does not rule out other sanctions or watch lists.",
+   "subject": "company Rosneft",
+   "subject_type": "entity",
+   "dob_year": null,
+   "matches": [
+    {
+     "list": "OFAC SDN",
+     "id": "17022",
+     "name": "OPEN JOINT-STOCK COMPANY ROSNEFT OIL COMPANY",
+     "matched_name": "ROSNEFT",
+     "type": "entity",
+     "programs": [
+      "UKRAINE-EO13662",
+      "RUSSIA-EO14024"
+     ],
+     "score": 1,
+     "dob_years": [],
+     "dob_check": "not_given",
+     "nationalities": [],
+     "listed_on": null,
+     "url": "https://sanctionssearch.ofac.treas.gov/Details.aspx?id=17022"
+    },
+    {
+     "list": "OFAC Consolidated (non-SDN)",
+     "id": "17022",
+     "name": "OPEN JOINT-STOCK COMPANY ROSNEFT OIL COMPANY",
+     "matched_name": "ROSNEFT",
+     "type": "entity",
+     "programs": [
+      "UKRAINE-EO13662",
+      "RUSSIA-EO14024"
+     ],
+     "score": 1,
+     "dob_years": [],
+     "dob_check": "not_given",
+     "nationalities": [],
+     "listed_on": null,
+     "url": "https://sanctionssearch.ofac.treas.gov/Details.aspx?id=17022"
+    },
+    {
+     "list": "UK Sanctions List",
+     "id": "RUS3064",
+     "name": "PJSC Rosneft Oil Company",
+     "matched_name": "ROSNEFT",
+     "type": "entity",
+     "programs": [
+      "The Russia (Sanctions) (EU Exit) Regulations 2019"
+     ],
+     "score": 1,
+     "dob_years": [],
+     "dob_check": "not_given",
+     "nationalities": [],
+     "listed_on": "2025-10-15",
+     "url": "https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.xml"
+    }
+   ],
+   "closest": {
+    "list": "OFAC SDN",
+    "id": "17022",
+    "name": "OPEN JOINT-STOCK COMPANY ROSNEFT OIL COMPANY",
+    "matched_name": "ROSNEFT",
+    "type": "entity",
+    "programs": [
+     "UKRAINE-EO13662",
+     "RUSSIA-EO14024"
+    ],
+    "score": 1,
+    "dob_years": [],
+    "dob_check": "not_given",
+    "nationalities": [],
+    "listed_on": null,
+    "url": "https://sanctionssearch.ofac.treas.gov/Details.aspx?id=17022"
+   },
+   "lists_checked": [
+    {
+     "list": "OFAC SDN",
+     "published": "2026-12-04",
+     "entries": 19567
+    },
+    {
+     "list": "OFAC Consolidated (non-SDN)",
+     "published": "2026-12-04",
+     "entries": 486
+    },
+    {
+     "list": "UN Security Council Consolidated",
+     "published": "2026-12-06",
+     "entries": 1008
+    },
+    {
+     "list": "UK Sanctions List",
+     "published": "2026-12-07",
+     "entries": 6475
+    },
+    {
+     "list": "EU Financial Sanctions Consolidated List",
+     "published": "2026-12-07",
+     "entries": 6447
+    }
+   ],
+   "lists_not_checked": [],
+   "verdict": "match",
+   "confidence": 0.97,
+   "reason": "Potential match: \"company Rosneft\" matches OPEN JOINT-STOCK COMPANY ROSNEFT OIL COMPANY on the OFAC SDN list (UKRAINE-EO13662, RUSSIA-EO14024, entity, reference 17022), score 1. A name match alone does not establish identity, so confirm it on further identifiers before acting. Screened against OFAC SDN (published 2026-12-04, 19,567 entries), OFAC Consolidated (non-SDN) (published 2026-12-04, 486 entries), UN Security Council Consolidated (generated 2026-12-06, 1,008 entries), UK Sanctions List (generated 2026-12-07, 6,475 entries) and EU Financial Sanctions Consolidated List (generated 2026-12-07, 6,447 entries), names and aliases.",
+   "name": "company Rosneft",
+   "matched": true,
+   "lists": [
+    "OFAC SDN",
+    "OFAC Consolidated (non-SDN)",
+    "UN Security Council Consolidated",
+    "UK Sanctions List",
+    "EU Financial Sanctions Consolidated List"
+   ],
+   "match_score": 1,
+   "checked_at": "2026-12-08T05:48:02.180Z",
+   "receipt": {
+    "id": "08e6e631-3e08-4dba-a2ae-5968b81f5bd3",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T05:48:02.180Z",
+    "upstream": [],
+    "from_cache": false,
+    "note": "No upstream request was made for this answer: it was computed from the question alone, or from data this instance already held from an earlier request (for example sanctions lists, the ECB rate table, a weather forecast, a place lookup or a model reply). The answer's own source fields name where that data came from."
+   },
+   "summary": "\"company Rosneft\" is a match for \"ROSNEFT\" (entity) on the US Treasury OFAC Specially Designated Nationals (SDN) list under the programs UKRAINE-EO13662, RUSSIA-EO14024, screened against 33983 records, match score 1. A name match alone does not establish identity. This does not rule out other sanctions or watch lists.",
+   "attribution": "UK Sanctions List: public sector information licensed under the Open Government Licence v3.0. EU financial sanctions list: (c) European Union, reused under CC BY 4.0.",
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources",
+    "notices": [
+     "EU financial sanctions list: © European Union, reused under CC BY 4.0; names re-encoded into a search index.",
+     "UK Sanctions List (FCDO): contains public sector information licensed under the Open Government Licence v3.0."
+    ]
+   }
+  }
+ },
+ {
+  "id": "s22",
+  "route": "/sanctions-screen",
+  "params": {
+   "query": "Do any sanctions apply to Alisher Usmanov?"
+  },
+  "status": 200,
+  "ms": 286,
+  "body": {
+   "answer": "No person, company or wallet was named, so nothing was screened.",
+   "subject": null,
+   "subject_type": null,
+   "dob_year": null,
+   "matches": [],
+   "closest": null,
+   "lists_checked": [],
+   "lists_not_checked": [
+    "EU Financial Sanctions Consolidated List",
+    "UK Sanctions List"
+   ],
+   "verdict": "unknown",
+   "confidence": 0,
+   "error": "no_subject",
+   "reason": "No person, company or wallet was named, so nothing was screened. Name the party, for example: Screen 'Ivan Petrov, DOB 1974' against the OFAC SDN list.",
+   "name": null,
+   "matched": null,
+   "lists": [],
+   "match_score": null,
+   "checked_at": "2026-12-08T05:48:03.484Z",
+   "receipt": {
+    "id": "19f0ce46-b53e-43ce-83c7-886e2d4d0596",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T05:48:03.484Z",
+    "upstream": [],
+    "from_cache": false,
+    "note": "No upstream request was made for this answer: it was computed from the question alone, or from data this instance already held from an earlier request (for example sanctions lists, the ECB rate table, a weather forecast, a place lookup or a model reply). The answer's own source fields name where that data came from."
+   },
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources",
+    "notices": [
+     "EU financial sanctions list: © European Union, reused under CC BY 4.0; names re-encoded into a search index.",
+     "UK Sanctions List (FCDO): contains public sector information licensed under the Open Government Licence v3.0."
+    ]
+   }
+  }
+ },
+ {
+  "id": "s23",
+  "route": "/sanctions-screen",
+  "params": {
+   "query": "Has the US sanctioned Garantex?"
+  },
+  "status": 200,
+  "ms": 271,
+  "body": {
+   "answer": "No person, company or wallet was named, so nothing was screened.",
+   "subject": null,
+   "subject_type": null,
+   "dob_year": null,
+   "matches": [],
+   "closest": null,
+   "lists_checked": [],
+   "lists_not_checked": [
+    "EU Financial Sanctions Consolidated List",
+    "UK Sanctions List"
+   ],
+   "verdict": "unknown",
+   "confidence": 0,
+   "error": "no_subject",
+   "reason": "No person, company or wallet was named, so nothing was screened. Name the party, for example: Screen 'Ivan Petrov, DOB 1974' against the OFAC SDN list.",
+   "name": null,
+   "matched": null,
+   "lists": [],
+   "match_score": null,
+   "checked_at": "2026-12-08T05:48:04.747Z",
+   "receipt": {
+    "id": "5e4f0978-9e11-4b9f-9283-b899936fded4",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T05:48:04.747Z",
+    "upstream": [],
+    "from_cache": false,
+    "note": "No upstream request was made for this answer: it was computed from the question alone, or from data this instance already held from an earlier request (for example sanctions lists, the ECB rate table, a weather forecast, a place lookup or a model reply). The answer's own source fields name where that data came from."
+   },
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources",
+    "notices": [
+     "EU financial sanctions list: © European Union, reused under CC BY 4.0; names re-encoded into a search index.",
+     "UK Sanctions List (FCDO): contains public sector information licensed under the Open Government Licence v3.0."
+    ]
+   }
+  }
+ },
+ {
+  "id": "s24",
+  "route": "/sanctions-screen",
+  "params": {
+   "query": "We want to onboard Gazprom Neft as a supplier. Any sanctions concerns?"
+  },
+  "status": 200,
+  "ms": 272,
+  "body": {
+   "answer": "No person, company or wallet was named, so nothing was screened.",
+   "subject": null,
+   "subject_type": null,
+   "dob_year": null,
+   "matches": [],
+   "closest": null,
+   "lists_checked": [],
+   "lists_not_checked": [
+    "EU Financial Sanctions Consolidated List",
+    "UK Sanctions List"
+   ],
+   "verdict": "unknown",
+   "confidence": 0,
+   "error": "no_subject",
+   "reason": "No person, company or wallet was named, so nothing was screened. Name the party, for example: Screen 'Ivan Petrov, DOB 1974' against the OFAC SDN list.",
+   "name": null,
+   "matched": null,
+   "lists": [],
+   "match_score": null,
+   "checked_at": "2026-12-08T05:48:06.034Z",
+   "receipt": {
+    "id": "f30efa0b-1d94-4a92-8869-ae707c9d1bba",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T05:48:06.034Z",
+    "upstream": [],
+    "from_cache": false,
+    "note": "No upstream request was made for this answer: it was computed from the question alone, or from data this instance already held from an earlier request (for example sanctions lists, the ECB rate table, a weather forecast, a place lookup or a model reply). The answer's own source fields name where that data came from."
+   },
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources",
+    "notices": [
+     "EU financial sanctions list: © European Union, reused under CC BY 4.0; names re-encoded into a search index.",
+     "UK Sanctions List (FCDO): contains public sector information licensed under the Open Government Licence v3.0."
+    ]
+   }
+  }
+ },
+ {
+  "id": "s25",
+  "route": "/sanctions-screen",
+  "params": {
+   "query": "Can I send money to Ramzan Kadyrov?"
+  },
+  "status": 200,
+  "ms": 282,
+  "body": {
+   "answer": "No person, company or wallet was named, so nothing was screened.",
+   "subject": null,
+   "subject_type": null,
+   "dob_year": null,
+   "matches": [],
+   "closest": null,
+   "lists_checked": [],
+   "lists_not_checked": [
+    "EU Financial Sanctions Consolidated List",
+    "UK Sanctions List"
+   ],
+   "verdict": "unknown",
+   "confidence": 0,
+   "error": "no_subject",
+   "reason": "No person, company or wallet was named, so nothing was screened. Name the party, for example: Screen 'Ivan Petrov, DOB 1974' against the OFAC SDN list.",
+   "name": null,
+   "matched": null,
+   "lists": [],
+   "match_score": null,
+   "checked_at": "2026-12-08T05:48:07.317Z",
+   "receipt": {
+    "id": "05102669-3e9b-4ba1-a3a0-4bc1815651d5",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T05:48:07.317Z",
+    "upstream": [],
+    "from_cache": false,
+    "note": "No upstream request was made for this answer: it was computed from the question alone, or from data this instance already held from an earlier request (for example sanctions lists, the ECB rate table, a weather forecast, a place lookup or a model reply). The answer's own source fields name where that data came from."
+   },
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources",
+    "notices": [
+     "EU financial sanctions list: © European Union, reused under CC BY 4.0; names re-encoded into a search index.",
+     "UK Sanctions List (FCDO): contains public sector information licensed under the Open Government Licence v3.0."
+    ]
+   }
+  }
+ },
+ {
+  "id": "s26",
+  "route": "/sanctions-screen",
+  "params": {
+   "query": "Is our client Oleg Deripaska on a sanctions list?"
+  },
+  "status": 200,
+  "ms": 424,
+  "body": {
+   "answer": "No match for \"our client Oleg Deripaska\" was found on the OFAC SDN, OFAC Consolidated (non-SDN), UN Security Council Consolidated, UK Sanctions List, EU Financial Sanctions Consolidated List lists, screened against 33983 records. This does not rule out other sanctions or watch lists.",
+   "subject": "our client Oleg Deripaska",
+   "subject_type": null,
+   "dob_year": null,
+   "matches": [],
+   "closest": null,
+   "lists_checked": [
+    {
+     "list": "OFAC SDN",
+     "published": "2026-12-04",
+     "entries": 19567
+    },
+    {
+     "list": "OFAC Consolidated (non-SDN)",
+     "published": "2026-12-04",
+     "entries": 486
+    },
+    {
+     "list": "UN Security Council Consolidated",
+     "published": "2026-12-06",
+     "entries": 1008
+    },
+    {
+     "list": "UK Sanctions List",
+     "published": "2026-12-07",
+     "entries": 6475
+    },
+    {
+     "list": "EU Financial Sanctions Consolidated List",
+     "published": "2026-12-07",
+     "entries": 6447
+    }
+   ],
+   "lists_not_checked": [],
+   "verdict": "no_match",
+   "confidence": 0.85,
+   "reason": "No match: \"our client Oleg Deripaska\" does not closely match any name or alias on these lists. Screened against OFAC SDN (published 2026-12-04, 19,567 entries), OFAC Consolidated (non-SDN) (published 2026-12-04, 486 entries), UN Security Council Consolidated (generated 2026-12-06, 1,008 entries), UK Sanctions List (generated 2026-12-07, 6,475 entries) and EU Financial Sanctions Consolidated List (generated 2026-12-07, 6,447 entries), names and aliases.",
+   "name": "our client Oleg Deripaska",
+   "matched": false,
+   "lists": [
+    "OFAC SDN",
+    "OFAC Consolidated (non-SDN)",
+    "UN Security Council Consolidated",
+    "UK Sanctions List",
+    "EU Financial Sanctions Consolidated List"
+   ],
+   "match_score": 0,
+   "checked_at": "2026-12-08T05:48:08.757Z",
+   "receipt": {
+    "id": "422f474f-7027-4f95-8a28-8509bb3997b2",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T05:48:08.757Z",
+    "upstream": [],
+    "from_cache": false,
+    "note": "No upstream request was made for this answer: it was computed from the question alone, or from data this instance already held from an earlier request (for example sanctions lists, the ECB rate table, a weather forecast, a place lookup or a model reply). The answer's own source fields name where that data came from."
+   },
+   "summary": "No match for \"our client Oleg Deripaska\" was found on the OFAC SDN, OFAC Consolidated (non-SDN), UN Security Council Consolidated, UK Sanctions List, EU Financial Sanctions Consolidated List lists, screened against 33983 records. This does not rule out other sanctions or watch lists.",
+   "attribution": "UK Sanctions List: public sector information licensed under the Open Government Licence v3.0. EU financial sanctions list: (c) European Union, reused under CC BY 4.0.",
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources",
+    "notices": [
+     "EU financial sanctions list: © European Union, reused under CC BY 4.0; names re-encoded into a search index.",
+     "UK Sanctions List (FCDO): contains public sector information licensed under the Open Government Licence v3.0."
+    ]
+   }
+  }
+ },
+ {
+  "id": "s27",
+  "route": "/sanctions-screen",
+  "params": {
+   "query": "Is there any sanction on the Wagner Group?"
+  },
+  "status": 200,
+  "ms": 471,
+  "body": {
+   "answer": "No match for \"there any sanction\" was found on the OFAC SDN, OFAC Consolidated (non-SDN), UN Security Council Consolidated, UK Sanctions List, EU Financial Sanctions Consolidated List lists, screened against 33983 records. This does not rule out other sanctions or watch lists.",
+   "subject": "there any sanction",
+   "subject_type": null,
+   "dob_year": null,
+   "matches": [],
+   "closest": null,
+   "lists_checked": [
+    {
+     "list": "OFAC SDN",
+     "published": "2026-12-04",
+     "entries": 19567
+    },
+    {
+     "list": "OFAC Consolidated (non-SDN)",
+     "published": "2026-12-04",
+     "entries": 486
+    },
+    {
+     "list": "UN Security Council Consolidated",
+     "published": "2026-12-06",
+     "entries": 1008
+    },
+    {
+     "list": "UK Sanctions List",
+     "published": "2026-12-07",
+     "entries": 6475
+    },
+    {
+     "list": "EU Financial Sanctions Consolidated List",
+     "published": "2026-12-07",
+     "entries": 6447
+    }
+   ],
+   "lists_not_checked": [],
+   "verdict": "no_match",
+   "confidence": 0.85,
+   "reason": "No match: \"there any sanction\" does not closely match any name or alias on these lists. Screened against OFAC SDN (published 2026-12-04, 19,567 entries), OFAC Consolidated (non-SDN) (published 2026-12-04, 486 entries), UN Security Council Consolidated (generated 2026-12-06, 1,008 entries), UK Sanctions List (generated 2026-12-07, 6,475 entries) and EU Financial Sanctions Consolidated List (generated 2026-12-07, 6,447 entries), names and aliases.",
+   "name": "there any sanction",
+   "matched": false,
+   "lists": [
+    "OFAC SDN",
+    "OFAC Consolidated (non-SDN)",
+    "UN Security Council Consolidated",
+    "UK Sanctions List",
+    "EU Financial Sanctions Consolidated List"
+   ],
+   "match_score": 0,
+   "checked_at": "2026-12-08T05:48:10.227Z",
+   "receipt": {
+    "id": "044eb83a-28d2-4856-9e1a-02df3f333353",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T05:48:10.227Z",
+    "upstream": [],
+    "from_cache": false,
+    "note": "No upstream request was made for this answer: it was computed from the question alone, or from data this instance already held from an earlier request (for example sanctions lists, the ECB rate table, a weather forecast, a place lookup or a model reply). The answer's own source fields name where that data came from."
+   },
+   "summary": "No match for \"there any sanction\" was found on the OFAC SDN, OFAC Consolidated (non-SDN), UN Security Council Consolidated, UK Sanctions List, EU Financial Sanctions Consolidated List lists, screened against 33983 records. This does not rule out other sanctions or watch lists.",
+   "attribution": "UK Sanctions List: public sector information licensed under the Open Government Licence v3.0. EU financial sanctions list: (c) European Union, reused under CC BY 4.0.",
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources",
+    "notices": [
+     "EU financial sanctions list: © European Union, reused under CC BY 4.0; names re-encoded into a search index.",
+     "UK Sanctions List (FCDO): contains public sector information licensed under the Open Government Licence v3.0."
+    ]
+   }
+  }
+ },
+ {
+  "id": "s28",
+  "route": "/sanctions-screen",
+  "params": {
+   "query": "Are Hamas and Hezbollah on the SDN list?"
+  },
+  "status": 200,
+  "ms": 487,
+  "body": {
+   "answer": "No match for \"Hamas and Hezbollah\" was found on the OFAC SDN, OFAC Consolidated (non-SDN), UN Security Council Consolidated, UK Sanctions List, EU Financial Sanctions Consolidated List lists, screened against 33983 records. This does not rule out other sanctions or watch lists.",
+   "subject": "Hamas and Hezbollah",
+   "subject_type": null,
+   "dob_year": null,
+   "matches": [],
+   "closest": null,
+   "lists_checked": [
+    {
+     "list": "OFAC SDN",
+     "published": "2026-12-04",
+     "entries": 19567
+    },
+    {
+     "list": "OFAC Consolidated (non-SDN)",
+     "published": "2026-12-04",
+     "entries": 486
+    },
+    {
+     "list": "UN Security Council Consolidated",
+     "published": "2026-12-06",
+     "entries": 1008
+    },
+    {
+     "list": "UK Sanctions List",
+     "published": "2026-12-07",
+     "entries": 6475
+    },
+    {
+     "list": "EU Financial Sanctions Consolidated List",
+     "published": "2026-12-07",
+     "entries": 6447
+    }
+   ],
+   "lists_not_checked": [],
+   "verdict": "no_match",
+   "confidence": 0.85,
+   "reason": "No match: \"Hamas and Hezbollah\" does not closely match any name or alias on these lists. Screened against OFAC SDN (published 2026-12-04, 19,567 entries), OFAC Consolidated (non-SDN) (published 2026-12-04, 486 entries), UN Security Council Consolidated (generated 2026-12-06, 1,008 entries), UK Sanctions List (generated 2026-12-07, 6,475 entries) and EU Financial Sanctions Consolidated List (generated 2026-12-07, 6,447 entries), names and aliases.",
+   "name": "Hamas and Hezbollah",
+   "matched": false,
+   "lists": [
+    "OFAC SDN",
+    "OFAC Consolidated (non-SDN)",
+    "UN Security Council Consolidated",
+    "UK Sanctions List",
+    "EU Financial Sanctions Consolidated List"
+   ],
+   "match_score": 0,
+   "checked_at": "2026-12-08T05:48:11.717Z",
+   "receipt": {
+    "id": "58bb0282-a97e-42bb-bb50-14ccf6b0e2f9",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T05:48:11.717Z",
+    "upstream": [],
+    "from_cache": false,
+    "note": "No upstream request was made for this answer: it was computed from the question alone, or from data this instance already held from an earlier request (for example sanctions lists, the ECB rate table, a weather forecast, a place lookup or a model reply). The answer's own source fields name where that data came from."
+   },
+   "summary": "No match for \"Hamas and Hezbollah\" was found on the OFAC SDN, OFAC Consolidated (non-SDN), UN Security Council Consolidated, UK Sanctions List, EU Financial Sanctions Consolidated List lists, screened against 33983 records. This does not rule out other sanctions or watch lists.",
+   "attribution": "UK Sanctions List: public sector information licensed under the Open Government Licence v3.0. EU financial sanctions list: (c) European Union, reused under CC BY 4.0.",
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources",
+    "notices": [
+     "EU financial sanctions list: © European Union, reused under CC BY 4.0; names re-encoded into a search index.",
+     "UK Sanctions List (FCDO): contains public sector information licensed under the Open Government Licence v3.0."
+    ]
+   }
+  }
+ },
+ {
+  "id": "s29",
+  "route": "/sanctions-screen",
+  "params": {
+   "query": "Is it true that Nicolas Maduro remains under US sanctions?"
+  },
+  "status": 200,
+  "ms": 278,
+  "body": {
+   "answer": "No person, company or wallet was named, so nothing was screened.",
+   "subject": null,
+   "subject_type": null,
+   "dob_year": null,
+   "matches": [],
+   "closest": null,
+   "lists_checked": [],
+   "lists_not_checked": [
+    "EU Financial Sanctions Consolidated List",
+    "UK Sanctions List"
+   ],
+   "verdict": "unknown",
+   "confidence": 0,
+   "error": "no_subject",
+   "reason": "No person, company or wallet was named, so nothing was screened. Name the party, for example: Screen 'Ivan Petrov, DOB 1974' against the OFAC SDN list.",
+   "name": null,
+   "matched": null,
+   "lists": [],
+   "match_score": null,
+   "checked_at": "2026-12-08T05:48:13.007Z",
+   "receipt": {
+    "id": "0a09355f-2a38-4bd2-b459-cdaa8bc7670d",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T05:48:13.007Z",
+    "upstream": [],
+    "from_cache": false,
+    "note": "No upstream request was made for this answer: it was computed from the question alone, or from data this instance already held from an earlier request (for example sanctions lists, the ECB rate table, a weather forecast, a place lookup or a model reply). The answer's own source fields name where that data came from."
+   },
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources",
+    "notices": [
+     "EU financial sanctions list: © European Union, reused under CC BY 4.0; names re-encoded into a search index.",
+     "UK Sanctions List (FCDO): contains public sector information licensed under the Open Government Licence v3.0."
+    ]
+   }
+  }
+ },
+ {
+  "id": "s30",
+  "route": "/sanctions-screen",
+  "params": {
+   "query": "Sanctions check for Igor Sechin please"
+  },
+  "status": 200,
+  "ms": 285,
+  "body": {
+   "answer": "No person, company or wallet was named, so nothing was screened.",
+   "subject": null,
+   "subject_type": null,
+   "dob_year": null,
+   "matches": [],
+   "closest": null,
+   "lists_checked": [],
+   "lists_not_checked": [
+    "EU Financial Sanctions Consolidated List",
+    "UK Sanctions List"
+   ],
+   "verdict": "unknown",
+   "confidence": 0,
+   "error": "no_subject",
+   "reason": "No person, company or wallet was named, so nothing was screened. Name the party, for example: Screen 'Ivan Petrov, DOB 1974' against the OFAC SDN list.",
+   "name": null,
+   "matched": null,
+   "lists": [],
+   "match_score": null,
+   "checked_at": "2026-12-08T05:48:14.307Z",
+   "receipt": {
+    "id": "26b011aa-e58b-486d-ab6e-de9dec102f60",
+    "deployment": "miner-o0rui5uqd-wukong4.vercel.app",
+    "answered_at": "2026-12-08T05:48:14.307Z",
+    "upstream": [],
+    "from_cache": false,
+    "note": "No upstream request was made for this answer: it was computed from the question alone, or from data this instance already held from an earlier request (for example sanctions lists, the ECB rate table, a weather forecast, a place lookup or a model reply). The answer's own source fields name where that data came from."
+   },
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources",
+    "notices": [
+     "EU financial sanctions list: © European Union, reused under CC BY 4.0; names re-encoded into a search index.",
+     "UK Sanctions List (FCDO): contains public sector information licensed under the Open Government Licence v3.0."
+    ]
+   }
+  }
+ }
+]

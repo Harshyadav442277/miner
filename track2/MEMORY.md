@@ -8,6 +8,14 @@ and files were deleted on 2026-10-18/23 and its links no longer resolved: `git l
 
 ---
 
+## 2026-12-08 ~07:55 UTC: 1130 rejected 25/30 (foundation 25/30); owner wants 27/30 next time
+
+- Entry for 1130 was signed at 06:56 UTC (201). Verdict 07:50 UTC. Nothing new can be judged before the 08:00 close.
+- Node's 45 saved public sentiment pairs (eval only, with a repeat): foundation 38, `ftref` 40. Shared misses: 3 critic
+  one-liners (one repeated), 1 tweet, 1 product review. `ftref` trained on Amazon reviews only.
+- Proposed, not approved: add `stanfordnlp/sst2` train parquet (3,110,458 B) and `cardiffnlp/tweet_eval` sentiment train
+  (3,781,982 B), licences unread, drop sentences found in the saved pairs; register only at 43/45 or better.
+
 ## 2026-12-08 ~06:55 UTC: server restarted again; signing page restarted
 
 - The watchdog, front and tunnel had been dead since ~02:31 UTC (cause not read; the 10-minute watcher had failed

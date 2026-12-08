@@ -1,0 +1,10 @@
+[
+ {"id":"w17","route":"/web-search","params":{"query":"What did the Federal Reserve decide at its last meeting?"}},
+ {"id":"w18","route":"/web-search","params":{"query":"What is the current interest rate of the European Central Bank?"}},
+ {"id":"w19","route":"/web-search","params":{"query":"Is Python 3.9 still supported?"}},
+ {"id":"w20","route":"/web-search","params":{"query":"When is Node.js 20 end of life?"}},
+ {"id":"w21","route":"/web-search","params":{"query":"Has Apple released a foldable iPhone?"}},
+ {"id":"w22","route":"/web-search","params":{"query":"Who won the 2026 Nobel Prize in Physics?"}},
+ {"id":"w23","route":"/web-search","params":{"query":"Who won the 2026 Ballon d'Or?"}},
+ {"id":"w24","route":"/web-search","params":{"query":"Who is the CEO of Apple?"}}
+]

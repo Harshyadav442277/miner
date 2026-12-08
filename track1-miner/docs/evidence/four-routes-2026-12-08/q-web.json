@@ -1,0 +1,18 @@
+[
+ {"id":"w01","route":"/web-search","params":{"query":"Who won the 2026 FIFA World Cup?"}},
+ {"id":"w02","route":"/web-search","params":{"query":"What did the European Central Bank decide at its last meeting?"}},
+ {"id":"w03","route":"/web-search","params":{"query":"Who won the 2026 Nobel Peace Prize?"}},
+ {"id":"w04","route":"/web-search","params":{"query":"What was the price of bitcoin in 2020?"}},
+ {"id":"w05","route":"/web-search","params":{"query":"Will Apple release a foldable iPhone?"}},
+ {"id":"w06","route":"/web-search","params":{"query":"Has the FDA approved MK-2870?"}},
+ {"id":"w07","route":"/web-search","params":{"query":"Who is the prime minister of Japan?"}},
+ {"id":"w08","route":"/web-search","params":{"query":"What is the latest version of Go?"}},
+ {"id":"w09","route":"/web-search","params":{"query":"Who won the 2026 US midterm elections for control of the House?"}},
+ {"id":"w10","route":"/web-search","params":{"query":"How tall is Mount Everest?"}},
+ {"id":"w11","route":"/web-search","params":{"query":"Who is the mayor of New York City?"}},
+ {"id":"w12","route":"/web-search","params":{"query":"When is the next SpaceX Starship launch?"}},
+ {"id":"w13","route":"/web-search","params":{"query":"What are the opening hours of the Louvre?"}},
+ {"id":"w14","route":"/web-search","params":{"query":"Who won the 2026 Formula 1 drivers championship?"}},
+ {"id":"w15","route":"/web-search","params":{"query":"What is the population of India?"}},
+ {"id":"w16","route":"/web-search","params":{"query":"When does PostgreSQL 14 reach end of life?"}}
+]

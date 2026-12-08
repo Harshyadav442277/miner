@@ -1,0 +1,1886 @@
+[
+ {
+  "id": "w01",
+  "route": "/web-search",
+  "params": {
+   "query": "Who won the 2026 FIFA World Cup?"
+  },
+  "ms_with_cli": 4092,
+  "body": {
+   "answer": "Spain men's national football team won the 2026 FIFA World Cup, which ended on 2026-07-19, as Wikidata records it.",
+   "articles": [],
+   "sources": [
+    "https://www.wikidata.org/wiki/Q5020214"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.85,
+   "reason": "Spain men's national football team won the 2026 FIFA World Cup, which ended on 2026-07-19, as Wikidata records it. Source: https://www.wikidata.org/wiki/Q5020214",
+   "direct_answer": "Spain men's national football team won the 2026 FIFA World Cup, which ended on 2026-07-19, as Wikidata records it.",
+   "brief": "Spain men's national football team won the 2026 FIFA World Cup.",
+   "checked_at": "2026-12-08T06:45:13.611Z",
+   "receipt": {
+    "id": "7fc42ffd-c01c-412d-9e87-a862e9aa626b",
+    "deployment": "miner-o6jfgaw85-wukong4.vercel.app",
+    "answered_at": "2026-12-08T06:45:13.611Z",
+    "upstream": [
+     {
+      "url": "https://www.wikidata.org/w/api.php?format=json&action=wbsearchentities&language=en&type=item&limit=7&search=2026+FIFA+World+Cup",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:45:13.167Z",
+      "ms": 128
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?format=json&action=wbgetentities&props=claims%7Clabels&languages=en%7Cmul&ids=Q5020214%7CQ56377818%7CQ55640701%7CQ54961964%7CQ128810064%7CQ113376498%7CQ135028937",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:45:13.297Z",
+      "ms": 95
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?format=json&action=wbgetentities&props=labels&languages=en%7Cmul&ids=Q42267",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:45:13.404Z",
+      "ms": 206
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "w02",
+  "route": "/web-search",
+  "params": {
+   "query": "What did the European Central Bank decide at its last meeting?"
+  },
+  "ms_with_cli": 10447,
+  "body": {
+   "answer": "The ECB will decide on rates from meeting to meeting amid uncertainty, according to Kocher.",
+   "articles": [
+    {
+     "title": "ECB to Decide on Rates at Each Meeting Amid Uncertainty, Says Kocher",
+     "source": "Global Banking & Finance Review",
+     "published": "2026-09-24T07:00:00.000Z",
+     "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxPQ2swd1Y1OHRHQjRxaHNxUGNMeHJoRFJXOHFHY0ZkTWIxTWlmQVo1MmpVdjMtNV9KQ3duUDhmSnEwdEVfZzhGbWMzLXF5NmpXUVRDXy1WeDdqUzB1bTFFS3ZCMjlwN201SFVWaGs5RTVEdFN5NkZIdERUMEppVlJrTThycFVGVi10dWJGN0lZR25YUjdzenkzUmFTMmk?oc=5"
+    },
+    {
+     "title": "ECB will decide on rates from meeting to meeting, Kocher tells newspaper",
+     "source": "Reuters",
+     "published": "2026-09-23T07:00:00.000Z",
+     "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxPZ3NONmNTbUNJUkZiZmdvMXhKRzU0N3E2NzkyaHBDaHVXblQ1UGpFdUtFT2ZoMUNoWmVBLXNRZlRsbGdseGpTYXh6SXZwTjU2V2dITklad0NRTklYNG8tVjV0SDVHTDdNWWREcW5JWk1fTm45NDFGRGs5cXQ5YTJvb3poOW51OFdsVlhTWVB5d0xaZndtY1lkMC1qVHpvVW5HaVhyNmxTaGFHbENRcmJ3U1FRQQ?oc=5"
+    }
+   ],
+   "sources": [
+    "https://news.google.com/rss/articles/CBMinAFBVV95cUxPQ2swd1Y1OHRHQjRxaHNxUGNMeHJoRFJXOHFHY0ZkTWIxTWlmQVo1MmpVdjMtNV9KQ3duUDhmSnEwdEVfZzhGbWMzLXF5NmpXUVRDXy1WeDdqUzB1bTFFS3ZCMjlwN201SFVWaGs5RTVEdFN5NkZIdERUMEppVlJrTThycFVGVi10dWJGN0lZR25YUjdzenkzUmFTMmk?oc=5",
+    "https://news.google.com/rss/articles/CBMiswFBVV95cUxPZ3NONmNTbUNJUkZiZmdvMXhKRzU0N3E2NzkyaHBDaHVXblQ1UGpFdUtFT2ZoMUNoWmVBLXNRZlRsbGdseGpTYXh6SXZwTjU2V2dITklad0NRTklYNG8tVjV0SDVHTDdNWWREcW5JWk1fTm45NDFGRGs5cXQ5YTJvb3poOW51OFdsVlhTWVB5d0xaZndtY1lkMC1qVHpvVW5HaVhyNmxTaGFHbENRcmJ3U1FRQQ?oc=5"
+   ],
+   "background": "The European Central Bank (ECB) is the central component of the Eurosystem and the European System of Central Banks (ESCB) as well as one of seven institutions of the European Union.",
+   "verdict": "answered",
+   "confidence": 0.8,
+   "direct_answer": "The ECB will decide on rates from meeting to meeting amid uncertainty, according to Kocher.",
+   "reason": "The ECB will decide on rates from meeting to meeting amid uncertainty, according to Kocher. The most relevant available reports are \"ECB to Decide on Rates at Each Meeting Amid Uncertainty, Says Kocher\" (Global Banking & Finance Review, 24 September 2026) and \"ECB will decide on rates from meeting to meeting, Kocher tells newspaper\" (Reuters, 23 September 2026). Source: Google News search.",
+   "brief": "The ECB will decide on rates from meeting to meeting amid uncertainty.",
+   "checked_at": "2026-12-08T06:45:26.583Z",
+   "receipt": {
+    "id": "3cd16266-97c6-4fbd-8bd7-cc9440748d15",
+    "deployment": "miner-o6jfgaw85-wukong4.vercel.app",
+    "answered_at": "2026-12-08T06:45:26.583Z",
+    "upstream": [
+     {
+      "url": "https://data-api.ecb.europa.eu/service/data/FM/B.U2.EUR.4F.KR.DFR.LEV?lastNObservations=2&format=csvdata",
+      "method": "GET",
+      "status": null,
+      "started_at": "2026-12-08T06:45:19.551Z",
+      "ms": 2501
+     },
+     {
+      "url": "https://data-api.ecb.europa.eu/service/data/FM/B.U2.EUR.4F.KR.MRR_FR.LEV?lastNObservations=2&format=csvdata",
+      "method": "GET",
+      "status": null,
+      "started_at": "2026-12-08T06:45:19.552Z",
+      "ms": 2502
+     },
+     {
+      "url": "https://data-api.ecb.europa.eu/service/data/FM/B.U2.EUR.4F.KR.DFR.LEV?lastNObservations=2&format=csvdata",
+      "method": "GET",
+      "status": null,
+      "started_at": "2026-12-08T06:45:22.052Z",
+      "ms": 2502
+     },
+     {
+      "url": "https://data-api.ecb.europa.eu/service/data/FM/B.U2.EUR.4F.KR.MRR_FR.LEV?lastNObservations=2&format=csvdata",
+      "method": "GET",
+      "status": null,
+      "started_at": "2026-12-08T06:45:22.054Z",
+      "ms": 2501
+     },
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*&gsrsearch=European%20Central%20Bank",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:45:24.569Z",
+      "ms": 284
+     },
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*&gsrsearch=What%20did%20the%20European%20Central%20Bank%20decide%20at%20its%20last%20meeting%3F",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:45:24.571Z",
+      "ms": 285
+     },
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*&gsrsearch=european%20central%20bank%20decide%20last%20meeting",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:45:24.571Z",
+      "ms": 284
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:45:24.862Z",
+      "ms": 168
+     },
+     {
+      "url": "https://news.google.com/rss/search?q=European%20Central%20Bank%20decide%20at%20its%20last%20meeting",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:45:25.038Z",
+      "ms": 443
+     },
+     {
+      "url": "https://en.wikipedia.org/api/rest_v1/page/summary/European_Central_Bank",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:45:25.040Z",
+      "ms": 13
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:45:25.511Z",
+      "ms": 365
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:45:25.887Z",
+      "ms": 693
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:45:25.888Z",
+      "ms": 586
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "w03",
+  "route": "/web-search",
+  "params": {
+   "query": "Who won the 2026 Nobel Peace Prize?"
+  },
+  "ms_with_cli": 8006,
+  "body": {
+   "answer": "South Africa's Navanethem \"Navi\" Pillay won the 2026 Nobel Peace Prize.",
+   "articles": [
+    {
+     "title": "South Africa’s Navanethem ‘Navi’ Pillay wins 2026 Nobel Peace Prize",
+     "source": "DD News",
+     "published": "2026-12-07T16:51:09.000Z",
+     "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxOd19BYkV0QmRTZHBIY2hSTVp6UWR0aUU3enBxQklLTEc1QUNuaU55MzlkOV9aMU5oUktrR24xWWRtcVdWYWNTQkd1cTBSQW5LYlNOeERuSkJDc1JINzQtTmFwZjNwMVo3SE9kTWg0dUdmYlVnN0RnRnFCVUN4b0s4QlgyQ0NSZzZUcDd3NW5aRF9ZTmFyM2lOY09DMjUyQ2dq?oc=5"
+    },
+    {
+     "title": "Head of Nobel Peace Prize committee won't get second term in rare move with global implications",
+     "source": "Bluefield Daily Telegraph",
+     "published": "2026-12-07T06:00:00.000Z",
+     "url": "https://news.google.com/rss/articles/CBMiiwJBVV95cUxNVEI2VloycVNNN19XdmFfVHd2Z24xdmdHZzgwdzN1bDlrTnhOZXZQNnhxUktRdGVRUXFaVHJTYUVOZHV2QmNMZkVaX2NuaFIyZHJlRTZkTi1KcFl0UGRmSHROWXlkcllfRnJLNmdzV2ZjS25mVDU5eTZKOFFjNm1UXzVIQzJQU2FncEM0MW43cjNxLWxBaDdOVGpwR1UwQV9NeGZlVEZsUndjTU9Sc2xiT0lsaEFnV1lJeVVKaE9XZ3RQeDBBcTdQc0dQWHoyVldvY3hGRkxDVnVxMUM3ZG9ud0pOZEpEYVBpVWxicS10ejRQVEpDcjBXemVRRXdQcEZRb0V1c1oxcDFqV2s?oc=5"
+    }
+   ],
+   "sources": [
+    "https://news.google.com/rss/articles/CBMioAFBVV95cUxOd19BYkV0QmRTZHBIY2hSTVp6UWR0aUU3enBxQklLTEc1QUNuaU55MzlkOV9aMU5oUktrR24xWWRtcVdWYWNTQkd1cTBSQW5LYlNOeERuSkJDc1JINzQtTmFwZjNwMVo3SE9kTWg0dUdmYlVnN0RnRnFCVUN4b0s4QlgyQ0NSZzZUcDd3NW5aRF9ZTmFyM2lOY09DMjUyQ2dq?oc=5",
+    "https://news.google.com/rss/articles/CBMiiwJBVV95cUxNVEI2VloycVNNN19XdmFfVHd2Z24xdmdHZzgwdzN1bDlrTnhOZXZQNnhxUktRdGVRUXFaVHJTYUVOZHV2QmNMZkVaX2NuaFIyZHJlRTZkTi1KcFl0UGRmSHROWXlkcllfRnJLNmdzV2ZjS25mVDU5eTZKOFFjNm1UXzVIQzJQU2FncEM0MW43cjNxLWxBaDdOVGpwR1UwQV9NeGZlVEZsUndjTU9Sc2xiT0lsaEFnV1lJeVVKaE9XZ3RQeDBBcTdQc0dQWHoyVldvY3hGRkxDVnVxMUM3ZG9ud0pOZEpEYVBpVWxicS10ejRQVEpDcjBXemVRRXdQcEZRb0V1c1oxcDFqV2s?oc=5"
+   ],
+   "background": "The Nobel Peace Prize is one of the five original Nobel Prizes established by the will of Swedish industrialist, inventor, and armaments manufacturer Alfred Nobel, along with the prizes in Chemistry, Physics, Physiology or Medicine, and Literature.",
+   "verdict": "answered",
+   "confidence": 0.8,
+   "direct_answer": "South Africa's Navanethem \"Navi\" Pillay won the 2026 Nobel Peace Prize.",
+   "reason": "South Africa's Navanethem \"Navi\" Pillay won the 2026 Nobel Peace Prize. The most relevant current reports are \"South Africa’s Navanethem ‘Navi’ Pillay wins 2026 Nobel Peace Prize\" (DD News, 7 December 2026) and \"Head of Nobel Peace Prize committee won't get second term in rare move with global implications\" (Bluefield Daily Telegraph, 7 December 2026). Source: Google News search.",
+   "brief": "South Africa's Navanethem \"Navi\" Pillay won the 2026 Nobel Peace Prize.",
+   "checked_at": "2026-12-08T06:45:37.073Z",
+   "receipt": {
+    "id": "3276469c-6576-4801-a72a-d344a255f8da",
+    "deployment": "miner-o6jfgaw85-wukong4.vercel.app",
+    "answered_at": "2026-12-08T06:45:37.073Z",
+    "upstream": [
+     {
+      "url": "https://www.wikidata.org/w/api.php?format=json&action=wbsearchentities&language=en&type=item&limit=7&search=2026+Nobel+Peace+Prize",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:45:32.586Z",
+      "ms": 98
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?format=json&action=wbgetentities&props=claims%7Clabels&languages=en%7Cmul&ids=Q136468555",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:45:32.685Z",
+      "ms": 66
+     },
+     {
+      "url": "https://news.google.com/rss/search?q=won%20the%202026%20Nobel%20Peace%20Prize",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:45:32.754Z",
+      "ms": 875
+     },
+     {
+      "url": "https://en.wikipedia.org/api/rest_v1/page/summary/Nobel_Peace_Prize",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:45:32.755Z",
+      "ms": 16
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:45:33.653Z",
+      "ms": 416
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:45:34.071Z",
+      "ms": 426
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": null,
+      "started_at": "2026-12-08T06:45:34.072Z",
+      "ms": 3001
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "w04",
+  "route": "/web-search",
+  "params": {
+   "query": "What was the price of bitcoin in 2020?"
+  },
+  "ms_with_cli": 3868,
+  "body": {
+   "answer": "In 2020, Bitcoin (BTC) traded between $3,850 and $29,300 on Bitstamp, opening the year at $7,161 and closing it at $28,993.",
+   "articles": [],
+   "sources": [
+    "https://www.bitstamp.net/api/v2/ohlc/btcusd/?step=86400&limit=366&start=1577836800&end=1609372800"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.9,
+   "reason": "In 2020, Bitcoin (BTC) traded between $3,850 and $29,300 on Bitstamp, opening the year at $7,161 and closing it at $28,993.",
+   "direct_answer": "In 2020, Bitcoin (BTC) traded between $3,850 and $29,300 on Bitstamp, opening the year at $7,161 and closing it at $28,993.",
+   "brief": "In 2020, Bitcoin traded between $3,850 and $29,300 on Bitstamp.",
+   "checked_at": "2026-12-08T06:45:43.447Z",
+   "receipt": {
+    "id": "d3b7ccd2-bd83-417e-b6a6-bcdbc26190fa",
+    "deployment": "miner-o6jfgaw85-wukong4.vercel.app",
+    "answered_at": "2026-12-08T06:45:43.447Z",
+    "upstream": [
+     {
+      "url": "https://www.bitstamp.net/api/v2/ohlc/btcusd/?step=86400&limit=366&start=1577836800&end=1609372800",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:45:43.289Z",
+      "ms": 152
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "w05",
+  "route": "/web-search",
+  "params": {
+   "query": "Will Apple release a foldable iPhone?"
+  },
+  "ms_with_cli": 6242,
+  "body": {
+   "answer": "The most relevant available reports are \"Apple iPhone Foldable Release Date: What A New Report Reveals About September\" (Forbes, 4 August 2026) and \"NEW DEVICE INCOMING: Apple just unveiled the revolutionary iPhone Duo, its first foldable phone.",
+   "articles": [
+    {
+     "title": "Apple iPhone Foldable Release Date: What A New Report Reveals About September",
+     "source": "Forbes",
+     "published": "2026-08-04T07:00:00.000Z",
+     "url": "https://news.google.com/rss/articles/CBMiyAFBVV95cUxQYXc4NnQtOTA3U2pHcVVUaTdyd2hRY2s4V0RKWmNEMWMtSE5aWFJabGp6MGNTRnh0LWw2UVA3akJucE5qUUY0RHVTSk1ra1JScTZHNVlPUVlhU1lTaUs0UWR2OUJmMnhIT0ZYcEJPS2dwOXM5OGFFNFJveFFULXNtbUQzRHNsbnFfZGxackVBU3ZMQ1JiaHdwQ1RqczFkV2tXMjEybTF3Qm5DdWVhUnJocnlVdGZERW1KSUdPU0NmdGxvV292QThFaA?oc=5"
+    },
+    {
+     "title": "NEW DEVICE INCOMING: Apple just unveiled the revolutionary iPhone Duo, its first foldable phone. Get specs, pricing, and release details 👇",
+     "source": "Facebook",
+     "published": "2026-09-09T07:00:00.000Z",
+     "url": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxOU1F5aHNXZHd0dHpCZThQVmlXQl9SMWJKdXhidkFpSjM3bXpzOEZmSGIxS0hKUndFYjc5ZTdMNzdhM2hmSU1USllwa2NhUTBpYzdBejFvbUlKR0VnN0ViRnh1ZXlQeEhxQTFfR2p5TU0zdjVjMERQdUtaRHpnQzBVVkRpN21Mbi1RYlp0UmQ0Tms1OTFkNnFCQU5VSWZ2SHpFNHBDUmRYZkhWN3I5RlFGZFJHeE40cUM5RWNHNjAzUHJpdVREazB0RVNuSnB3SE9PdWZvR0hXY05oUQ?oc=5"
+    }
+   ],
+   "sources": [
+    "https://news.google.com/rss/articles/CBMiyAFBVV95cUxQYXc4NnQtOTA3U2pHcVVUaTdyd2hRY2s4V0RKWmNEMWMtSE5aWFJabGp6MGNTRnh0LWw2UVA3akJucE5qUUY0RHVTSk1ra1JScTZHNVlPUVlhU1lTaUs0UWR2OUJmMnhIT0ZYcEJPS2dwOXM5OGFFNFJveFFULXNtbUQzRHNsbnFfZGxackVBU3ZMQ1JiaHdwQ1RqczFkV2tXMjEybTF3Qm5DdWVhUnJocnlVdGZERW1KSUdPU0NmdGxvV292QThFaA?oc=5",
+    "https://news.google.com/rss/articles/CBMi2gFBVV95cUxOU1F5aHNXZHd0dHpCZThQVmlXQl9SMWJKdXhidkFpSjM3bXpzOEZmSGIxS0hKUndFYjc5ZTdMNzdhM2hmSU1USllwa2NhUTBpYzdBejFvbUlKR0VnN0ViRnh1ZXlQeEhxQTFfR2p5TU0zdjVjMERQdUtaRHpnQzBVVkRpN21Mbi1RYlp0UmQ0Tms1OTFkNnFCQU5VSWZ2SHpFNHBDUmRYZkhWN3I5RlFGZFJHeE40cUM5RWNHNjAzUHJpdVREazB0RVNuSnB3SE9PdWZvR0hXY05oUQ?oc=5"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.8,
+   "direct_answer": null,
+   "reason": "The most relevant available reports are \"Apple iPhone Foldable Release Date: What A New Report Reveals About September\" (Forbes, 4 August 2026) and \"NEW DEVICE INCOMING: Apple just unveiled the revolutionary iPhone Duo, its first foldable phone. Get specs, pricing, and…\" (Facebook, 9 September 2026). Whether it will happen is not settled by these sources; this reports coverage, not a prediction. Source: Google News search.",
+   "brief": "Apple iPhone Foldable Release Date: What A New Report Reveals About September",
+   "checked_at": "2026-12-08T06:45:52.222Z",
+   "receipt": {
+    "id": "72dcc88c-9601-474f-82dc-fd035eb7284d",
+    "deployment": "miner-o6jfgaw85-wukong4.vercel.app",
+    "answered_at": "2026-12-08T06:45:52.222Z",
+    "upstream": [
+     {
+      "url": "https://news.google.com/rss/search?q=Apple%20release%20a%20foldable%20iPhone",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:45:49.885Z",
+      "ms": 539
+     },
+     {
+      "url": "https://en.wikipedia.org/api/rest_v1/page/summary/Apple",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:45:49.887Z",
+      "ms": 16
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:45:50.442Z",
+      "ms": 700
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:45:51.145Z",
+      "ms": 725
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:45:51.146Z",
+      "ms": 1074
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "w06",
+  "route": "/web-search",
+  "params": {
+   "query": "Has the FDA approved MK-2870?"
+  },
+  "ms_with_cli": 6163,
+  "body": {
+   "answer": "No, the FDA has not approved MK-2870.",
+   "articles": [
+    {
+     "title": "MK-2870: Exploring a New Therapy for Women with Recurrent Cervical Cancer - Cancer Trials Cluster",
+     "source": "University College Dublin",
+     "published": "2025-10-02T19:16:46.000Z",
+     "url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxONDZUMmJCNFE3dEdfLXlRa1pxcDUxYkRzczU3UVZQazlIMHgwUUlVdzZvMWRDUXFhbXNUaUREZ0NESDhtX1lycjUzWV9VWmQ0Wk9QU1U5c0pqYjhMX0VkYXJsZ1ByTDFrMXlqYTRMRDFFUlp5Z1Y5WXpkSmpZSHczVllyX2c0S090YUMwRWJUSEpqNFJOeS1mWW5HUjNUMXI4eEZkX3BlWWJiTWpNNnBJeGVieFZqcERUNHBEMFY3TmVUazg?oc=5"
+    }
+   ],
+   "sources": [
+    "https://news.google.com/rss/articles/CBMiwwFBVV95cUxONDZUMmJCNFE3dEdfLXlRa1pxcDUxYkRzczU3UVZQazlIMHgwUUlVdzZvMWRDUXFhbXNUaUREZ0NESDhtX1lycjUzWV9VWmQ0Wk9QU1U5c0pqYjhMX0VkYXJsZ1ByTDFrMXlqYTRMRDFFUlp5Z1Y5WXpkSmpZSHczVllyX2c0S090YUMwRWJUSEpqNFJOeS1mWW5HUjNUMXI4eEZkX3BlWWJiTWpNNnBJeGVieFZqcERUNHBEMFY3TmVUazg?oc=5"
+   ],
+   "background": "MK-2870 or SKB264 is an experimental antibody–drug conjugate.",
+   "verdict": "answered",
+   "confidence": 0.8,
+   "direct_answer": "No, the FDA has not approved MK-2870.",
+   "brief_basis": "one sentence written by a language model (Groq) from general knowledge: the search did not answer the question",
+   "reason": "No, the FDA has not approved MK-2870. The most relevant available report is \"MK-2870: Exploring a New Therapy for Women with Recurrent Cervical Cancer - Cancer Trials Cluster\" (University College Dublin, 2 October 2025). Source: Google News search.",
+   "brief": "No, the FDA has not approved MK-2870.",
+   "checked_at": "2026-12-08T06:46:00.893Z",
+   "receipt": {
+    "id": "09ba85d5-50bb-404c-bb80-a71ba551a068",
+    "deployment": "miner-o6jfgaw85-wukong4.vercel.app",
+    "answered_at": "2026-12-08T06:46:00.893Z",
+    "upstream": [
+     {
+      "url": "https://news.google.com/rss/search?q=FDA%20approved%20MK-2870",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:45:58.489Z",
+      "ms": 336
+     },
+     {
+      "url": "https://en.wikipedia.org/api/rest_v1/page/summary/MK-2870",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:45:58.491Z",
+      "ms": 28
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:45:58.829Z",
+      "ms": 348
+     },
+     {
+      "url": "https://news.google.com/rss/search?q=MK-2870",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:45:59.179Z",
+      "ms": 259
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:45:59.443Z",
+      "ms": 946
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:46:00.391Z",
+      "ms": 123
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:46:00.392Z",
+      "ms": 152
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:46:00.515Z",
+      "ms": 376
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "w07",
+  "route": "/web-search",
+  "params": {
+   "query": "Who is the prime minister of Japan?"
+  },
+  "ms_with_cli": 3868,
+  "body": {
+   "answer": "The current prime minister of Japan is Sanae Takaichi, in office since 2025.",
+   "articles": [],
+   "sources": [
+    "https://www.wikidata.org/wiki/Q274948"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.9,
+   "reason": "The current prime minister of Japan is Sanae Takaichi, in office since 2025. Source: Wikidata.",
+   "brief": "The current prime minister of Japan is Sanae Takaichi, in office since 2025.",
+   "checked_at": "2026-12-08T06:46:07.204Z",
+   "receipt": {
+    "id": "063e5ed9-b35e-4057-a913-e3f5d40b0f90",
+    "deployment": "miner-o6jfgaw85-wukong4.vercel.app",
+    "answered_at": "2026-12-08T06:46:07.204Z",
+    "upstream": [
+     {
+      "url": "https://www.wikidata.org/w/api.php?action=wbsearchentities&search=prime+minister+of+Japan&language=en&format=json&limit=3",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:46:06.917Z",
+      "ms": 116
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?action=wbgetclaims&entity=Q274948&property=P1308&format=json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:46:07.034Z",
+      "ms": 88
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q1705028&props=labels&languages=en%7Cmul&format=json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:46:07.125Z",
+      "ms": 66
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?action=wbgetclaims&entity=Q1705028&property=P570&format=json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:46:07.126Z",
+      "ms": 77
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "w08",
+  "route": "/web-search",
+  "params": {
+   "query": "What is the latest version of Go?"
+  },
+  "ms_with_cli": 3510,
+  "body": {
+   "answer": "The latest stable Go release is 1.27.4, released on 10 November 2026 (the 1.27 release cycle).",
+   "articles": [],
+   "sources": [
+    "https://endoflife.date/go"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.9,
+   "reason": "The latest stable Go release is 1.27.4, released on 10 November 2026 (the 1.27 release cycle). Source: endoflife.date.",
+   "brief": "The latest stable Go release is 1.27.4, released on 10 November 2026.",
+   "checked_at": "2026-12-08T06:46:13.297Z",
+   "receipt": {
+    "id": "34713c6e-7dbb-4584-8d3f-6df3d9433f25",
+    "deployment": "miner-o6jfgaw85-wukong4.vercel.app",
+    "answered_at": "2026-12-08T06:46:13.297Z",
+    "upstream": [
+     {
+      "url": "https://endoflife.date/api/go.json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:46:13.272Z",
+      "ms": 23
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "w09",
+  "route": "/web-search",
+  "params": {
+   "query": "Who won the 2026 US midterm elections for control of the House?"
+  },
+  "ms_with_cli": 5097,
+  "body": {
+   "answer": "Democrats won control of the House in the 2026 US midterm elections.",
+   "articles": [
+    {
+     "title": "What can Democrats actually do now they have won Congress? | US midterm elections 2026",
+     "source": "The Guardian",
+     "published": "2026-11-04T08:00:00.000Z",
+     "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxQYnZ3a1NrNFJlX2lCMDJPMHFXMHNBUzQxUzhtNldpbWxjc3dfalZiQldVTTVDenpFTHdIN0dQaDBVcy0xYkI4YzJfLWJSb1U0TWFFNEg0VmFuaGZLa2x5aEt3NzcyeHhHQ2NiVEx0SHB2bVpaemhfdVVOeXRlZG5YNDRIbkNuSUdheTFQdHV3?oc=5"
+    },
+    {
+     "title": "US midterm elections 2026: live results from Senate, House and governor races in all 50 states",
+     "source": "The Guardian",
+     "published": "2026-11-03T08:00:00.000Z",
+     "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxQck4xLUVTd045d1pGNG5LRFU2VUF0MWVLd1pWZFVGVEpaNnMwNjZ1YzY1bERvYThoQ3J0VllzVTIwMVA1WFUtRXV0emJDSVBqLWNLaXh5ellZRS10clEtcEZNbHJvbUQzdnlqZjNPZmt2Z2lXYkEzVm0tQ0pvenpqRGh0c2tzUi1YaFBUTlJUMWFDU2c3eFNMX3lpV0s0ZFduUWNMMG9QQms1OGZBNlhxamt3TFVmdXc5VGdZZnpR?oc=5"
+    }
+   ],
+   "sources": [
+    "https://news.google.com/rss/articles/CBMijgFBVV95cUxQYnZ3a1NrNFJlX2lCMDJPMHFXMHNBUzQxUzhtNldpbWxjc3dfalZiQldVTTVDenpFTHdIN0dQaDBVcy0xYkI4YzJfLWJSb1U0TWFFNEg0VmFuaGZLa2x5aEt3NzcyeHhHQ2NiVEx0SHB2bVpaemhfdVVOeXRlZG5YNDRIbkNuSUdheTFQdHV3?oc=5",
+    "https://news.google.com/rss/articles/CBMivgFBVV95cUxQck4xLUVTd045d1pGNG5LRFU2VUF0MWVLd1pWZFVGVEpaNnMwNjZ1YzY1bERvYThoQ3J0VllzVTIwMVA1WFUtRXV0emJDSVBqLWNLaXh5ellZRS10clEtcEZNbHJvbUQzdnlqZjNPZmt2Z2lXYkEzVm0tQ0pvenpqRGh0c2tzUi1YaFBUTlJUMWFDU2c3eFNMX3lpV0s0ZFduUWNMMG9QQms1OGZBNlhxamt3TFVmdXc5VGdZZnpR?oc=5"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.8,
+   "direct_answer": "Democrats won control of the House in the 2026 US midterm elections.",
+   "reason": "Democrats won control of the House in the 2026 US midterm elections. The most relevant available reports are \"What can Democrats actually do now they have won Congress? | US midterm elections 2026\" (The Guardian, 4 November 2026) and \"US midterm elections 2026: live results from Senate, House and governor races in all 50 states\" (The Guardian, 3 November 2026). Source: Google News search.",
+   "brief": "Democrats won control of the House in the 2026 US midterm elections.",
+   "checked_at": "2026-12-08T06:46:20.879Z",
+   "receipt": {
+    "id": "09f8b0f5-9c01-4322-b2bf-e617025db097",
+    "deployment": "miner-o6jfgaw85-wukong4.vercel.app",
+    "answered_at": "2026-12-08T06:46:20.879Z",
+    "upstream": [
+     {
+      "url": "https://www.wikidata.org/w/api.php?format=json&action=wbsearchentities&language=en&type=item&limit=7&search=2026+US+midterm+elections+for+control+of+the+House",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:46:19.229Z",
+      "ms": 71
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?format=json&action=wbsearchentities&language=en&type=item&limit=7&search=2026+united+states+midterm+elections+for+control+of+the+house",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:46:19.231Z",
+      "ms": 136
+     },
+     {
+      "url": "https://news.google.com/rss/search?q=won%20the%202026%20US%20midterm%20elections%20for%20control%20of%20the%20House",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:46:19.370Z",
+      "ms": 848
+     },
+     {
+      "url": "https://en.wikipedia.org/api/rest_v1/page/summary/House",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:46:19.372Z",
+      "ms": 15
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:46:20.238Z",
+      "ms": 338
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:46:20.578Z",
+      "ms": 271
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:46:20.580Z",
+      "ms": 298
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "w10",
+  "route": "/web-search",
+  "params": {
+   "query": "How tall is Mount Everest?"
+  },
+  "ms_with_cli": 4490,
+  "body": {
+   "answer": "Mount Everest is 8,848.86 m (29,031 ft 8 ½ in) above sea level [1].",
+   "articles": [],
+   "sources": [
+    "https://en.wikipedia.org/wiki/Mount_Everest"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.8,
+   "reason": "Mount Everest is 8,848.86 m (29,031 ft 8 ½ in) above sea level [1]. Sources: [1] Wikipedia's \"Mount Everest\".",
+   "brief": "Mount Everest is 8,848.86 m (29,031 ft 8 ½ in) above sea level.",
+   "checked_at": "2026-12-08T06:46:27.870Z",
+   "receipt": {
+    "id": "835c2424-e141-463c-b3c2-ed489434210a",
+    "deployment": "miner-o6jfgaw85-wukong4.vercel.app",
+    "answered_at": "2026-12-08T06:46:27.870Z",
+    "upstream": [
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*&gsrsearch=Mount%20Everest",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:46:27.397Z",
+      "ms": 148
+     },
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*&gsrsearch=How%20tall%20is%20Mount%20Everest%3F",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:46:27.398Z",
+      "ms": 213
+     },
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*&gsrsearch=tall%20mount%20everest",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:46:27.399Z",
+      "ms": 164
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:46:27.613Z",
+      "ms": 255
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "w11",
+  "route": "/web-search",
+  "params": {
+   "query": "Who is the mayor of New York City?"
+  },
+  "ms_with_cli": 3968,
+  "body": {
+   "answer": "The current mayor of New York City is Zohran Mamdani, in office since 2026.",
+   "articles": [],
+   "sources": [
+    "https://www.wikidata.org/wiki/Q785304"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.9,
+   "reason": "The current mayor of New York City is Zohran Mamdani, in office since 2026. Source: Wikidata.",
+   "brief": "The current mayor of New York City is Zohran Mamdani, in office since 2026.",
+   "checked_at": "2026-12-08T06:46:34.312Z",
+   "receipt": {
+    "id": "e08efc69-0425-4346-b956-0c1167a3faa0",
+    "deployment": "miner-o6jfgaw85-wukong4.vercel.app",
+    "answered_at": "2026-12-08T06:46:34.312Z",
+    "upstream": [
+     {
+      "url": "https://www.wikidata.org/w/api.php?action=wbsearchentities&search=mayor+of+New+York+City&language=en&format=json&limit=3",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:46:34.040Z",
+      "ms": 109
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?action=wbgetclaims&entity=Q785304&property=P1308&format=json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:46:34.150Z",
+      "ms": 50
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?action=wbgetclaims&entity=Q107549053&property=P1308&format=json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:46:34.151Z",
+      "ms": 50
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?action=wbgetclaims&entity=Q107549036&property=P1308&format=json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:46:34.151Z",
+      "ms": 59
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q28034971&props=labels&languages=en%7Cmul&format=json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:46:34.211Z",
+      "ms": 99
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?action=wbgetclaims&entity=Q28034971&property=P570&format=json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:46:34.212Z",
+      "ms": 78
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "w12",
+  "route": "/web-search",
+  "params": {
+   "query": "When is the next SpaceX Starship launch?"
+  },
+  "ms_with_cli": 6752,
+  "body": {
+   "answer": "SpaceX’s next Starship launch is scheduled for December 2026 and could last a day.",
+   "articles": [
+    {
+     "title": "SpaceX Launch Schedule (December 2026): Next Falcon 9 Launches, Amazon Leo & Starship Flight 16",
+     "source": "theoptimist.news",
+     "published": "2026-12-06T19:48:37.000Z",
+     "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE4yWGJBRUpSOExhVkwyM2ZnVjdGZVVEX282ZTZJWHh4TVRDNGFxcFhiVnRTUnd3M1VWWWNZa3oxTjVzZW5oREdQT0Yyd2tNenVNY2hURzFoblBBX1NKOUFkV1hmU2M3b2g0?oc=5"
+    },
+    {
+     "title": "SpaceX's next Starship launch could last a day, and you can watch it all",
+     "source": "USA Today",
+     "published": "2026-11-13T08:00:00.000Z",
+     "url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxPNUxXOUJpcDVWeFVVam9fRk16cnJudkJUZFN6cVhPRms3V2plZnpiMERpbFRtbVR0RWNuV0Q0bTdaRUJJdkF3ZGZPZG8tV1ViTERsSXRwUkFHZmt2VjJNMjIwemhoYVNmcFBlZUVCZVVKTXc4NTJKQlE1T0x4Z1lPTlZTWHlsMnBuZ0RGa0tsLXhxcWZyeFdTUkM5Um1jQ0VEZ2h1UGdmaEtmd09iTmI5eG1QVGp5aFlQOUsyRnhfVzlXZDA?oc=5"
+    }
+   ],
+   "sources": [
+    "https://news.google.com/rss/articles/CBMiaEFVX3lxTE4yWGJBRUpSOExhVkwyM2ZnVjdGZVVEX282ZTZJWHh4TVRDNGFxcFhiVnRTUnd3M1VWWWNZa3oxTjVzZW5oREdQT0Yyd2tNenVNY2hURzFoblBBX1NKOUFkV1hmU2M3b2g0?oc=5",
+    "https://news.google.com/rss/articles/CBMiwwFBVV95cUxPNUxXOUJpcDVWeFVVam9fRk16cnJudkJUZFN6cVhPRms3V2plZnpiMERpbFRtbVR0RWNuV0Q0bTdaRUJJdkF3ZGZPZG8tV1ViTERsSXRwUkFHZmt2VjJNMjIwemhoYVNmcFBlZUVCZVVKTXc4NTJKQlE1T0x4Z1lPTlZTWHlsMnBuZ0RGa0tsLXhxcWZyeFdTUkM5Um1jQ0VEZ2h1UGdmaEtmd09iTmI5eG1QVGp5aFlQOUsyRnhfVzlXZDA?oc=5"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.8,
+   "direct_answer": "SpaceX’s next Starship launch is scheduled for December 2026 and could last a day.",
+   "reason": "SpaceX’s next Starship launch is scheduled for December 2026 and could last a day. The most relevant current reports are \"SpaceX Launch Schedule (December 2026): Next Falcon 9 Launches, Amazon Leo & Starship Flight 16\" (theoptimist.news, 6 December 2026) and \"SpaceX's next Starship launch could last a day, and you can watch it all\" (USA Today, 13 November 2026). Source: Google News search.",
+   "brief": "SpaceX’s next Starship launch is scheduled for December 2026 and could last.",
+   "checked_at": "2026-12-08T06:46:43.604Z",
+   "receipt": {
+    "id": "33ce433d-f942-4cc1-a87a-6e1f4889c310",
+    "deployment": "miner-o6jfgaw85-wukong4.vercel.app",
+    "answered_at": "2026-12-08T06:46:43.604Z",
+    "upstream": [
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*&gsrsearch=SpaceX%20Starship",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:46:40.339Z",
+      "ms": 206
+     },
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*&gsrsearch=When%20is%20the%20next%20SpaceX%20Starship%20launch%3F",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:46:40.341Z",
+      "ms": 301
+     },
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*&gsrsearch=next%20spacex%20starship%20launch",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:46:40.341Z",
+      "ms": 230
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:46:40.644Z",
+      "ms": 403
+     },
+     {
+      "url": "https://news.google.com/rss/search?q=When%20is%20the%20next%20SpaceX%20Starship%20launch",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:46:41.049Z",
+      "ms": 594
+     },
+     {
+      "url": "https://en.wikipedia.org/api/rest_v1/page/summary/SpaceX_Starship",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:46:41.051Z",
+      "ms": 13
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:46:41.663Z",
+      "ms": 1543
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:46:43.208Z",
+      "ms": 395
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:46:43.209Z",
+      "ms": 361
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "w13",
+  "route": "/web-search",
+  "params": {
+   "query": "What are the opening hours of the Louvre?"
+  },
+  "ms_with_cli": 5916,
+  "body": {
+   "answer": "The Louvre is open 9 am to 6 pm daily except Tuesdays.",
+   "articles": [
+    {
+     "title": "The Louvre: in 2023, the museum changes its opening hours and limits gauges",
+     "source": "Sortir à Paris",
+     "published": "2023-01-06T08:00:00.000Z",
+     "url": "https://news.google.com/rss/articles/CBMi8AFBVV95cUxQb2lrXzI0bUNlQXFYM1RFVHh5SHVxLXF5Y0h2Y1FkLVlJMG1ELUxzeXlvMS1mNE5fRTNqcEpid2N6WDRDN2ZOVzRzYVZhOFpPR0piSkw0elhfSEI2eFRISjM2ZElfSHNleUduTF9uU2hBWTVrQ3BZUzh3WEtvWG1QNWFCeWRBYWpmT3lWRUtQMnJNdEN4UzNsVlNvb2s4QVFqcmp0MnEyZDJ1aW9ZcFZfcF9xT3locmNQTktjeE52VHJDclZkYnh3aU5KRzQ2aFJxOENoSXh0eVZ1anBlVWFRamdEUGlDSGZBNDI5ck1sVjQ?oc=5"
+    },
+    {
+     "title": "Louvre Abu Dhabi Exhibition: Spices and Wonders Visitor’s Guide, Tickets and Hours",
+     "source": "Wego Travel Blog",
+     "published": "2026-10-22T07:00:00.000Z",
+     "url": "https://news.google.com/rss/articles/CBMieEFVX3lxTE03N3pINUxJOEJnVDFTQzVadE9tcDlYczJYY2ZPQ2RKUFR1T1ZBUk5EY3hGUGt5SUEyc0IyS1pxS1FVQkx4TzlIcVo1eTcxblM3Z3RHX1l5bEdwZ1VWVm96X3BPWHNOdkpUMC1wN3RWX1ppVExHM3J4VQ?oc=5"
+    }
+   ],
+   "sources": [
+    "https://news.google.com/rss/articles/CBMi8AFBVV95cUxQb2lrXzI0bUNlQXFYM1RFVHh5SHVxLXF5Y0h2Y1FkLVlJMG1ELUxzeXlvMS1mNE5fRTNqcEpid2N6WDRDN2ZOVzRzYVZhOFpPR0piSkw0elhfSEI2eFRISjM2ZElfSHNleUduTF9uU2hBWTVrQ3BZUzh3WEtvWG1QNWFCeWRBYWpmT3lWRUtQMnJNdEN4UzNsVlNvb2s4QVFqcmp0MnEyZDJ1aW9ZcFZfcF9xT3locmNQTktjeE52VHJDclZkYnh3aU5KRzQ2aFJxOENoSXh0eVZ1anBlVWFRamdEUGlDSGZBNDI5ck1sVjQ?oc=5",
+    "https://news.google.com/rss/articles/CBMieEFVX3lxTE03N3pINUxJOEJnVDFTQzVadE9tcDlYczJYY2ZPQ2RKUFR1T1ZBUk5EY3hGUGt5SUEyc0IyS1pxS1FVQkx4TzlIcVo1eTcxblM3Z3RHX1l5bEdwZ1VWVm96X3BPWHNOdkpUMC1wN3RWX1ppVExHM3J4VQ?oc=5"
+   ],
+   "background": "The Louvre is a national art museum in Paris, France.",
+   "verdict": "answered",
+   "confidence": 0.8,
+   "direct_answer": "The Louvre is open 9 am to 6 pm daily except Tuesdays.",
+   "brief_basis": "one sentence written by a language model (Groq) from general knowledge: the search did not answer the question",
+   "reason": "The Louvre is open 9 am to 6 pm daily except Tuesdays. The most relevant available reports are \"The Louvre: in 2023, the museum changes its opening hours and limits gauges\" (Sortir à Paris, 6 January 2023) and \"Louvre Abu Dhabi Exhibition: Spices and Wonders Visitor’s Guide, Tickets and Hours\" (Wego Travel Blog, 22 October 2026). Source: Google News search.",
+   "brief": "The Louvre is open 9 am to 6 pm daily except Tuesdays.",
+   "checked_at": "2026-12-08T06:46:52.041Z",
+   "receipt": {
+    "id": "4cbe8a76-0263-403a-8760-b28afc56736d",
+    "deployment": "miner-o6jfgaw85-wukong4.vercel.app",
+    "answered_at": "2026-12-08T06:46:52.041Z",
+    "upstream": [
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*&gsrsearch=What%20are%20the%20opening%20hours%20of%20the%20Louvre%3F",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:46:49.664Z",
+      "ms": 256
+     },
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*&gsrsearch=opening%20hours%20louvre",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:46:49.665Z",
+      "ms": 193
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:46:49.921Z",
+      "ms": 597
+     },
+     {
+      "url": "https://news.google.com/rss/search?q=opening%20hours%20of%20the%20Louvre",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:46:50.521Z",
+      "ms": 529
+     },
+     {
+      "url": "https://en.wikipedia.org/api/rest_v1/page/summary/Louvre",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:46:50.523Z",
+      "ms": 3
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:46:51.058Z",
+      "ms": 282
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:46:51.342Z",
+      "ms": 387
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:46:51.342Z",
+      "ms": 699
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "w14",
+  "route": "/web-search",
+  "params": {
+   "query": "Who won the 2026 Formula 1 drivers championship?"
+  },
+  "ms_with_cli": 3786,
+  "body": {
+   "answer": "Andrea Kimi Antonelli won the 2026 Formula One World Championship drivers' title, which ended on 2026-12-06, as Wikidata records it.",
+   "articles": [],
+   "sources": [
+    "https://www.wikidata.org/wiki/Q115942640"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.85,
+   "reason": "Andrea Kimi Antonelli won the 2026 Formula One World Championship drivers' title, which ended on 2026-12-06, as Wikidata records it. Source: https://www.wikidata.org/wiki/Q115942640",
+   "direct_answer": "Andrea Kimi Antonelli won the 2026 Formula One World Championship drivers' title, which ended on 2026-12-06, as Wikidata records it.",
+   "brief": "Andrea Kimi Antonelli won the 2026 Formula One World Championship drivers'.",
+   "checked_at": "2026-12-08T06:46:58.307Z",
+   "receipt": {
+    "id": "256eb574-f71b-4290-a0c3-d107de17c8f4",
+    "deployment": "miner-o6jfgaw85-wukong4.vercel.app",
+    "answered_at": "2026-12-08T06:46:58.307Z",
+    "upstream": [
+     {
+      "url": "https://www.wikidata.org/w/api.php?format=json&action=wbsearchentities&language=en&type=item&limit=7&search=2026+Formula+One+World+Championship",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:46:58.027Z",
+      "ms": 135
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?format=json&action=wbgetentities&props=claims%7Clabels&languages=en%7Cmul&ids=Q115942640",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:46:58.163Z",
+      "ms": 65
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?format=json&action=wbgetentities&props=labels&languages=en%7Cmul&ids=Q112073790%7CQ63436479%7CQ172721%7CQ63436495",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:46:58.229Z",
+      "ms": 77
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "w15",
+  "route": "/web-search",
+  "params": {
+   "query": "What is the population of India?"
+  },
+  "ms_with_cli": 4124,
+  "body": {
+   "answer": "India’s population is about 1.47 billion as of 2026, making it the world’s most populous country [1][3].",
+   "articles": [],
+   "sources": [
+    "https://en.wikipedia.org/wiki/Demographics_of_India",
+    "https://en.wikipedia.org/wiki/List_of_states_and_union_territories_of_India_by_population"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.8,
+   "reason": "India’s population is about 1.47 billion as of 2026, making it the world’s most populous country [1][3]. Sources: [1] Wikipedia's \"Demographics of India\"; [3] Wikipedia's \"List of states and union territories of India by population\".",
+   "brief": "India’s population is about 1.47 billion as of 2026.",
+   "checked_at": "2026-12-08T06:47:04.961Z",
+   "receipt": {
+    "id": "4baf8505-f41b-4f4d-80bd-20c9f9e70f41",
+    "deployment": "miner-o6jfgaw85-wukong4.vercel.app",
+    "answered_at": "2026-12-08T06:47:04.961Z",
+    "upstream": [
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*&gsrsearch=What%20is%20the%20population%20of%20India%3F",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:47:04.259Z",
+      "ms": 473
+     },
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*&gsrsearch=population%20india",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:47:04.261Z",
+      "ms": 320
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:47:04.734Z",
+      "ms": 226
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "w16",
+  "route": "/web-search",
+  "params": {
+   "query": "When does PostgreSQL 14 reach end of life?"
+  },
+  "ms_with_cli": 3463,
+  "body": {
+   "answer": "PostgreSQL 14 reached end of life on 12 November 2026.",
+   "articles": [],
+   "sources": [
+    "https://endoflife.date/postgresql"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.9,
+   "reason": "PostgreSQL 14 reached end of life on 12 November 2026. Source: endoflife.date.",
+   "brief": "PostgreSQL 14 reached end of life on 12 November 2026.",
+   "checked_at": "2026-12-08T06:47:10.938Z",
+   "receipt": {
+    "id": "a5669f8d-5f6a-4e92-ba94-8f67cea83e95",
+    "deployment": "miner-o6jfgaw85-wukong4.vercel.app",
+    "answered_at": "2026-12-08T06:47:10.938Z",
+    "upstream": [
+     {
+      "url": "https://endoflife.date/api/postgresql.json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:47:10.918Z",
+      "ms": 19
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "w17",
+  "route": "/web-search",
+  "params": {
+   "query": "What did the Federal Reserve decide at its last meeting?"
+  },
+  "ms_with_cli": 3713,
+  "body": {
+   "answer": "The Federal Reserve's federal funds target range is 3.75% to 4.00%, raised from 3.50% to 3.75% as of 17 September 2026.",
+   "articles": [],
+   "sources": [
+    "https://www.newyorkfed.org/markets/reference-rates/effr"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.9,
+   "reason": "The Federal Reserve's federal funds target range is 3.75% to 4.00%, raised from 3.50% to 3.75% as of 17 September 2026. Source: Federal Reserve Bank of New York.",
+   "direct_answer": "The Federal Reserve's federal funds target range is 3.75% to 4.00%, raised from 3.50% to 3.75% as of 17 September 2026.",
+   "brief": "The Federal Reserve's federal funds target range is 3.75% to 4.00%.",
+   "checked_at": "2026-12-08T06:47:17.178Z",
+   "receipt": {
+    "id": "57950527-8b35-4c7c-8596-d475e131bc21",
+    "deployment": "miner-o6jfgaw85-wukong4.vercel.app",
+    "answered_at": "2026-12-08T06:47:17.178Z",
+    "upstream": [
+     {
+      "url": "https://markets.newyorkfed.org/api/rates/unsecured/effr/last/250.json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:47:16.960Z",
+      "ms": 215
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "w18",
+  "route": "/web-search",
+  "params": {
+   "query": "What is the current interest rate of the European Central Bank?"
+  },
+  "ms_with_cli": 11455,
+  "body": {
+   "answer": "ECB Governor Moulin said the central bank will likely need to raise rates at its upcoming meeting.",
+   "articles": [
+    {
+     "title": "French Central Bank Governor Moulin Says ECB May Need to Raise Rates This Month",
+     "source": "TradingView",
+     "published": "2026-12-07T01:05:00.000Z",
+     "url": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxNU0JOaGQxaV9zNFJ3VmRFcFhYbU5MWUdXcFM0S01mb3dQZkRqMGRfUkc1WG93MU9IRTBwelUwX2xfN0ZMclc0Tm1LWWU5OXpmdWZIbDVaamdtMUtYcTg4V2RqOFhCZEp5NDZHNW54em1CUzlaa0ZiOFRYODNuOW91eXFvem5hMmRHNExacERfRWtUdUJLVEVYZ3lucVNrYlFLWkhKbHV5RzNoZXVDUXJuZTlEdGw4SjVOeHdONjhrYzdKaGhYSmJVWjkxbnRVNnIyeEFmVzduRjRGQQ?oc=5"
+    },
+    {
+     "title": "ECB’s Moulin says central bank will likely need to hike rates at upcoming meeting",
+     "source": "FXStreet",
+     "published": "2026-12-07T00:47:46.000Z",
+     "url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxNSGNWOEYtRnByVldvWGxTRDR0YXpkVjBDTXJOSTBaS20yb25yeFlWdVFvaFRUN2h6VFJoVU9xNjhyV2VuNlRjWnBsNUw1NU5SRWxYMlU0QTBTaldaVVVLZ0M0dnBOVks0a2NzcWtvaWVYVWxNUjJXdklXWDdjcElmUEhrMUwtOU92U3NwX2tuUHVmZ0R0cnhqNnJQUThZNWt0SUFOd0tEX0U5ZGVSUkFfM2UxNFlUQ0lBVkVvR3BtZ08?oc=5"
+    }
+   ],
+   "sources": [
+    "https://news.google.com/rss/articles/CBMi2gFBVV95cUxNU0JOaGQxaV9zNFJ3VmRFcFhYbU5MWUdXcFM0S01mb3dQZkRqMGRfUkc1WG93MU9IRTBwelUwX2xfN0ZMclc0Tm1LWWU5OXpmdWZIbDVaamdtMUtYcTg4V2RqOFhCZEp5NDZHNW54em1CUzlaa0ZiOFRYODNuOW91eXFvem5hMmRHNExacERfRWtUdUJLVEVYZ3lucVNrYlFLWkhKbHV5RzNoZXVDUXJuZTlEdGw4SjVOeHdONjhrYzdKaGhYSmJVWjkxbnRVNnIyeEFmVzduRjRGQQ?oc=5",
+    "https://news.google.com/rss/articles/CBMiwAFBVV95cUxNSGNWOEYtRnByVldvWGxTRDR0YXpkVjBDTXJOSTBaS20yb25yeFlWdVFvaFRUN2h6VFJoVU9xNjhyV2VuNlRjWnBsNUw1NU5SRWxYMlU0QTBTaldaVVVLZ0M0dnBOVks0a2NzcWtvaWVYVWxNUjJXdklXWDdjcElmUEhrMUwtOU92U3NwX2tuUHVmZ0R0cnhqNnJQUThZNWt0SUFOd0tEX0U5ZGVSUkFfM2UxNFlUQ0lBVkVvR3BtZ08?oc=5"
+   ],
+   "background": "The European Central Bank (ECB) is the central component of the Eurosystem and the European System of Central Banks (ESCB) as well as one of seven institutions of the European Union.",
+   "verdict": "answered",
+   "confidence": 0.8,
+   "direct_answer": "ECB Governor Moulin said the central bank will likely need to raise rates at its upcoming meeting.",
+   "reason": "ECB Governor Moulin said the central bank will likely need to raise rates at its upcoming meeting. The most relevant current reports are \"French Central Bank Governor Moulin Says ECB May Need to Raise Rates This Month\" (TradingView, 7 December 2026) and \"ECB’s Moulin says central bank will likely need to hike rates at upcoming meeting\" (FXStreet, 7 December 2026). Source: Google News search.",
+   "brief": "ECB Governor Moulin said the central bank will likely need to raise rates.",
+   "checked_at": "2026-12-08T06:47:31.075Z",
+   "receipt": {
+    "id": "0f925ea9-58d8-4325-9620-920921f021ec",
+    "deployment": "miner-o6jfgaw85-wukong4.vercel.app",
+    "answered_at": "2026-12-08T06:47:31.075Z",
+    "upstream": [
+     {
+      "url": "https://data-api.ecb.europa.eu/service/data/FM/B.U2.EUR.4F.KR.DFR.LEV?lastNObservations=2&format=csvdata",
+      "method": "GET",
+      "status": null,
+      "started_at": "2026-12-08T06:47:23.188Z",
+      "ms": 2501
+     },
+     {
+      "url": "https://data-api.ecb.europa.eu/service/data/FM/B.U2.EUR.4F.KR.MRR_FR.LEV?lastNObservations=2&format=csvdata",
+      "method": "GET",
+      "status": null,
+      "started_at": "2026-12-08T06:47:23.190Z",
+      "ms": 2502
+     },
+     {
+      "url": "https://data-api.ecb.europa.eu/service/data/FM/B.U2.EUR.4F.KR.DFR.LEV?lastNObservations=2&format=csvdata",
+      "method": "GET",
+      "status": null,
+      "started_at": "2026-12-08T06:47:25.689Z",
+      "ms": 2501
+     },
+     {
+      "url": "https://data-api.ecb.europa.eu/service/data/FM/B.U2.EUR.4F.KR.MRR_FR.LEV?lastNObservations=2&format=csvdata",
+      "method": "GET",
+      "status": null,
+      "started_at": "2026-12-08T06:47:25.692Z",
+      "ms": 2500
+     },
+     {
+      "url": "https://news.google.com/rss/search?q=interest%20rate%20of%20the%20European%20Central%20Bank%20when%3A30d",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:47:28.192Z",
+      "ms": 604
+     },
+     {
+      "url": "https://en.wikipedia.org/api/rest_v1/page/summary/European_Central_Bank",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:47:28.194Z",
+      "ms": 16
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:47:28.818Z",
+      "ms": 450
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:47:29.270Z",
+      "ms": 553
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:47:29.270Z",
+      "ms": 1803
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "w19",
+  "route": "/web-search",
+  "params": {
+   "query": "Is Python 3.9 still supported?"
+  },
+  "ms_with_cli": 3485,
+  "body": {
+   "answer": "No: Python 3.9 reached end of life on 31 October 2025.",
+   "articles": [],
+   "sources": [
+    "https://endoflife.date/python"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.9,
+   "reason": "No: Python 3.9 reached end of life on 31 October 2025. Source: endoflife.date.",
+   "brief": "No: Python 3.9 reached end of life on 31 October 2025.",
+   "checked_at": "2026-12-08T06:47:37.112Z",
+   "receipt": {
+    "id": "ba641974-b78a-412e-b374-f12e6d72e102",
+    "deployment": "miner-o6jfgaw85-wukong4.vercel.app",
+    "answered_at": "2026-12-08T06:47:37.112Z",
+    "upstream": [
+     {
+      "url": "https://endoflife.date/api/python.json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:47:37.096Z",
+      "ms": 15
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "w20",
+  "route": "/web-search",
+  "params": {
+   "query": "When is Node.js 20 end of life?"
+  },
+  "ms_with_cli": 3570,
+  "body": {
+   "answer": "Node.js 20 reached end of life on 30 April 2026.",
+   "articles": [],
+   "sources": [
+    "https://endoflife.date/nodejs"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.9,
+   "reason": "Node.js 20 reached end of life on 30 April 2026. Source: endoflife.date.",
+   "brief": "Node.js 20 reached end of life on 30 April 2026.",
+   "checked_at": "2026-12-08T06:47:43.181Z",
+   "receipt": {
+    "id": "44a438df-03f1-41fc-9378-ef1e24a6ae3a",
+    "deployment": "miner-o6jfgaw85-wukong4.vercel.app",
+    "answered_at": "2026-12-08T06:47:43.181Z",
+    "upstream": [
+     {
+      "url": "https://endoflife.date/api/nodejs.json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:47:43.121Z",
+      "ms": 18
+     },
+     {
+      "url": "https://endoflife.date/api/node.js.json",
+      "method": "GET",
+      "status": 404,
+      "started_at": "2026-12-08T06:47:43.123Z",
+      "ms": 58
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "w21",
+  "route": "/web-search",
+  "params": {
+   "query": "Has Apple released a foldable iPhone?"
+  },
+  "ms_with_cli": 7630,
+  "body": {
+   "answer": "Yes, Apple has released a foldable iPhone called the iPhone Duo, as repair parts for it are now running dry.",
+   "articles": [
+    {
+     "title": "Apple reportedly tests a Duo feature on non-foldable iPhone models that can save you time",
+     "source": "PhoneArena",
+     "published": "2026-12-07T22:24:05.000Z",
+     "url": "https://news.google.com/rss/articles/CBMiqwFBVV95cUxNbGpPRWFFNXdFUXpJckl1bTJXYVozZFA3ejFhcVdNb3NXdFd1dmh2THNNMFN2cld1Q0sxWHhEWXFoUDlXckptSmhWZjRCR2VkaHdXWDE1T1FXZTFTUVZ6REtsZ1NKcWdpM0ZsbUhmUFBHdDAwR29nc3lQSDBnZHVneFlRN3E4ZzFGcVBxR3ZLVjl0dnU3NXFUSEI1aDZ1RkZtZzBQM2VjS2NpM0E?oc=5"
+    },
+    {
+     "title": "Apple's Foldable 'iPhone Duo' Repair Parts Run Dry; Stores Revert to New-Unit Replacements",
+     "source": "BigGo Finance",
+     "published": "2026-12-07T21:55:00.000Z",
+     "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE9yY05jamh2d2ZJOUx6dlpBQkswYzdEa0ZoQ1BPNU1kd080QmdhUnI4Y0dyUjdlLU1Rai1ZTl9EM21mdlJXS1BVZlRUWVcydVZuQ3pFbDRZSThQcFg2aWtPampxXzZodmo2QVprbWJkT0xienpJOGc?oc=5"
+    }
+   ],
+   "sources": [
+    "https://news.google.com/rss/articles/CBMiqwFBVV95cUxNbGpPRWFFNXdFUXpJckl1bTJXYVozZFA3ejFhcVdNb3NXdFd1dmh2THNNMFN2cld1Q0sxWHhEWXFoUDlXckptSmhWZjRCR2VkaHdXWDE1T1FXZTFTUVZ6REtsZ1NKcWdpM0ZsbUhmUFBHdDAwR29nc3lQSDBnZHVneFlRN3E4ZzFGcVBxR3ZLVjl0dnU3NXFUSEI1aDZ1RkZtZzBQM2VjS2NpM0E?oc=5",
+    "https://news.google.com/rss/articles/CBMidkFVX3lxTE9yY05jamh2d2ZJOUx6dlpBQkswYzdEa0ZoQ1BPNU1kd080QmdhUnI4Y0dyUjdlLU1Rai1ZTl9EM21mdlJXS1BVZlRUWVcydVZuQ3pFbDRZSThQcFg2aWtPampxXzZodmo2QVprbWJkT0xienpJOGc?oc=5"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.8,
+   "direct_answer": "Yes, Apple has released a foldable iPhone called the iPhone Duo, as repair parts for it are now running dry.",
+   "reason": "Yes, Apple has released a foldable iPhone called the iPhone Duo, as repair parts for it are now running dry. The most relevant current reports are \"Apple reportedly tests a Duo feature on non-foldable iPhone models that can save you time\" (PhoneArena, 7 December 2026) and \"Apple's Foldable 'iPhone Duo' Repair Parts Run Dry; Stores Revert to New-Unit Replacements\" (BigGo Finance, 7 December 2026). Source: Google News search.",
+   "brief": "Yes, Apple has released a foldable iPhone called the iPhone Duo.",
+   "checked_at": "2026-12-08T06:47:53.305Z",
+   "receipt": {
+    "id": "eb65ad0a-9ee4-4e20-a30d-03a5a3dab2a6",
+    "deployment": "miner-o6jfgaw85-wukong4.vercel.app",
+    "answered_at": "2026-12-08T06:47:53.305Z",
+    "upstream": [
+     {
+      "url": "https://news.google.com/rss/search?q=Apple%20released%20a%20foldable%20iPhone",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:47:49.248Z",
+      "ms": 602
+     },
+     {
+      "url": "https://en.wikipedia.org/api/rest_v1/page/summary/Apple",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:47:49.250Z",
+      "ms": 18
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:47:49.875Z",
+      "ms": 426
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:47:50.303Z",
+      "ms": 896
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": null,
+      "started_at": "2026-12-08T06:47:50.304Z",
+      "ms": 3001
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "w22",
+  "route": "/web-search",
+  "params": {
+   "query": "Who won the 2026 Nobel Prize in Physics?"
+  },
+  "ms_with_cli": 6461,
+  "body": {
+   "answer": "The 2026 Nobel Prize in Physics relates to exploring the universe with 1km³ of Antarctic ice.",
+   "articles": [
+    {
+     "title": "Decoding the 2026 Nobel Prize in Physics: Exploring the universe with 1km³ of Antarctic ice",
+     "source": "Science Tokyo",
+     "published": "2026-12-08T01:54:04.000Z",
+     "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE0xYzBzN2l0ejZoeEl3cHFnSGNxYjBjSlA5bkVZLWMtQkxpckNwSzJTSDZPSTVqYXBaQi1td3lILXlJNDVUR2pTY1hwX3FtaGpKdmE3Q0dn?oc=5"
+    },
+    {
+     "title": "2026 Nobel Prize in Physics: One-minute crash course",
+     "source": "NobelPrize.org",
+     "published": "2026-11-20T16:38:49.000Z",
+     "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTE5xY3dCLTFrZXF0V0NHWmt2NFlSOHVuTHFMbnhoM095cTVNVGc0Ujh1Sk5NX0treF9jb1pvWm5jVHlpTEZlbXVXRFg3ZjJneFdVeGZRa0NuSUJfaU90OVZmRTcyMmUyTjdxMzExSVBIZ2dnNHc?oc=5"
+    }
+   ],
+   "sources": [
+    "https://news.google.com/rss/articles/CBMiVkFVX3lxTE0xYzBzN2l0ejZoeEl3cHFnSGNxYjBjSlA5bkVZLWMtQkxpckNwSzJTSDZPSTVqYXBaQi1td3lILXlJNDVUR2pTY1hwX3FtaGpKdmE3Q0dn?oc=5",
+    "https://news.google.com/rss/articles/CBMic0FVX3lxTE5xY3dCLTFrZXF0V0NHWmt2NFlSOHVuTHFMbnhoM095cTVNVGc0Ujh1Sk5NX0treF9jb1pvWm5jVHlpTEZlbXVXRFg3ZjJneFdVeGZRa0NuSUJfaU90OVZmRTcyMmUyTjdxMzExSVBIZ2dnNHc?oc=5"
+   ],
+   "background": "The Nobel Prizes are awards administered by the Nobel Foundation and granted in accordance with the principle of \"for the greatest benefit to humankind\".",
+   "verdict": "answered",
+   "confidence": 0.8,
+   "direct_answer": "The 2026 Nobel Prize in Physics relates to exploring the universe with 1km³ of Antarctic ice.",
+   "reason": "The 2026 Nobel Prize in Physics relates to exploring the universe with 1km³ of Antarctic ice. The most relevant current reports are \"Decoding the 2026 Nobel Prize in Physics: Exploring the universe with 1km³ of Antarctic ice\" (Science Tokyo, 8 December 2026) and \"2026 Nobel Prize in Physics: One-minute crash course\" (NobelPrize.org, 20 November 2026). Source: Google News search.",
+   "brief": "The 2026 Nobel Prize in Physics relates to exploring the universe with 1km³.",
+   "checked_at": "2026-12-08T06:48:02.288Z",
+   "receipt": {
+    "id": "a2a80b87-0e5d-4605-a5cd-d311ad51b6c5",
+    "deployment": "miner-o6jfgaw85-wukong4.vercel.app",
+    "answered_at": "2026-12-08T06:48:02.288Z",
+    "upstream": [
+     {
+      "url": "https://www.wikidata.org/w/api.php?format=json&action=wbsearchentities&language=en&type=item&limit=7&search=2026+Nobel+Prize+in+Physics",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:47:59.325Z",
+      "ms": 98
+     },
+     {
+      "url": "https://news.google.com/rss/search?q=won%20the%202026%20Nobel%20Prize%20in%20Physics",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:47:59.424Z",
+      "ms": 547
+     },
+     {
+      "url": "https://en.wikipedia.org/api/rest_v1/page/summary/Nobel_Prize",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:47:59.426Z",
+      "ms": 22
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:47:59.993Z",
+      "ms": 308
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:48:00.303Z",
+      "ms": 955
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:48:00.304Z",
+      "ms": 1983
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "w23",
+  "route": "/web-search",
+  "params": {
+   "query": "Who won the 2026 Ballon d'Or?"
+  },
+  "ms_with_cli": 5508,
+  "body": {
+   "answer": "Kane won the 2026 Ballon d'Or.",
+   "articles": [
+    {
+     "title": "Ballon d'Or 2026 Ceremony: Here's Who Won",
+     "source": "Yahoo Sports",
+     "published": "2026-10-31T07:00:00.000Z",
+     "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxPZlktUGl6UWdxSlZXVnV1c0RwcG84VUhEbG1ONGY2aV9VSXFlcjlfbW1lT0tzcl9tQXBnTFlBOVNOOEZoUFlzWWhiTHVvend3ZjZzYkpXVTF6S2w4SV9CdkZwa0tnZjZsWTJadmxhaFRPUUY2X054UC10R2V6ejNFa3BKMXRaZw?oc=5"
+    },
+    {
+     "title": "Watch the highlights that won Kane the 2026 Ballon d’Or 🎥",
+     "source": "Yahoo Sports",
+     "published": "2026-10-27T07:00:00.000Z",
+     "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxNMjJ3dUdhVEhoNTdHTjBkM0FGY1J1LVRoaDh0NVd6bmVnZHJhTW00RFlIQ1V4WGVZdlJBek81RF9qRVFKcHV5VHBzVWEwVC0xdFMzTmhwakFoRm55ZG90WXh3OHRvYzJUWFh4ZVZuRS1HaHdZSl9vUkhVQXhtWnBCanJaeTFPUQ?oc=5"
+    }
+   ],
+   "sources": [
+    "https://news.google.com/rss/articles/CBMihgFBVV95cUxPZlktUGl6UWdxSlZXVnV1c0RwcG84VUhEbG1ONGY2aV9VSXFlcjlfbW1lT0tzcl9tQXBnTFlBOVNOOEZoUFlzWWhiTHVvend3ZjZzYkpXVTF6S2w4SV9CdkZwa0tnZjZsWTJadmxhaFRPUUY2X054UC10R2V6ejNFa3BKMXRaZw?oc=5",
+    "https://news.google.com/rss/articles/CBMihgFBVV95cUxNMjJ3dUdhVEhoNTdHTjBkM0FGY1J1LVRoaDh0NVd6bmVnZHJhTW00RFlIQ1V4WGVZdlJBek81RF9qRVFKcHV5VHBzVWEwVC0xdFMzTmhwakFoRm55ZG90WXh3OHRvYzJUWFh4ZVZuRS1HaHdZSl9vUkhVQXhtWnBCanJaeTFPUQ?oc=5"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.8,
+   "direct_answer": "Kane won the 2026 Ballon d'Or.",
+   "brief_basis": "one sentence written by a language model (Groq) from what this search found",
+   "reason": "Kane won the 2026 Ballon d'Or. The most relevant available reports are \"Ballon d'Or 2026 Ceremony: Here's Who Won\" (Yahoo Sports, 31 October 2026) and \"Watch the highlights that won Kane the 2026 Ballon d’Or 🎥\" (Yahoo Sports, 27 October 2026). Source: Google News search.",
+   "brief": "Kane won the 2026 Ballon d'Or.",
+   "checked_at": "2026-12-08T06:48:10.323Z",
+   "receipt": {
+    "id": "b109687e-37db-4e4d-b5f3-60fb96fda981",
+    "deployment": "miner-o6jfgaw85-wukong4.vercel.app",
+    "answered_at": "2026-12-08T06:48:10.323Z",
+    "upstream": [
+     {
+      "url": "https://www.wikidata.org/w/api.php?format=json&action=wbsearchentities&language=en&type=item&limit=7&search=2026+Ballon+d%27Or",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:48:08.309Z",
+      "ms": 101
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?format=json&action=wbgetentities&props=claims%7Clabels&languages=en%7Cmul&ids=Q134726007%7CQ141924670",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:48:08.411Z",
+      "ms": 88
+     },
+     {
+      "url": "https://news.google.com/rss/search?q=won%20the%202026%20Ballon%20d%27",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:48:08.501Z",
+      "ms": 538
+     },
+     {
+      "url": "https://en.wikipedia.org/api/rest_v1/page/summary/Ballon",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:48:08.502Z",
+      "ms": 22
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:48:09.053Z",
+      "ms": 335
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:48:09.389Z",
+      "ms": 335
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:48:09.725Z",
+      "ms": 142
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:48:09.868Z",
+      "ms": 454
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 429,
+      "started_at": "2026-12-08T06:48:09.869Z",
+      "ms": 42
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:48:09.912Z",
+      "ms": 212
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "w24",
+  "route": "/web-search",
+  "params": {
+   "query": "Who is the CEO of Apple?"
+  },
+  "ms_with_cli": 4034,
+  "body": {
+   "answer": "The current CEO of Apple Inc. is John Ternus, in office since 2026.",
+   "articles": [],
+   "sources": [
+    "https://www.wikidata.org/wiki/Q312"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.9,
+   "reason": "The current CEO of Apple Inc. is John Ternus, in office since 2026. Source: Wikidata.",
+   "brief": "The current CEO of Apple Inc. is John Ternus, in office since 2026.",
+   "checked_at": "2026-12-08T06:48:16.869Z",
+   "receipt": {
+    "id": "580a09ae-6ce2-441c-b9d7-d39fbaffbb2d",
+    "deployment": "miner-o6jfgaw85-wukong4.vercel.app",
+    "answered_at": "2026-12-08T06:48:16.869Z",
+    "upstream": [
+     {
+      "url": "https://www.wikidata.org/w/api.php?action=wbsearchentities&search=Apple&language=en&format=json&limit=3",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:48:16.555Z",
+      "ms": 107
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?action=wbgetclaims&entity=Q312&property=P169&format=json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:48:16.664Z",
+      "ms": 118
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?action=wbgetclaims&entity=Q89&property=P169&format=json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:48:16.665Z",
+      "ms": 49
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q106028933&props=labels&languages=en%7Cmul&format=json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:48:16.783Z",
+      "ms": 62
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?action=wbgetclaims&entity=Q106028933&property=P570&format=json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:48:16.783Z",
+      "ms": 85
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ }
+]

@@ -1,0 +1,14 @@
+[
+ {"id":"s19","route":"/sanctions-screen","params":{"query":"Is Russia's Sberbank on Treasury's sanctions list?"}},
+ {"id":"s20","route":"/sanctions-screen","params":{"query":"Is Vladimir Putin currently sanctioned?"}},
+ {"id":"s21","route":"/sanctions-screen","params":{"query":"Is the company Rosneft sanctioned?"}},
+ {"id":"s22","route":"/sanctions-screen","params":{"query":"Do any sanctions apply to Alisher Usmanov?"}},
+ {"id":"s23","route":"/sanctions-screen","params":{"query":"Has the US sanctioned Garantex?"}},
+ {"id":"s24","route":"/sanctions-screen","params":{"query":"We want to onboard Gazprom Neft as a supplier. Any sanctions concerns?"}},
+ {"id":"s25","route":"/sanctions-screen","params":{"query":"Can I send money to Ramzan Kadyrov?"}},
+ {"id":"s26","route":"/sanctions-screen","params":{"query":"Is our client Oleg Deripaska on a sanctions list?"}},
+ {"id":"s27","route":"/sanctions-screen","params":{"query":"Is there any sanction on the Wagner Group?"}},
+ {"id":"s28","route":"/sanctions-screen","params":{"query":"Are Hamas and Hezbollah on the SDN list?"}},
+ {"id":"s29","route":"/sanctions-screen","params":{"query":"Is it true that Nicolas Maduro remains under US sanctions?"}},
+ {"id":"s30","route":"/sanctions-screen","params":{"query":"Sanctions check for Igor Sechin please"}}
+]

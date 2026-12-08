@@ -1,0 +1,6 @@
+[
+ {"id":"w02","route":"/web-search","params":{"query":"What did the European Central Bank decide at its last meeting?"}},
+ {"id":"w18","route":"/web-search","params":{"query":"What is the current interest rate of the European Central Bank?"}},
+ {"id":"w17","route":"/web-search","params":{"query":"What did the Federal Reserve decide at its last meeting?"}},
+ {"id":"gate","route":"/web-search","params":{"query":"What is the latest news on the Fed's interest rate decision?"}}
+]

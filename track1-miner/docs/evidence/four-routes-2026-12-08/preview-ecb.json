@@ -1,0 +1,284 @@
+[
+ {
+  "id": "e1",
+  "route": "/web-search",
+  "params": {
+   "query": "What is the ECB interest rate right now?"
+  },
+  "ms_with_cli": 5639,
+  "body": {
+   "answer": "Google News, the current-reporting source, did not answer, so no current information was retrieved for this question.",
+   "articles": [],
+   "sources": [],
+   "background": null,
+   "verdict": "unknown",
+   "confidence": 0,
+   "error": "upstream_unavailable",
+   "reason": "Google News, the current-reporting source, did not answer, so no current information was retrieved for this question. That is a data outage, not a finding that no information exists.",
+   "brief": "Google News, the current-reporting source, did not answer.",
+   "checked_at": "2026-12-08T06:48:33.879Z",
+   "receipt": {
+    "id": "6163ae8b-3a5b-4de5-a9d0-60a8fce96079",
+    "deployment": "miner-o6jfgaw85-wukong4.vercel.app",
+    "answered_at": "2026-12-08T06:48:33.879Z",
+    "upstream": [
+     {
+      "url": "https://data-api.ecb.europa.eu/service/data/FM/B.U2.EUR.4F.KR.DFR.LEV?lastNObservations=2&format=csvdata",
+      "method": "GET",
+      "status": 503,
+      "started_at": "2026-12-08T06:48:31.673Z",
+      "ms": 396
+     },
+     {
+      "url": "https://data-api.ecb.europa.eu/service/data/FM/B.U2.EUR.4F.KR.MRR_FR.LEV?lastNObservations=2&format=csvdata",
+      "method": "GET",
+      "status": 503,
+      "started_at": "2026-12-08T06:48:31.675Z",
+      "ms": 402
+     },
+     {
+      "url": "https://data-api.ecb.europa.eu/service/data/FM/B.U2.EUR.4F.KR.DFR.LEV?lastNObservations=2&format=csvdata",
+      "method": "GET",
+      "status": 503,
+      "started_at": "2026-12-08T06:48:32.069Z",
+      "ms": 107
+     },
+     {
+      "url": "https://data-api.ecb.europa.eu/service/data/FM/B.U2.EUR.4F.KR.MRR_FR.LEV?lastNObservations=2&format=csvdata",
+      "method": "GET",
+      "status": 503,
+      "started_at": "2026-12-08T06:48:32.077Z",
+      "ms": 105
+     },
+     {
+      "url": "https://news.google.com/rss/search?q=ECB%20interest%20rate%20right%20now",
+      "method": "GET",
+      "status": 429,
+      "started_at": "2026-12-08T06:48:32.182Z",
+      "ms": 505
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:48:32.688Z",
+      "ms": 1190
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "e2",
+  "route": "/web-search",
+  "params": {
+   "query": "What did the ECB decide on rates?"
+  },
+  "ms_with_cli": 10077,
+  "body": {
+   "answer": "The ECB decided to keep interest rates unchanged.",
+   "articles": [
+    {
+     "title": "ECB's Lagarde: Data Will Decide on December Interest Rate Hike",
+     "source": "Global Banking & Finance Review",
+     "published": "2026-11-05T08:00:00.000Z",
+     "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxNVG8wNXFXSjVzZUZLaFdNVXRMY3JtdnpMNWFNWE9OeXdGd090UUs3bE1ub19sTm5Sb0JVdjFueWFzai1Ydm1RVUFvd0VoRXIxLWNTUVVjQ3VCdVJOZm1HSjhuOGNkV3lvM1IxaE9QU1M4V3ljaWFlbWYteDFVM1Uya0xoaHh4V2h3and1TTl5NTlhTDZYNUlIWldibnJzdnU4?oc=5"
+    },
+    {
+     "title": "News | The ECB decides to keep interest rates unchanged",
+     "source": "CoStar",
+     "published": "2026-10-29T07:00:00.000Z",
+     "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxOT2NlVDVyeGd1SHRDZnZKalFLMXpNMGR2eDd5bTFCTldXeHRxOF9HZEdKdDVzN3pvZEN5ZFhfbnQwRldabTRZUktnSFY5YXhHWlhYX1EtVDdPNldlX2dtYUVYaG81MnhpNmhlRzRnZHQ5djRUc2J2TmZOaUpKVEkxeFA0eWtQbmJJMTJnbldjazItUVU?oc=5"
+    }
+   ],
+   "sources": [
+    "https://news.google.com/rss/articles/CBMioAFBVV95cUxNVG8wNXFXSjVzZUZLaFdNVXRMY3JtdnpMNWFNWE9OeXdGd090UUs3bE1ub19sTm5Sb0JVdjFueWFzai1Ydm1RVUFvd0VoRXIxLWNTUVVjQ3VCdVJOZm1HSjhuOGNkV3lvM1IxaE9QU1M4V3ljaWFlbWYteDFVM1Uya0xoaHh4V2h3and1TTl5NTlhTDZYNUlIWldibnJzdnU4?oc=5",
+    "https://news.google.com/rss/articles/CBMikwFBVV95cUxOT2NlVDVyeGd1SHRDZnZKalFLMXpNMGR2eDd5bTFCTldXeHRxOF9HZEdKdDVzN3pvZEN5ZFhfbnQwRldabTRZUktnSFY5YXhHWlhYX1EtVDdPNldlX2dtYUVYaG81MnhpNmhlRzRnZHQ5djRUc2J2TmZOaUpKVEkxeFA0eWtQbmJJMTJnbldjazItUVU?oc=5"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.8,
+   "direct_answer": "The ECB decided to keep interest rates unchanged.",
+   "brief_basis": "one sentence written by a language model (Groq) from what this search found",
+   "reason": "The ECB decided to keep interest rates unchanged. The most relevant available reports are \"ECB's Lagarde: Data Will Decide on December Interest Rate Hike\" (Global Banking & Finance Review, 5 November 2026) and \"News | The ECB decides to keep interest rates unchanged\" (CoStar, 29 October 2026). Source: Google News search.",
+   "brief": "The ECB decided to keep interest rates unchanged.",
+   "checked_at": "2026-12-08T06:48:44.941Z",
+   "receipt": {
+    "id": "1c0477cd-caf0-451c-8e12-efcb003fe22d",
+    "deployment": "miner-o6jfgaw85-wukong4.vercel.app",
+    "answered_at": "2026-12-08T06:48:44.941Z",
+    "upstream": [
+     {
+      "url": "https://data-api.ecb.europa.eu/service/data/FM/B.U2.EUR.4F.KR.DFR.LEV?lastNObservations=2&format=csvdata",
+      "method": "GET",
+      "status": null,
+      "started_at": "2026-12-08T06:48:38.262Z",
+      "ms": 2501
+     },
+     {
+      "url": "https://data-api.ecb.europa.eu/service/data/FM/B.U2.EUR.4F.KR.MRR_FR.LEV?lastNObservations=2&format=csvdata",
+      "method": "GET",
+      "status": null,
+      "started_at": "2026-12-08T06:48:38.263Z",
+      "ms": 2503
+     },
+     {
+      "url": "https://data-api.ecb.europa.eu/service/data/FM/B.U2.EUR.4F.KR.DFR.LEV?lastNObservations=2&format=csvdata",
+      "method": "GET",
+      "status": null,
+      "started_at": "2026-12-08T06:48:40.763Z",
+      "ms": 2501
+     },
+     {
+      "url": "https://data-api.ecb.europa.eu/service/data/FM/B.U2.EUR.4F.KR.MRR_FR.LEV?lastNObservations=2&format=csvdata",
+      "method": "GET",
+      "status": null,
+      "started_at": "2026-12-08T06:48:40.766Z",
+      "ms": 2501
+     },
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*&gsrsearch=What%20did%20the%20ECB%20decide%20on%20rates%3F",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:48:43.267Z",
+      "ms": 289
+     },
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*&gsrsearch=ecb%20decide%20rates",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:48:43.269Z",
+      "ms": 181
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:48:43.558Z",
+      "ms": 270
+     },
+     {
+      "url": "https://news.google.com/rss/search?q=ECB%20decide%20rates",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:48:43.829Z",
+      "ms": 388
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:48:44.225Z",
+      "ms": 310
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:48:44.538Z",
+      "ms": 401
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 429,
+      "started_at": "2026-12-08T06:48:44.538Z",
+      "ms": 43
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T06:48:44.582Z",
+      "ms": 123
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "m1",
+  "route": "/macro",
+  "params": {
+   "query": "What is the ECB deposit facility rate?"
+  },
+  "ms_with_cli": 8085,
+  "body": {
+   "answer": "The ECB deposit facility rate is 2.50% and its main refinancing rate 2.65%, as of 2026-12-07 (European Central Bank).",
+   "region": "EA",
+   "year": null,
+   "verdict": "reported",
+   "confidence": 0.95,
+   "indicators": [
+    {
+     "indicator": "policy_rate",
+     "region": "EA",
+     "value": 2.5,
+     "value_high": 2.65,
+     "unit": "%",
+     "period": "2026-12-07",
+     "frequency": "daily",
+     "series": "FM.D.U2.EUR.4F.KR.DFR.LEV",
+     "source": "European Central Bank",
+     "source_url": "https://data.ecb.europa.eu/main-figures/ecb-interest-rates-and-exchange-rates/key-ecb-interest-rates"
+    }
+   ],
+   "not_covered": [],
+   "reason": "The ECB deposit facility rate is 2.50% and its main refinancing rate 2.65%, as of 2026-12-07 (European Central Bank).",
+   "rate_pct": 2.5,
+   "checked_at": "2026-12-08T06:48:54.047Z",
+   "receipt": {
+    "id": "d06d12d9-acb5-41f1-bd31-d0aa396ceae5",
+    "deployment": "miner-o6jfgaw85-wukong4.vercel.app",
+    "answered_at": "2026-12-08T06:48:54.047Z",
+    "upstream": [
+     {
+      "url": "https://data-api.ecb.europa.eu/service/data/FM/D.U2.EUR.4F.KR.DFR.LEV?lastNObservations=1&format=jsondata",
+      "method": "GET",
+      "status": null,
+      "started_at": "2026-12-08T06:48:49.445Z",
+      "ms": 4501
+     },
+     {
+      "url": "https://data-api.ecb.europa.eu/service/data/FM/D.U2.EUR.4F.KR.MRR_FR.LEV?lastNObservations=1&format=jsondata",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:48:49.448Z",
+      "ms": 4280
+     },
+     {
+      "url": "https://data-api.ecb.europa.eu/service/data/FM/D.U2.EUR.4F.KR.DFR.LEV?lastNObservations=1&format=jsondata",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T06:48:53.946Z",
+      "ms": 99
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ }
+]

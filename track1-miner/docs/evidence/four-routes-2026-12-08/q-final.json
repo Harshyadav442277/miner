@@ -1,0 +1,10 @@
+[
+ {"id":"f1","route":"/chat","params":{"message":"What day of the week is it today?"}},
+ {"id":"f2","route":"/chat","params":{"message":"Which weekday is today, and what is tomorrow's date?"}},
+ {"id":"f3","route":"/chat","params":{"message":"What is the capital of Japan?"}},
+ {"id":"f4","route":"/web-search","params":{"query":"When does PostgreSQL 14 reach end of life?"}},
+ {"id":"f5","route":"/sanctions-screen","params":{"name":"Vladimir Putin"}},
+ {"id":"f6","route":"/sanctions-screen","params":{"name":"Is Vladimir Putin currently sanctioned?"}},
+ {"id":"f7","route":"/crypto-price","params":{"symbol":"BTC"}},
+ {"id":"f8","route":"/ssl-check","params":{"domain":"github.com"}}
+]

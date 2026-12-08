@@ -1,5 +1,13 @@
 # MEMORY.md — session continuity
 
+## 2026-12-08 ~07:05 UTC (12:35 IST): four-route fixes on `PR/livecert-route-quality-df51b1`; AWAITING THE OWNER'S RELEASE YES
+
+- Code `68526940`, preview `miner-61rpunc9i`, unit 1419/1419. Production unchanged: `4d5c5bc1` (`miner-o0rui5uqd`), also
+  the rollback target. Not pushed. Entries close 08:00 UTC.
+- Worst defect still live: production clears listed parties asked about in a sentence (G479).
+- NEXT: with the owner's yes, `release-miner` for the branch head (push to `main` is part of it). Evidence:
+  `track1-miner/docs/evidence/four-routes-2026-12-08/`. Open: G479-G483.
+
 ## 2026-12-08 ~05:40 UTC (11:10 IST): `4d5c5bc1` LIVE (`miner-o0rui5uqd`); registration 6347 active
 
 - Owner asked to update the main folder, then work on web search and crypto price and deploy. Done. Production
