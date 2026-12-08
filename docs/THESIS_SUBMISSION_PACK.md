@@ -109,7 +109,7 @@ All purchases below are the author's own test runs on testnet, not external user
 - Routed second opinion confirming a broken floor (1 Dec, deliberate $10,000 floor on Microsoft):
   https://github.com/Harshyadav442277/thesis/blob/main/apps/thesis/evidence/msft-stress/receipts.md
 - Escrow deposit: https://sepolia.etherscan.io/tx/0xaed4523dca9572d6ec6e386dd7214ce9b2df36ac880be5637000493ca7cf698f
-- Paying wallet on the receipts: `0xa27b61ca4377dbda503cfd941f08b4161bb0e3b9` (the Anjoman account wallet), funded by
+- Paying wallet on the receipts: `0xa27b61ca4377dbda503cfd941f08b4161bb0e3b9` (the wallet charged for purchases made with our API key), funded by
   `0xdAd201ef02f5C1FBB8f9e931AE9B7c1bF493A39e`. Purchases settle in batches: no per-purchase chain transaction.
 - The web page's example is a recording taken on 7 Dec, so it lists 13 of the 16.
 

@@ -12,8 +12,9 @@
 
 - Thesis repo `main` `fd4097c`; the live page runs `7b9d8a6` (new form). Paid runs since the id fix: 7 Dec 18:33
   (command line) and 8 Dec 01:45 (unattended OpenClaw job), $0.06 test USDC, all signal records verified.
-- **Do not rebuild or redeploy the site before judging:** a build snapshots local state, which would turn the Apple
-  example's market value to UNKNOWN, show 16 purchases and contradict the video and the pack (13).
+- **Redeploying the site:** a build snapshots local state, which would turn the Apple example's market value to
+  UNKNOWN, show 16 purchases and contradict the video and the pack (13). To ship a code fix: build, then copy
+  everything except `data.json` and `static-api.js` over the deploy folder, keeping the deployed two.
 - Demo video `thesis-demo.mp4` (new, 2:12; the old 1:54 one was under the minimum): `%LOCALAPPDATA%\thesis-video\`,
   with its sources. Not uploaded.
 - Owner only, before 08:00 UTC: one real wallet check on the live page, upload the video, submit on the website.
