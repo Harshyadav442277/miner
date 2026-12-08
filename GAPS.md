@@ -5,8 +5,16 @@
 - **G469 (a)-(e) are live** (`release-2026-12-07-quality-fixes/`). (b) was checked on preview, not on production.
 - **G469 (f) was wrong.** H179 was misgraded: its `translation` field was complete (7,153 characters); only `answer` was one
   sentence. The guard shipped against it has never been seen to fire. A half-translation would pass it.
-- **G472 (open):** `answer` is the first sentence of the reply on every route (`envelope.ts`), so a translation of several
-  sentences has only its first sentence there. An app reading `answer` gets part of the translation. Not changed.
+- **G472 (open, minor):** `answer` is the first sentence of the reply on every route (`envelope.ts`), so a translation of
+  several sentences has only its first sentence there. The manifest maps `translation` and `reason` for this intent and both
+  are whole; only a caller reading `answer` or `brief` gets part of it. Which field Anjoman shows was not checked.
+- **Preview and models:** a preview of `5e1504bb` answered `/translate` from the model, so the older "no `GROQ_API_KEY` on
+  Preview" lines are superseded for that path. The environment settings were not re-read; other model routes not tried there.
+- **Unverified:** no automated security review has reported on `80115f0a`, `aa9cdc86` or `3c28fe8b`.
+- **G473 (open, owner's call):** the main checkout (`Hackathons/Telegraph`) is on `codex/rank1-14-intents` (upstream gone),
+  552 commits behind `origin/main`, with uncommitted `GAPS.md` and `MEMORY.md`. Skills load from it, so `release-miner` there
+  still names registration 4829 and that branch. Not touched.
+- **G471, addition:** keep `C:/Users/hyada/tg-deploy/m5e1504bb`, the tree the live build came from.
 
 ## 2026-12-07 ~18:30 UTC (00:00 IST Dec 8): quality and maintenance pass, committed, NOT deployed; G469-G471
 

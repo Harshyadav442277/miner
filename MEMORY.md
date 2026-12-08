@@ -7,7 +7,8 @@
   before-probes re-run on production. Record: `track1-miner/docs/evidence/release-2026-12-07-quality-fixes/`.
 - H179 was a misgrade (the translation was complete); the new translation guard is harmless but unneeded. Open: G472.
 - No further production release is authorised. Later commits on `main` are docs only.
-- Open: G470-G472. Owner-only before 2026-12-08 08:00 UTC: withdraw the old 348 website entry and sign 348 again. The
+- The updated `release-miner` skill is on `origin/main` only: the main checkout is stale and still loads the old one (G473).
+- Open: G470-G473. Owner-only before 2026-12-08 08:00 UTC: withdraw the old 348 website entry and sign 348 again. The
   submitted miner text describes the miner before this release; it was not re-read or edited.
 
 ## 2026-12-07 ~18:36 UTC: sentiment retrain `ftref` published, waiting for the executor

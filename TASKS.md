@@ -9,7 +9,8 @@ commit.
 
 - [x] Six production defects fixed with tests (G469); release steps and deadline text updated.
 - [x] `5e1504bb` released 2026-12-07 ~18:36 UTC; before-probes re-run (`release-2026-12-07-quality-fixes/`).
-- [ ] G472: serve the whole translation in `answer` (needs a new release yes).
+- [ ] G472 (minor): `answer` holds one sentence of a long translation.
+- [ ] Owner: bring the main checkout up to `origin/main`, keeping its two uncommitted notes files (G473).
 - [ ] Owner: say whether to remove the leftover worktrees (G471).
 
 ## 2026-12-05 — correctness fixes (G424, G425), branch merged to main, not deployed
