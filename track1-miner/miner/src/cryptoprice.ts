@@ -38,6 +38,7 @@
  * which would be a prediction, and a question naming no asset.
  */
 
+import { askedAmount, namedCoin, otherTime, relativeDate } from "./crypto-ask";
 import { fetchBlended, formatRate } from "./currency";
 import { permitted } from "./sources";
 
@@ -62,6 +63,11 @@ export interface CryptoPriceResult {
   quote?: string;
   price_at?: string;
   source?: string;
+  /** The public address the figure was read from, when it was read directly. */
+  source_url?: string;
+  /** For "how much is 2.5 BTC": the quantity asked about and its worth in `quote`. */
+  amount?: number;
+  value?: number;
   /** Bitstamp's best bid and ask and 24-hour base volume, when quoted directly. */
   bid?: number;
   ask?: number;
@@ -385,7 +391,8 @@ export async function lookupCryptoPrice(question: string, symbolParam = "", now 
     return { asset: testnet, symbol: null, verdict: "no_market_price", confidence: 0.9,
       reason: `${testnet} is a test network, and its tokens have no market price: they are not traded and carry no monetary value, so no price can be quoted for them.` };
   }
-  let asset = knownAsset(q);
+  const named = knownAsset(q) ? null : namedCoin(q);
+  let asset: Asset | null = knownAsset(q) ?? (named ? { ...named, gecko: "" } : null);
   if (!asset) {
     const cand = candidateName(q);
     if (!cand) {
@@ -406,11 +413,27 @@ export async function lookupCryptoPrice(question: string, symbolParam = "", now 
   // is never quoted in itself, so that falls back to USD.
   const asked = quoteCurrency(q);
   const quote = asked === asset.symbol ? "USD" : asked;
-  const label = asset.name === asset.symbol ? asset.symbol : `${asset.name} (${asset.symbol})`;
-  const date = requestedDate(q, now);
+  let label = asset.name === asset.symbol ? asset.symbol : `${asset.name} (${asset.symbol})`;
+  const date = requestedDate(q, now) ?? relativeDate(q, now);
   if (date) return historical(asset, label, quote, date, now);
+  // Another time is declined rather than answered with today's price under its name.
+  const other = otherTime(q);
+  if (other) return { asset: asset.name, symbol: asset.symbol, verdict: "unknown", confidence: 0, error: other.error, reason: other.reason(label) };
 
-  const got = await quoteNow(asset.symbol, quote);
+  let got = await quoteNow(asset.symbol, quote);
+  // "ETHUSDT", "SOLUSD": a trading pair sent as the symbol. The whole is looked up first (PYUSD is a coin of its own),
+  // and the base is read only when it has a market.
+  let pairNote = "";
+  const pair = got === null ? asset.symbol.match(/^([A-Z0-9]{2,6}?)(?:USDT|USDC|USD)$/) : null;
+  if (pair) {
+    const base = await quoteNow(pair[1]!, quote);
+    if (base) {
+      pairNote = ` ${asset.symbol} is read as the pair for ${pair[1]}, priced in ${quote === "USD" ? "US dollars" : quote}.`;
+      asset = knownAsset(pair[1]!) ?? { name: pair[1]!, symbol: pair[1]!, gecko: "" };
+      label = asset.name === asset.symbol ? asset.symbol : `${asset.name} (${asset.symbol})`;
+      got = base;
+    }
+  }
   if (got === undefined) {
     return { asset: asset.name, symbol: asset.symbol, verdict: "unknown", confidence: 0, error: "upstream_unavailable",
       reason: `The current price of ${label} could not be retrieved because Bitstamp${gateOff() ? " and Coinbase" : ""}${quote === "USD" || quote === "EUR" || quote === "GBP" ? "" : " or the exchange-rate source"} did not answer with a usable quote. This is an availability problem, not a statement about ${asset.symbol}.` };
@@ -440,15 +463,25 @@ export async function lookupCryptoPrice(question: string, symbolParam = "", now 
   // distance from the peg is the part of the price that answers it.
   const peg = STABLE.has(asset.symbol) && quote === "USD"
     ? ` That is ${(Math.abs(got.price - 1) * 100).toFixed(2)}% from its $1.00 peg.` : "";
+  // "How much is 2.5 BTC worth?": the total leads; `price` stays the price of one.
+  const amount = askedAmount(q, asset);
+  const total = amount ? `${amount.toLocaleString("en-US", { maximumFractionDigits: 8 })} ${asset.symbol} is worth about ${formatPrice(amount * got.price, quote)}. ` : "";
+  const notCap = /\bmarket\s*cap(?:itali[sz]ation)?\b/i.test(q) ? "This is a price, not a market capitalisation. " : "";
   return { asset: asset.name, symbol: asset.symbol, verdict: "price", confidence: got.how === "direct" ? 0.9 : 0.8,
     price: got.price, quote, price_at: new Date(t.at).toISOString(),
+    ...(amount ? { amount, value: Number((amount * got.price).toPrecision(12)) } : {}),
+    ...(got.how === "direct" ? { source_url: tickerUrl(t.venue, asset.symbol, quote) } : {}),
     source: [...new Set([t.venue, ...(got.how === "cross" ? [got.q.venue] : []), ...(got.how === "fiat" ? ["Frankfurter"] : [])])].join(", "),
     ...(got.how === "direct" && Number.isFinite(t.bid) && Number.isFinite(t.ask) ? { bid: t.bid, ask: t.ask } : {}),
     ...(got.how === "direct" && Number.isFinite(t.volume) ? { volume_24h: t.volume } : {}),
     ...(got.how === "fiat" ? { usd_price: t.price, fx_rate: got.rate, fx_as_of: got.rateDate } : {}),
     ...(peg ? { peg_deviation_pct: Number((Math.abs(got.price - 1) * 100).toFixed(2)) } : {}),
-    reason: `${head}${peg} This is a live market quote from one exchange and moves between reads.` };
+    reason: `${notCap}${total}${head}${peg}${pairNote} This is a live market quote from one exchange and moves between reads.` };
 }
+
+/** The public address a direct quote was read from. */
+const tickerUrl = (venue: Ticker["venue"], base: string, quote: string): string => (venue === "Bitstamp"
+  ? `${BITSTAMP}/ticker/${(base + quote).toLowerCase()}/` : `${COINBASE}/${base}-USD/spot`);
 
 /**
  * Bitstamp's daily candle for one UTC day: null when the pair is unlisted (404),
@@ -494,7 +527,9 @@ async function historical(asset: Asset, label: string, quote: string, date: stri
     return { asset: asset.name, symbol: asset.symbol, verdict: "unknown", confidence: 0, error: "upstream_unavailable",
       reason: `The price of ${label} on ${date} could not be retrieved: Bitstamp returned no daily candle for that date. This is not a statement that it had no price.` };
   }
+  // `price` is the day's close, so a dated question fills price_usd too.
   return { asset: asset.name, symbol: asset.symbol, verdict: "historical_price", confidence: 0.85,
-    date, quote, open: c.open, close: c.close, source: "Bitstamp",
+    date, quote, price: c.close, open: c.open, close: c.close, source: "Bitstamp",
+    source_url: `${BITSTAMP}/ohlc/${(asset.symbol + quote).toLowerCase()}/?step=86400&limit=1&start=${start / 1000}`,
     reason: `On ${date}, ${label} opened at ${formatPrice(c.open, quote)} and closed at ${formatPrice(c.close, quote)} on Bitstamp for the UTC day. These are historical figures for that day, not a current price.` };
 }

@@ -111,7 +111,7 @@ test("the bot wall's 503 HTML page is an outage, not a price and not 'unlisted'"
 
 test("an outside-the-table name is not guessed into a ticker; a $TICKER is checked on Bitstamp", async (t) => {
   const urls = stub(t, (u) => (u.endsWith("/ticker/pepeusd/") ? Response.json(TICK("0.00001234")) : Response.json(ALL)));
-  const name = await lookupCryptoPrice("What is the price of Shiba Inu?");
+  const name = await lookupCryptoPrice("What is the price of Floki Inu?");
   assert.equal(name.verdict, "not_found");
   assert.match(name.reason, /looked up by ticker only/);
   assert.equal(urls.length, 0, "a multi-word name needs no network call");
