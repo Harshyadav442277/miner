@@ -1,5 +1,13 @@
 # MEMORY.md — session continuity
 
+## 2026-12-08 ~01:45 UTC: 1130 pending; its entry is on the signing page; 348 IS accepted
+
+- Correction: 348 was accepted (201) at 2026-12-07 17:58 UTC; the "still 409" notes below are wrong.
+- Sentiment 1130 pending (verdict maybe ~06:30 UTC). Its entry is on the page, with the node status read live.
+  Owner signs before 08:00 UTC; entries are per registration id, so it does not clash with 346.
+- Sanctions repackaged as n2b (keccak `0x35f5915b...c8ac8`, factscore `c76bdda`); register only after the executor
+  session reports check_executor PASS.
+
 ## 2026-12-08 ~01:40 UTC (07:10 IST): sentiment 1130 pending and served from this PC; invoice retrain rejected (G474)
 
 - **Keep the PC on, awake and online until 1130 is decided** (likely ~06:30 UTC; entries close 08:00 UTC). Details,
@@ -15,6 +23,7 @@
 - The updated `release-miner` skill is on `origin/main` only: the main checkout is stale and still loads the old one (G473).
 - Open: G470-G473. Owner-only before 2026-12-08 08:00 UTC: withdraw the old 348 website entry and sign 348 again. The
   submitted miner text describes the miner before this release; it was not re-read or edited.
+
 
 ## 2026-12-07 ~18:36 UTC: sentiment retrain `ftref` published, waiting for the executor
 
