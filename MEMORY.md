@@ -22,7 +22,7 @@
 ## 2026-12-08: Thesis rebuilt as the owner's idea (audit of written assumptions); owner to check before anything else
 
 - Owner's order: finish the product as asked, they check it, only then video and submission. Do not raise the clock.
-- Thesis repo `eba5b4e`, live. `src/audit.mjs`: all seven kinds bought on Telegraph, two chat miners (6121, 6183)
+- Thesis repo `edc0a21`, live. `src/audit.mjs`: all seven kinds bought on Telegraph, two chat miners (6121, 6183)
   label evidence, fixed rule decides; `claim` assumption type; web textarea, "Keep watching it", `thesis watch`, MCP.
 - Verified: 252 tests; live CLI audits (Apple sales HOLDING, Tesla debt BROKEN, Tesla demand WEAKENING, unrelated
   claim UNKNOWN); page run with a stand-in wallet; live quotes for all ten steps. Evidence `evidence/audit-2026-12-08/`.
