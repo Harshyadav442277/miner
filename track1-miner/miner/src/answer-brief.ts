@@ -54,8 +54,13 @@ export async function webBrief(question: string, found: string, deadlineMs = BRI
     maxTokens: JSON_REPLY_TOKENS, json: true, deadlineMs, clean: (r) => (briefFrom(r) ? r : null) });
   const brief = briefFrom(raw);
   if (!brief) return null;
-  return { brief, basis: parseObject(raw!)?.basis === "found" ? "found" : "knowledge" };
+  const basis = parseObject(raw!)?.basis === "found" ? "found" : "knowledge";
+  // The model's memory ends before today, so "not reported yet" from it is a claim nobody checked: the last ECB
+  // decision was served as "has not been reported yet" (production, 2026-12-08).
+  return basis === "knowledge" && UNHEARD.test(brief) ? null : { brief, basis };
 }
+
+const UNHEARD = /\bnot\s+(?:yet\s+)?(?:been\s+)?(?:reported|announced|disclosed|published|stated|confirmed|released|known|available)\b|\bno\s+[\w\s-]{0,40}?(?:reported|announced)\b/i;
 
 export async function researchBrief(question: string, evidence: string, deadlineMs = BRIEF_MS, found = true): Promise<string | null> {
   const q = String(question ?? "").trim();

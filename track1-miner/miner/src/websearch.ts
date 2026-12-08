@@ -29,7 +29,7 @@
  * ground truths. Those are authored, not real, so they chose nothing here.
  */
 import { knownAsset, lookupCryptoPrice } from "./cryptoprice";
-import { currentFact } from "./currentfacts";
+import { currentFactSourced } from "./currentfacts";
 import { findEventWinner, andList } from "./eventwinner";
 import { opening } from "./genai";
 import { phrase, sanitise } from "./llm";
@@ -37,6 +37,7 @@ import { citedAnswer } from "./qa";
 import { webBrief } from "./answer-brief";
 import { searchNews, type Article } from "./newssearch";
 import { findEncyclopedia, namedEntity } from "./research";
+import { isQuotePage, trimUnanswered } from "./web-ask";
 
 /**
  * 4.5 s, not newssearch's own 8 s: a "latest" question can take a second,
@@ -287,7 +288,7 @@ export async function headlineAnswer(question: string, articles: Article[], ms =
 export function headlineSentence(raw: string): string | null {
   const s = sanitise(String(raw ?? "").replace(/[‐‑−]/g, "-"));
   if (!s) return null;
-  let one = opening(s).replace(/^(?:the\s+)?(?:news\s+)?(?:headlines?|reports?|coverage)\s+(?:report|say|show|indicate|state|note|suggest)s?\s*(?:that\s+)?/i, "");
+  let one = trimUnanswered(opening(s)).replace(/^(?:the\s+)?(?:news\s+)?(?:headlines?|reports?|coverage)\s+(?:report|say|show|indicate|state|note|suggest)s?\s*(?:that\s+)?/i, "");
   one = one.charAt(0).toUpperCase() + one.slice(1);
   if (one.length < 20 || one.length > 300 || /\bheadlines?\b/i.test(one)) return null;
   return /[.!?]$/.test(one) ? one : `${one}.`;
@@ -319,7 +320,7 @@ async function liveFigure(q: string): Promise<{ reason: string; sources: string[
   if (asksPrice(q)) {
     if (knownAsset(q)) {
       const r = await lookupCryptoPrice(q).catch(() => null);
-      if (r && typeof r.price === "number") return { reason: r.reason, sources: [], confidence: r.confidence };
+      if (r && typeof r.price === "number") return { reason: r.reason, sources: r.source_url ? [r.source_url] : [], confidence: r.confidence };
     }
   }
   if (/^\s*who\s+won\b/i.test(q)) {
@@ -379,8 +380,8 @@ export async function webSearch(question: string): Promise<WebSearchResult> {
    * 2026-09-15, answered "latest stable Python release" with a CUDA headline.
    * A null means not applicable or not found, and the news path runs unchanged.
    */
-  const fact = await currentFact(q);
-  if (fact) return { ...empty, verdict: "answered", confidence: 0.9, reason: fact };
+  const fact = await currentFactSourced(q);
+  if (fact) return { ...empty, sources: [fact.url], verdict: "answered", confidence: 0.9, reason: fact.text };
 
   // A timeless encyclopaedic question is answered from cited Wikipedia
   // introductions, the QUESTION_ANSWERING path: "What is the capital of
@@ -398,12 +399,13 @@ export async function webSearch(question: string): Promise<WebSearchResult> {
     searchNews(q, "", null, 3, searchTimeout).catch(() => null),
     entity ? findEncyclopedia(entity).catch(() => "unavailable" as const) : Promise.resolve(null),
   ]);
-  let articles = news?.verdict === "articles" ? news.articles.filter((a) => namesCode(a.title, codes)).slice(0, 2) : [];
+  const reports = (a: Article): boolean => namesCode(a.title, codes) && !isQuotePage(a.title, q);
+  let articles = news?.verdict === "articles" ? news.articles.filter(reports).slice(0, 2) : [];
   // A speculative predicate can hide all coverage of the actual product. Keep
   // the named code and the requested time window when retrying retrieval.
   if (!articles.length && codes.length) {
     const retry = await searchNews(q, codes.join(" "), null, 3, searchTimeout).catch(() => null);
-    const matches = retry?.verdict === "articles" ? retry.articles.filter(a => namesCode(a.title, codes)).slice(0, 2) : [];
+    const matches = retry?.verdict === "articles" ? retry.articles.filter(reports).slice(0, 2) : [];
     if (matches.length) { news = retry; articles = matches; }
   }
   const background = wiki && wiki !== "unavailable" && namesCode(wiki.source, codes) ? acceptBackground(entity, wiki.title, wiki.source) : null;

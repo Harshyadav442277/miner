@@ -60,7 +60,8 @@ const ASKS_LTS = /\bLTS\b|\blong[- ]term\s+support\b/i;
 export function releaseProduct(question: string): string | null {
   const q = clean(String(question ?? ""));
   for (const re of RELEASE_PATTERNS) {
-    const name = re.exec(q)?.[1]?.replace(/^the\s+/i, "").trim();
+    // "latest version of Node.js LTS" names Node.js; ASKS_LTS reads the qualifier.
+    const name = re.exec(q)?.[1]?.replace(/^the\s+/i, "").replace(/(?:^|\s+)(?:LTS|long[- ]term\s+support)(?=\s|$)/gi, "").trim();
     if (!name || PRODUCT_SKIP.has(name.toLowerCase())) continue;
     // "the latest on the release of..." captures filler, not a product.
     if (!PRODUCT_ALIASES[name.toLowerCase()] && /\b(?:on|of|about|the|a|an|for|to|in|new|news)\b/i.test(name)) continue;
@@ -78,13 +79,16 @@ export function productSlugs(name: string): string[] {
 interface Cycle { cycle?: unknown; releaseDate?: unknown; latest?: unknown; latestReleaseDate?: unknown; lts?: unknown }
 /** A cycle that is in long-term support now: `lts` is true or a date already passed. */
 const inLts = (c: Cycle, now = Date.now()): boolean => c.lts === true || (typeof c.lts === "string" && Date.parse(c.lts) <= now);
-async function latestRelease(question: string, deadline: number): Promise<string | null> {
+export interface Fact { text: string; url: string }
+
+async function latestRelease(question: string, deadline: number): Promise<Fact | null> {
   const name = releaseProduct(question);
   if (!name) return null;
   const slugs = productSlugs(name);
   const bodies = await Promise.all(slugs.map((s) => getJson(`https://endoflife.date/api/${s}.json`, deadline)));
   // The first candidate that is not a 404 decides; an outage on it is not a licence to try a looser slug.
-  const body = bodies.find((b) => b !== NOT_FOUND);
+  const at = bodies.findIndex((b) => b !== NOT_FOUND);
+  const body = bodies[at];
   if (!Array.isArray(body)) return null;
   const lts = ASKS_LTS.test(question);
   const released = (body as Cycle[])
@@ -97,7 +101,35 @@ async function latestRelease(question: string, deadline: number): Promise<string
   const when = typeof top.latestReleaseDate === "string" && !Number.isNaN(Date.parse(top.latestReleaseDate))
     ? `, released on ${fmtDay(Date.parse(top.latestReleaseDate))}` : "";
   const cycle = top.cycle !== undefined && String(top.cycle) !== latest ? ` (the ${String(top.cycle)} release cycle)` : "";
-  return `The latest ${lts ? "long-term support (LTS)" : "stable"} ${shown} release is ${latest}${when}${cycle}. Source: endoflife.date.`;
+  return { text: `The latest ${lts ? "long-term support (LTS)" : "stable"} ${shown} release is ${latest}${when}${cycle}. Source: endoflife.date.`,
+    url: `https://endoflife.date/${slugs[at]}` };
+}
+
+const DATED = [
+  new RegExp(`^when\\s+(?:was|did)\\s+(?:the\\s+)?${PRODUCT}\\s+v?(\\d{1,4}(?:\\.\\d{1,3})?)\\s+(?:first\\s+)?(?:released?|come\\s+out|launch(?:ed)?)$`, "iu"),
+  new RegExp(`\\brelease\\s+date\\s+(?:of|for)\\s+${PRODUCT}\\s+v?(\\d{1,4}(?:\\.\\d{1,3})?)$`, "iu"),
+];
+
+/** "When was Python 3.14 released?": the product and version asked about, or null. */
+export function releaseDateAsked(question: string): { product: string; version: string } | null {
+  const q = clean(String(question ?? ""));
+  for (const re of DATED) {
+    const m = re.exec(q);
+    if (m && !PRODUCT_SKIP.has(m[1]!.toLowerCase())) return { product: m[1]!, version: m[2]! };
+  }
+  return null;
+}
+
+/** A version's first release, from its cycle's own record: asked of a model, 3.14 was dated a year early (H040). */
+async function versionDate(asked: { product: string; version: string }, deadline: number): Promise<Fact | null> {
+  const slugs = productSlugs(asked.product);
+  const bodies = await Promise.all(slugs.map((s) => getJson(`https://endoflife.date/api/${s}.json`, deadline)));
+  const at = bodies.findIndex((b) => b !== NOT_FOUND);
+  const body = bodies[at];
+  const found = Array.isArray(body) ? (body as Cycle[]).find((c) => String(c.cycle) === asked.version) : undefined;
+  const when = typeof found?.releaseDate === "string" ? Date.parse(found.releaseDate) : NaN;
+  if (!(when <= Date.now())) return null;
+  return { text: `${asked.product} ${asked.version} was first released on ${fmtDay(when)}. Source: endoflife.date.`, url: `https://endoflife.date/${slugs[at]}` };
 }
 
 /* ---------- B. current holder of an office (Wikidata) ---------- */
@@ -204,17 +236,17 @@ async function label(id: string, deadline: number): Promise<string | null> {
 }
 
 /** The holder's name, refusing anyone Wikidata records as dead. */
-async function describe(office: string, holder: Holder, deadline: number): Promise<string | null> {
+async function describe(office: string, holder: Holder, record: string, deadline: number): Promise<Fact | null> {
   const [name, death] = await Promise.all([label(holder.id, deadline), claims(holder.id, "P570", deadline)]);
   if (!name || death === null || death.length) return null;
   const since = holder.start ? holder.start.year : null;
   const until = holder.end ? fmtTime(holder.end) : null;
   const term = since && until ? `, whose term began in ${since} and runs to ${until}`
     : since ? `, in office since ${since}` : until ? `, whose term runs to ${until}` : "";
-  return `The current ${office} is ${name}${term}. Source: Wikidata.`;
+  return { text: `The current ${office} is ${name}${term}. Source: Wikidata.`, url: `https://www.wikidata.org/wiki/${record}` };
 }
 
-async function officeHolder(question: string, deadline: number): Promise<string | null> {
+async function officeHolder(question: string, deadline: number): Promise<Fact | null> {
   const phrase = officePhrase(question);
   if (!phrase) return null;
   const ceo = /^(?:ceo|chief\s+executive(?:\s+officer)?)\s+of\s+(?:the\s+)?(.+)$/i.exec(phrase)?.[1]
@@ -222,7 +254,7 @@ async function officeHolder(question: string, deadline: number): Promise<string 
   if (ceo) {
     const hits = await search(ceo, deadline, CORPORATE);
     const found = hits?.length ? await holderOf(hits, "P169", deadline) : null;
-    return found ? describe(`CEO of ${found.hit.label}`, found.holder, deadline) : null;
+    return found ? describe(`CEO of ${found.hit.label}`, found.holder, found.hit.id, deadline) : null;
   }
   const hits = await search(phrase, deadline);
   if (hits === null) return null;
@@ -232,7 +264,7 @@ async function officeHolder(question: string, deadline: number): Promise<string 
    * Minister of Germany" is an alias of Federal Chancellor of Germany, and the
    * answer must say which office the holder actually holds.
    */
-  if (found) return describe(words(found.hit.label) === words(phrase) ? phrase : found.hit.label, found.holder, deadline);
+  if (found) return describe(words(found.hit.label) === words(phrase) ? phrase : found.hit.label, found.holder, found.hit.id, deadline);
   // Head of state or government read off the country, only when the country's own
   // office for that role carries the title asked for.
   const shape = /^(president|prime\s+minister|head\s+of\s+state|head\s+of\s+government)\s+of\s+(?:the\s+)?(.+)$/i.exec(phrase);
@@ -252,13 +284,25 @@ async function officeHolder(question: string, deadline: number): Promise<string 
   const office = await label(officeId, deadline);
   const have = new Set(words(office ?? "").split(" "));
   if (!office || (!title.startsWith("head") && !words(title).split(" ").every((w) => have.has(w)))) return null;
-  return describe(office, holder, deadline);
+  return describe(office, holder, place.id, deadline);
 }
 
 /** One sentence stating the current fact asked for, or null when this module should not answer. */
 export async function currentFact(question: string): Promise<string | null> {
   const deadline = Date.now() + BUDGET_MS;
   try {
+    return (releaseProduct(question) ? await latestRelease(question, deadline) : await officeHolder(question, deadline))?.text ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** WEB_SEARCH's reading: the same facts, a named version's release date, and the page each was read from. */
+export async function currentFactSourced(question: string): Promise<Fact | null> {
+  const deadline = Date.now() + BUDGET_MS;
+  try {
+    const dated = releaseDateAsked(question);
+    if (dated) return await versionDate(dated, deadline);
     return releaseProduct(question) ? await latestRelease(question, deadline) : await officeHolder(question, deadline);
   } catch {
     return null;

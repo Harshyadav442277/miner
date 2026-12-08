@@ -1,0 +1,341 @@
+[
+ {
+  "id": "T01",
+  "path": "/web-search",
+  "params": {
+   "query": "Who is the CEO of OpenAI?",
+   "topic": "artificial intelligence"
+  },
+  "status": 200,
+  "ms": 1358,
+  "body": {
+   "answer": "Sam Altman is the chief executive officer of OpenAI[1].",
+   "articles": [],
+   "sources": [
+    "https://en.wikipedia.org/wiki/OpenAI"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.8,
+   "reason": "Sam Altman is the chief executive officer of OpenAI[1]. The sources do not mention any change after 2023. Sources: [1] Wikipedia's \"OpenAI\".",
+   "brief": "Sam Altman is the chief executive officer of OpenAI.",
+   "checked_at": "2026-12-08T01:49:55.328Z",
+   "receipt": {
+    "id": "4ae2ff00-ba64-49cb-9280-ff6223fe0389",
+    "deployment": "miner-fsdp1gzw2-wukong4.vercel.app",
+    "answered_at": "2026-12-08T01:49:55.328Z",
+    "upstream": [
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*&gsrsearch=Who%20is%20the%20CEO%20of%20OpenAI%3F%20artificial%20intelligence",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T01:49:54.332Z",
+      "ms": 323
+     },
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*&gsrsearch=ceo%20openai%20artificial%20intelligence",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T01:49:54.333Z",
+      "ms": 256
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T01:49:54.656Z",
+      "ms": 670
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "T02",
+  "path": "/web-search",
+  "params": {
+   "query": "What is the latest stable version of Python?",
+   "topic": "programming"
+  },
+  "status": 200,
+  "ms": 2271,
+  "body": {
+   "answer": "The most relevant current reports are \"Woman who programmed an accounting system which South African government departments used until 2010 completed a Python programming…\" (MyBroadband, 6 December 2026) and \"12th PyCon Hong Kong Attracts Technology Professionals from Over 17 Regions to Explore the Future of Python Programming…\" (Macau Business, 17 November 2026).",
+   "articles": [
+    {
+     "title": "Woman who programmed an accounting system which South African government departments used until 2010 completed a Python programming course at 81",
+     "source": "MyBroadband",
+     "published": "2026-12-06T13:59:13.000Z",
+     "url": "https://news.google.com/rss/articles/CBMiogJBVV95cUxPOUJCaTdITFRrT1ZYTWxnUHJMS25IUnRHd1FMdlY4djRmZkgzQlFvNjZvaGNCYmxQYTU2LWM4U2pNb0lXUFRjbEEtdU13MVp4RE42M0pmYnYwbHZMZnVwRFA4a3h6eDZ3VnAxSUtRWGhtbGlKdGJMRDVTMTJsSm1qZ0lOaGdmcVllYkRzd1ZyRmgwTXlTZ0lGczRCRHpoMXRwT3FKLW5YZWlSMTZ5Y0R0amNIOXpSVHZocG5qb2d2M3RhaHdPeHhLUC1jVDRiWk8tOVZydTlQQ05VazVnQUMxNlhYMk4xUU1mcTRaOTMydXA5WW5NTFFNRVFzcDl1QTFnOE1kWi1YYWFERHRUMmwwSU9KZ3BJVlczQ0hoYzhUUGc2UQ?oc=5"
+    },
+    {
+     "title": "12th PyCon Hong Kong Attracts Technology Professionals from Over 17 Regions to Explore the Future of Python Programming in the AI Era",
+     "source": "Macau Business",
+     "published": "2026-11-17T09:14:04.000Z",
+     "url": "https://news.google.com/rss/articles/CBMi8gFBVV95cUxOa2taTjZPQmxPOWpOZDF1Y241bU5paUJ2S2JUMXFmRm5ZeGFNQ29peUpTM1BNZnpMU0JTUXZEa2NLSWZKV2x4aWFwdlYzWVR5NUdNZ0RLb3ozbHExektMX1U3VS1XeGZ5LXBfM1BMTXQwN3FBdlIzajVHNjFNWVdQbk45YTlmTG0tYnMyZlBwWjh1TWN0UE44M1BReTlMMFFxRXJ2M2RYN2ZUOEhqN0Q1Q3B4MHhHRklTaHgwdHZ2MXZoWmhoZVhmNFI5RVBfUkVUWG1DM0o5Q1FCcUMwcWsxdnMyWXFKeFNOUHY3aXBITFp6Zw?oc=5"
+    }
+   ],
+   "sources": [
+    "https://news.google.com/rss/articles/CBMiogJBVV95cUxPOUJCaTdITFRrT1ZYTWxnUHJMS25IUnRHd1FMdlY4djRmZkgzQlFvNjZvaGNCYmxQYTU2LWM4U2pNb0lXUFRjbEEtdU13MVp4RE42M0pmYnYwbHZMZnVwRFA4a3h6eDZ3VnAxSUtRWGhtbGlKdGJMRDVTMTJsSm1qZ0lOaGdmcVllYkRzd1ZyRmgwTXlTZ0lGczRCRHpoMXRwT3FKLW5YZWlSMTZ5Y0R0amNIOXpSVHZocG5qb2d2M3RhaHdPeHhLUC1jVDRiWk8tOVZydTlQQ05VazVnQUMxNlhYMk4xUU1mcTRaOTMydXA5WW5NTFFNRVFzcDl1QTFnOE1kWi1YYWFERHRUMmwwSU9KZ3BJVlczQ0hoYzhUUGc2UQ?oc=5",
+    "https://news.google.com/rss/articles/CBMi8gFBVV95cUxOa2taTjZPQmxPOWpOZDF1Y241bU5paUJ2S2JUMXFmRm5ZeGFNQ29peUpTM1BNZnpMU0JTUXZEa2NLSWZKV2x4aWFwdlYzWVR5NUdNZ0RLb3ozbHExektMX1U3VS1XeGZ5LXBfM1BMTXQwN3FBdlIzajVHNjFNWVdQbk45YTlmTG0tYnMyZlBwWjh1TWN0UE44M1BReTlMMFFxRXJ2M2RYN2ZUOEhqN0Q1Q3B4MHhHRklTaHgwdHZ2MXZoWmhoZVhmNFI5RVBfUkVUWG1DM0o5Q1FCcUMwcWsxdnMyWXFKeFNOUHY3aXBITFp6Zw?oc=5"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.8,
+   "direct_answer": null,
+   "reason": "The most relevant current reports are \"Woman who programmed an accounting system which South African government departments used until 2010 completed a Python programming…\" (MyBroadband, 6 December 2026) and \"12th PyCon Hong Kong Attracts Technology Professionals from Over 17 Regions to Explore the Future of Python Programming…\" (Macau Business, 17 November 2026). Source: Google News search.",
+   "brief": "Woman who programmed an accounting system which South African government",
+   "checked_at": "2026-12-08T01:50:06.615Z",
+   "receipt": {
+    "id": "347a57ce-8725-4134-9c08-a071a6bfa411",
+    "deployment": "miner-fsdp1gzw2-wukong4.vercel.app",
+    "answered_at": "2026-12-08T01:50:06.615Z",
+    "upstream": [
+     {
+      "url": "https://endoflife.date/api/stable.json",
+      "method": "GET",
+      "status": 404,
+      "started_at": "2026-12-08T01:50:04.676Z",
+      "ms": 53
+     },
+     {
+      "url": "https://news.google.com/rss/search?q=stable%20version%20of%20Python%3F%20programming%20when%3A30d",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T01:50:04.730Z",
+      "ms": 394
+     },
+     {
+      "url": "https://en.wikipedia.org/api/rest_v1/page/summary/Python",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T01:50:04.731Z",
+      "ms": 12
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T01:50:05.127Z",
+      "ms": 814
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T01:50:05.943Z",
+      "ms": 126
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T01:50:05.944Z",
+      "ms": 253
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T01:50:06.069Z",
+      "ms": 374
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T01:50:06.443Z",
+      "ms": 171
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "T03",
+  "path": "/web-search",
+  "params": {
+   "query": "Who is the prime minister of the United Kingdom?",
+   "topic": "UK politics"
+  },
+  "status": 200,
+  "ms": 1411,
+  "body": {
+   "answer": "The sources describe the role, history, and conventions of the prime minister of the United Kingdom [2][5], but the sources do not name the current prime minister.",
+   "articles": [],
+   "sources": [
+    "https://en.wikipedia.org/wiki/Prime_Minister_of_the_United_Kingdom",
+    "https://en.wikipedia.org/wiki/List_of_prime_ministers_of_the_United_Kingdom"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.8,
+   "reason": "The sources describe the role, history, and conventions of the prime minister of the United Kingdom [2][5], but the sources do not name the current prime minister. Sources: [2] Wikipedia's \"Prime Minister of the United Kingdom\"; [5] Wikipedia's \"List of prime ministers of the United Kingdom\".",
+   "brief": "The sources describe the role, history, and conventions of the prime minister",
+   "checked_at": "2026-12-08T01:50:17.043Z",
+   "receipt": {
+    "id": "835bcd8f-1910-48ed-8718-e539b7ff2091",
+    "deployment": "miner-fsdp1gzw2-wukong4.vercel.app",
+    "answered_at": "2026-12-08T01:50:17.043Z",
+    "upstream": [
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*&gsrsearch=United%20Kingdom%20UK",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T01:50:15.957Z",
+      "ms": 493
+     },
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*&gsrsearch=Who%20is%20the%20prime%20minister%20of%20the%20United%20Kingdom%3F%20UK%20politics",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T01:50:15.958Z",
+      "ms": 423
+     },
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*&gsrsearch=prime%20minister%20united%20kingdom%20uk%20politics",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T01:50:15.959Z",
+      "ms": 432
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T01:50:16.451Z",
+      "ms": 590
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "T04",
+  "path": "/web-search",
+  "params": {
+   "query": "What is the capital of Australia?",
+   "topic": "geography"
+  },
+  "status": 200,
+  "ms": 1092,
+  "body": {
+   "answer": "Canberra is the capital of Australia [2][3].",
+   "articles": [],
+   "sources": [
+    "https://en.wikipedia.org/wiki/Australian_Capital_Territory",
+    "https://en.wikipedia.org/wiki/Canberra"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.8,
+   "reason": "Canberra is the capital of Australia [2][3]. Sources: [2] Wikipedia's \"Australian Capital Territory\"; [3] Wikipedia's \"Canberra\".",
+   "brief": "Canberra is the capital of Australia.",
+   "checked_at": "2026-12-08T01:50:27.138Z",
+   "receipt": {
+    "id": "394398f1-42f9-4dec-9eab-023ec6ba9de8",
+    "deployment": "miner-fsdp1gzw2-wukong4.vercel.app",
+    "answered_at": "2026-12-08T01:50:27.138Z",
+    "upstream": [
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*&gsrsearch=What%20is%20the%20capital%20of%20Australia%3F%20geography",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T01:50:26.349Z",
+      "ms": 410
+     },
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*&gsrsearch=capital%20australia%20geography",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T01:50:26.350Z",
+      "ms": 342
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T01:50:26.760Z",
+      "ms": 377
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "T05",
+  "path": "/web-search",
+  "params": {
+   "query": "What is the current price of Bitcoin?",
+   "topic": "crypto"
+  },
+  "status": 200,
+  "ms": 331,
+  "body": {
+   "answer": "Bitcoin (BTC) is $46,766.34 USD, the last Bitstamp trade at 2026-12-08 01:50:36 UTC.",
+   "articles": [],
+   "sources": [],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.9,
+   "reason": "Bitcoin (BTC) is $46,766.34 USD, the last Bitstamp trade at 2026-12-08 01:50:36 UTC. This is a live market quote from one exchange and moves between reads.",
+   "direct_answer": "Bitcoin (BTC) is $46,766.34 USD, the last Bitstamp trade at 2026-12-08 01:50:36 UTC.",
+   "brief": "Bitcoin is $46,766.34 USD, the last Bitstamp trade at 2026-12-08 01:50:36 UTC.",
+   "checked_at": "2026-12-08T01:50:36.486Z",
+   "receipt": {
+    "id": "9c9e2d11-9e0d-4aaf-9c86-3774bd57eb14",
+    "deployment": "miner-fsdp1gzw2-wukong4.vercel.app",
+    "answered_at": "2026-12-08T01:50:36.486Z",
+    "upstream": [
+     {
+      "url": "https://www.bitstamp.net/api/v2/ticker/btcusd/",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T01:50:36.473Z",
+      "ms": 12
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ }
+]

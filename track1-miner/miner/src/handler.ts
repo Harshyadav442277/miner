@@ -5,6 +5,7 @@ import { checkCertificate, normalizeTarget, type SslResult } from "./ssl";
 import { checkStorm, type StormResult } from "./storm";
 import { alertAnswer, asksAlert, officialAlertAnswer, officialAlerts, withOfficialAlerts, type AlertCheckResult } from "./alertcheck";
 import { translate, type TranslationResult } from "./translate";
+import { searchQuestion } from "./web-ask";
 import { academicAnswer, findPapers, type PaperResult } from "./papers";
 import { envelope, leadSentence, served } from "./envelope";
 import { OPENAPI } from "./openapi-spec";
@@ -1453,7 +1454,7 @@ function route(req: IncomingMessage, res: ServerResponse): void {
      * report exists. Forward-looking questions are answered with coverage and
      * never with a prediction. Only a real answer is cached.
      */
-    const q = withSubject(
+    const q = searchQuestion(
       firstValue(url, "query", "q", "question", "text", "input"),
       firstValue(url, "topic", "subject", "search"),
     );
