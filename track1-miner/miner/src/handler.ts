@@ -5,7 +5,6 @@ import { checkCertificate, normalizeTarget, type SslResult } from "./ssl";
 import { checkStorm, type StormResult } from "./storm";
 import { alertAnswer, asksAlert, officialAlertAnswer, officialAlerts, withOfficialAlerts, type AlertCheckResult } from "./alertcheck";
 import { translate, type TranslationResult } from "./translate";
-import { searchQuestion } from "./web-ask";
 import { academicAnswer, findPapers, type PaperResult } from "./papers";
 import { envelope, leadSentence, served } from "./envelope";
 import { OPENAPI } from "./openapi-spec";
@@ -1454,17 +1453,17 @@ function route(req: IncomingMessage, res: ServerResponse): void {
      * report exists. Forward-looking questions are answered with coverage and
      * never with a prediction. Only a real answer is cached.
      */
-    const q = searchQuestion(
-      firstValue(url, "query", "q", "question", "text", "input"),
-      firstValue(url, "topic", "subject", "search"),
-    );
-    const key = `websearch:${q.trim().toLowerCase().slice(0, 300)}`;
+    const asked = firstValue(url, "query", "q", "question", "text", "input");
+    const topic = firstValue(url, "topic", "subject", "search");
+    const q = withSubject(asked, topic);
+    // Both, not the joined string: the same words split differently are read differently.
+    const key = `websearch:${JSON.stringify([asked.trim().toLowerCase().slice(0, 300), topic.trim().toLowerCase().slice(0, 120)])}`;
     const hit = fromCache(key);
     if (hit) {
       sendAnswer(res, q, hit);
       return;
     }
-    webSearch(q)
+    webSearch(asked, topic)
       .then((r) => {
         if (r.verdict === "answered") toCache(key, r);
         sendAnswer(res, q, r);

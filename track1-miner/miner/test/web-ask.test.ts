@@ -2,26 +2,57 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { releaseProduct, releaseDateAsked, currentFactSourced } from "../src/currentfacts";
-import { isQuotePage, searchQuestion, trimUnanswered } from "../src/web-ask";
+import { isQuotePage, readings, trimUnanswered } from "../src/web-ask";
 import { webBrief } from "../src/answer-brief";
-import { headlineSentence } from "../src/websearch";
+import { headlineSentence, webSearch } from "../src/websearch";
 import { groqReply, withGroqKey } from "./groq-fixtures";
 
 test("a topic is not glued onto a question that names its own subject", () => {
   // Production: with topic "programming" the Python version question was answered with a headline about an accounting system.
   for (const [q, t] of [["What is the latest stable version of Python?", "programming"], ["Who is the prime minister of the United Kingdom?", "UK politics"],
     ["Who is the CEO of OpenAI?", "artificial intelligence"], ["latest news on the Fed this week", "economy"], ["What is the capital of Australia?", "geography"]]) {
-    assert.equal(searchQuestion(q!, t!), q);
+    assert.deepEqual(readings(q!, t!), { exact: q, full: `${q} ${t}` });
+  }
+});
+
+test("the news search keeps the topic of a question that names something else", async () => {
+  // "the vote" is not generic, yet only the topic says which vote: the search must still be given it.
+  assert.equal(readings("What was the outcome of the vote?", "Brexit").full, "What was the outcome of the vote? Brexit");
+  const real = globalThis.fetch;
+  const searched: string[] = [];
+  globalThis.fetch = (async (u: string | URL | Request) => {
+    searched.push(decodeURIComponent(String(u).replace(/\+/g, " ")));
+    return new Response("", { status: 500 });
+  }) as typeof fetch;
+  try {
+    await webSearch("What was the outcome of the vote?", "Brexit");
+    assert.ok(searched.some((u) => u.includes("news.google.com") && u.includes("Brexit")), searched.join("\n"));
+  } finally {
+    globalThis.fetch = real;
+  }
+});
+
+test("an exact reader answers the bare question whatever topic came with it", async () => {
+  const real = globalThis.fetch;
+  globalThis.fetch = (async (u: string | URL | Request) => (String(u) === "https://endoflife.date/api/python.json"
+    ? new Response(JSON.stringify([{ cycle: "3.15", releaseDate: "2026-10-07", latest: "3.15.2", latestReleaseDate: "2026-10-25" }]))
+    : new Response("", { status: 404 }))) as typeof fetch;
+  try {
+    const r = await webSearch("What is the latest stable version of Python?", "programming");
+    assert.match(r.reason, /^The latest stable Python release is 3\.15\.2/);
+    assert.deepEqual(r.sources, ["https://endoflife.date/python"]);
+  } finally {
+    globalThis.fetch = real;
   }
 });
 
 test("a topic is added when the question points at it or names nothing", () => {
   for (const [q, t] of [["What is the latest news?", "OpenAI"], ["Who is the CEO?", "Nvidia"], ["Any updates on this?", "MK-2870"],
     ["What is its current price?", "Bitcoin"], ["latest developments", "James Webb"]]) {
-    assert.equal(searchQuestion(q!, t!), `${q} ${t}`);
+    assert.equal(readings(q!, t!).exact, `${q} ${t}`);
   }
-  assert.equal(searchQuestion("", "OpenAI"), "OpenAI");
-  assert.equal(searchQuestion("Is OpenAI being sued?", "OpenAI"), "Is OpenAI being sued?");
+  assert.equal(readings("", "OpenAI").full, "OpenAI");
+  assert.equal(readings("Is OpenAI being sued?", "OpenAI").full, "Is OpenAI being sued?");
 });
 
 test("LTS is not part of the product's name", () => {

@@ -37,7 +37,7 @@ import { citedAnswer } from "./qa";
 import { webBrief } from "./answer-brief";
 import { searchNews, type Article } from "./newssearch";
 import { findEncyclopedia, namedEntity } from "./research";
-import { isQuotePage, trimUnanswered } from "./web-ask";
+import { isQuotePage, readings, trimUnanswered } from "./web-ask";
 
 /**
  * 4.5 s, not newssearch's own 8 s: a "latest" question can take a second,
@@ -341,9 +341,9 @@ export function basisOf(wb: { basis: "found" | "knowledge" } | null): { brief_ba
     : "one sentence written by a language model (Groq) from general knowledge: the search did not answer the question" };
 }
 
-export async function webSearch(question: string): Promise<WebSearchResult> {
+export async function webSearch(question: string, topic = ""): Promise<WebSearchResult> {
   const started = Date.now();
-  const q = String(question ?? "").trim();
+  const { exact, full: q } = readings(question, topic);
   const empty = { articles: [] as Article[], sources: [] as string[], background: null };
   if (!q) {
     return {
@@ -359,14 +359,14 @@ export async function webSearch(question: string): Promise<WebSearchResult> {
     };
   }
 
-  const live = await liveFigure(q);
+  const live = await liveFigure(exact);
   if (live) return { ...empty, sources: live.sources, verdict: "answered", confidence: live.confidence, reason: live.reason, direct_answer: opening(live.reason) };
 
   // Documentation questions are answered from a bounded allowlist before
   // current-fact and news providers. This covers canonical technical queries
   // that Google News and Wikipedia routinely miss (for example Python's
   // asyncio.TaskGroup semantics) without turning web search into an SSRF proxy.
-  const doc = await officialDocument(q);
+  const doc = await officialDocument(exact);
   if (doc) {
     return {
       ...empty, sources: [doc.url], verdict: "answered", confidence: 0.9,
@@ -380,7 +380,7 @@ export async function webSearch(question: string): Promise<WebSearchResult> {
    * 2026-09-15, answered "latest stable Python release" with a CUDA headline.
    * A null means not applicable or not found, and the news path runs unchanged.
    */
-  const fact = await currentFactSourced(q);
+  const fact = await currentFactSourced(exact);
   if (fact) return { ...empty, sources: [fact.url], verdict: "answered", confidence: 0.9, reason: fact.text };
 
   // A timeless encyclopaedic question is answered from cited Wikipedia

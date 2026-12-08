@@ -11,17 +11,21 @@ const GENERIC = new Set(("what whats is are was were the a an of on in about for
 const REFERS = /\b(?:this|that|these|those)\b(?!\s+(?:week|month|year|morning|evening|season|quarter|summer|winter))|\b(?:it|its|they|them|their|he|she|his|her)\b|\bthe\s+(?:topic|subject|company|matter|above)\b/i;
 
 /**
- * The question to search for. The engine sends `topic` beside `query` in half of web search requests, and gluing it on
- * broke the questions that already named their subject: "latest stable version of Python? programming" was answered
- * with a headline about an accounting system. It is added only when the question points at it or names nothing.
+ * The two readings of a web search request. The engine sends `topic` ("the subject to search for") beside `query` in
+ * half of requests, and the glued string broke the exact readers, whose patterns end with the question: "latest stable
+ * version of Python? programming" was answered with a headline about an accounting system.
+ *   `full`  the question with the topic appended: what the news and encyclopedia search has always been given.
+ *   `exact` what the price, documentation, release and office readers are given: the question alone, unless it points
+ *           at the topic or names nothing of its own.
  */
-export function searchQuestion(query: string, topic: string): string {
+export function readings(query: string, topic: string): { exact: string; full: string } {
   const q = String(query ?? "").trim();
   const t = String(topic ?? "").trim();
-  if (!q) return t;
-  if (!t || q.toLowerCase().includes(t.toLowerCase())) return q;
+  if (!q || !t) return { exact: q || t, full: q || t };
+  if (q.toLowerCase().includes(t.toLowerCase())) return { exact: q, full: q };
+  const full = `${q} ${t}`;
   const names = (q.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []).some((w) => !GENERIC.has(w));
-  return REFERS.test(q) || !names ? `${q} ${t}` : q;
+  return { exact: REFERS.test(q) || !names ? full : q, full };
 }
 
 /** A market-data page ("… (307.DE) Stock Price, News, Quote & History") is not a report on the company. */
