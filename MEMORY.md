@@ -27,6 +27,13 @@
   `2150ac7d`, 1342 tests; the signing page cannot edit an entry).
 - Open: G470-G472, G475-G478. Main folder backup: `C:/Users/hyada/tg-deploy/main-folder-backup-2026-12-08/`.
 
+## 2026-12-08 ~16:00 UTC: visitors can sign up for price emails; waiting on storage and a mail account
+
+- Thesis `3f0e512`, deployed. `relay/alerts.mjs` (sign-up, confirm, stop, send), `PRICE_ALERTS=on` (buys nothing until
+  the site is set up and someone subscribes). The GitHub secrets RESEND_API_KEY, ALERT_EMAIL_TO, THESIS_WATCH are unused.
+- Owner runs: private Blob store on the Vercel project, `GMAIL_USER`, `GMAIL_APP_PASSWORD`; then redeploy from the
+  deploy folder and run the live loop (sign up, confirm, forced alert, stop). Not proven: any real mail.
+
 ## 2026-12-08 ~15:45 UTC: Telegraph key exposure, alert secrets
 
 - The owner pasted a new Telegraph API key into a chat: treat it as exposed and rotate when convenient (value not recorded).
