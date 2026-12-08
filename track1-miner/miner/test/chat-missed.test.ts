@@ -55,7 +55,8 @@ test("a message in another language is sent with that language named", async () 
 
 test("the model is given today's weekday, not left to work it out", () => {
   // On the preview of 2026-12-08, a Tuesday: "Wednesday. Today is 8 December 2026, which falls on a Wednesday."
-  assert.match(chatSystem(NOW), /Today is Tuesday, 8 December 2026 \(UTC\)/);
+  assert.match(chatSystem(NOW), /Today is 8 December 2026 \(UTC\)\./);
+  assert.match(chatSystem(NOW), /That day is a Tuesday\./);
 });
 
 test("a plot is not invented for a work no record names", async (t) => {
