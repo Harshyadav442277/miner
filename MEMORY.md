@@ -11,6 +11,17 @@
   `2150ac7d`, 1342 tests; the signing page cannot edit an entry).
 - Open: G470-G472, G475-G478. Main folder backup: `C:/Users/hyada/tg-deploy/main-folder-backup-2026-12-08/`.
 
+## 2026-12-08: Thesis rebuilt as the owner's idea (audit of written assumptions); owner to check before anything else
+
+- Owner's order: finish the product as asked, they check it, only then video and submission. Do not raise the clock.
+- Thesis repo `eba5b4e`, live. `src/audit.mjs`: all seven kinds bought on Telegraph, two chat miners (6121, 6183)
+  label evidence, fixed rule decides; `claim` assumption type; web textarea, "Keep watching it", `thesis watch`, MCP.
+- Verified: 252 tests; live CLI audits (Apple sales HOLDING, Tesla debt BROKEN, Tesla demand WEAKENING, unrelated
+  claim UNKNOWN); page run with a stand-in wallet; live quotes for all ten steps. Evidence `evidence/audit-2026-12-08/`.
+- Not verified: payment from a real browser wallet, a scheduled run over real days.
+- Stale until redone after the owner's check: `docs/THESIS_SUBMISSION_PACK.md`, `thesis-demo.mp4`.
+- About $2.20 test USDC spent on testing. API key printed into a session again (from an old chat): rotate it.
+
 ## 2026-12-08 ~07:06 UTC: Thesis now checks the owner's stated reasons; video re-cut
 
 - Owner rejected the price-and-filing build: their idea (ranked list, no. 11) was assumptions, contrary evidence and

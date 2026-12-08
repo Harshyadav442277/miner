@@ -1,5 +1,8 @@
 # Thesis: Apps & Agents entry, ready to paste
 
+> **OUT OF DATE, do not paste.** Thesis was rebuilt on 8 Dec as an audit of written assumptions (commit eba5b4e).
+> This text and the demo video describe the earlier app and are to be redone after the owner has checked the build.
+
 **Closes 2026-12-08 08:00 UTC (13:30 IST).** Apps are submitted on the website only (anjoman.ai dashboard, hackathon
 submit page), signed in with the LiveCert wallet account. The signed API does not take apps. Last updated 2026-12-08
 ~07:10 UTC. The app form itself has not been seen. Field names in brackets are the ones the miner API uses.
