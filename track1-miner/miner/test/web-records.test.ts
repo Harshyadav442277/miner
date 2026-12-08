@@ -56,6 +56,13 @@ test("the ECB answer states the rates in force and the last change", async (t) =
   assert.match(a!.text, /main refinancing rate is 2\.65%/);
 });
 
+test("the ECB rate in force is still stated when the history of changes does not answer", async (t) => {
+  // On the preview of 2026-12-08 the change series timed out from Vercel and the question fell back to headlines.
+  serve(t, (u) => u.includes("D.U2.EUR.4F.KR.DFR.LEV") ? "KEY,TIME_PERIOD,OBS_VALUE\nK,2026-12-07,2.5" : undefined);
+  const a = await rateAnswer("EA");
+  assert.match(a!.text, /^The ECB deposit facility rate is 2\.50% as of 7 December 2026\./);
+});
+
 test("a coin's price in a past year is that year's open, close and range, not today's price or a headline", async (t) => {
   const row = (ms: number, o: number, h: number, l: number, c: number) => ({ timestamp: String(ms / 1000), open: String(o), high: String(h), low: String(l), close: String(c) });
   serve(t, (u) => u.includes("/ohlc/btcusd/") ? { data: { ohlc: [row(Date.UTC(2020, 0, 1), 7160, 7200, 6900, 7170), row(Date.UTC(2020, 2, 13), 5800, 5900, 3850, 5600),

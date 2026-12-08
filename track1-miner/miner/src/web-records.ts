@@ -45,9 +45,9 @@ async function fedRate(): Promise<Sourced | null> {
     url: "https://www.newyorkfed.org/markets/reference-rates/effr" };
 }
 
-/** The dates a key ECB rate changed, oldest first (the ECB's "date of changes" series). */
-async function changes(rate: string): Promise<Array<{ date: string; value: number }> | null> {
-  const r = await read(`https://data-api.ecb.europa.eu/service/data/FM/B.U2.EUR.4F.KR.${rate}.LEV?lastNObservations=2&format=csvdata`);
+/** A key ECB rate, oldest first: "B" is the series of the dates it changed, "D" its level on each day. */
+async function series(rate: string, freq: "B" | "D" = "B"): Promise<Array<{ date: string; value: number }> | null> {
+  const r = await read(`https://data-api.ecb.europa.eu/service/data/FM/${freq}.U2.EUR.4F.KR.${rate}.LEV?lastNObservations=${freq === "B" ? 2 : 1}&format=csvdata`);
   const lines = (await r?.text().catch(() => ""))?.trim().split(/\r?\n/) ?? [];
   const head = lines[0]?.split(",") ?? [];
   const d = head.indexOf("TIME_PERIOD");
@@ -58,14 +58,17 @@ async function changes(rate: string): Promise<Array<{ date: string; value: numbe
 }
 
 async function ecbRates(): Promise<Sourced | null> {
-  const [dfr, mro] = await Promise.all([changes("DFR"), changes("MRR_FR")]);
+  const [dfr, mro, daily] = await Promise.all([series("DFR"), series("MRR_FR"), series("DFR", "D")]);
+  const url = "https://data.ecb.europa.eu/main-figures/ecb-interest-rates-and-exchange-rates/key-ecb-interest-rates";
   const now = dfr?.[dfr.length - 1];
-  if (!dfr || !now) return null;
+  if (!dfr || !now) {
+    const today = daily?.[daily.length - 1];
+    return today ? { text: `The ECB deposit facility rate is ${pct(today.value)} as of ${day(today.date)}. Source: European Central Bank.`, url } : null;
+  }
   const before = dfr[dfr.length - 2];
   const moved = before && before.value !== now.value ? `, ${before.value < now.value ? "raised" : "lowered"} from ${pct(before.value)}` : ", last set";
   const main = mro?.[mro.length - 1];
-  return { text: `The ECB deposit facility rate is ${pct(now.value)}${moved} with effect from ${day(now.date)}.${main ? ` The main refinancing rate is ${pct(main.value)}.` : ""} Source: European Central Bank.`,
-    url: "https://data.ecb.europa.eu/main-figures/ecb-interest-rates-and-exchange-rates/key-ecb-interest-rates" };
+  return { text: `The ECB deposit facility rate is ${pct(now.value)}${moved} with effect from ${day(now.date)}.${main ? ` The main refinancing rate is ${pct(main.value)}.` : ""} Source: European Central Bank.`, url };
 }
 
 export const rateAnswer = (bank: "US" | "EA"): Promise<Sourced | null> => (bank === "US" ? fedRate() : ecbRates()).catch(() => null);
