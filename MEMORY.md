@@ -1,5 +1,12 @@
 # MEMORY.md — session continuity
 
+## 2026-12-08 ~08:15 UTC (13:45 IST): `68a1f8ee` LIVE (`miner-e4q0utldq`), deployed AFTER the 08:00 deadline; NOT pushed
+
+- At 08:00 production ran `7073eaa4` (`miner-4paetcctq`), which is on `origin/main`. `68a1f8ee` differs by the chat
+  prompt's weekday sentence only. Record: `track1-miner/docs/evidence/release-2026-12-08-four-routes/`.
+- Pushing the revert and this record to `main`, or restoring `miner-4paetcctq`, is the owner's call. Do neither unasked.
+- Registration 6347 active. No further production change is authorised. Open: G480-G485.
+
 ## 2026-12-08 ~07:05 UTC (12:35 IST): four-route fixes on `PR/livecert-route-quality-df51b1`; AWAITING THE OWNER'S RELEASE YES
 
 - Code `68526940`, preview `miner-61rpunc9i`, unit 1419/1419. Production unchanged: `4d5c5bc1` (`miner-o0rui5uqd`), also

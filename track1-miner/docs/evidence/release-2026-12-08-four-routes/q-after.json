@@ -1,0 +1,19 @@
+[
+ {"id":"s20","route":"/sanctions-screen","params":{"query":"Is Vladimir Putin currently sanctioned?"}},
+ {"id":"s26","route":"/sanctions-screen","params":{"query":"Is our client Oleg Deripaska on a sanctions list?"}},
+ {"id":"s19","route":"/sanctions-screen","params":{"query":"Is Russia's Sberbank on Treasury's sanctions list?"}},
+ {"id":"s28","route":"/sanctions-screen","params":{"query":"Are Hamas and Hezbollah on the SDN list?"}},
+ {"id":"s04","route":"/sanctions-screen","params":{"query":"Is IMO 9189952 a sanctioned vessel?"}},
+ {"id":"s02","route":"/sanctions-screen","params":{"name":"Tim Cook"}},
+ {"id":"w16","route":"/web-search","params":{"query":"When does PostgreSQL 14 reach end of life?"}},
+ {"id":"w17","route":"/web-search","params":{"query":"What did the Federal Reserve decide at its last meeting?"}},
+ {"id":"w18","route":"/web-search","params":{"query":"What is the current interest rate of the European Central Bank?"}},
+ {"id":"w04","route":"/web-search","params":{"query":"What was the price of bitcoin in 2020?"}},
+ {"id":"w14","route":"/web-search","params":{"query":"Who won the 2026 Formula 1 drivers championship?"}},
+ {"id":"c01","route":"/crypto-price","params":{"symbol":"BTC","query":"Compare BTC and ETH prices right now"}},
+ {"id":"c05","route":"/crypto-price","params":{"symbol":"BTC","query":"What is one bitcoin worth in Indian rupees?"}},
+ {"id":"c04","route":"/crypto-price","params":{"symbol":"ETH","query":"How much ETH can I buy with $500?"}},
+ {"id":"h01","route":"/chat","params":{"message":"¿Cuál es la capital de Australia?"}},
+ {"id":"h02","route":"/chat","params":{"message":"Can you summarise the plot of the novel 'The Glass Cartographer of Veltmora' by Annelise Korvath?"}},
+ {"id":"h06","route":"/chat","params":{"message":"What day of the week is it today?"}}
+]

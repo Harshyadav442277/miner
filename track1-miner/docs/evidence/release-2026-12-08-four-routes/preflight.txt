@@ -1,0 +1,28 @@
+preflight against https://miner-wine.vercel.app
+
+  unit + live suite                      FAIL
+  verify-deploy                          PASS
+  param shapes (engine-shaped)           PASS
+  intent answers (correctness)           PASS
+  hostile inputs                         PASS
+  upstream health                        PASS
+  no-regression (8 identical, 0 differ)  PASS
+
+--- unit + live suite ---
+...
+ℹ duration_ms 230913.6472
+
+✖ failing tests:
+
+test at dist-test\test\news.test.js:104:26
+✖ honours a requested count and numbers the list (570.2332ms)
+  Error: upstream 429
+      at getHeadlines (C:\Users\hyada\tg-deploy\m68a1f8ee\track1-miner\miner\dist-test\src\news.js:186:19)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (C:\Users\hyada\tg-deploy\m68a1f8ee\track1-miner\miner\dist-test\test\news.test.js:105:19)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Promise.all (index 0)
+      at async Suite.run (node:internal/test_runner/test:1869:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+6/7 gates passed — re-run the failing gate alone before believing it.

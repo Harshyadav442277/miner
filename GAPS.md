@@ -1,5 +1,12 @@
 # GAPS.md — honesty ledger
 
+## 2026-12-08 ~08:15 UTC: four-route fixes live; G479 closed; G485 new
+
+- **G479 (closed):** sentence-form sanctions questions match on production (`release-2026-12-08-four-routes/`).
+- **G485 (open, owner's call):** `68a1f8ee` was deployed at about 08:04 UTC, after the 08:00 UTC deadline. Our notes of the
+  rules hold no statement either way about changing a live miner after the close; the live rules page was not re-read.
+  `origin/main` still has `7073eaa4`'s code, so the repository and production differ by the chat prompt's weekday sentence.
+
 ## 2026-12-08 ~07:05 UTC: four routes fixed on preview, NOT deployed; G479-G483
 
 - Record: `track1-miner/docs/evidence/four-routes-2026-12-08/`. Fixed in `68526940`, production still `4d5c5bc1`.
