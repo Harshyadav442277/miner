@@ -27,6 +27,12 @@
   `2150ac7d`, 1342 tests; the signing page cannot edit an entry).
 - Open: G470-G472, G475-G478. Main folder backup: `C:/Users/hyada/tg-deploy/main-folder-backup-2026-12-08/`.
 
+## 2026-12-08 ~16:20 UTC: release demo replaced at the owner`s request
+
+- `thesis` release `demo-2026-12-08` now serves a 2:57 audit demo (replaced after the close; the release notes say so).
+  The file published at 07:53 UTC is kept as `thesis-demo-as-published-0753.mp4` in this worktree (untracked).
+- Email sign-up is not in the video. `setup-email-alerts.ps1` (untracked here) is still waiting for the owner.
+
 ## 2026-12-08 ~16:00 UTC: visitors can sign up for price emails; waiting on storage and a mail account
 
 - Thesis `3f0e512`, deployed. `relay/alerts.mjs` (sign-up, confirm, stop, send), `PRICE_ALERTS=on` (buys nothing until
