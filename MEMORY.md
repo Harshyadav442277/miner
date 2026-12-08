@@ -1,5 +1,10 @@
 # MEMORY.md — session continuity
 
+## 2026-12-08 ~01:40 UTC (07:10 IST): sentiment 1130 pending and served from this PC; invoice retrain rejected (G474)
+
+- **Keep the PC on, awake and online until 1130 is decided** (likely ~06:30 UTC; entries close 08:00 UTC). Details,
+  and what to do if it wins: the top block of `track2/MEMORY.md`.
+
 ## 2026-12-07 ~18:50 UTC (00:20 IST Dec 8): `5e1504bb` LIVE (`miner-fsdp1gzw2`); registration 6347 active
 
 - Owner said "Yes, release it". Production `dpl_8wJNEJopwBGxAXipSxAz6DZB1hYL` = `5e1504bb`. Rollback: `miner-8tau0zw06` (`2150ac7d`).

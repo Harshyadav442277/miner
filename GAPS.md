@@ -1,5 +1,12 @@
 # GAPS.md — honesty ledger
 
+## 2026-12-08 ~01:40 UTC: last evaluator round; G474 new
+
+- **G474 (closed: do not register). The invoice retrain does not beat the bare foundation. `FACT`.**
+  `tg-eval/mc/train/runs/INVOICE_LEDGER_RECONCILE_ft/ft1/step-475`, 3,800 generator pairs on `ec915083…`: validation on
+  our generator 74.5% to 84.8%; on the node's 45 captured public pairs (exact token ids, torch, evaluation only, never
+  trained on) **33/45 against 34/45**. Our own generator's scores did not transfer again.
+
 ## 2026-12-07 ~18:50 UTC: `5e1504bb` LIVE; G469 is fixed in production except as corrected here; G472 new
 
 - **G469 (a)-(e) are live** (`release-2026-12-07-quality-fixes/`). (b) was checked on preview, not on production.
