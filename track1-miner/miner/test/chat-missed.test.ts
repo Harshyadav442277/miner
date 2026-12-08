@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { chat } from "../src/genai";
+import { chat, chatSystem } from "../src/genai";
 import { fitMessage } from "../src/chat-guard";
 import { titledWork, writtenIn } from "../src/chat-read";
 import { resetPhraseState } from "../src/llm";
@@ -51,6 +51,11 @@ test("a message in another language is sent with that language named", async () 
     await chat("¿Cuál es la capital de Australia?", "", NOW);
     assert.match(sent[0]!.content, /written in Spanish/);
   });
+});
+
+test("the model is given today's weekday, not left to work it out", () => {
+  // On the preview of 2026-12-08, a Tuesday: "Wednesday. Today is 8 December 2026, which falls on a Wednesday."
+  assert.match(chatSystem(NOW), /Today is Tuesday, 8 December 2026 \(UTC\)/);
 });
 
 test("a plot is not invented for a work no record names", async (t) => {

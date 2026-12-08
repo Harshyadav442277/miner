@@ -94,8 +94,9 @@ const MONTHS = ["January", "February", "March", "April", "May", "June", "July", 
  * (production). The date line also rotates phrase()'s system+user cache key each day. Pure.
  */
 export function chatSystem(now: Date, omitted = 0): string {
-  const today = `${now.getUTCDate()} ${MONTHS[now.getUTCMonth()]} ${now.getUTCFullYear()}`;
-  const omit = omitted > 0 ? `\nThe message was too long to read in full: the middle ${omitted} characters were left out where it says "[... omitted ...]". If the answer could depend on the omitted part, say so plainly and never guess what it said.` : "";
+  const weekday = now.toLocaleDateString("en-GB", { weekday: "long", timeZone: "UTC" });
+  const today = `${weekday}, ${now.getUTCDate()} ${MONTHS[now.getUTCMonth()]} ${now.getUTCFullYear()}`;
+  const omit =omitted > 0 ? `\nThe message was too long to read in full: the middle ${omitted} characters were left out where it says "[... omitted ...]". If the answer could depend on the omitted part, say so plainly and never guess what it said.` : "";
   return `You answer one message from a user, correctly and directly. Reply with a JSON object:
 {"brief": the answer in one plain sentence of at most 80 characters, "reply": the full answer in at most 150 words, starting with that sentence, "verdict": null}
 For a question about the future (whether something will happen), set "verdict" to "Likely", "Unlikely" or "Uncertain" and start both brief and reply with that word, followed by a colon and the reason in the same sentence; never the word alone. A question about the past or about a fact, including one with a false premise, is answered directly and has no verdict word.
