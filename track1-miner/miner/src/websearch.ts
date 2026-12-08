@@ -38,6 +38,7 @@ import { webBrief } from "./answer-brief";
 import { searchNews, type Article } from "./newssearch";
 import { findEncyclopedia, namedEntity } from "./research";
 import { isQuotePage, readings, trimUnanswered } from "./web-ask";
+import { predicts, rateAnswer, rateAsked, saysNothing, yearPriceAnswer } from "./web-records";
 
 /**
  * 4.5 s, not newssearch's own 8 s: a "latest" question can take a second,
@@ -317,6 +318,9 @@ export function citedUrls(reason: string, citations: Array<{ n: number; url: str
 }
 
 async function liveFigure(q: string): Promise<{ reason: string; sources: string[]; confidence: number } | null> {
+  const bank = rateAsked(q);
+  const record = bank ? await rateAnswer(bank) : await yearPriceAnswer(q).catch(() => null);
+  if (record) return { reason: record.text, sources: [record.url], confidence: 0.9 };
   if (asksPrice(q)) {
     if (knownAsset(q)) {
       const r = await lookupCryptoPrice(q).catch(() => null);
@@ -388,7 +392,8 @@ export async function webSearch(question: string, topic = ""): Promise<WebSearch
   // Australia?" was answered with two Commonwealth Bank headlines (2026-10-21).
   if (timeless(q)) {
     const qa = await citedAnswer(q).catch(() => null);
-    if (qa?.verdict === "answered") return { ...empty, sources: citedUrls(qa.reason, qa.citations ?? []), verdict: "answered", confidence: 0.8, reason: qa.reason };
+    // "The sources do not state the opening hours" was served as answered at 0.8 (2026-12-08): the news search gets its turn.
+    if (qa?.verdict === "answered" && !saysNothing(qa.reason)) return { ...empty, sources: citedUrls(qa.reason, qa.citations ?? []), verdict: "answered", confidence: 0.8, reason: qa.reason };
   }
 
   const entity = namedEntity(q);
@@ -432,10 +437,14 @@ export async function webSearch(question: string, topic = ""): Promise<WebSearch
     // A knowledge sentence never replaces the headlines' answer to a current question: the model's knowledge of
     // "the latest" or "this year" is stale by construction.
     const use = wb && !(wb.basis === "knowledge" && CURRENT.test(q)) ? wb : null;
-    const lead = use?.brief ?? direct;
+    // A forward-looking question is never led by a sentence that settles it.
+    const written = use?.brief ?? direct;
+    const lead = written && future && predicts(written) ? null : written;
+    const empty_handed = !!lead && saysNothing(lead);
     return {
-      articles, sources: articles.map((a) => a.url).filter((u): u is string => !!u), background, verdict: "answered", confidence: 0.8,
-      direct_answer: lead, ...basisOf(use),
+      articles, sources: articles.map((a) => a.url).filter((u): u is string => !!u), background,
+      verdict: empty_handed ? "no_results" : "answered", confidence: empty_handed ? 0.4 : 0.8,
+      direct_answer: lead, ...(lead === use?.brief ? basisOf(use) : {}),
       // No encyclopedia clause beside current reports: it would spend the
       // ~32 scored words on static background the intent is defined against.
       reason: `${lead ? `${lead} ` : ""}${digest}${caveat} Source: Google News search.`,

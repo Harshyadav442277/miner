@@ -94,9 +94,19 @@ function winnerClaims(e: Entity): Array<{ id: string; klass: string | null }> {
   return out;
 }
 
+/**
+ * Formula One's two titles are recorded on the season's item, "<year> Formula One World Championship", each with its class:
+ * "the 2026 Formula 1 drivers championship" names no item, and its champion came back as a garbled headline (2026-12-08).
+ */
+const F1_TITLE = /\b(?:formula\s*(?:1|one)|f1)\b.*?\b(driver|constructor)s?['’]?\s*(?:world\s+)?(?:championship|title)?/i;
+
 export async function findEventWinner(question: string, now = new Date()): Promise<EventWinner | null> {
-  const asked = eventName(question);
-  if (!asked) return null;
+  const named = eventName(question);
+  if (!named) return null;
+  const klassAsked = F1_TITLE.exec(named)?.[1]?.toLowerCase() ?? null;
+  const season = klassAsked ? named.match(/\b20\d\d\b/)?.[0] : undefined;
+  if (klassAsked && !season) return null;
+  const asked = klassAsked ? `${season} Formula One World Championship` : named;
   // Labels put the year first ("2022 FIFA World Cup"), and the search matches label
   // prefixes, so "World Cup in 2022" is also searched as "2022 World Cup".
   const year = asked.match(/\b(1[89]|20)\d{2}\b/)?.[0];
@@ -126,16 +136,17 @@ export async function findEventWinner(question: string, now = new Date()): Promi
   const labelIds = [...new Set(claims.flatMap((c) => (c.klass ? [c.id, c.klass] : [c.id])))];
   const labels = (await api({ action: "wbgetentities", props: "labels", languages: "en|mul", ids: labelIds.join("|") })) as { entities?: Record<string, Entity> };
   const name = (id: string) => label(labels.entities?.[id]) ?? null;
-  const winners = claims
+  const wanted = klassAsked ? claims.filter((c) => c.klass && new RegExp(klassAsked, "i").test(name(c.klass) ?? "")) : claims;
+  const winners = wanted
     .map((c) => {
       const who = name(c.id);
       const klass = c.klass ? name(c.klass) : null;
-      return who ? (klass && claims.length > 1 ? `${who} (${klass})` : who) : null;
+      return who ? (klass && wanted.length > 1 ? `${who} (${klass})` : who) : null;
     })
     .filter((w): w is string => w !== null);
   if (!winners.length) return null;
   return {
-    event: label(event) ?? asked,
+    event: klassAsked ? `${label(event) ?? asked} ${klassAsked}s' title` : label(event) ?? asked,
     event_id: event.id,
     winners,
     ended,

@@ -287,6 +287,30 @@ async function officeHolder(question: string, deadline: number): Promise<Fact | 
   return describe(office, holder, place.id, deadline);
 }
 
+const SUPPORT = [
+  new RegExp(`^(?:when\\s+(?:does|will|did|is)|has|is)\\s+${PRODUCT}\\s+v?(\\d{1,4}(?:\\.\\d{1,3})?)\\s+(?:still\\s+)?(?:(?:reach(?:es|ed)?|go(?:es)?|went|hits?)\\s+)?(?:its\\s+)?(?:end[- ]of[- ](?:life|support)|eol|supported|maintained)\\b`, "iu"),
+  new RegExp(`\\b(?:end[- ]of[- ](?:life|support)|eol)(?:\\s+date)?\\s+(?:of|for)\\s+${PRODUCT}\\s+v?(\\d{1,4}(?:\\.\\d{1,3})?)$`, "iu"),
+];
+
+/** A version's end of life from its cycle's record: asked of a model, PostgreSQL 14's was dated two years early (2026-12-08). */
+async function supportEnd(question: string, deadline: number): Promise<Fact | null> {
+  const q = clean(question);
+  const m = SUPPORT.map((re) => re.exec(q)).find(Boolean);
+  if (!m || PRODUCT_SKIP.has(m[1]!.toLowerCase())) return null;
+  const [product, version] = [m[1]!, m[2]!];
+  const slugs = productSlugs(product);
+  const bodies = await Promise.all(slugs.map((s) => getJson(`https://endoflife.date/api/${s}.json`, deadline)));
+  const at = bodies.findIndex((b) => b !== NOT_FOUND);
+  const body = bodies[at];
+  const found = Array.isArray(body) ? (body as Array<Cycle & { eol?: unknown }>).find((c) => String(c.cycle) === version) : undefined;
+  const end = typeof found?.eol === "string" ? Date.parse(found.eol) : NaN;
+  if (Number.isNaN(end)) return null;
+  const over = end <= Date.now();
+  const yesNo = /^(?:is|has)\b/i.test(q) && /\b(?:supported|maintained)\b/i.test(q) ? (over ? "No: " : "Yes: ") : "";
+  return { text: `${yesNo}${product} ${version} ${over ? "reached" : "reaches"} end of life on ${fmtDay(end)}. Source: endoflife.date.`,
+    url: `https://endoflife.date/${slugs[at]}` };
+}
+
 /** One sentence stating the current fact asked for, or null when this module should not answer. */
 export async function currentFact(question: string): Promise<string | null> {
   const deadline = Date.now() + BUDGET_MS;
@@ -303,6 +327,8 @@ export async function currentFactSourced(question: string): Promise<Fact | null>
   try {
     const dated = releaseDateAsked(question);
     if (dated) return await versionDate(dated, deadline);
+    const support = await supportEnd(question, deadline);
+    if (support) return support;
     return releaseProduct(question) ? await latestRelease(question, deadline) : await officeHolder(question, deadline);
   } catch {
     return null;
