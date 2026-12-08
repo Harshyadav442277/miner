@@ -1,0 +1,1370 @@
+[
+ {
+  "id": "s20",
+  "route": "/sanctions-screen",
+  "params": {
+   "query": "Is Vladimir Putin currently sanctioned?"
+  },
+  "status": 200,
+  "ms": 6040,
+  "body": {
+   "answer": "\"Vladimir Putin\" is a match for \"PUTIN, Vladimir\" (individual) on the US Treasury OFAC Specially Designated Nationals (SDN) list under the program RUSSIA-EO14024, screened against 33983 records, match score 1. A name match alone does not establish identity. This does not rule out other sanctions or watch lists.",
+   "subject": "Vladimir Putin",
+   "subject_type": null,
+   "dob_year": null,
+   "matches": [
+    {
+     "list": "OFAC SDN",
+     "id": "35096",
+     "name": "PUTIN, Vladimir Vladimirovich",
+     "matched_name": "PUTIN, Vladimir",
+     "type": "individual",
+     "programs": [
+      "RUSSIA-EO14024"
+     ],
+     "score": 1,
+     "dob_years": [
+      1952
+     ],
+     "dob_check": "not_given",
+     "nationalities": [
+      "Russia",
+      "Russia"
+     ],
+     "listed_on": null,
+     "url": "https://sanctionssearch.ofac.treas.gov/Details.aspx?id=35096"
+    },
+    {
+     "list": "UK Sanctions List",
+     "id": "RUS0251",
+     "name": "Vladimir Vladimirovich PUTIN",
+     "matched_name": "Vladimir Putin",
+     "type": "individual",
+     "programs": [
+      "The Russia (Sanctions) (EU Exit) Regulations 2019"
+     ],
+     "score": 1,
+     "dob_years": [
+      1952
+     ],
+     "dob_check": "not_given",
+     "nationalities": [
+      "Russia"
+     ],
+     "listed_on": "2022-02-25",
+     "url": "https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.xml"
+    },
+    {
+     "list": "EU Financial Sanctions Consolidated List",
+     "id": "EU.7510.16",
+     "name": "Влади́мир Влади́мирович ПУ́ТИН",
+     "matched_name": "Влади́мир Влади́мирович ПУ́ТИН",
+     "type": "individual",
+     "programs": [
+      "UKR"
+     ],
+     "score": 0.95,
+     "dob_years": [
+      1952
+     ],
+     "dob_check": "not_given",
+     "nationalities": [],
+     "listed_on": "2022-02-25",
+     "url": "https://webgate.ec.europa.eu/fsd/fsf/public/files/xmlFullSanctionsList_1_1/content?token=dG9rZW4tMjAxNw"
+    },
+    {
+     "list": "UK Sanctions List",
+     "id": "RUS1128",
+     "name": "Maria Vladimirovna VORONTSOVA",
+     "matched_name": "Maria Vladimirovna PUTINA",
+     "type": "individual",
+     "programs": [
+      "The Russia (Sanctions) (EU Exit) Regulations 2019"
+     ],
+     "score": 0.902,
+     "dob_years": [
+      1985
+     ],
+     "dob_check": "not_given",
+     "nationalities": [
+      "Russia"
+     ],
+     "listed_on": "2022-04-08",
+     "url": "https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.xml"
+    },
+    {
+     "list": "UK Sanctions List",
+     "id": "RUS1129",
+     "name": "Katerina Vladimirovna TIKHONOVA",
+     "matched_name": "Yekaterina Vladimirovna Putina",
+     "type": "individual",
+     "programs": [
+      "The Russia (Sanctions) (EU Exit) Regulations 2019"
+     ],
+     "score": 0.902,
+     "dob_years": [
+      1986
+     ],
+     "dob_check": "not_given",
+     "nationalities": [
+      "Russia"
+     ],
+     "listed_on": "2022-04-08",
+     "url": "https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.xml"
+    }
+   ],
+   "closest": {
+    "list": "OFAC SDN",
+    "id": "35096",
+    "name": "PUTIN, Vladimir Vladimirovich",
+    "matched_name": "PUTIN, Vladimir",
+    "type": "individual",
+    "programs": [
+     "RUSSIA-EO14024"
+    ],
+    "score": 1,
+    "dob_years": [
+     1952
+    ],
+    "dob_check": "not_given",
+    "nationalities": [
+     "Russia",
+     "Russia"
+    ],
+    "listed_on": null,
+    "url": "https://sanctionssearch.ofac.treas.gov/Details.aspx?id=35096"
+   },
+   "lists_checked": [
+    {
+     "list": "OFAC SDN",
+     "published": "2026-12-04",
+     "entries": 19567
+    },
+    {
+     "list": "OFAC Consolidated (non-SDN)",
+     "published": "2026-12-04",
+     "entries": 486
+    },
+    {
+     "list": "UN Security Council Consolidated",
+     "published": "2026-12-06",
+     "entries": 1008
+    },
+    {
+     "list": "UK Sanctions List",
+     "published": "2026-12-07",
+     "entries": 6475
+    },
+    {
+     "list": "EU Financial Sanctions Consolidated List",
+     "published": "2026-12-07",
+     "entries": 6447
+    }
+   ],
+   "lists_not_checked": [],
+   "verdict": "match",
+   "confidence": 0.97,
+   "reason": "Potential match: \"Vladimir Putin\" matches PUTIN, Vladimir Vladimirovich on the OFAC SDN list (RUSSIA-EO14024, individual, born 1952, Russia / Russia, reference 35096), score 1. A name match alone does not establish identity, so confirm it on further identifiers before acting. Screened against OFAC SDN (published 2026-12-04, 19,567 entries), OFAC Consolidated (non-SDN) (published 2026-12-04, 486 entries), UN Security Council Consolidated (generated 2026-12-06, 1,008 entries), UK Sanctions List (generated 2026-12-07, 6,475 entries) and EU Financial Sanctions Consolidated List (generated 2026-12-07, 6,447 entries), names and aliases.",
+   "name": "Vladimir Putin",
+   "matched": true,
+   "lists": [
+    "OFAC SDN",
+    "OFAC Consolidated (non-SDN)",
+    "UN Security Council Consolidated",
+    "UK Sanctions List",
+    "EU Financial Sanctions Consolidated List"
+   ],
+   "match_score": 1,
+   "checked_at": "2026-12-08T08:13:03.776Z",
+   "receipt": {
+    "id": "ab6cc4d7-0926-472a-a6a0-aaaac8730a1d",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-08T08:13:03.776Z",
+    "upstream": [
+     {
+      "url": "https://raw.githubusercontent.com/Harshyadav442277/miner/sanctions-data/sanctions-index.json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T08:12:58.133Z",
+      "ms": 12
+     }
+    ],
+    "from_cache": false
+   },
+   "summary": "\"Vladimir Putin\" is a match for \"PUTIN, Vladimir\" (individual) on the US Treasury OFAC Specially Designated Nationals (SDN) list under the program RUSSIA-EO14024, screened against 33983 records, match score 1. A name match alone does not establish identity. This does not rule out other sanctions or watch lists.",
+   "attribution": "UK Sanctions List: public sector information licensed under the Open Government Licence v3.0. EU financial sanctions list: (c) European Union, reused under CC BY 4.0.",
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources",
+    "notices": [
+     "EU financial sanctions list: © European Union, reused under CC BY 4.0; names re-encoded into a search index.",
+     "UK Sanctions List (FCDO): contains public sector information licensed under the Open Government Licence v3.0."
+    ]
+   }
+  }
+ },
+ {
+  "id": "s26",
+  "route": "/sanctions-screen",
+  "params": {
+   "query": "Is our client Oleg Deripaska on a sanctions list?"
+  },
+  "status": 200,
+  "ms": 697,
+  "body": {
+   "answer": "\"Oleg Deripaska\" is a match for \"Oleg DERIPASKA\" (individual) on the UK Sanctions List (FCDO) under the program The Russia (Sanctions) (EU Exit) Regulations 2019, screened against 33983 records, match score 1. A name match alone does not establish identity. This does not rule out other sanctions or watch lists.",
+   "subject": "Oleg Deripaska",
+   "subject_type": null,
+   "dob_year": null,
+   "matches": [
+    {
+     "list": "UK Sanctions List",
+     "id": "RUS0269",
+     "name": "Oleg Vladimirovich DERIPASKA",
+     "matched_name": "Oleg DERIPASKA",
+     "type": "individual",
+     "programs": [
+      "The Russia (Sanctions) (EU Exit) Regulations 2019"
+     ],
+     "score": 1,
+     "dob_years": [
+      1968
+     ],
+     "dob_check": "not_given",
+     "nationalities": [
+      "Russia"
+     ],
+     "listed_on": "2022-03-10",
+     "url": "https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.xml"
+    },
+    {
+     "list": "EU Financial Sanctions Consolidated List",
+     "id": "EU.7890.86",
+     "name": "Oleg Vladimirovich DERIPASKA",
+     "matched_name": "Oleg Děripaska",
+     "type": "individual",
+     "programs": [
+      "UKR"
+     ],
+     "score": 1,
+     "dob_years": [
+      1968
+     ],
+     "dob_check": "not_given",
+     "nationalities": [
+      "RUSSIAN FEDERATION"
+     ],
+     "listed_on": "2022-04-08",
+     "url": "https://webgate.ec.europa.eu/fsd/fsf/public/files/xmlFullSanctionsList_1_1/content?token=dG9rZW4tMjAxNw"
+    },
+    {
+     "list": "OFAC SDN",
+     "id": "24283",
+     "name": "DERIPASKA, Oleg Vladimirovich",
+     "matched_name": "DERIPASKA, Oleg Vladimirovich",
+     "type": "individual",
+     "programs": [
+      "UKRAINE-EO13661",
+      "UKRAINE-EO13662"
+     ],
+     "score": 0.95,
+     "dob_years": [
+      1968
+     ],
+     "dob_check": "not_given",
+     "nationalities": [
+      "Russia",
+      "Cyprus"
+     ],
+     "listed_on": null,
+     "url": "https://sanctionssearch.ofac.treas.gov/Details.aspx?id=24283"
+    }
+   ],
+   "closest": {
+    "list": "UK Sanctions List",
+    "id": "RUS0269",
+    "name": "Oleg Vladimirovich DERIPASKA",
+    "matched_name": "Oleg DERIPASKA",
+    "type": "individual",
+    "programs": [
+     "The Russia (Sanctions) (EU Exit) Regulations 2019"
+    ],
+    "score": 1,
+    "dob_years": [
+     1968
+    ],
+    "dob_check": "not_given",
+    "nationalities": [
+     "Russia"
+    ],
+    "listed_on": "2022-03-10",
+    "url": "https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.xml"
+   },
+   "lists_checked": [
+    {
+     "list": "OFAC SDN",
+     "published": "2026-12-04",
+     "entries": 19567
+    },
+    {
+     "list": "OFAC Consolidated (non-SDN)",
+     "published": "2026-12-04",
+     "entries": 486
+    },
+    {
+     "list": "UN Security Council Consolidated",
+     "published": "2026-12-06",
+     "entries": 1008
+    },
+    {
+     "list": "UK Sanctions List",
+     "published": "2026-12-07",
+     "entries": 6475
+    },
+    {
+     "list": "EU Financial Sanctions Consolidated List",
+     "published": "2026-12-07",
+     "entries": 6447
+    }
+   ],
+   "lists_not_checked": [],
+   "verdict": "match",
+   "confidence": 0.97,
+   "reason": "Potential match: \"Oleg Deripaska\" matches Oleg Vladimirovich DERIPASKA on the UK Sanctions List list (The Russia (Sanctions) (EU Exit) Regulations 2019, individual, born 1968, Russia, reference RUS0269), score 1. A name match alone does not establish identity, so confirm it on further identifiers before acting. Screened against OFAC SDN (published 2026-12-04, 19,567 entries), OFAC Consolidated (non-SDN) (published 2026-12-04, 486 entries), UN Security Council Consolidated (generated 2026-12-06, 1,008 entries), UK Sanctions List (generated 2026-12-07, 6,475 entries) and EU Financial Sanctions Consolidated List (generated 2026-12-07, 6,447 entries), names and aliases.",
+   "name": "Oleg Deripaska",
+   "matched": true,
+   "lists": [
+    "OFAC SDN",
+    "OFAC Consolidated (non-SDN)",
+    "UN Security Council Consolidated",
+    "UK Sanctions List",
+    "EU Financial Sanctions Consolidated List"
+   ],
+   "match_score": 1,
+   "checked_at": "2026-12-08T08:13:07.497Z",
+   "receipt": {
+    "id": "16d5e41e-9ded-4b33-9776-7f1030e4a36d",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-08T08:13:07.497Z",
+    "upstream": [],
+    "from_cache": false,
+    "note": "No upstream request was made for this answer: it was computed from the question alone, or from data this instance already held from an earlier request (for example sanctions lists, the ECB rate table, a weather forecast, a place lookup or a model reply). The answer's own source fields name where that data came from."
+   },
+   "summary": "\"Oleg Deripaska\" is a match for \"Oleg DERIPASKA\" (individual) on the UK Sanctions List (FCDO) under the program The Russia (Sanctions) (EU Exit) Regulations 2019, screened against 33983 records, match score 1. A name match alone does not establish identity. This does not rule out other sanctions or watch lists.",
+   "attribution": "UK Sanctions List: public sector information licensed under the Open Government Licence v3.0. EU financial sanctions list: (c) European Union, reused under CC BY 4.0.",
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources",
+    "notices": [
+     "EU financial sanctions list: © European Union, reused under CC BY 4.0; names re-encoded into a search index.",
+     "UK Sanctions List (FCDO): contains public sector information licensed under the Open Government Licence v3.0."
+    ]
+   }
+  }
+ },
+ {
+  "id": "s19",
+  "route": "/sanctions-screen",
+  "params": {
+   "query": "Is Russia's Sberbank on Treasury's sanctions list?"
+  },
+  "status": 200,
+  "ms": 751,
+  "body": {
+   "answer": "\"Sberbank\" is a match for \"PJSC SBERBANK\" (entity) on the US Treasury OFAC Specially Designated Nationals (SDN) list under the programs UKRAINE-EO13662, RUSSIA-EO14024, screened against 33983 records, match score 1. A name match alone does not establish identity. This does not rule out other sanctions or watch lists.",
+   "subject": "Sberbank",
+   "subject_type": null,
+   "dob_year": null,
+   "matches": [
+    {
+     "list": "OFAC SDN",
+     "id": "17018",
+     "name": "PUBLIC JOINT STOCK COMPANY SBERBANK OF RUSSIA",
+     "matched_name": "PJSC SBERBANK",
+     "type": "entity",
+     "programs": [
+      "UKRAINE-EO13662",
+      "RUSSIA-EO14024"
+     ],
+     "score": 1,
+     "dob_years": [],
+     "dob_check": "not_given",
+     "nationalities": [],
+     "listed_on": null,
+     "url": "https://sanctionssearch.ofac.treas.gov/Details.aspx?id=17018"
+    },
+    {
+     "list": "OFAC SDN",
+     "id": "18715",
+     "name": "JOINT STOCK COMPANY SBERBANK",
+     "matched_name": "JOINT STOCK COMPANY SBERBANK",
+     "type": "entity",
+     "programs": [
+      "UKRAINE-EO13662",
+      "RUSSIA-EO14024"
+     ],
+     "score": 1,
+     "dob_years": [],
+     "dob_check": "not_given",
+     "nationalities": [],
+     "listed_on": null,
+     "url": "https://sanctionssearch.ofac.treas.gov/Details.aspx?id=18715"
+    },
+    {
+     "list": "OFAC Consolidated (non-SDN)",
+     "id": "17018",
+     "name": "PUBLIC JOINT STOCK COMPANY SBERBANK OF RUSSIA",
+     "matched_name": "PJSC SBERBANK",
+     "type": "entity",
+     "programs": [
+      "UKRAINE-EO13662",
+      "RUSSIA-EO14024"
+     ],
+     "score": 1,
+     "dob_years": [],
+     "dob_check": "not_given",
+     "nationalities": [],
+     "listed_on": null,
+     "url": "https://sanctionssearch.ofac.treas.gov/Details.aspx?id=17018"
+    },
+    {
+     "list": "OFAC Consolidated (non-SDN)",
+     "id": "18715",
+     "name": "JOINT STOCK COMPANY SBERBANK",
+     "matched_name": "JOINT STOCK COMPANY SBERBANK",
+     "type": "entity",
+     "programs": [
+      "UKRAINE-EO13662",
+      "RUSSIA-EO14024"
+     ],
+     "score": 1,
+     "dob_years": [],
+     "dob_check": "not_given",
+     "nationalities": [],
+     "listed_on": null,
+     "url": "https://sanctionssearch.ofac.treas.gov/Details.aspx?id=18715"
+    },
+    {
+     "list": "UK Sanctions List",
+     "id": "RUS0256",
+     "name": "PJSC Sberbank (Public Joint-Stock Company Sberbank)",
+     "matched_name": "Sberbank",
+     "type": "entity",
+     "programs": [
+      "The Russia (Sanctions) (EU Exit) Regulations 2019"
+     ],
+     "score": 1,
+     "dob_years": [],
+     "dob_check": "not_given",
+     "nationalities": [],
+     "listed_on": "2022-03-01",
+     "url": "https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.xml"
+    }
+   ],
+   "closest": {
+    "list": "OFAC SDN",
+    "id": "17018",
+    "name": "PUBLIC JOINT STOCK COMPANY SBERBANK OF RUSSIA",
+    "matched_name": "PJSC SBERBANK",
+    "type": "entity",
+    "programs": [
+     "UKRAINE-EO13662",
+     "RUSSIA-EO14024"
+    ],
+    "score": 1,
+    "dob_years": [],
+    "dob_check": "not_given",
+    "nationalities": [],
+    "listed_on": null,
+    "url": "https://sanctionssearch.ofac.treas.gov/Details.aspx?id=17018"
+   },
+   "lists_checked": [
+    {
+     "list": "OFAC SDN",
+     "published": "2026-12-04",
+     "entries": 19567
+    },
+    {
+     "list": "OFAC Consolidated (non-SDN)",
+     "published": "2026-12-04",
+     "entries": 486
+    },
+    {
+     "list": "UN Security Council Consolidated",
+     "published": "2026-12-06",
+     "entries": 1008
+    },
+    {
+     "list": "UK Sanctions List",
+     "published": "2026-12-07",
+     "entries": 6475
+    },
+    {
+     "list": "EU Financial Sanctions Consolidated List",
+     "published": "2026-12-07",
+     "entries": 6447
+    }
+   ],
+   "lists_not_checked": [],
+   "verdict": "match",
+   "confidence": 0.97,
+   "reason": "Potential match: \"Sberbank\" matches PUBLIC JOINT STOCK COMPANY SBERBANK OF RUSSIA on the OFAC SDN list (UKRAINE-EO13662, RUSSIA-EO14024, entity, reference 17018), score 1. A name match alone does not establish identity, so confirm it on further identifiers before acting. Screened against OFAC SDN (published 2026-12-04, 19,567 entries), OFAC Consolidated (non-SDN) (published 2026-12-04, 486 entries), UN Security Council Consolidated (generated 2026-12-06, 1,008 entries), UK Sanctions List (generated 2026-12-07, 6,475 entries) and EU Financial Sanctions Consolidated List (generated 2026-12-07, 6,447 entries), names and aliases.",
+   "name": "Sberbank",
+   "matched": true,
+   "lists": [
+    "OFAC SDN",
+    "OFAC Consolidated (non-SDN)",
+    "UN Security Council Consolidated",
+    "UK Sanctions List",
+    "EU Financial Sanctions Consolidated List"
+   ],
+   "match_score": 1,
+   "checked_at": "2026-12-08T08:13:11.250Z",
+   "receipt": {
+    "id": "27781cd6-556a-485f-bc8c-c9d815a925e1",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-08T08:13:11.250Z",
+    "upstream": [],
+    "from_cache": false,
+    "note": "No upstream request was made for this answer: it was computed from the question alone, or from data this instance already held from an earlier request (for example sanctions lists, the ECB rate table, a weather forecast, a place lookup or a model reply). The answer's own source fields name where that data came from."
+   },
+   "summary": "\"Sberbank\" is a match for \"PJSC SBERBANK\" (entity) on the US Treasury OFAC Specially Designated Nationals (SDN) list under the programs UKRAINE-EO13662, RUSSIA-EO14024, screened against 33983 records, match score 1. A name match alone does not establish identity. This does not rule out other sanctions or watch lists.",
+   "attribution": "UK Sanctions List: public sector information licensed under the Open Government Licence v3.0. EU financial sanctions list: (c) European Union, reused under CC BY 4.0.",
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources",
+    "notices": [
+     "EU financial sanctions list: © European Union, reused under CC BY 4.0; names re-encoded into a search index.",
+     "UK Sanctions List (FCDO): contains public sector information licensed under the Open Government Licence v3.0."
+    ]
+   }
+  }
+ },
+ {
+  "id": "s28",
+  "route": "/sanctions-screen",
+  "params": {
+   "query": "Are Hamas and Hezbollah on the SDN list?"
+  },
+  "status": 200,
+  "ms": 838,
+  "body": {
+   "answer": "\"Hamas\" is a match for \"HAMAS\" (entity) on the US Treasury OFAC Specially Designated Nationals (SDN) list under the programs FTO, SDGT, screened against 33983 records, match score 1. A name match alone does not establish identity. This does not rule out other sanctions or watch lists.",
+   "subject": "Hamas",
+   "subject_type": null,
+   "dob_year": null,
+   "matches": [
+    {
+     "list": "OFAC SDN",
+     "id": "4695",
+     "name": "HAMAS",
+     "matched_name": "HAMAS",
+     "type": "entity",
+     "programs": [
+      "FTO",
+      "SDGT"
+     ],
+     "score": 1,
+     "dob_years": [],
+     "dob_check": "not_given",
+     "nationalities": [],
+     "listed_on": null,
+     "url": "https://sanctionssearch.ofac.treas.gov/Details.aspx?id=4695"
+    },
+    {
+     "list": "EU Financial Sanctions Consolidated List",
+     "id": "EU.3524.75",
+     "name": "Brigády Izz ad-Dína al-Kassáma",
+     "matched_name": "Hamas",
+     "type": "entity",
+     "programs": [
+      "TERR"
+     ],
+     "score": 1,
+     "dob_years": [],
+     "dob_check": "not_given",
+     "nationalities": [],
+     "listed_on": "2001-12-28",
+     "url": "https://webgate.ec.europa.eu/fsd/fsf/public/files/xmlFullSanctionsList_1_1/content?token=dG9rZW4tMjAxNw"
+    }
+   ],
+   "closest": {
+    "list": "OFAC SDN",
+    "id": "4695",
+    "name": "HAMAS",
+    "matched_name": "HAMAS",
+    "type": "entity",
+    "programs": [
+     "FTO",
+     "SDGT"
+    ],
+    "score": 1,
+    "dob_years": [],
+    "dob_check": "not_given",
+    "nationalities": [],
+    "listed_on": null,
+    "url": "https://sanctionssearch.ofac.treas.gov/Details.aspx?id=4695"
+   },
+   "lists_checked": [
+    {
+     "list": "OFAC SDN",
+     "published": "2026-12-04",
+     "entries": 19567
+    },
+    {
+     "list": "OFAC Consolidated (non-SDN)",
+     "published": "2026-12-04",
+     "entries": 486
+    },
+    {
+     "list": "UN Security Council Consolidated",
+     "published": "2026-12-06",
+     "entries": 1008
+    },
+    {
+     "list": "UK Sanctions List",
+     "published": "2026-12-07",
+     "entries": 6475
+    },
+    {
+     "list": "EU Financial Sanctions Consolidated List",
+     "published": "2026-12-07",
+     "entries": 6447
+    }
+   ],
+   "lists_not_checked": [],
+   "verdict": "match",
+   "confidence": 0.97,
+   "reason": "Potential match: \"Hamas\" matches HAMAS on the OFAC SDN list (FTO, SDGT, entity, reference 4695), score 1. A name match alone does not establish identity, so confirm it on further identifiers before acting. Screened against OFAC SDN (published 2026-12-04, 19,567 entries), OFAC Consolidated (non-SDN) (published 2026-12-04, 486 entries), UN Security Council Consolidated (generated 2026-12-06, 1,008 entries), UK Sanctions List (generated 2026-12-07, 6,475 entries) and EU Financial Sanctions Consolidated List (generated 2026-12-07, 6,447 entries), names and aliases.",
+   "name": "Hamas",
+   "matched": true,
+   "lists": [
+    "OFAC SDN",
+    "OFAC Consolidated (non-SDN)",
+    "UN Security Council Consolidated",
+    "UK Sanctions List",
+    "EU Financial Sanctions Consolidated List"
+   ],
+   "match_score": 1,
+   "checked_at": "2026-12-08T08:13:15.115Z",
+   "receipt": {
+    "id": "8802d6bc-0564-4e3a-b454-f1e5c3add344",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-08T08:13:15.115Z",
+    "upstream": [],
+    "from_cache": false,
+    "note": "No upstream request was made for this answer: it was computed from the question alone, or from data this instance already held from an earlier request (for example sanctions lists, the ECB rate table, a weather forecast, a place lookup or a model reply). The answer's own source fields name where that data came from."
+   },
+   "summary": "\"Hamas\" is a match for \"HAMAS\" (entity) on the US Treasury OFAC Specially Designated Nationals (SDN) list under the programs FTO, SDGT, screened against 33983 records, match score 1. A name match alone does not establish identity. This does not rule out other sanctions or watch lists.",
+   "attribution": "UK Sanctions List: public sector information licensed under the Open Government Licence v3.0. EU financial sanctions list: (c) European Union, reused under CC BY 4.0.",
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources",
+    "notices": [
+     "EU financial sanctions list: © European Union, reused under CC BY 4.0; names re-encoded into a search index.",
+     "UK Sanctions List (FCDO): contains public sector information licensed under the Open Government Licence v3.0."
+    ]
+   }
+  }
+ },
+ {
+  "id": "s04",
+  "route": "/sanctions-screen",
+  "params": {
+   "query": "Is IMO 9189952 a sanctioned vessel?"
+  },
+  "status": 200,
+  "ms": 360,
+  "body": {
+   "answer": "Nothing was screened: IMO 9189952 is a vessel number, and these lists are screened here by name, not by IMO number.",
+   "subject": "IMO 9189952",
+   "subject_type": "vessel",
+   "dob_year": null,
+   "matches": [],
+   "closest": null,
+   "lists_checked": [
+    {
+     "list": "OFAC SDN",
+     "published": "2026-12-04",
+     "entries": 19567
+    },
+    {
+     "list": "OFAC Consolidated (non-SDN)",
+     "published": "2026-12-04",
+     "entries": 486
+    },
+    {
+     "list": "UN Security Council Consolidated",
+     "published": "2026-12-06",
+     "entries": 1008
+    },
+    {
+     "list": "UK Sanctions List",
+     "published": "2026-12-07",
+     "entries": 6475
+    },
+    {
+     "list": "EU Financial Sanctions Consolidated List",
+     "published": "2026-12-07",
+     "entries": 6447
+    }
+   ],
+   "lists_not_checked": [],
+   "verdict": "unknown",
+   "confidence": 0,
+   "reason": "Nothing was screened: IMO 9189952 is a vessel number, and these lists are screened here by name, not by IMO number. Send the vessel's name; this is not a clearance.",
+   "error": "vessel_number_not_screened",
+   "name": "IMO 9189952",
+   "matched": null,
+   "lists": [
+    "OFAC SDN",
+    "OFAC Consolidated (non-SDN)",
+    "UN Security Council Consolidated",
+    "UK Sanctions List",
+    "EU Financial Sanctions Consolidated List"
+   ],
+   "match_score": null,
+   "checked_at": "2026-12-08T08:13:18.460Z",
+   "receipt": {
+    "id": "4389f7a8-f96a-47f5-95ed-b163ff237a0c",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-08T08:13:18.460Z",
+    "upstream": [],
+    "from_cache": false,
+    "note": "No upstream request was made for this answer: it was computed from the question alone, or from data this instance already held from an earlier request (for example sanctions lists, the ECB rate table, a weather forecast, a place lookup or a model reply). The answer's own source fields name where that data came from."
+   },
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources",
+    "notices": [
+     "EU financial sanctions list: © European Union, reused under CC BY 4.0; names re-encoded into a search index.",
+     "UK Sanctions List (FCDO): contains public sector information licensed under the Open Government Licence v3.0."
+    ]
+   }
+  }
+ },
+ {
+  "id": "s02",
+  "route": "/sanctions-screen",
+  "params": {
+   "name": "Tim Cook"
+  },
+  "status": 200,
+  "ms": 408,
+  "body": {
+   "answer": "No match for \"Tim Cook\" was found on the OFAC SDN, OFAC Consolidated (non-SDN), UN Security Council Consolidated, UK Sanctions List, EU Financial Sanctions Consolidated List lists, screened against 33983 records. This does not rule out other sanctions or watch lists.",
+   "subject": "Tim Cook",
+   "subject_type": null,
+   "dob_year": null,
+   "matches": [],
+   "closest": null,
+   "lists_checked": [
+    {
+     "list": "OFAC SDN",
+     "published": "2026-12-04",
+     "entries": 19567
+    },
+    {
+     "list": "OFAC Consolidated (non-SDN)",
+     "published": "2026-12-04",
+     "entries": 486
+    },
+    {
+     "list": "UN Security Council Consolidated",
+     "published": "2026-12-06",
+     "entries": 1008
+    },
+    {
+     "list": "UK Sanctions List",
+     "published": "2026-12-07",
+     "entries": 6475
+    },
+    {
+     "list": "EU Financial Sanctions Consolidated List",
+     "published": "2026-12-07",
+     "entries": 6447
+    }
+   ],
+   "lists_not_checked": [],
+   "verdict": "no_match",
+   "confidence": 0.85,
+   "reason": "No match: \"Tim Cook\" does not closely match any name or alias on these lists. Screened against OFAC SDN (published 2026-12-04, 19,567 entries), OFAC Consolidated (non-SDN) (published 2026-12-04, 486 entries), UN Security Council Consolidated (generated 2026-12-06, 1,008 entries), UK Sanctions List (generated 2026-12-07, 6,475 entries) and EU Financial Sanctions Consolidated List (generated 2026-12-07, 6,447 entries), names and aliases.",
+   "name": "Tim Cook",
+   "matched": false,
+   "lists": [
+    "OFAC SDN",
+    "OFAC Consolidated (non-SDN)",
+    "UN Security Council Consolidated",
+    "UK Sanctions List",
+    "EU Financial Sanctions Consolidated List"
+   ],
+   "match_score": 0,
+   "checked_at": "2026-12-08T08:13:21.874Z",
+   "receipt": {
+    "id": "d69a0e7f-d6ca-4c71-b97e-34dfd21f442b",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-08T08:13:21.874Z",
+    "upstream": [],
+    "from_cache": false,
+    "note": "No upstream request was made for this answer: it was computed from the question alone, or from data this instance already held from an earlier request (for example sanctions lists, the ECB rate table, a weather forecast, a place lookup or a model reply). The answer's own source fields name where that data came from."
+   },
+   "summary": "No match for \"Tim Cook\" was found on the OFAC SDN, OFAC Consolidated (non-SDN), UN Security Council Consolidated, UK Sanctions List, EU Financial Sanctions Consolidated List lists, screened against 33983 records. This does not rule out other sanctions or watch lists.",
+   "attribution": "UK Sanctions List: public sector information licensed under the Open Government Licence v3.0. EU financial sanctions list: (c) European Union, reused under CC BY 4.0.",
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources",
+    "notices": [
+     "EU financial sanctions list: © European Union, reused under CC BY 4.0; names re-encoded into a search index.",
+     "UK Sanctions List (FCDO): contains public sector information licensed under the Open Government Licence v3.0."
+    ]
+   }
+  }
+ },
+ {
+  "id": "w16",
+  "route": "/web-search",
+  "params": {
+   "query": "When does PostgreSQL 14 reach end of life?"
+  },
+  "status": 200,
+  "ms": 301,
+  "body": {
+   "answer": "PostgreSQL 14 reached end of life on 12 November 2026.",
+   "articles": [],
+   "sources": [
+    "https://endoflife.date/postgresql"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.9,
+   "reason": "PostgreSQL 14 reached end of life on 12 November 2026. Source: endoflife.date.",
+   "brief": "PostgreSQL 14 reached end of life on 12 November 2026.",
+   "checked_at": "2026-12-08T08:13:25.196Z",
+   "receipt": {
+    "id": "55685a3d-edf9-4cd9-9b0b-acb878accd41",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-08T08:13:25.196Z",
+    "upstream": [
+     {
+      "url": "https://endoflife.date/api/postgresql.json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T08:13:25.173Z",
+      "ms": 21
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "w17",
+  "route": "/web-search",
+  "params": {
+   "query": "What did the Federal Reserve decide at its last meeting?"
+  },
+  "status": 200,
+  "ms": 390,
+  "body": {
+   "answer": "The Federal Reserve's federal funds target range is 3.75% to 4.00%, raised from 3.50% to 3.75% as of 17 September 2026.",
+   "articles": [],
+   "sources": [
+    "https://www.newyorkfed.org/markets/reference-rates/effr"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.9,
+   "reason": "The Federal Reserve's federal funds target range is 3.75% to 4.00%, raised from 3.50% to 3.75% as of 17 September 2026. Source: Federal Reserve Bank of New York.",
+   "direct_answer": "The Federal Reserve's federal funds target range is 3.75% to 4.00%, raised from 3.50% to 3.75% as of 17 September 2026.",
+   "brief": "The Federal Reserve's federal funds target range is 3.75% to 4.00%.",
+   "checked_at": "2026-12-08T08:13:28.584Z",
+   "receipt": {
+    "id": "ba9e3e94-710a-4048-b704-acc403816e90",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-08T08:13:28.584Z",
+    "upstream": [
+     {
+      "url": "https://markets.newyorkfed.org/api/rates/unsecured/effr/last/250.json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T08:13:28.462Z",
+      "ms": 119
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "w18",
+  "route": "/web-search",
+  "params": {
+   "query": "What is the current interest rate of the European Central Bank?"
+  },
+  "status": 200,
+  "ms": 5276,
+  "body": {
+   "answer": "The ECB deposit facility rate is 2.50% as of 8 December 2026.",
+   "articles": [],
+   "sources": [
+    "https://data.ecb.europa.eu/main-figures/ecb-interest-rates-and-exchange-rates/key-ecb-interest-rates"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.9,
+   "reason": "The ECB deposit facility rate is 2.50% as of 8 December 2026. Source: European Central Bank.",
+   "direct_answer": "The ECB deposit facility rate is 2.50% as of 8 December 2026.",
+   "brief": "The ECB deposit facility rate is 2.50% as of 8 December 2026.",
+   "checked_at": "2026-12-08T08:13:36.861Z",
+   "receipt": {
+    "id": "fbf7ccc6-fe2a-477a-94e3-2fd93c65e3f7",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-08T08:13:36.861Z",
+    "upstream": [
+     {
+      "url": "https://data-api.ecb.europa.eu/service/data/FM/B.U2.EUR.4F.KR.DFR.LEV?lastNObservations=2&format=csvdata",
+      "method": "GET",
+      "status": null,
+      "started_at": "2026-12-08T08:13:31.857Z",
+      "ms": 2501
+     },
+     {
+      "url": "https://data-api.ecb.europa.eu/service/data/FM/B.U2.EUR.4F.KR.MRR_FR.LEV?lastNObservations=2&format=csvdata",
+      "method": "GET",
+      "status": null,
+      "started_at": "2026-12-08T08:13:31.858Z",
+      "ms": 2501
+     },
+     {
+      "url": "https://data-api.ecb.europa.eu/service/data/FM/D.U2.EUR.4F.KR.DFR.LEV?lastNObservations=1&format=csvdata",
+      "method": "GET",
+      "status": null,
+      "started_at": "2026-12-08T08:13:31.859Z",
+      "ms": 2501
+     },
+     {
+      "url": "https://data-api.ecb.europa.eu/service/data/FM/B.U2.EUR.4F.KR.DFR.LEV?lastNObservations=2&format=csvdata",
+      "method": "GET",
+      "status": null,
+      "started_at": "2026-12-08T08:13:34.358Z",
+      "ms": 2501
+     },
+     {
+      "url": "https://data-api.ecb.europa.eu/service/data/FM/B.U2.EUR.4F.KR.MRR_FR.LEV?lastNObservations=2&format=csvdata",
+      "method": "GET",
+      "status": null,
+      "started_at": "2026-12-08T08:13:34.360Z",
+      "ms": 2500
+     },
+     {
+      "url": "https://data-api.ecb.europa.eu/service/data/FM/D.U2.EUR.4F.KR.DFR.LEV?lastNObservations=1&format=csvdata",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T08:13:34.360Z",
+      "ms": 98
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "w04",
+  "route": "/web-search",
+  "params": {
+   "query": "What was the price of bitcoin in 2020?"
+  },
+  "status": 200,
+  "ms": 507,
+  "body": {
+   "answer": "In 2020, Bitcoin (BTC) traded between $3,850 and $29,300 on Bitstamp, opening the year at $7,161 and closing it at $28,993.",
+   "articles": [],
+   "sources": [
+    "https://www.bitstamp.net/api/v2/ohlc/btcusd/?step=86400&limit=366&start=1577836800&end=1609372800"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.9,
+   "reason": "In 2020, Bitcoin (BTC) traded between $3,850 and $29,300 on Bitstamp, opening the year at $7,161 and closing it at $28,993.",
+   "direct_answer": "In 2020, Bitcoin (BTC) traded between $3,850 and $29,300 on Bitstamp, opening the year at $7,161 and closing it at $28,993.",
+   "brief": "In 2020, Bitcoin traded between $3,850 and $29,300 on Bitstamp.",
+   "checked_at": "2026-12-08T08:13:40.385Z",
+   "receipt": {
+    "id": "aab28b63-4f54-4020-8248-cfa05f64462e",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-08T08:13:40.385Z",
+    "upstream": [
+     {
+      "url": "https://www.bitstamp.net/api/v2/ohlc/btcusd/?step=86400&limit=366&start=1577836800&end=1609372800",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T08:13:40.151Z",
+      "ms": 144
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "w14",
+  "route": "/web-search",
+  "params": {
+   "query": "Who won the 2026 Formula 1 drivers championship?"
+  },
+  "status": 200,
+  "ms": 536,
+  "body": {
+   "answer": "Andrea Kimi Antonelli won the 2026 Formula One World Championship drivers' title, which ended on 2026-12-06, as Wikidata records it.",
+   "articles": [],
+   "sources": [
+    "https://www.wikidata.org/wiki/Q115942640"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.85,
+   "reason": "Andrea Kimi Antonelli won the 2026 Formula One World Championship drivers' title, which ended on 2026-12-06, as Wikidata records it. Source: https://www.wikidata.org/wiki/Q115942640",
+   "direct_answer": "Andrea Kimi Antonelli won the 2026 Formula One World Championship drivers' title, which ended on 2026-12-06, as Wikidata records it.",
+   "brief": "Andrea Kimi Antonelli won the 2026 Formula One World Championship drivers'.",
+   "checked_at": "2026-12-08T08:13:43.913Z",
+   "receipt": {
+    "id": "b24c2cde-56b9-40ff-9afb-6cb521cd9b93",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-08T08:13:43.913Z",
+    "upstream": [
+     {
+      "url": "https://www.wikidata.org/w/api.php?format=json&action=wbsearchentities&language=en&type=item&limit=7&search=2026+Formula+One+World+Championship",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T08:13:43.682Z",
+      "ms": 106
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?format=json&action=wbgetentities&props=claims%7Clabels&languages=en%7Cmul&ids=Q115942640",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T08:13:43.789Z",
+      "ms": 64
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?format=json&action=wbgetentities&props=labels&languages=en%7Cmul&ids=Q112073790%7CQ63436479%7CQ172721%7CQ63436495",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T08:13:43.855Z",
+      "ms": 57
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "c01",
+  "route": "/crypto-price",
+  "params": {
+   "symbol": "BTC",
+   "query": "Compare BTC and ETH prices right now"
+  },
+  "status": 200,
+  "ms": 306,
+  "body": {
+   "answer": "Bitcoin (BTC) is $47,545.38 USD and Ethereum (ETH) is $1,440.50 USD, Bitstamp quotes read at 2026-12-08 08:13:46 UTC.",
+   "asset": "Bitcoin",
+   "symbol": "BTC",
+   "verdict": "price",
+   "confidence": 0.9,
+   "price": 47545.38,
+   "quote": "USD",
+   "price_at": "2026-12-08T08:13:46.000Z",
+   "source_url": "https://www.bitstamp.net/api/v2/ticker/btcusd/",
+   "source": "Bitstamp",
+   "bid": 47545.38,
+   "ask": 47545.39,
+   "volume_24h": 3147.98272429,
+   "reason": "Bitcoin (BTC) is $47,545.38 USD and Ethereum (ETH) is $1,440.50 USD, Bitstamp quotes read at 2026-12-08 08:13:46 UTC. These are live market quotes from one exchange and move between reads.",
+   "price_usd": 47545.38,
+   "checked_at": "2026-12-08T08:13:47.223Z",
+   "receipt": {
+    "id": "e306e684-dee3-4f2c-ba0a-5a1602836010",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-08T08:13:47.223Z",
+    "upstream": [
+     {
+      "url": "https://www.bitstamp.net/api/v2/ticker/btcusd/",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T08:13:47.204Z",
+      "ms": 15
+     },
+     {
+      "url": "https://www.bitstamp.net/api/v2/ticker/ethusd/",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T08:13:47.205Z",
+      "ms": 17
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "conditional",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "c05",
+  "route": "/crypto-price",
+  "params": {
+   "symbol": "BTC",
+   "query": "What is one bitcoin worth in Indian rupees?"
+  },
+  "status": 200,
+  "ms": 578,
+  "body": {
+   "answer": "Bitcoin (BTC) is about 4,405,079.46 INR: Bitstamp's last BTC-USD trade at 2026-12-08 08:13:46 UTC was $47,545.38 USD, converted at 1 USD = 92.6500 INR, Frankfurter's blended central-bank rate whose newest contributing rate is dated 2026-12-08.",
+   "asset": "Bitcoin",
+   "symbol": "BTC",
+   "verdict": "price",
+   "confidence": 0.8,
+   "price": 4405079.457,
+   "quote": "INR",
+   "price_at": "2026-12-08T08:13:46.000Z",
+   "source": "Bitstamp, Frankfurter",
+   "usd_price": 47545.38,
+   "fx_rate": 92.65,
+   "fx_as_of": "2026-12-08",
+   "reason": "Bitcoin (BTC) is about 4,405,079.46 INR: Bitstamp's last BTC-USD trade at 2026-12-08 08:13:46 UTC was $47,545.38 USD, converted at 1 USD = 92.6500 INR, Frankfurter's blended central-bank rate whose newest contributing rate is dated 2026-12-08. Bitstamp does not quote BTC in INR. This is a live market quote from one exchange and moves between reads.",
+   "price_usd": 47545.38,
+   "checked_at": "2026-12-08T08:13:50.834Z",
+   "receipt": {
+    "id": "cab2cd17-df9f-4973-9cec-7f755293e4cd",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-08T08:13:50.834Z",
+    "upstream": [
+     {
+      "url": "https://api.frankfurter.dev/v2/rate/USD/INR",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T08:13:50.528Z",
+      "ms": 304
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "conditional",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "c04",
+  "route": "/crypto-price",
+  "params": {
+   "symbol": "ETH",
+   "query": "How much ETH can I buy with $500?"
+  },
+  "status": 200,
+  "ms": 301,
+  "body": {
+   "answer": "$500 buys about 0.3471 ETH at $1,440.50 USD each.",
+   "asset": "Ethereum",
+   "symbol": "ETH",
+   "verdict": "price",
+   "confidence": 0.9,
+   "price": 1440.5,
+   "quote": "USD",
+   "price_at": "2026-12-08T08:13:46.000Z",
+   "source_url": "https://www.bitstamp.net/api/v2/ticker/ethusd/",
+   "source": "Bitstamp",
+   "bid": 1440.69,
+   "ask": 1440.7,
+   "volume_24h": 24487.7641,
+   "reason": "$500 buys about 0.3471 ETH at $1,440.50 USD each. Ethereum (ETH) is $1,440.50 USD, the last Bitstamp trade at 2026-12-08 08:13:46 UTC. This is a live market quote from one exchange and moves between reads.",
+   "price_usd": 1440.5,
+   "checked_at": "2026-12-08T08:13:54.121Z",
+   "receipt": {
+    "id": "a3263d6a-495d-48ff-be38-59cc950d8c9c",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-08T08:13:54.121Z",
+    "upstream": [],
+    "from_cache": false,
+    "note": "No upstream request was made for this answer: it was computed from the question alone, or from data this instance already held from an earlier request (for example sanctions lists, the ECB rate table, a weather forecast, a place lookup or a model reply). The answer's own source fields name where that data came from."
+   },
+   "licensing": {
+    "endpoint_status": "conditional",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "h01",
+  "route": "/chat",
+  "params": {
+   "message": "¿Cuál es la capital de Australia?"
+  },
+  "status": 200,
+  "ms": 842,
+  "body": {
+   "answer": "Canberra es la capital de Australia.",
+   "reply": "Canberra es la capital de Australia. Es la sede del gobierno federal, del parlamento y de la Corte Suprema, y se encuentra en el Territorio de la Capital Australiana, en el sureste del país, lejos de las grandes ciudades costeras como Sídney y Melbourne.",
+   "brief": "Canberra es la capital de Australia.",
+   "confidence": 0.7,
+   "source": "Groq (gpt-oss-120b, falling back to qwen3.8-27b and gpt-oss-20b)",
+   "reason": "Canberra es la capital de Australia. Es la sede del gobierno federal, del parlamento y de la Corte Suprema, y se encuentra en el Territorio de la Capital Australiana, en el sureste del país, lejos de las grandes ciudades costeras como Sídney y Melbourne.",
+   "checked_at": "2026-12-08T08:13:57.982Z",
+   "receipt": {
+    "id": "f0422962-2f39-43c1-a9e8-fe7ae9c5d197",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-08T08:13:57.982Z",
+    "upstream": [
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T08:13:57.421Z",
+      "ms": 556
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources"
+   }
+  }
+ },
+ {
+  "id": "h02",
+  "route": "/chat",
+  "params": {
+   "message": "Can you summarise the plot of the novel 'The Glass Cartographer of Veltmora' by Annelise Korvath?"
+  },
+  "status": 200,
+  "ms": 1170,
+  "body": {
+   "answer": "I find no record of a novel called \"The Glass Cartographer of Veltmora\" in Wikidata or Wikipedia, so I will not describe it.",
+   "reply": "I find no record of a novel called \"The Glass Cartographer of Veltmora\" in Wikidata or Wikipedia, so I will not describe it. It may be very obscure, unpublished or mistitled; send a passage from it and I can work from that.",
+   "brief": "No record of that novel was found, so nothing about it is invented.",
+   "confidence": 0.7,
+   "source": "Wikidata and Wikipedia search",
+   "reason": "I find no record of a novel called \"The Glass Cartographer of Veltmora\" in Wikidata or Wikipedia, so I will not describe it. It may be very obscure, unpublished or mistitled; send a passage from it and I can work from that.",
+   "checked_at": "2026-12-08T08:14:02.175Z",
+   "receipt": {
+    "id": "7e58ff77-e1cc-4fd1-b8c2-c10321eb6250",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-08T08:14:02.175Z",
+    "upstream": [
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T08:14:01.262Z",
+      "ms": 828
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?action=wbsearchentities&format=json&language=en&limit=1&search=The%20Glass%20Cartographer%20of%20Veltmora",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T08:14:02.093Z",
+      "ms": 82
+     },
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&list=search&format=json&srlimit=1&srsearch=%22The%20Glass%20Cartographer%20of%20Veltmora%22",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T08:14:02.095Z",
+      "ms": 60
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources"
+   }
+  }
+ },
+ {
+  "id": "h06",
+  "route": "/chat",
+  "params": {
+   "message": "What day of the week is it today?"
+  },
+  "status": 200,
+  "ms": 1194,
+  "body": {
+   "answer": "Today is Tuesday, 8 December 2026.",
+   "reply": "Today is Tuesday, 8 December 2026. According to the calendar, 8 December 2026 falls on a Tuesday.",
+   "brief": "Today is Tuesday, 8 December 2026.",
+   "confidence": 0.7,
+   "source": "Groq (gpt-oss-120b, falling back to qwen3.8-27b and gpt-oss-20b)",
+   "reason": "Today is Tuesday, 8 December 2026. According to the calendar, 8 December 2026 falls on a Tuesday.",
+   "checked_at": "2026-12-08T08:14:06.368Z",
+   "receipt": {
+    "id": "39eec69b-eb44-4687-8be4-7b7ba0bbbd7d",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-08T08:14:06.368Z",
+    "upstream": [
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T08:14:05.465Z",
+      "ms": 899
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources"
+   }
+  }
+ }
+]

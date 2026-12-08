@@ -8,6 +8,12 @@ and files were deleted on 2026-10-18/23 and its links no longer resolved: `git l
 
 ---
 
+## 2026-12-08 ~08:50 UTC: sentiment `m1` trained after the close; 42/45, one short of the bar; not registered
+
+- Details and numbers: [adapter/sentiment/README.md](adapter/sentiment/README.md). Nothing published, served or signed.
+- Next, only if a later round with published rules wants it: publish the file, add it to `extend_fc.ps1`, run
+  `check_executor.py` (never poll the proxy from a script), then the owner registers.
+
 ## 2026-12-08 ~07:55 UTC: 1130 rejected 25/30 (foundation 25/30); owner wants 27/30 next time
 
 - Entry for 1130 was signed at 06:56 UTC (201). Verdict 07:50 UTC. Nothing new can be judged before the 08:00 close.

@@ -48,7 +48,34 @@ export async function refreshStatus() {
     const find = (o) => !o || typeof o !== "object" ? null : o.registration_id === 1130 && o.activation_status ? o : Object.values(o).reduce((hit, v) => hit ?? find(v), null);
     const r = find(j.intents.SENTIMENT_ANALYSIS);
     if (r) sentiment1130 = `${r.activation_status}${r.eval?.reason ? `: ${r.eval.reason}` : r.rejection_reason ? `: ${r.rejection_reason.slice(0, 200)}` : ""}`;
+    sentimentV2 = j.intents.SENTIMENT_ANALYSIS.entries.filter((e) => e.wasm_hash === V2_HASH).at(-1) ?? sentimentV2;
   } catch { /* keep the last reading */ }
+}
+
+/** The three-domain retrain, found by its file hash because its registration id is not known before it is signed. */
+const V2_HASH = "1304c0adb5a4f445ca1fd99991f70df1e69657f731ea625579c663e9a423f07a";
+let sentimentV2 = null;
+
+function sentimentV2Entry(showcase) {
+  const reg = String(sentimentV2.registration_id);
+  const status = `${sentimentV2.activation_status}${sentimentV2.eval?.candidate_pairs ? `: ${sentimentV2.eval.reason}` : ", not yet judged"}`;
+  return {
+    id: `wasm-${reg}`, track: "WASM", item: reg, path: "/hackathon/signed/submissions",
+    body: {
+      projectName: `LiveCert Evaluators: SENTIMENT_ANALYSIS adapter v2 (${reg})`,
+      githubUrl: "https://github.com/Harshyadav442277/telegraph-factscore",
+      accessUrl: `${RAW}/fec5ad58fb30311d455e48388477d616de03bcfd/season2/minicheck-ref/SENTIMENT_ANALYSIS/v2/SENTIMENT_ANALYSIS.safetensors`,
+      missions: missionsFor("SENTIMENT_ANALYSIS"),
+      howToRun: `Download the reviewer-link file (Keccak-256 ${V2_HASH}), load it on the node's current MiniCheck foundation (ec915083...) with Telegraph's reference executor, and score "### Task:\\n{question}\\n\\n### Reference:\\n{reference}\\n\\n### Answer:\\n{answer}"; the correct sentiment should score higher. Testnet; no cost locally. The runnable URL is served from our own PC.`,
+      publicSummary: "A SENTIMENT_ANALYSIS judge covering movie-critic lines, tweets and product reviews, trained so that the text itself decides when the reference is missing, unhelpful or wrong.",
+      evidence: `GET https://devnode.telegraphprotocol.com/api/wasm -> SENTIMENT_ANALYSIS registration ${reg}. Node status when this was sent: ${status}.\nOur previous adapter, 1130, scored 25 of 30 on the node, equal to the foundation, and was rejected.\nDisclosure: the same wallet runs the miner LiveCert, which serves this intent.\nGitHub user that starred the bounties repository: Harshyadav442277.\n${showcase}`,
+      details: {
+        intent: "SENTIMENT_ANALYSIS",
+        version: `Registration ${reg}: LoRA delta (rank 8) on the current MiniCheck-DeBERTa-v3-Large foundation, 2026-12-08.`,
+        baseline: "This adapter vs the foundation with no adapter: node's saved public pairs 42/45 vs 38/45; held-out critic lines 285/300 vs 231/300; tweets 248/300 vs 207/300; product reviews 391/400 vs 388/400. Held-out answers use our own wording, and the saved pairs (never trained on) guided which domains were added, so these are optimistic. Training data includes SST-2, whose licence is listed as unknown, and TweetEval sentiment (CC BY 3.0).",
+      },
+    },
+  };
 }
 
 function sentimentEntry(showcase) {
@@ -86,7 +113,26 @@ export function extraEntries(showcase) {
     };
   };
   const repo = "https://github.com/Harshyadav442277/telegraph-factscore";
+  const sanctions1210 = {
+    id: "wasm-1210", track: "WASM", item: "1210", path: "/hackathon/signed/submissions",
+    body: {
+      projectName: "LiveCert Evaluators: SANCTIONS_SCREENING_MATCH adapter (1210)",
+      githubUrl: "https://github.com/Harshyadav442277/telegraph-factscore",
+      accessUrl: `${RAW}/c76bddad12d1218aa866864c49d85e9b012d2cb3/season2/minicheck-ref/SANCTIONS_SCREENING_MATCH/n2b/SANCTIONS_SCREENING_MATCH.safetensors`,
+      missions: missionsFor("SANCTIONS_SCREENING"),
+      howToRun: "Download the reviewer-link file, load it on the node's current MiniCheck foundation (ec915083...) with Telegraph's reference executor, and score a task, reference and answer. Testnet; no cost locally.",
+      publicSummary: "A sanctions-screening answer judge for Telegraph's current foundation. It checks answer structure: wrong entity, refusal, flipped verdict, contradicting birth date.",
+      evidence: `GET https://devnode.telegraphprotocol.com/api/wasm -> SANCTIONS_SCREENING_MATCH registration 1210, pending when sent.\nDisclosure: the same wallet runs the miner LiveCert, which serves this intent.\nGitHub user that starred the bounties repository: Harshyadav442277.\n${showcase}`,
+      details: {
+        intent: "SANCTIONS_SCREENING_MATCH",
+        version: "Registration 1210: the weights of 1015 repackaged (max_tokens 511), LoRA on the current foundation.",
+        baseline: "No node result yet. On 15 public pairs: 13 against 11 for the foundation alone. On an independent listed-or-not set it scores about 50%, no better than chance, and it leans toward listed.",
+      },
+    },
+  };
   return [
+    ...(sentimentV2 ? [sentimentV2Entry(showcase)] : []),
+    sanctions1210,
     sentimentEntry(showcase),
     ...ADAPTERS.map(([reg, family, fallback, file, status, version, baseline]) => entry(reg, family, fallback,
       file ?? `${RAW}/605332925335259ff22d4f5bf41c4e2456af6162/season2/minicheck/${family}/v1/${family}.safetensors`,
