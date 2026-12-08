@@ -13,6 +13,7 @@
 import { CORE_LISTS, OPTIONAL_LISTS, sanctionsLists, type Edition, type ListedParty, type ListName, type SanctionsLists } from "./sanctions-lists";
 import { DESCRIPTORS, editDistance, hasInvisible, nameTokens, stripInvisible } from "./sanctions-names";
 import { hasOtherScript, nativeHits } from "./sanctions-native";
+import { asksInSentence, carriesSentence, proseNames, vesselNumberOnly } from "./sanctions-prose";
 
 export { nameTokens };
 
@@ -255,7 +256,8 @@ export function screeningSubject(question: string, nameParam = "", whole = false
     return near && mixed(near) ? near : null;
   };
   const wallet = (cleanName.match(WALLET) ?? cleanFull.match(WALLET))?.[1] ?? generic();
-  const quoted = q.match(/['"‘“]([^'"’”]{3,120})['"’”]/)?.[1] ?? "";
+  // A quote opens and closes outside a word: the apostrophes of "Russia's Sberbank on Treasury's list" quote nothing.
+  const quoted = q.match(/(?<![\p{L}\p{N}])['"‘“]((?:[^'"‘’“”]|(?<=\p{L})['’](?=\p{L})){3,120})['"’”](?![\p{L}\p{N}])/u)?.[1] ?? "";
   const record = recordName(nameParam.trim() || full);
   let name = record ? record.name : nameParam.trim() || quoted.split(",")[0]!.trim();
   // A record that names no one party is not then guessed at from the words around it.
@@ -501,6 +503,37 @@ const SERIOUS: Record<SanctionsResult["verdict"], number> = { match: 3, possible
  * match, then possible match, then unknown, then no match.
  */
 export async function screenSanctions(question: string, nameParam = ""): Promise<SanctionsResult> {
+  const read = await screenRead(question, nameParam);
+  const typed = (String(nameParam ?? "").trim() || String(question ?? "").trim()).slice(0, 500);
+  const imo = vesselNumberOnly(typed);
+  if (imo && read.verdict !== "match") {
+    return { ...read, subject: `IMO ${imo}`, subject_type: "vessel", verdict: "unknown", confidence: 0, error: "vessel_number_not_screened", matches: [], closest: null,
+      reason: `Nothing was screened: IMO ${imo} is a vessel number, and these lists are screened here by name, not by IMO number. Send the vessel's name; this is not a clearance.` };
+  }
+  return asksInSentence(typed) ? screenSentence(read, typed) : read;
+}
+
+/**
+ * Each name-like run of a sentence is screened too (sanctions-prose.ts). A listing it finds is the answer. A run clears nothing
+ * on its own: it only renames a clearance already given for words that were not a name, and where no one run is that name, the
+ * request is not cleared.
+ */
+async function screenSentence(read: SanctionsResult, typed: string): Promise<SanctionsResult> {
+  const names = proseNames(typed);
+  const results: SanctionsResult[] = [];
+  for (const name of names) results.push(await screenSubject({ name, dob_year: read.dob_year, kind: null, wallet: null }, typed, ""));
+  // One word of a sentence finds a listing only as a full match: a "possible" one on a stray word is noise.
+  const hits = results.filter((r, i) => r.verdict === "match" || (r.verdict === "possible_match" && names[i]!.includes(" ")));
+  const hit = hits.sort((a, b) => SERIOUS[b.verdict] - SERIOUS[a.verdict])[0];
+  if (hit && SERIOUS[hit.verdict] >= SERIOUS[read.verdict]) return hit;
+  if (read.verdict !== "no_match" || read.subject_type === "wallet" || !carriesSentence(read.subject ?? "")) return read;
+  if (results.length === 1 && results[0]!.verdict === "no_match") return results[0]!;
+  return { ...read, subject: null, verdict: "unknown", confidence: 0, error: "no_subject", matches: [], closest: null,
+    reason: "Nothing was cleared: the name could not be told apart from the rest of the question. Send the party's name alone in the name parameter." };
+}
+
+/** The request as read: the name without address-sized words, and exactly as typed, the more serious verdict counting. */
+async function screenRead(question: string, nameParam: string): Promise<SanctionsResult> {
   const subject = screeningSubject(question, nameParam);
   const first = await screenSubject(subject, question, nameParam);
   const whole = screeningSubject(question, nameParam, true);
