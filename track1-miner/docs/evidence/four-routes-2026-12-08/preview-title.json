@@ -1,0 +1,52 @@
+[
+ {
+  "id": "t1",
+  "route": "/chat",
+  "params": {
+   "message": "Can you summarise the plot of the novel 'Pride and Prejudice' by Jane Austen?"
+  },
+  "ms_with_cli": 5847,
+  "body": {
+   "answer": "Pride and Prejudice follows Elizabeth Bennet's growth and her romance with Mr. Darcy amid social expectations.",
+   "reply": "Pride and Prejudice follows Elizabeth Bennet's growth and her romance with Mr. Darcy amid social expectations. Set in early 19th-century England, the novel explores the Bennet family's concerns about marriage and inheritance. Elizabeth, witty and independent, initially clashes with the proud Mr. Darcy, who misjudges her family. Through misunderstandings, revelations, and the meddling of characters like Mr. Collins and Lady Catherine, both protagonists confront their prejudices. Ultimately, Darcy overcomes his pride, and Elizabeth overcomes her prejudice, leading to their mutual understanding and marriage, while other couples find varied fates. The story critiques class, gender roles, and the importance of personal integrity.",
+   "brief": "Pride and Prejudice follows Elizabeth Bennet's growth and her romance with Mr.",
+   "confidence": 0.7,
+   "source": "Groq (gpt-oss-120b, falling back to qwen3.8-27b and gpt-oss-20b)",
+   "reason": "Pride and Prejudice follows Elizabeth Bennet's growth and her romance with Mr. Darcy amid social expectations. Set in early 19th-century England, the novel explores the Bennet family's concerns about marriage and inheritance. Elizabeth, witty and independent, initially clashes with the proud Mr. Darcy, who misjudges her family. Through misunderstandings, revelations, and the meddling of characters like Mr. Collins and Lady Catherine, both protagonists confront their prejudices. Ultimately, Darcy overcomes his pride, and Elizabeth overcomes her prejudice, leading to their mutual understanding and marriage, while other couples find varied fates. The story critiques class, gender roles, and the importance of personal integrity.",
+   "checked_at": "2026-12-08T07:08:35.562Z",
+   "receipt": {
+    "id": "edc96207-8513-4133-b09c-ee40c22109ef",
+    "deployment": "miner-61rpunc9i-wukong4.vercel.app",
+    "answered_at": "2026-12-08T07:08:35.562Z",
+    "upstream": [
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-08T07:08:33.705Z",
+      "ms": 1720
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?action=wbsearchentities&format=json&language=en&limit=1&search=Pride%20and%20Prejudice",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T07:08:35.434Z",
+      "ms": 123
+     },
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&list=search&format=json&srlimit=1&srsearch=%22Pride%20and%20Prejudice%22",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-08T07:08:35.436Z",
+      "ms": 96
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources"
+   }
+  }
+ }
+]

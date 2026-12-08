@@ -5,6 +5,12 @@ Season II (H2): Nov 1 00:00 UTC – **Dec 8 08:00 UTC** 2026, every track (`docs
 items were cut on 2026-10-17 and 2026-10-29; they are in `git log -p -- TASKS.md`. One task = one change = one
 commit.
 
+## 2026-12-08 — chat, sanctions, web search, price: branch `PR/livecert-route-quality-df51b1`, not deployed
+
+- [x] Fixes with tests, unit 1419/1419, preview `miner-61rpunc9i` (`four-routes-2026-12-08/`).
+- [ ] Owner: yes or no to releasing `68526940`.
+- [ ] G479-G484.
+
 ## 2026-12-08 — web search and crypto price (G476-G478), `4d5c5bc1` live
 
 - [x] Main folder moved to `main` with its local work kept (G473).

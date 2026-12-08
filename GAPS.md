@@ -17,6 +17,12 @@
   route reads Coinbase first; neither matches the code (not edited).
 - **G483 (open):** G462 and G463 are fixed in the cases probed only. Language is named for Hindi, Spanish and a few others by
   script or question word; the no-record check needs a quoted title; `/crypto-price` still declines a period ("end of 2024").
+- **G484 (open, seen on the preview):** web search: the F1 brief is cut at "drivers'"; "Will Apple release a foldable iPhone?"
+  is now briefed with an August headline (the phone was unveiled in September), no better than before; ECB rate answers take
+  about 5 s longer than the Fed one (two timed-out reads of the change series). Chat: a brief can end at "Mr." (Pride and
+  Prejudice); model answers were run once each. Price: the midpoint rule is not in `miner.yaml` and was not compared with a
+  second venue; a coin-in-coin quote has `price_usd` null (as before). Local preflight parts: hostile-inputs and
+  no-regression pass; param-shapes 53/54 (translate, no key).
 
 ## 2026-12-08 ~05:40 UTC: `4d5c5bc1` LIVE (web search, crypto price); G473 closed; G475-G478 new
 
