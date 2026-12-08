@@ -38,7 +38,7 @@
  * which would be a prediction, and a question naming no asset.
  */
 
-import { askedAmount, namedCoin, otherTime, relativeDate } from "./crypto-ask";
+import { askedAmount, asksMove, asksNowToo, asksPeg, namedCoin, otherTime, relativeDate, sumToSpend } from "./crypto-ask";
 import { fetchBlended, formatRate } from "./currency";
 import { permitted } from "./sources";
 
@@ -133,6 +133,10 @@ const STABLE = new Set(["USDC", "USDT", "DAI"]);
  * from the USD pair (see FIAT_DERIVED), and BTC or ETH from two USD pairs.
  */
 const QUOTES: Record<string, string> = {
+  // A country before the unit: "in Indian rupees" was priced in US dollars (2026-12-08).
+  "indian rupees": "INR", "japanese yen": "JPY", "canadian dollars": "CAD", "australian dollars": "AUD", "singapore dollars": "SGD",
+  "hong kong dollars": "HKD", "swiss francs": "CHF", "british pounds": "GBP", "pounds sterling": "GBP", "us dollars": "USD",
+  "chinese yuan": "CNY", "korean won": "KRW", "brazilian reais": "BRL", "turkish lira": "TRY",
   usd: "USD", eur: "EUR", gbp: "GBP", jpy: "JPY", inr: "INR", cad: "CAD", aud: "AUD", chf: "CHF", cny: "CNY",
   krw: "KRW", sgd: "SGD", hkd: "HKD", brl: "BRL", try: "TRY", aed: "AED", btc: "BTC", eth: "ETH",
   euro: "EUR", euros: "EUR", pounds: "GBP", dollars: "USD", yen: "JPY", rupees: "INR", bitcoin: "BTC", ether: "ETH", ethereum: "ETH",
@@ -196,6 +200,9 @@ export function candidateName(text: string): string | null {
 function candidateIn(s: string): string | null {
   const dollar = s.match(/\$([A-Za-z][A-Za-z0-9]{1,9})\b/)?.[1];
   if (dollar) return dollar;
+  // "the TRUMP coin": a ticker in capitals that calls itself a coin.
+  const own = s.match(/\b([A-Z][A-Z0-9]{1,9})\s+(?:coin|token|memecoin)\b/)?.[1];
+  if (own && !FILLER.test(own) && !GENERIC.test(own)) return own;
   const W = "[A-Za-z][A-Za-z0-9-]{0,20}";
   const of = s.match(new RegExp(`\\b(?:price|value|worth)\\s+of\\s+((?:${W}\\s+){0,2}${W})`, "i"))?.[1];
   const ofName = of ? trimPhrase(of, "tail") : null;
@@ -266,7 +273,9 @@ export function formatPrice(n: number, quote: string): string {
 const utc = (ms: number): string => `${new Date(ms).toISOString().slice(0, 19).replace("T", " ")} UTC`;
 
 /** A spot ticker: Bitstamp's last trade, or Coinbase's spot price at the instant it was read (no bid, ask or volume). */
-interface Ticker { price: number; at: number; bid: number; ask: number; volume: number; venue: "Bitstamp" | "Coinbase" }
+interface Ticker { price: number; at: number; bid: number; ask: number; volume: number; venue: "Bitstamp" | "Coinbase"; change24?: number;
+  /** The last trade, when `price` is the bid-ask midpoint instead of it. */
+  lastTrade?: number }
 
 /**
  * Coinbase's public spot price, keyless, for a USD pair Bitstamp does not list or did not answer: PEPE, TON and
@@ -348,7 +357,15 @@ async function ticker(base: string, quote: string): Promise<Ticker | null | unde
   const price = Number(t.last);
   const at = Number(t.timestamp) * 1000;
   if (!Array.isArray(j) && (!(price > 0) || !Number.isFinite(at))) return undefined;
-  const value = Array.isArray(j) ? null : { price, at, bid: Number(t.bid), ask: Number(t.ask), volume: Number(t.volume), venue: "Bitstamp" as const };
+  const value: Ticker | null = Array.isArray(j) ? null
+    : { price, at, bid: Number(t.bid), ask: Number(t.ask), volume: Number(t.volume), venue: "Bitstamp" as const, change24: Number(t.percent_change_24 ?? NaN) };
+  // BNB's last trade sat 55 basis points behind its book for 30 minutes (G477). A tight book the trade is well outside of is
+  // the market now; the trade is not.
+  if (value && value.bid > 0 && value.ask >= value.bid && (value.ask - value.bid) / value.bid < 0.005 &&
+      (price < value.bid * 0.998 || price > value.ask * 1.002)) {
+    value.lastTrade = price;
+    value.price = Number(((value.bid + value.ask) / 2).toPrecision(10));
+  }
   cache.set(pair, { at: Date.now(), value });
   return value;
 }
@@ -391,6 +408,11 @@ export async function lookupCryptoPrice(question: string, symbolParam = "", now 
     return { asset: testnet, symbol: null, verdict: "no_market_price", confidence: 0.9,
       reason: `${testnet} is a test network, and its tokens have no market price: they are not traded and carry no monetary value, so no price can be quoted for them.` };
   }
+  const together = coinsTogether(q);
+  if (together.length > 1 && !requestedDate(q, now) && !relativeDate(q, now) && !otherTime(q)) {
+    const both = await priceTogether(together, quoteCurrency(q), now);
+    if (both) return both;
+  }
   const named = knownAsset(q) ? null : namedCoin(q);
   let asset: Asset | null = knownAsset(q) ?? (named ? { ...named, gecko: "" } : null);
   if (!asset) {
@@ -417,7 +439,9 @@ export async function lookupCryptoPrice(question: string, symbolParam = "", now 
   const date = requestedDate(q, now) ?? relativeDate(q, now);
   if (date) return historical(asset, label, quote, date, now);
   // Another time is declined rather than answered with today's price under its name.
-  const other = otherTime(q);
+  let other = otherTime(q);
+  const noForecast = other?.error === "prediction" && asksNowToo(q) ? " No forecast is made about where it will be." : "";
+  if (noForecast) other = null;
   if (other) return { asset: asset.name, symbol: asset.symbol, verdict: "unknown", confidence: 0, error: other.error, reason: other.reason(label) };
 
   let got = await quoteNow(asset.symbol, quote);
@@ -446,9 +470,13 @@ export async function lookupCryptoPrice(question: string, symbolParam = "", now 
   }
   const { t } = got;
   // "the last Bitstamp trade at …" or "Coinbase's spot price read at …": what the instant is the instant of.
-  const struck = (x: Ticker, pair: string): string => (x.venue === "Bitstamp" ? `Bitstamp's last ${pair} trade at ${utc(x.at)}` : `Coinbase's ${pair} spot price read at ${utc(x.at)}`);
+  const struck = (x: Ticker, pair: string): string => (x.venue !== "Bitstamp" ? `Coinbase's ${pair} spot price read at ${utc(x.at)}`
+    : x.lastTrade ? `Bitstamp's ${pair} bid-ask midpoint at ${utc(x.at)}` : `Bitstamp's last ${pair} trade at ${utc(x.at)}`);
+  const when = t.venue !== "Bitstamp" ? `Coinbase's spot price read at ${utc(t.at)}`
+    : t.lastTrade ? `the midpoint of Bitstamp's bid and ask at ${utc(t.at)} (its last trade, ${formatPrice(t.lastTrade, quote)}, is behind the market)`
+      : `the last Bitstamp trade at ${utc(t.at)}`;
   const head = got.how === "direct"
-    ? `${label} is ${formatPrice(got.price, quote)}, ${t.venue === "Bitstamp" ? `the last Bitstamp trade at ${utc(t.at)}` : `Coinbase's spot price read at ${utc(t.at)}`}.`
+    ? `${label} is ${formatPrice(got.price, quote)}, ${when}.`
     : got.how === "fiat"
       ? `${label} is about ${formatPrice(got.price, quote)}: ${struck(t, `${asset.symbol}-USD`)} was ` +
         `${formatPrice(t.price, "USD")}, converted at 1 USD = ${formatRate(got.rate)} ${quote}, Frankfurter's blended ` +
@@ -466,6 +494,12 @@ export async function lookupCryptoPrice(question: string, symbolParam = "", now 
   // "How much is 2.5 BTC worth?": the total leads; `price` stays the price of one.
   const amount = askedAmount(q, asset);
   const total = amount ? `${amount.toLocaleString("en-US", { maximumFractionDigits: 8 })} ${asset.symbol} is worth about ${formatPrice(amount * got.price, quote)}. ` : "";
+  // What was asked leads: a sum to spend, the day's move, or the peg.
+  const spend = quote === "USD" ? sumToSpend(q) : null;
+  const move = asksMove(q) && quote === "USD" && Number.isFinite(t.change24) ? t.change24! : null;
+  const answered = spend ? `$${spend.toLocaleString("en-US")} buys about ${(spend / got.price).toLocaleString("en-US", { maximumSignificantDigits: 4 })} ${asset.symbol} at ${formatPrice(got.price, quote)} each. `
+    : move !== null ? `${label} is ${move < 0 ? "down" : "up"} ${Math.abs(move).toFixed(2)}% over the past 24 hours on Bitstamp, at ${formatPrice(got.price, quote)}. `
+      : peg && asksPeg(q) ? `${asset.symbol} is ${formatPrice(got.price, quote)}, ${(Math.abs(got.price - 1) * 100).toFixed(2)}% from its $1.00 peg. ` : "";
   const notCap = /\bmarket\s*cap(?:itali[sz]ation)?\b/i.test(q) ? "This is a price, not a market capitalisation. " : "";
   return { asset: asset.name, symbol: asset.symbol, verdict: "price", confidence: got.how === "direct" ? 0.9 : 0.8,
     price: got.price, quote, price_at: new Date(t.at).toISOString(),
@@ -476,7 +510,26 @@ export async function lookupCryptoPrice(question: string, symbolParam = "", now 
     ...(got.how === "direct" && Number.isFinite(t.volume) ? { volume_24h: t.volume } : {}),
     ...(got.how === "fiat" ? { usd_price: t.price, fx_rate: got.rate, fx_as_of: got.rateDate } : {}),
     ...(peg ? { peg_deviation_pct: Number((Math.abs(got.price - 1) * 100).toFixed(2)) } : {}),
-    reason: `${notCap}${total}${head}${peg}${pairNote} This is a live market quote from one exchange and moves between reads.` };
+    reason: `${notCap}${total}${answered}${head}${peg}${pairNote} This is a live market quote from one exchange and moves between reads.${noForecast}` };
+}
+
+/** Coins named side by side ("BTC and ETH", "BTC, ETH or SOL"). A coin named as the quote currency is not one of them. */
+function coinsTogether(q: string): Asset[] {
+  const found = q.split(/\s*(?:,|&|\+|\band\b|\bor\b)\s*/i).map((part) => {
+    const named = namedCoin(part);
+    return firstAsset(withoutQuote(part)) ?? (named ? { ...named, gecko: "" } : null);
+  }).filter((a): a is Asset => !!a);
+  return [...new Map(found.map((a) => [a.symbol, a])).values()].slice(0, 3);
+}
+
+/** One sentence with each coin's price; null unless every one of them was quoted. `price` is the first coin's. */
+async function priceTogether(coins: Asset[], quote: string, now: Date): Promise<CryptoPriceResult | null> {
+  const each = await Promise.all(coins.map((c) => lookupCryptoPrice(c.symbol === quote ? c.symbol : `${c.symbol}${quote === "USD" ? "" : ` in ${quote}`}`, "", now)));
+  const first = each[0];
+  if (!first || !each.every((r) => r.verdict === "price" && typeof r.price === "number")) return null;
+  const parts = each.map((r) => `${r.asset === r.symbol ? r.symbol : `${r.asset} (${r.symbol})`} is ${formatPrice(r.price!, r.quote!)}`);
+  const said = `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
+  return { ...first, reason: `${said}, ${[...new Set(each.map((r) => r.source))].join(" and ")} quotes read at ${utc(Date.parse(first.price_at!))}. These are live market quotes from one exchange and move between reads.` };
 }
 
 /** The public address a direct quote was read from. */

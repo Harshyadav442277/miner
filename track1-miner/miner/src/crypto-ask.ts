@@ -91,3 +91,22 @@ export function askedAmount(text: string, asset: { name: string; symbol: string 
   const n = read(m[1]!);
   return n > 0 && n !== 1 ? n : null;
 }
+
+/** "What is it trading at, and where will it be next week?": the present is asked as well as the forecast. */
+export const asksNowToo = (text: string): boolean =>
+  /\b(?:trading\s+at|current\s+price|price\s+(?:right\s+)?now|right\s+now|worth\s+now)\b/i.test(String(text ?? ""));
+
+/** The dollars to be spent in "how much ETH can I buy with $500?", or null. */
+export function sumToSpend(text: string): number | null {
+  const s = String(text ?? "");
+  if (!/\b(?:buy|buys|get|purchase)\b/i.test(s)) return null;
+  const m = s.match(/\$\s?(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?(k\b)?/i);
+  const n = m ? Number(`${m[1]!.replace(/,/g, "")}${m[2] ?? ""}`) * (m[3] ? 1_000 : 1) : NaN;
+  return n > 0 ? n : null;
+}
+
+/** Whether the question is about the move over the day rather than the level. */
+export const asksMove = (text: string): boolean =>
+  /\b(?:up\s+or\s+down|(?:gone|went)\s+(?:up|down)|(?:24[\s-]*(?:h|hr|hour)s?)\b.{0,20}\bchange|change[ds]?\b.{0,20}\b(?:today|24)|(?:gain|loss|move)d?\s+today|(?:up|down)\s+today)/i.test(String(text ?? ""));
+
+export const asksPeg = (text: string): boolean => /\b(?:de-?)?peg(?:ged|ging)?\b/i.test(String(text ?? ""));
