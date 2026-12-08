@@ -6,8 +6,9 @@
   `dpl_G96PyisRn7vJz1bMgaosYMmgZ7bA`; rollback `miner-fsdp1gzw2` (`5e1504bb`). Unit 1380/1380; preflight 6/7, verify-deploy
   passes alone. Record: `track1-miner/docs/evidence/release-2026-12-08-websearch-price/`.
 - No further production release is authorised.
-- Owner-only before 08:00 UTC (13:30 IST): withdraw the old 348 website entry and sign 348 again; optionally update the
-  miner entry's build line (it names `2150ac7d`, 1342 tests; the signing page cannot edit an entry).
+- 348 needs nothing: `h2-submit-results.jsonl` shows 201 at 2026-12-07 17:58 UTC (read 05:39 UTC). Still owner-only before
+  08:00 UTC: Thesis (blocks below); 1130 (pending at 05:39 UTC); optionally the miner entry's build line (it names
+  `2150ac7d`, 1342 tests; the signing page cannot edit an entry).
 - Open: G470-G472, G475-G478. Main folder backup: `C:/Users/hyada/tg-deploy/main-folder-backup-2026-12-08/`.
 
 ## 2026-12-08 ~01:45 UTC: 1130 pending; its entry is on the signing page; 348 IS accepted
