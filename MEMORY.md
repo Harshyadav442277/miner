@@ -27,6 +27,12 @@
   `2150ac7d`, 1342 tests; the signing page cannot edit an entry).
 - Open: G470-G472, G475-G478. Main folder backup: `C:/Users/hyada/tg-deploy/main-folder-backup-2026-12-08/`.
 
+## 2026-12-08 ~15:45 UTC: Telegraph key exposure, alert secrets
+
+- The owner pasted a new Telegraph API key into a chat: treat it as exposed and rotate when convenient (value not recorded).
+- Repo secrets on `thesis`: RESEND_API_KEY, TELEGRAPH_API_KEY, THESIS_WATCH set. ALERT_EMAIL_TO holds the wrong value
+  until the owner sets it. PRICE_ALERTS not on. Next: test email, then switch on.
+
 ## 2026-12-08 ~15:25 UTC: Thesis price-move emails, published switched off
 
 - Thesis repo `c3ed715`: `src/pulse.mjs`, `.github/workflows/price-alerts.yml` (3% in an hour, every 15 min in US
