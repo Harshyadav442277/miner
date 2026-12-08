@@ -28,7 +28,7 @@
   claim UNKNOWN); page run with a stand-in wallet; live quotes for all ten steps. Evidence `evidence/audit-2026-12-08/`.
 - Not verified: payment from a real browser wallet, a scheduled run over real days.
 - Stale until redone after the owner's check: `docs/THESIS_SUBMISSION_PACK.md`, `thesis-demo.mp4`.
-- About $2.20 test USDC spent on testing. API key printed into a session again (from an old chat): rotate it.
+- About $2.50 test USDC spent on testing. API key printed into a session again (from an old chat): rotate it.
 
 ## 2026-12-08 ~07:06 UTC: Thesis now checks the owner's stated reasons; video re-cut
 
