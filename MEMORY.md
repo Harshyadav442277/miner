@@ -19,6 +19,15 @@
   `2150ac7d`, 1342 tests; the signing page cannot edit an entry).
 - Open: G470-G472, G475-G478. Main folder backup: `C:/Users/hyada/tg-deploy/main-folder-backup-2026-12-08/`.
 
+## 2026-12-08 ~15:25 UTC: Thesis price-move emails, published switched off
+
+- Thesis repo `bd161eb`: `src/pulse.mjs`, `.github/workflows/price-alerts.yml` (3% in an hour, every 15 min in US
+  market hours, Resend). Runs on schedule only when repo variable `PRICE_ALERTS=on`. No secrets set yet.
+- Verified: 262 tests; live prices move intraday; one manual GitHub run passed with nothing configured. Not verified:
+  a delivered email, a scheduled purchase. Owner adds secrets and switches on (steps in apps/thesis/README.md).
+- Unfinished page edits (business figures block, saved watch list) are on branch `wip/page-gaps`, not deployed.
+- API account balance $3.84 at 15:20 UTC; one company costs about $0.27 per trading day.
+
 ## 2026-12-08: Thesis rebuilt as the owner's idea (audit of written assumptions); owner to check before anything else
 
 - Owner's order: finish the product as asked, they check it, only then video and submission. Do not raise the clock.
