@@ -40,6 +40,37 @@ const ADAPTERS = [
 const COMPARATORS = [["139", "SSL_VERIFICATION", "web3-defi"], ["140", "STOCK_PRICE", "asset-management"], ["141", "CURRENCY_EXCHANGE", "stablecoin"],
   ["142", "WEATHER_CHECK", "resources-and-agriculture"], ["143", "CRYPTO_PRICE", "web3-defi"], ["144", "FX_NOW", "stablecoin"]];
 
+/** Registration 1130's own record from /api/wasm, so its text never says more than the node does. */
+export let sentiment1130 = "pending: the node has not tested it yet";
+export async function refreshStatus() {
+  try {
+    const j = await (await fetch("https://devnode.telegraphprotocol.com/api/wasm", { signal: AbortSignal.timeout(60000) })).json();
+    const find = (o) => !o || typeof o !== "object" ? null : o.registration_id === 1130 && o.activation_status ? o : Object.values(o).reduce((hit, v) => hit ?? find(v), null);
+    const r = find(j.intents.SENTIMENT_ANALYSIS);
+    if (r) sentiment1130 = `${r.activation_status}${r.eval?.reason ? `: ${r.eval.reason}` : r.rejection_reason ? `: ${r.rejection_reason.slice(0, 200)}` : ""}`;
+  } catch { /* keep the last reading */ }
+}
+
+function sentimentEntry(showcase) {
+  const file = `${RAW}/47b77156f42c238f11de85d9ca335eaea04d753b/season2/minicheck-ref/SENTIMENT_ANALYSIS/v1/SENTIMENT_ANALYSIS.safetensors`;
+  return {
+    id: "wasm-1130", track: "WASM", item: "1130", path: "/hackathon/signed/submissions",
+    body: {
+      projectName: "LiveCert Evaluators: SENTIMENT_ANALYSIS adapter for the current foundation (1130)",
+      githubUrl: "https://github.com/Harshyadav442277/telegraph-factscore", accessUrl: file,
+      missions: missionsFor("SENTIMENT_ANALYSIS"),
+      howToRun: "Download the reviewer-link file (Keccak-256 8ff1c9465ea2b0cb387530ddda2887155587778b64f52846d4bf3dd064cd5789), load it on the node's current MiniCheck foundation (ec915083...) with Telegraph's reference executor, and score \"### Task:\\n{review question}\\n\\n### Reference:\\n{reference}\\n\\n### Answer:\\n{answer}\"; the correct sentiment should score higher. Testnet; no cost locally. The runnable URL is served from our own PC.",
+      publicSummary: "A SENTIMENT_ANALYSIS judge for Telegraph's current foundation, trained on the node's Task, Reference and Answer layout so a correct sentiment ranks above a wrong one even when the answer is worded unlike the training data.",
+      evidence: `GET https://devnode.telegraphprotocol.com/api/wasm -> SENTIMENT_ANALYSIS registration 1130. Node status when this was sent: ${sentiment1130}.\nSame owner's earlier adapter 346 was champion on the previous foundation.\nDisclosure: the same wallet runs the miner LiveCert, which serves this intent.\nGitHub user that starred the bounties repository: Harshyadav442277.\n${showcase}`,
+      details: {
+        intent: "SENTIMENT_ANALYSIS",
+        version: "Registration 1130: LoRA delta (rank 8) on the current MiniCheck-DeBERTa-v3-Large foundation, registered 2026-12-07.",
+        baseline: "Held-out pairs, this adapter vs the same foundation with no adapter: 391/400 vs 387/400; unfamiliar reference wording 195/200 vs 193/200; unfamiliar answer wording 388/400 vs 365/400. The pairs come from our own builders with references we wrote, so they are not independent of the training style.",
+      },
+    },
+  };
+}
+
 export function extraEntries(showcase) {
   const entry = (reg, family, fallback, file, summary, howToRun, version, baseline, repo) => {
     const found = missionsFor(family);
@@ -56,6 +87,7 @@ export function extraEntries(showcase) {
   };
   const repo = "https://github.com/Harshyadav442277/telegraph-factscore";
   return [
+    sentimentEntry(showcase),
     ...ADAPTERS.map(([reg, family, fallback, file, status, version, baseline]) => entry(reg, family, fallback,
       file ?? `${RAW}/605332925335259ff22d4f5bf41c4e2456af6162/season2/minicheck/${family}/v1/${family}.safetensors`,
       `A ${family} evaluator adapter. Status: ${status}. Published with its result so other builders can see what did and did not transfer.`,

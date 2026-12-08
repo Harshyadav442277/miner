@@ -13,7 +13,7 @@ import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { extraEntries } from "./h2-extra-entries.mjs";
+import { extraEntries, refreshStatus } from "./h2-extra-entries.mjs";
 
 const WALLET = "0xdAd201ef02f5C1FBB8f9e931AE9B7c1bF493A39e";
 const API = "https://backend.telegraphprotocol.com";
@@ -130,6 +130,7 @@ const post = async (path, body) => {
 };
 
 if (CHECK) {
+  await refreshStatus();
   // A signature of zeros cannot create anything. 401 means every field passed validation first.
   for (const e of entries()) {
     const dummy = { contactName: "Field Check", contactEmail: "check@example.com", discordUsername: "field_check" };
@@ -184,10 +185,10 @@ $("all").onclick=async()=>{$("all").disabled=true;for(const b of document.queryS
 </script>`;
 
 const HOSTS = new Set([`127.0.0.1:${PORT}`, `localhost:${PORT}`]);
-const server = createServer((req, res) => {
+const server = createServer(async (req, res) => {
   const reply = (code, type, body) => { res.writeHead(code, { "content-type": type, "cache-control": "no-store" }); res.end(body); };
   if (!HOSTS.has(req.headers.host)) return reply(403, "text/plain", "local only");
-  if (req.method === "GET" && req.url === "/") return reply(200, "text/html; charset=utf-8", page(entries()));
+  if (req.method === "GET" && req.url === "/") { await refreshStatus(); return reply(200, "text/html; charset=utf-8", page(entries())); }
   if (req.method !== "POST" || req.url !== "/send" || req.headers["content-type"] !== "application/json") return reply(404, "text/plain", "not found");
   let raw = "";
   req.on("data", (d) => { raw += d; if (raw.length > 20000) req.destroy(); });

@@ -1,0 +1,140 @@
+# Thesis: Apps & Agents entry, ready to paste
+
+**Closes 2026-12-08 08:00 UTC (13:30 IST).** Apps are submitted on the website only (anjoman.ai dashboard, hackathon
+submit page), signed in with the LiveCert wallet account. The signed API does not take apps. Written 2026-12-08
+~02:00 UTC. The app form itself has not been seen. Field names in brackets are the ones the miner API uses.
+No length limit is documented.
+
+**Before submitting:**
+1. Run one check on the live page with your wallet. It is the only path no one has run for real, and a reviewer will.
+2. Open the submit page and confirm this account can file an Apps & Agents entry.
+3. Upload the video (see Demo video) and paste its link.
+
+**You still have to supply:** contact name, contact email, Discord username, showcase permission (and buyer
+introductions), and any X or other public posts you want counted.
+
+---
+
+## Project name (projectName)
+
+Thesis
+
+## Track and mission (missions)
+
+Apps & Agents. Mission: **asset-management** (13): every figure carries a receipt an investor's agent can check.
+
+## GitHub repository (githubUrl)
+
+https://github.com/Harshyadav442277/thesis
+
+## Working / reviewer link (accessUrl, liveUrl)
+
+https://thesis-tripwire-next.vercel.app
+
+## Demo video (demoUrl)
+
+**PENDING.** The file is `thesis-demo.mp4` (2 min 12 s), at the root of this worktree and in
+`%LOCALAPPDATA%\thesis-video\`. Upload it (YouTube, as for the miner video, or a release on the thesis repository) and
+paste the link here. It shows recorded purchases and typeset real command output; no browser wallet payment.
+
+## GitHub username that starred telegraphprotocol/bounties
+
+Harshyadav442277
+
+## Short public summary (publicSummary)
+
+Thesis is a tripwire for the reasons you own a stock. You pick a US company and say what should worry you: a price
+or market value drop, or a new SEC 8-K filing. Thesis buys each answer through Telegraph, applies fixed rules with no
+language model, and reports HOLDING, WEAKENING, BROKEN or UNKNOWN with the receipt behind it. A missing or doubtful
+answer is UNKNOWN, never fine. Try it on the web page, from the command line, from any MCP agent, or as an OpenClaw
+job. Telegraph testnet, test USDC on Ethereum Sepolia.
+
+## Who is it for, and how often?
+
+An analyst, portfolio manager or private investor holding a concentrated position for stated reasons. The reasons need
+re-checking several times a day to weekly; scheduled runs default to every 6 hours.
+
+## What does it improve?
+
+A reason for holding a stock goes stale quietly: a price slips, a company files an 8-K, the market value drifts.
+Checking by hand gets skipped. Thesis does the check and speaks when a status changes.
+
+## What does it do today?
+
+Buys three kinds of answer through Telegraph (`STOCK_PRICE_US_EQUITY`, `REGULATORY_FILING_MONITOR_GENERAL`,
+`FINANCIAL_DATA_GENERAL`), judges them with fixed rules, buys one routed second opinion for bad news about a price or
+market value, keeps every receipt, enforces spending caps ($0.60 per run, $2.00 per thesis and overall) and never
+buys the same thing twice in a window. Runs on the web (your wallet signs each purchase), the command line, an MCP
+server and an OpenClaw automation.
+
+## Why would someone adopt it?
+
+Every finding names the purchase and signed record behind it, so it can be checked by someone else. About one test
+cent per reason. It refuses to guess: wrong company, refused answer or related-party-only evidence is UNKNOWN. Before
+any signature it confirms the miner is still the one it expects.
+
+## How can someone try it? (howToRun)
+
+No wallet: open the link and press "See a real result, no wallet needed".
+
+With a wallet (Ethereum Sepolia, free test money): connect, get test ETH from a Sepolia faucet, press "Get test
+USDC" and "Add funds" in the wallet menu, pick AAPL, keep "drops by 10%", press Check now and sign each message.
+Expected: a status card per reason; the first percent check records the starting point.
+
+No wallet, no key, offline (Node 24, no packages):
+
+```
+git clone https://github.com/Harshyadav442277/thesis && cd thesis
+node apps/thesis/bin/thesis.mjs run apps/thesis/theses/aapl.example.json
+node apps/thesis/bin/thesis.mjs run apps/thesis/theses/aapl.example.json --scenario wrongentity   # failure case: UNKNOWN
+node --test "apps/thesis/test/*.test.mjs"
+```
+
+From an agent (MCP): `claude mcp add thesis -- node <path>/apps/thesis/bin/mcp.mjs`, then ask "plan a thesis check
+for NVDA: price above 100". Planning, rehearsal and record checks are free; buying stays off unless the owner sets
+`THESIS_MCP_LIVE=1` and an API key.
+
+Network: Telegraph testnet (devnode). Costs: $0.01 test USDC per purchase.
+
+## Evidence (evidence)
+
+All purchases below are the author's own test runs on testnet, not external users or demand.
+
+- 16 recorded purchases ($0.16 test USDC): 10 on 1 Dec, 3 on 7 Dec, 3 on 8 Dec, plus 3 probe asks on 1 Dec outside
+  the ledger. Receipts: https://github.com/Harshyadav442277/thesis/tree/main/apps/thesis/evidence
+- Unattended purchase (a scheduled OpenClaw job nobody triggered), 8 Dec 01:45 UTC:
+  https://github.com/Harshyadav442277/thesis/blob/main/apps/thesis/evidence/openclaw/unattended-run-2026-12-08.json
+- Signal records from that run:
+  receipts file `apps/thesis/evidence/aapl-openclaw/receipts.md` (each links to the node's record)
+- Routed second opinion confirming a broken floor (1 Dec, deliberate $10,000 floor on Microsoft):
+  https://github.com/Harshyadav442277/thesis/blob/main/apps/thesis/evidence/msft-stress/receipts.md
+- Escrow deposit: https://sepolia.etherscan.io/tx/0xaed4523dca9572d6ec6e386dd7214ce9b2df36ac880be5637000493ca7cf698f
+- Paying wallet on the receipts: `0xa27b61ca4377dbda503cfd941f08b4161bb0e3b9` (the wallet charged for purchases made with our API key), funded by
+  `0xdAd201ef02f5C1FBB8f9e931AE9B7c1bF493A39e`. Purchases settle in batches: no per-purchase chain transaction.
+- The web page's example is a recording taken on 7 Dec, so it lists 13 of the 16.
+
+## Links to paste as content (contentLinks)
+
+- https://github.com/Harshyadav442277/thesis#readme
+- https://github.com/Harshyadav442277/thesis/blob/main/apps/thesis/README.md#use-it-from-an-agent-mcp
+- https://github.com/Harshyadav442277/thesis/blob/main/apps/thesis/GAPS.md
+- the demo video link, and any public posts of yours
+
+## Limitations
+
+- Only price, market value and SEC 8-K filings. No revenue, margins, guidance or news.
+- One first-choice miner per question. If it cannot answer, the result is UNKNOWN (seen 8 Dec: the market value
+  miner's own price source was rate-limiting it).
+- The first source is a miner the app names; Telegraph's ranking picks only the second opinion.
+- No purchase signed by a real browser wallet has been recorded. The web payment path is tested with a stand-in wallet
+  and real payment challenges from the node. Automatic checks in the browser have not run with a funded wallet.
+- The OpenClaw runs are command jobs: no agent turn, no chat channel, one unattended firing.
+- A filing is a flag to read, not a verdict. Testnet only. No external user yet.
+
+## Disclosures
+
+- This team also runs the Telegraph miner **LiveCert (registration 6347)** and enters the Miner and Evaluator tracks.
+  Thesis never routes to it on purpose; an answer from it is labelled related party and never counts. Miner
+  `referenceforge-numeric` is labelled the same way. Related-party purchases in the evidence: none.
+- Reuse: the refusal check and related-party labelling come from our Season I app Morse
+  (`telegraph-morse`, commit `e1ddd75`). The rest was written in Season II.

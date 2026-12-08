@@ -1,5 +1,24 @@
 # MEMORY.md — session continuity
 
+## 2026-12-08 ~01:45 UTC: 1130 pending; its entry is on the signing page; 348 IS accepted
+
+- Correction: 348 was accepted (201) at 2026-12-07 17:58 UTC; the "still 409" notes below are wrong.
+- Sentiment 1130 pending (verdict maybe ~06:30 UTC). Its entry is on the page, with the node status read live.
+  Owner signs before 08:00 UTC; entries are per registration id, so it does not clash with 346.
+- Sanctions repackaged as n2b (keccak `0x35f5915b...c8ac8`, factscore `c76bdda`); register only after the executor
+  session reports check_executor PASS.
+
+## 2026-12-08 ~02:00 UTC: Thesis ready to submit; pack in `docs/THESIS_SUBMISSION_PACK.md`
+
+- Thesis repo `main` `fd4097c`; the live page runs `7b9d8a6` (new form). Paid runs since the id fix: 7 Dec 18:33
+  (command line) and 8 Dec 01:45 (unattended OpenClaw job), $0.06 test USDC, all signal records verified.
+- **Redeploying the site:** a build snapshots local state, which would turn the Apple example's market value to
+  UNKNOWN, show 16 purchases and contradict the video and the pack (13). To ship a code fix: build, then copy
+  everything except `data.json` and `static-api.js` over the deploy folder, keeping the deployed two.
+- Demo video `thesis-demo.mp4` (new, 2:12; the old 1:54 one was under the minimum): `%LOCALAPPDATA%\thesis-video\`,
+  with its sources. Not uploaded.
+- Owner only, before 08:00 UTC: one real wallet check on the live page, upload the video, submit on the website.
+
 ## 2026-12-08 ~01:40 UTC (07:10 IST): sentiment 1130 pending and served from this PC; invoice retrain rejected (G474)
 
 - **Keep the PC on, awake and online until 1130 is decided** (likely ~06:30 UTC; entries close 08:00 UTC). Details,
@@ -15,6 +34,7 @@
 - The updated `release-miner` skill is on `origin/main` only: the main checkout is stale and still loads the old one (G473).
 - Open: G470-G473. Owner-only before 2026-12-08 08:00 UTC: withdraw the old 348 website entry and sign 348 again. The
   submitted miner text describes the miner before this release; it was not re-read or edited.
+
 
 ## 2026-12-07 ~18:36 UTC: sentiment retrain `ftref` published, waiting for the executor
 
