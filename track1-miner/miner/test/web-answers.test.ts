@@ -13,9 +13,9 @@ test("a brief never ends on a possessive", () => {
   const f1 = "Andrea Kimi Antonelli won the 2026 Formula One World Championship drivers' title, which ended on 2026-12-06, as Wikidata records it.";
   assert.doesNotMatch(sentenceBrief(f1), /['’]\.?$|['’]s\.?$/);
   assert.equal(sentenceBrief(f1), "Andrea Kimi Antonelli won the 2026 Formula One World Championship.");
-  for (const end of ["the drivers'", "Antonelli's", "the league’s"]) assert.match(`won ${end}`, DANGLING, end);
-  // A quoted title is not a possessive.
-  for (const end of ["the novel 'Dune'", "Sinner"]) assert.doesNotMatch(`won ${end}`, DANGLING, end);
+  for (const end of ["the drivers'", "the players’"]) assert.match(`won ${end}`, DANGLING, end);
+  // A quoted title is not a possessive, and a singular possessive can end a name ("Early Alzheimer's").
+  for (const end of ["the novel 'Dune'", "Sinner", "Early Alzheimer's", "McDonald's"]) assert.doesNotMatch(`won ${end}`, DANGLING, end);
 });
 
 test("a model sentence about what the headlines cover is no answer, and is not cut into a fragment", () => {
