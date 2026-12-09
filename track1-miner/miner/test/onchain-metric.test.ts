@@ -20,6 +20,10 @@ test("onchain metric: the read is picked from the question", () => {
   assert.equal(metricKind("how much gas did tx use", true, [], null), "tx_receipt");
   assert.equal(metricKind("storage slot 3 of 0x…", false, [USDC], null), "storage");
   assert.equal(metricKind("total supply of USDC at block 1", false, [], "USDC"), "total_supply");
+  const WBTC = "0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599";
+  assert.equal(metricKind("Establish the exact token contract and outstanding supply at a recorded block", false, [WBTC], "WBTC"), "total_supply");
+  assert.equal(metricKind("circulating supply of 0x… at block 5", false, [WBTC], null), "total_supply");
+  assert.equal(structuredKind(metricKind("WBTC's outstanding supply and its balance", false, [WBTC], "WBTC"), "balance", [WBTC], false), "total_supply");
   assert.equal(metricKind("ETH balance of 0x… at block 5", false, [VAULT], null), "native_balance");
   assert.equal(metricKind("USDC held by 0x…", false, [VAULT], "USDC"), "token_balance");
   assert.equal(metricKind("gas used at block 5", false, [], null), "block");

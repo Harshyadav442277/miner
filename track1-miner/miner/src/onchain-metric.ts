@@ -101,7 +101,8 @@ export function statedBlock(question: string, param = ""): number | "latest" | n
 export function metricKind(question: string, hasTx: boolean, addresses: string[], symbol: string | null): MetricKind | null {
   if (hasTx) return "tx_receipt";
   if (/\bstorage\s+slot\b|\bslot\s+(?:0x[\da-f]+|\d+)\b/i.test(question) && addresses.length) return "storage";
-  if (/\btotal\s*supply\b|\btotalSupply\b/i.test(question) && (addresses.length || symbol)) return "total_supply";
+  // "Outstanding supply" of WBTC was answered with the contract's ETH balance, 0 (routed request, 2026-12-09 feed).
+  if (/\b(?:total|outstanding|circulating|token)\s*supply\b|\btotalSupply\b/i.test(question) && (addresses.length || symbol)) return "total_supply";
   // An address's nonce, asked in words: with one address and "block" in the question it read the block instead.
   if (addresses.length === 1 && /\bnonce\b|\b(?:transaction|tx)\s+count\b|\b(?:transactions|txs)\b[^.?]{0,80}\bsent\b|\bsent\b[^.?]{0,20}\b(?:transactions|txs)\b/i.test(question)) return "tx_count";
   if (/\bbalance|\bhold(?:s|ing)?\b|\bheld\b|\bown(?:s|ed)?\b/i.test(question) && addresses.length) {
