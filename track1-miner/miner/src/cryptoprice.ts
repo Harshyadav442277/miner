@@ -418,8 +418,11 @@ export async function lookupCryptoPrice(question: string, symbolParam = "", now 
   if (!asset) {
     const cand = candidateName(q);
     if (!cand) {
+      // A word that is not a known asset was still sent: "FAKECOINXYZ" was answered "No cryptocurrency was named" (2026-12-09).
+      const sent = /^\$?[A-Za-z][A-Za-z0-9-]{1,30}$/.test(q) ? q : "";
       return { asset: null, symbol: null, verdict: "unknown", confidence: 0, error: "no_subject",
-        reason: "No cryptocurrency was named in this request, so no price could be quoted. Name an asset, for example: What is the current price of Ethereum (ETH) in USD?" };
+        reason: sent ? `"${sent}" is not a cryptocurrency this route recognises, so no price is quoted for it rather than one for a coin guessed from it. Send its ticker or name, for example ETH or Ethereum.`
+          : "No cryptocurrency was named in this request, so no price could be quoted. Name an asset, for example: What is the current price of Ethereum (ETH) in USD?" };
     }
     // Outside the table, an asset is accepted only as an exact ticker. A name
     // ("Shiba Inu") cannot be checked against Bitstamp, which lists pairs, not
