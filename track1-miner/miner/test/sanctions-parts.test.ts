@@ -50,6 +50,10 @@ const described: Array<[string, RegExp]> = [
   ["the Russian state bank Sberbank", /SBERBANK/],
 ];
 
+// Compliance systems send names in capitals. Without case, a role word or a word of the question is what ends a name.
+described.push(["RUSSIAN OLIGARCH ROMAN ABRAMOVICH", /ABRAMOVICH/], ["PRESIDENT LUKASHENKO", /LUKASHENKO/],
+  ["businessman oleg deripaska", /DERIPASKA/], ["KYC CHECK: VIKTOR VEKSELBERG", /VEKSELBERG/], ["IRANIAN AIRLINE MAHAN AIR", /MAHAN/]);
+
 for (const [text, listed] of described) {
   test(`a listed party with words around its name is not cleared: ${text}`, async () => {
     for (const r of [await screenSanctions("", text), await screenSanctions(text)]) {
@@ -78,7 +82,9 @@ test("an unlisted party with words around its name is still cleared, or left unk
 test("a part of an innocent name is not screened as if it were the name", async () => {
   for (const text of ["National Bank of Canada", "Qatar National Bank", "Ivan Sergeyevich Petrov", "Mohammed bin Salman Al Saud",
     "Abdullah bin Zayed Al Nahyan", "Hassan Ali Khan", "Is Saudi crown prince Mohammed bin Salman sanctioned?"]) {
-    for (const r of [await screenSanctions("", text), await screenSanctions(text)]) {
+    // Reading a name without its first words made "AL SAUD", "ALI KHAN" and "NATIONAL BANK" possible matches (real lists, 2026-12-09).
+    for (const r of [await screenSanctions("", text), await screenSanctions(text), await screenSanctions("", text.toUpperCase()),
+      await screenSanctions("", text.toLowerCase())]) {
       assert.doesNotMatch(r.reason, /^Possible match, not a clearance/, `${text} -> ${r.verdict} "${r.subject}" ${r.matches[0]?.name ?? ""}`);
     }
   }
@@ -88,12 +94,14 @@ test("the parts of a request: names apart from the words around them, at most si
   assert.deepEqual(nameParts("Russian oligarch Roman Abramovich").map((p) => p.name), ["Russian", "Roman Abramovich"]);
   assert.deepEqual(nameParts("President Lukashenko"), [{ name: "Lukashenko", titled: true }]);
   assert.deepEqual(nameParts("North Korea's Kim Jong Un").map((p) => p.name), ["Kim Jong Un"]);
-  // Short lowercase words are part of a name, and a name with capitals is not read without its first words.
+  // Short lowercase words are part of a name, and a name is never read without its first words.
   assert.deepEqual(nameParts("Mohammed bin Salman Al Saud").map((p) => p.name), ["Mohammed bin Salman Al Saud"]);
   assert.deepEqual(nameParts("Ivan Sergeyevich Petrov").map((p) => p.name), ["Ivan Sergeyevich Petrov"]);
+  assert.deepEqual(nameParts("IVAN SERGEYEVICH PETROV").map((p) => p.name), ["IVAN SERGEYEVICH PETROV"]);
   assert.deepEqual(nameParts("Igor Sechin, CEO of Rosneft").map((p) => p.name), ["Igor Sechin", "CEO of Rosneft"]);
   assert.deepEqual(nameParts("Is Belarusian president Lukashenko sanctioned?").map((p) => p.name), ["Belarusian", "Lukashenko"]);
-  // A whole lowercase request has no capitals to tell a name from a word around it.
-  assert.deepEqual(nameParts("russian oligarch roman abramovich").map((p) => p.name), ["oligarch roman abramovich", "roman abramovich"]);
+  // Without case, a word of the question, a title or a role ends a name.
+  assert.deepEqual(nameParts("russian oligarch roman abramovich"), [{ name: "roman abramovich", titled: false }]);
+  assert.deepEqual(nameParts("QATAR NATIONAL BANK").map((p) => p.name), ["QATAR NATIONAL BANK"]);
   assert.ok(nameParts("A B C D E F G H I J K L M N O P Q R S T U V W X Y Z ".repeat(3)).length <= 6);
 });
