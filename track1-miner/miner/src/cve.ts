@@ -204,10 +204,13 @@ export function pickSeverity(metrics: Record<string, Metric[]> | undefined):
   // v3.1 9.1, and ordering by version first answered 8.8, the CNA's (2026-11-17; CVE_LOOKUP 1.0 → 0.776 beside the
   // CNA-reading miners). Within one authority, v3.1, then v3.0, then v4.0, then v2.0: NVD scores in v3.x, and every
   // miner at 1.0 that day read NVD. The v3.x-over-v4.0 order is an inference from that, not a published rule (GAPS).
+  // Version before Primary/Secondary: older NVD records label NVD's own v3.1 "Secondary" and its v2.0 "Primary"
+  // (CVE-2020-1472: v3.1 10.0 Secondary, v2.0 9.3 Primary), and ranking Primary first answered the retired v2 score
+  // to routed buyers (2026-12-09 feed: Zerologon, ProxyLogon, PrintNightmare). NVD's page leads with the v3.x figure.
   const rank = (v: string): number => ({ "3.1": 4, "3.0": 3, "4.0": 2, "2.0": 1 } as Record<string, number>)[v] ?? 0;
   all.sort((a, b) =>
-    Number(b.source === "NVD") - Number(a.source === "NVD") || Number(b.primary) - Number(a.primary) ||
-    rank(b.version) - rank(a.version));
+    Number(b.source === "NVD") - Number(a.source === "NVD") || rank(b.version) - rank(a.version) ||
+    Number(b.primary) - Number(a.primary));
   return all[0]!;
 }
 

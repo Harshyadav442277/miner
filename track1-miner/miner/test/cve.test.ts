@@ -37,6 +37,27 @@ test("pickSeverity takes NVD's Primary v3.1 over a CNA's v4.0 (CVE-2025-0108)", 
   assert.deepEqual(picked, { score: 9.1, severity: "CRITICAL", version: "3.1", source: "NVD", primary: true });
 });
 
+test("pickSeverity takes NVD's v3.1 labelled Secondary over its v2.0 labelled Primary (CVE-2020-1472)", () => {
+  // The NVD record as mirrored on 2026-12-09; production answered "HIGH, CVSS 2.0 9.3" to a routed buyer.
+  const picked = pickSeverity({
+    cvssMetricV31: [
+      { type: "Secondary", source: "secure@microsoft.com", cvssData: { baseScore: 5.5, baseSeverity: "MEDIUM", version: "3.1" } },
+      { type: "Secondary", source: "nvd@nist.gov", cvssData: { baseScore: 10, baseSeverity: "CRITICAL", version: "3.1" } },
+    ],
+    cvssMetricV2: [{ type: "Primary", source: "nvd@nist.gov", cvssData: { baseScore: 9.3, version: "2.0" }, baseSeverity: "HIGH" }],
+  });
+  assert.deepEqual(picked, { score: 10, severity: "CRITICAL", version: "3.1", source: "NVD", primary: false });
+});
+
+test("pickSeverity keeps NVD's v2.0 when NVD scored nothing newer (CVE-2008-4250)", () => {
+  const picked = pickSeverity({
+    cvssMetricV31: [{ type: "Secondary", source: "134c704f-9b21-4f2e-91b3-4a467353bcc0", cvssData: { baseScore: 9.8, baseSeverity: "CRITICAL", version: "3.1" } }],
+    cvssMetricV2: [{ type: "Primary", source: "nvd@nist.gov", cvssData: { baseScore: 10, version: "2.0" }, baseSeverity: "HIGH" }],
+  });
+  assert.equal(picked?.score, 10);
+  assert.equal(picked?.source, "NVD");
+});
+
 test("pickSeverity falls back to the CNA's v3.1 score over its v4.0 when NVD has none", () => {
   const picked = pickSeverity({
     cvssMetricV40: [{ type: "Secondary", source: "cna@example.com", cvssData: { baseScore: 9.3, baseSeverity: "CRITICAL", version: "4.0" } }],
