@@ -1,0 +1,935 @@
+[
+ {
+  "id": "f01",
+  "route": "/web-search",
+  "params": {
+   "query": "Who won the 2026 Nobel Prize in Physics?"
+  },
+  "status": 200,
+  "ms": 334,
+  "body": {
+   "answer": "Francis Halzen won the 2026 Nobel Prize in Physics, as Wikidata records it.",
+   "articles": [],
+   "sources": [
+    "https://www.wikidata.org/entity/Q20942818"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.85,
+   "reason": "Francis Halzen won the 2026 Nobel Prize in Physics, as Wikidata records it. Source: https://www.wikidata.org/entity/Q20942818",
+   "direct_answer": "Francis Halzen won the 2026 Nobel Prize in Physics, as Wikidata records it.",
+   "brief": "Francis Halzen won the 2026 Nobel Prize in Physics, as Wikidata records it.",
+   "checked_at": "2026-12-09T17:41:13.594Z",
+   "receipt": {
+    "id": "e9234cbe-6a9d-4ccb-8ab1-ee9368a28c85",
+    "deployment": "local",
+    "answered_at": "2026-12-09T17:41:13.594Z",
+    "upstream": [
+     {
+      "url": "https://query.wikidata.org/sparql?query=SELECT+%3Fp+%3FpLabel+%3Ft+WHERE+%7B+%3Fp+p%3AP166+%3Fs.+%3Fs+ps%3AP166+wd%3AQ38104%3B+pq%3AP585+%3Ft.+FILTER%28YEAR%28%3Ft%29+%3E%3D+2026+%26%26+YEAR%28%3Ft%29+%3C%3D+2026%29+SERVICE+wikibase%3Alabel+%7B+bd%3AserviceParam+wikibase%3Alanguage+%22en%2Cmul%2Cde%2Cfr%2Ces%22.+%7D+%7D&format=json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T17:41:13.316Z",
+      "ms": 275
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "f02",
+  "route": "/web-search",
+  "params": {
+   "query": "Who won the 2026 Nobel Prize in Chemistry?"
+  },
+  "status": 200,
+  "ms": 82,
+  "body": {
+   "answer": "Kensō Soai and Henri B. Kagan won the 2026 Nobel Prize in Chemistry, as Wikidata records it.",
+   "articles": [],
+   "sources": [
+    "https://www.wikidata.org/entity/Q24284511",
+    "https://www.wikidata.org/entity/Q354979"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.85,
+   "reason": "Kensō Soai and Henri B. Kagan won the 2026 Nobel Prize in Chemistry, as Wikidata records it. Source: https://www.wikidata.org/entity/Q24284511 https://www.wikidata.org/entity/Q354979",
+   "direct_answer": "Kensō Soai and Henri B. Kagan won the 2026 Nobel Prize in Chemistry, as Wikidata records it.",
+   "brief": "Kensō Soai and Henri B. Kagan won the 2026 Nobel Prize in Chemistry.",
+   "checked_at": "2026-12-09T17:41:15.182Z",
+   "receipt": {
+    "id": "07a96036-42bd-41f3-8c10-4cfb3bb4ecdd",
+    "deployment": "local",
+    "answered_at": "2026-12-09T17:41:15.182Z",
+    "upstream": [
+     {
+      "url": "https://query.wikidata.org/sparql?query=SELECT+%3Fp+%3FpLabel+%3Ft+WHERE+%7B+%3Fp+p%3AP166+%3Fs.+%3Fs+ps%3AP166+wd%3AQ44585%3B+pq%3AP585+%3Ft.+FILTER%28YEAR%28%3Ft%29+%3E%3D+2026+%26%26+YEAR%28%3Ft%29+%3C%3D+2026%29+SERVICE+wikibase%3Alabel+%7B+bd%3AserviceParam+wikibase%3Alanguage+%22en%2Cmul%2Cde%2Cfr%2Ces%22.+%7D+%7D&format=json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T17:41:15.121Z",
+      "ms": 59
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "f03",
+  "route": "/web-search",
+  "params": {
+   "query": "Who won the 2026 Nobel Peace Prize?"
+  },
+  "status": 200,
+  "ms": 74,
+  "body": {
+   "answer": "Navanethem Pillay won the 2026 Nobel Peace Prize, as Wikidata records it.",
+   "articles": [],
+   "sources": [
+    "https://www.wikidata.org/entity/Q242078"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.85,
+   "reason": "Navanethem Pillay won the 2026 Nobel Peace Prize, as Wikidata records it. Source: https://www.wikidata.org/entity/Q242078",
+   "direct_answer": "Navanethem Pillay won the 2026 Nobel Peace Prize, as Wikidata records it.",
+   "brief": "Navanethem Pillay won the 2026 Nobel Peace Prize, as Wikidata records it.",
+   "checked_at": "2026-12-09T17:41:16.766Z",
+   "receipt": {
+    "id": "7e4ba08c-1c72-489c-bcbb-22941dbffabe",
+    "deployment": "local",
+    "answered_at": "2026-12-09T17:41:16.766Z",
+    "upstream": [
+     {
+      "url": "https://query.wikidata.org/sparql?query=SELECT+%3Fp+%3FpLabel+%3Ft+WHERE+%7B+%3Fp+p%3AP166+%3Fs.+%3Fs+ps%3AP166+wd%3AQ35637%3B+pq%3AP585+%3Ft.+FILTER%28YEAR%28%3Ft%29+%3E%3D+2026+%26%26+YEAR%28%3Ft%29+%3C%3D+2026%29+SERVICE+wikibase%3Alabel+%7B+bd%3AserviceParam+wikibase%3Alanguage+%22en%2Cmul%2Cde%2Cfr%2Ces%22.+%7D+%7D&format=json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T17:41:16.709Z",
+      "ms": 57
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "f04",
+  "route": "/web-search",
+  "params": {
+   "query": "Who won the 2026 Formula 1 drivers championship?"
+  },
+  "status": 200,
+  "ms": 2241,
+  "body": {
+   "answer": "Andrea Kimi Antonelli won the 2026 Formula One World Championship drivers' title, which ended on 2026-12-06, as Wikidata records it.",
+   "articles": [],
+   "sources": [
+    "https://www.wikidata.org/wiki/Q115942640"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.85,
+   "reason": "Andrea Kimi Antonelli won the 2026 Formula One World Championship drivers' title, which ended on 2026-12-06, as Wikidata records it. Source: https://www.wikidata.org/wiki/Q115942640",
+   "direct_answer": "Andrea Kimi Antonelli won the 2026 Formula One World Championship drivers' title, which ended on 2026-12-06, as Wikidata records it.",
+   "brief": "Andrea Kimi Antonelli won the 2026 Formula One World Championship.",
+   "checked_at": "2026-12-09T17:41:20.520Z",
+   "receipt": {
+    "id": "d0c3972d-f89a-4726-a86c-3e283cddc0c7",
+    "deployment": "local",
+    "answered_at": "2026-12-09T17:41:20.520Z",
+    "upstream": [
+     {
+      "url": "https://www.wikidata.org/w/api.php?format=json&action=wbsearchentities&language=en&type=item&limit=7&search=2026+Formula+One+World+Championship",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T17:41:18.297Z",
+      "ms": 690
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?format=json&action=wbgetentities&props=claims%7Clabels&languages=en%7Cmul&ids=Q115942640",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T17:41:18.988Z",
+      "ms": 812
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?format=json&action=wbgetentities&props=labels&languages=en%7Cmul&ids=Q112073790%7CQ63436479%7CQ172721%7CQ63436495",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T17:41:19.823Z",
+      "ms": 696
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "f05",
+  "route": "/web-search",
+  "params": {
+   "query": "Who was the first woman to win the Nobel Prize in Physics?"
+  },
+  "status": 200,
+  "ms": 665,
+  "body": {
+   "answer": "From Wikipedia's \"Nobel Prize in Physics controversies\": \"Since the first award in 1901, conferment of the Nobel Prizes, including the Nobel Prize in Physics, has engendered criticism and controversies.\"",
+   "articles": [],
+   "sources": [
+    "https://en.wikipedia.org/wiki/Nobel_Prize_in_Physics_controversies"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.8,
+   "reason": "From Wikipedia's \"Nobel Prize in Physics controversies\": \"Since the first award in 1901, conferment of the Nobel Prizes, including the Nobel Prize in Physics, has engendered criticism and controversies.\" [2] This sentence is quoted from the source, not phrased.",
+   "brief": "Since the first award in 1901, conferment of the Nobel Prizes.",
+   "checked_at": "2026-12-09T17:41:22.697Z",
+   "receipt": {
+    "id": "d632e846-980c-4e20-9fbe-4d076fc1970b",
+    "deployment": "local",
+    "answered_at": "2026-12-09T17:41:22.697Z",
+    "upstream": [
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*&gsrsearch=Nobel%20Prize",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T17:41:22.059Z",
+      "ms": 596
+     },
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*&gsrsearch=Who%20was%20the%20first%20woman%20to%20win%20the%20Nobel%20Prize%20in%20Physics%3F",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T17:41:22.060Z",
+      "ms": 634
+     },
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*&gsrsearch=first%20woman%20win%20nobel%20prize%20physics",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T17:41:22.061Z",
+      "ms": 605
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "f06",
+  "route": "/crypto-price",
+  "params": {
+   "symbol": "FAKECOINXYZ"
+  },
+  "status": 200,
+  "ms": 24,
+  "body": {
+   "answer": "\"FAKECOINXYZ\" is not a cryptocurrency this route recognises, so no price is quoted for it rather than one for a coin guessed from it.",
+   "asset": null,
+   "symbol": null,
+   "verdict": "unknown",
+   "confidence": 0,
+   "error": "no_subject",
+   "reason": "\"FAKECOINXYZ\" is not a cryptocurrency this route recognises, so no price is quoted for it rather than one for a coin guessed from it. Send its ticker or name, for example ETH or Ethereum.",
+   "price_usd": null,
+   "checked_at": "2026-12-09T17:41:24.236Z",
+   "receipt": {
+    "id": "ed0d5da4-0950-41b3-81b5-d802e4910bb6",
+    "deployment": "local",
+    "answered_at": "2026-12-09T17:41:24.236Z",
+    "upstream": [],
+    "from_cache": false,
+    "note": "No upstream request was made for this answer: it was computed from the question alone, or from data this instance already held from an earlier request (for example sanctions lists, the ECB rate table, a weather forecast, a place lookup or a model reply). The answer's own source fields name where that data came from."
+   },
+   "licensing": {
+    "endpoint_status": "conditional",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "f07",
+  "route": "/crypto-price",
+  "params": {
+   "symbol": "BTC"
+  },
+  "status": 200,
+  "ms": 798,
+  "body": {
+   "answer": "Bitcoin (BTC) is $50,720.00 USD, the last Bitstamp trade at 2026-12-09 17:41:26 UTC.",
+   "asset": "Bitcoin",
+   "symbol": "BTC",
+   "verdict": "price",
+   "confidence": 0.9,
+   "price": 50720,
+   "quote": "USD",
+   "price_at": "2026-12-09T17:41:26.000Z",
+   "source_url": "https://www.bitstamp.net/api/v2/ticker/btcusd/",
+   "source": "Bitstamp",
+   "bid": 50710.82,
+   "ask": 50717.38,
+   "volume_24h": 3189.79620248,
+   "reason": "Bitcoin (BTC) is $50,720.00 USD, the last Bitstamp trade at 2026-12-09 17:41:26 UTC. This is a live market quote from one exchange and moves between reads.",
+   "price_usd": 50720,
+   "checked_at": "2026-12-09T17:41:26.547Z",
+   "receipt": {
+    "id": "fcffb608-63f8-484f-94b5-6e70edd60742",
+    "deployment": "local",
+    "answered_at": "2026-12-09T17:41:26.547Z",
+    "upstream": [
+     {
+      "url": "https://www.bitstamp.net/api/v2/ticker/btcusd/",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T17:41:25.769Z",
+      "ms": 774
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "conditional",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "f08",
+  "route": "/crypto-price",
+  "params": {
+   "symbol": "ETH",
+   "query": "How much ETH can I buy with $500?"
+  },
+  "status": 200,
+  "ms": 835,
+  "body": {
+   "answer": "$500 buys about 0.3331 ETH at $1,501.14 USD each.",
+   "asset": "Ethereum",
+   "symbol": "ETH",
+   "verdict": "price",
+   "confidence": 0.9,
+   "price": 1501.14,
+   "quote": "USD",
+   "price_at": "2026-12-09T17:41:29.000Z",
+   "source_url": "https://www.bitstamp.net/api/v2/ticker/ethusd/",
+   "source": "Bitstamp",
+   "bid": 1501.04,
+   "ask": 1501.11,
+   "volume_24h": 18754.86329,
+   "reason": "$500 buys about 0.3331 ETH at $1,501.14 USD each. Ethereum (ETH) is $1,501.14 USD, the last Bitstamp trade at 2026-12-09 17:41:29 UTC. This is a live market quote from one exchange and moves between reads.",
+   "price_usd": 1501.14,
+   "checked_at": "2026-12-09T17:41:28.890Z",
+   "receipt": {
+    "id": "152ea10a-9e6e-4f29-9db5-d16c5d455075",
+    "deployment": "local",
+    "answered_at": "2026-12-09T17:41:28.890Z",
+    "upstream": [
+     {
+      "url": "https://www.bitstamp.net/api/v2/ticker/ethusd/",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T17:41:28.072Z",
+      "ms": 818
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "conditional",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "f09",
+  "route": "/sanctions-screen",
+  "params": {
+   "name": "Please check PAYMENT TO OLEG DERIPASKA before we wire it"
+  },
+  "status": 200,
+  "ms": 4247,
+  "body": {
+   "answer": "\"OLEG DERIPASKA\" is a possible match for \"Oleg DERIPASKA\" (individual) on the UK Sanctions List (FCDO) under the program The Russia (Sanctions) (EU Exit) Regulations 2019, screened against 34016 records, match score 1. A name match alone does not establish identity. This does not rule out other sanctions or watch lists.",
+   "subject": "OLEG DERIPASKA",
+   "subject_type": null,
+   "dob_year": null,
+   "matches": [
+    {
+     "list": "UK Sanctions List",
+     "id": "RUS0269",
+     "name": "Oleg Vladimirovich DERIPASKA",
+     "matched_name": "Oleg DERIPASKA",
+     "type": "individual",
+     "programs": [
+      "The Russia (Sanctions) (EU Exit) Regulations 2019"
+     ],
+     "score": 1,
+     "dob_years": [
+      1968
+     ],
+     "dob_check": "not_given",
+     "nationalities": [
+      "Russia"
+     ],
+     "listed_on": "2022-03-10",
+     "url": "https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.xml"
+    },
+    {
+     "list": "EU Financial Sanctions Consolidated List",
+     "id": "EU.7890.86",
+     "name": "Oleg Vladimirovich DERIPASKA",
+     "matched_name": "Oleg Děripaska",
+     "type": "individual",
+     "programs": [
+      "UKR"
+     ],
+     "score": 1,
+     "dob_years": [
+      1968
+     ],
+     "dob_check": "not_given",
+     "nationalities": [
+      "RUSSIAN FEDERATION"
+     ],
+     "listed_on": "2022-04-08",
+     "url": "https://webgate.ec.europa.eu/fsd/fsf/public/files/xmlFullSanctionsList_1_1/content?token=dG9rZW4tMjAxNw"
+    },
+    {
+     "list": "OFAC SDN",
+     "id": "24283",
+     "name": "DERIPASKA, Oleg Vladimirovich",
+     "matched_name": "DERIPASKA, Oleg Vladimirovich",
+     "type": "individual",
+     "programs": [
+      "UKRAINE-EO13661",
+      "UKRAINE-EO13662"
+     ],
+     "score": 0.95,
+     "dob_years": [
+      1968
+     ],
+     "dob_check": "not_given",
+     "nationalities": [
+      "Russia",
+      "Cyprus"
+     ],
+     "listed_on": null,
+     "url": "https://sanctionssearch.ofac.treas.gov/Details.aspx?id=24283"
+    }
+   ],
+   "closest": {
+    "list": "UK Sanctions List",
+    "id": "RUS0269",
+    "name": "Oleg Vladimirovich DERIPASKA",
+    "matched_name": "Oleg DERIPASKA",
+    "type": "individual",
+    "programs": [
+     "The Russia (Sanctions) (EU Exit) Regulations 2019"
+    ],
+    "score": 1,
+    "dob_years": [
+     1968
+    ],
+    "dob_check": "not_given",
+    "nationalities": [
+     "Russia"
+    ],
+    "listed_on": "2022-03-10",
+    "url": "https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.xml"
+   },
+   "lists_checked": [
+    {
+     "list": "OFAC SDN",
+     "published": "2026-12-07",
+     "entries": 19600
+    },
+    {
+     "list": "OFAC Consolidated (non-SDN)",
+     "published": "2026-12-07",
+     "entries": 486
+    },
+    {
+     "list": "UN Security Council Consolidated",
+     "published": "2026-12-08",
+     "entries": 1008
+    },
+    {
+     "list": "UK Sanctions List",
+     "published": "2026-12-07",
+     "entries": 6475
+    },
+    {
+     "list": "EU Financial Sanctions Consolidated List",
+     "published": "2026-12-07",
+     "entries": 6447
+    }
+   ],
+   "lists_not_checked": [],
+   "verdict": "possible_match",
+   "confidence": 0.6,
+   "reason": "Possible match, not a clearance: \"OLEG DERIPASKA\", read from \"Please check PAYMENT TO OLEG DERIPASKA before we wire it\", was screened on its own. Potential match: \"OLEG DERIPASKA\" matches Oleg Vladimirovich DERIPASKA on the UK Sanctions List list (The Russia (Sanctions) (EU Exit) Regulations 2019, individual, born 1968, Russia, reference RUS0269), score 1. A name match alone does not establish identity, so confirm it on further identifiers before acting. Screened against OFAC SDN (published 2026-12-07, 19,600 entries), OFAC Consolidated (non-SDN) (published 2026-12-07, 486 entries), UN Security Council Consolidated (generated 2026-12-08, 1,008 entries), UK Sanctions List (generated 2026-12-07, 6,475 entries) and EU Financial Sanctions Consolidated List (generated 2026-12-07, 6,447 entries), names and aliases.",
+   "name": "OLEG DERIPASKA",
+   "matched": true,
+   "lists": [
+    "OFAC SDN",
+    "OFAC Consolidated (non-SDN)",
+    "UN Security Council Consolidated",
+    "UK Sanctions List",
+    "EU Financial Sanctions Consolidated List"
+   ],
+   "match_score": 1,
+   "checked_at": "2026-12-09T17:41:34.641Z",
+   "receipt": {
+    "id": "db005f7e-64ad-4989-8b66-a9ac6081f1f3",
+    "deployment": "local",
+    "answered_at": "2026-12-09T17:41:34.641Z",
+    "upstream": [
+     {
+      "url": "https://raw.githubusercontent.com/Harshyadav442277/miner/sanctions-data/sanctions-index.json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T17:41:30.423Z",
+      "ms": 359
+     }
+    ],
+    "from_cache": false
+   },
+   "summary": "\"OLEG DERIPASKA\" is a possible match for \"Oleg DERIPASKA\" (individual) on the UK Sanctions List (FCDO) under the program The Russia (Sanctions) (EU Exit) Regulations 2019, screened against 34016 records, match score 1. A name match alone does not establish identity. This does not rule out other sanctions or watch lists.",
+   "attribution": "UK Sanctions List: public sector information licensed under the Open Government Licence v3.0. EU financial sanctions list: (c) European Union, reused under CC BY 4.0.",
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources",
+    "notices": [
+     "EU financial sanctions list: © European Union, reused under CC BY 4.0; names re-encoded into a search index.",
+     "UK Sanctions List (FCDO): contains public sector information licensed under the Open Government Licence v3.0."
+    ]
+   }
+  }
+ },
+ {
+  "id": "f10",
+  "route": "/sanctions-screen",
+  "params": {
+   "name": "PAYMENT TO ACME TRADING MAHAN AIR"
+  },
+  "status": 200,
+  "ms": 326,
+  "body": {
+   "answer": "\"MAHAN AIR\" is a possible match for \"MAHAN AIR\" (entity) on the US Treasury OFAC Specially Designated Nationals (SDN) list under the programs SDGT, NPWMD, IFSR, screened against 34016 records, match score 1. A name match alone does not establish identity. This does not rule out other sanctions or watch lists.",
+   "subject": "MAHAN AIR",
+   "subject_type": null,
+   "dob_year": null,
+   "matches": [
+    {
+     "list": "OFAC SDN",
+     "id": "12927",
+     "name": "MAHAN AIR",
+     "matched_name": "MAHAN AIR",
+     "type": "entity",
+     "programs": [
+      "SDGT",
+      "NPWMD",
+      "IFSR"
+     ],
+     "score": 1,
+     "dob_years": [],
+     "dob_check": "not_given",
+     "nationalities": [],
+     "listed_on": null,
+     "url": "https://sanctionssearch.ofac.treas.gov/Details.aspx?id=12927"
+    },
+    {
+     "list": "EU Financial Sanctions Consolidated List",
+     "id": "EU.12240.1",
+     "name": "Mahan Air",
+     "matched_name": "Mahan Air",
+     "type": "entity",
+     "programs": [
+      "IRN"
+     ],
+     "score": 1,
+     "dob_years": [],
+     "dob_check": "not_given",
+     "nationalities": [],
+     "listed_on": "2024-10-14",
+     "url": "https://webgate.ec.europa.eu/fsd/fsf/public/files/xmlFullSanctionsList_1_1/content?token=dG9rZW4tMjAxNw"
+    }
+   ],
+   "closest": {
+    "list": "OFAC SDN",
+    "id": "12927",
+    "name": "MAHAN AIR",
+    "matched_name": "MAHAN AIR",
+    "type": "entity",
+    "programs": [
+     "SDGT",
+     "NPWMD",
+     "IFSR"
+    ],
+    "score": 1,
+    "dob_years": [],
+    "dob_check": "not_given",
+    "nationalities": [],
+    "listed_on": null,
+    "url": "https://sanctionssearch.ofac.treas.gov/Details.aspx?id=12927"
+   },
+   "lists_checked": [
+    {
+     "list": "OFAC SDN",
+     "published": "2026-12-07",
+     "entries": 19600
+    },
+    {
+     "list": "OFAC Consolidated (non-SDN)",
+     "published": "2026-12-07",
+     "entries": 486
+    },
+    {
+     "list": "UN Security Council Consolidated",
+     "published": "2026-12-08",
+     "entries": 1008
+    },
+    {
+     "list": "UK Sanctions List",
+     "published": "2026-12-07",
+     "entries": 6475
+    },
+    {
+     "list": "EU Financial Sanctions Consolidated List",
+     "published": "2026-12-07",
+     "entries": 6447
+    }
+   ],
+   "lists_not_checked": [],
+   "verdict": "possible_match",
+   "confidence": 0.6,
+   "reason": "Possible match, not a clearance: \"MAHAN AIR\", read from \"PAYMENT TO ACME TRADING MAHAN AIR\", was screened on its own. Potential match: \"MAHAN AIR\" matches MAHAN AIR on the OFAC SDN list (SDGT, NPWMD, IFSR, entity, reference 12927), score 1. A name match alone does not establish identity, so confirm it on further identifiers before acting. Screened against OFAC SDN (published 2026-12-07, 19,600 entries), OFAC Consolidated (non-SDN) (published 2026-12-07, 486 entries), UN Security Council Consolidated (generated 2026-12-08, 1,008 entries), UK Sanctions List (generated 2026-12-07, 6,475 entries) and EU Financial Sanctions Consolidated List (generated 2026-12-07, 6,447 entries), names and aliases.",
+   "name": "MAHAN AIR",
+   "matched": true,
+   "lists": [
+    "OFAC SDN",
+    "OFAC Consolidated (non-SDN)",
+    "UN Security Council Consolidated",
+    "UK Sanctions List",
+    "EU Financial Sanctions Consolidated List"
+   ],
+   "match_score": 1,
+   "checked_at": "2026-12-09T17:41:36.482Z",
+   "receipt": {
+    "id": "2177e4dc-040e-4bf9-8150-b9def5ddfe4b",
+    "deployment": "local",
+    "answered_at": "2026-12-09T17:41:36.482Z",
+    "upstream": [],
+    "from_cache": false,
+    "note": "No upstream request was made for this answer: it was computed from the question alone, or from data this instance already held from an earlier request (for example sanctions lists, the ECB rate table, a weather forecast, a place lookup or a model reply). The answer's own source fields name where that data came from."
+   },
+   "summary": "\"MAHAN AIR\" is a possible match for \"MAHAN AIR\" (entity) on the US Treasury OFAC Specially Designated Nationals (SDN) list under the programs SDGT, NPWMD, IFSR, screened against 34016 records, match score 1. A name match alone does not establish identity. This does not rule out other sanctions or watch lists.",
+   "attribution": "UK Sanctions List: public sector information licensed under the Open Government Licence v3.0. EU financial sanctions list: (c) European Union, reused under CC BY 4.0.",
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources",
+    "notices": [
+     "EU financial sanctions list: © European Union, reused under CC BY 4.0; names re-encoded into a search index.",
+     "UK Sanctions List (FCDO): contains public sector information licensed under the Open Government Licence v3.0."
+    ]
+   }
+  }
+ },
+ {
+  "id": "f11",
+  "route": "/sanctions-screen",
+  "params": {
+   "name": "QATAR NATIONAL BANK"
+  },
+  "status": 200,
+  "ms": 289,
+  "body": {
+   "answer": "Not cleared: \"NATIONAL BANK\", the end of \"QATAR NATIONAL BANK\", is close to a listed party, and where the name starts cannot be told from this text.",
+   "subject": "NATIONAL BANK",
+   "subject_type": null,
+   "dob_year": null,
+   "matches": [
+    {
+     "list": "OFAC SDN",
+     "id": "306",
+     "name": "BANCO NACIONAL DE CUBA",
+     "matched_name": "NATIONAL BANK OF CUBA",
+     "type": "entity",
+     "programs": [
+      "CUBA"
+     ],
+     "score": 0.95,
+     "dob_years": [],
+     "dob_check": "not_given",
+     "nationalities": [],
+     "listed_on": null,
+     "url": "https://sanctionssearch.ofac.treas.gov/Details.aspx?id=306"
+    },
+    {
+     "list": "OFAC SDN",
+     "id": "11913",
+     "name": "ISLAMIC NATIONAL BANK OF GAZA",
+     "matched_name": "ISLAMIC NATIONAL BANK COMPANY",
+     "type": "entity",
+     "programs": [
+      "SDGT"
+     ],
+     "score": 0.95,
+     "dob_years": [],
+     "dob_check": "not_given",
+     "nationalities": [],
+     "listed_on": null,
+     "url": "https://sanctionssearch.ofac.treas.gov/Details.aspx?id=11913"
+    },
+    {
+     "list": "OFAC SDN",
+     "id": "25578",
+     "name": "BANK MELLI IRAN",
+     "matched_name": "NATIONAL BANK OF IRAN",
+     "type": "entity",
+     "programs": [
+      "IRAN",
+      "SDGT",
+      "IFSR"
+     ],
+     "score": 0.95,
+     "dob_years": [],
+     "dob_check": "not_given",
+     "nationalities": [],
+     "listed_on": null,
+     "url": "https://sanctionssearch.ofac.treas.gov/Details.aspx?id=25578"
+    },
+    {
+     "list": "OFAC SDN",
+     "id": "34739",
+     "name": "BANK NATIONAL FACTORING COMPANY JOINT STOCK COMPANY",
+     "matched_name": "BANK NATIONAL FACTORING COMPANY JOINT STOCK COMPANY",
+     "type": "entity",
+     "programs": [
+      "RUSSIA-EO14024"
+     ],
+     "score": 0.95,
+     "dob_years": [],
+     "dob_check": "not_given",
+     "nationalities": [],
+     "listed_on": null,
+     "url": "https://sanctionssearch.ofac.treas.gov/Details.aspx?id=34739"
+    },
+    {
+     "list": "OFAC SDN",
+     "id": "51667",
+     "name": "NATIONAL STANDARD BANK JOINT STOCK COMPANY",
+     "matched_name": "NATIONAL STANDARD BANK JOINT STOCK COMPANY",
+     "type": "entity",
+     "programs": [
+      "RUSSIA-EO14024"
+     ],
+     "score": 0.95,
+     "dob_years": [],
+     "dob_check": "not_given",
+     "nationalities": [],
+     "listed_on": null,
+     "url": "https://sanctionssearch.ofac.treas.gov/Details.aspx?id=51667"
+    }
+   ],
+   "closest": {
+    "list": "OFAC SDN",
+    "id": "306",
+    "name": "BANCO NACIONAL DE CUBA",
+    "matched_name": "NATIONAL BANK OF CUBA",
+    "type": "entity",
+    "programs": [
+     "CUBA"
+    ],
+    "score": 0.95,
+    "dob_years": [],
+    "dob_check": "not_given",
+    "nationalities": [],
+    "listed_on": null,
+    "url": "https://sanctionssearch.ofac.treas.gov/Details.aspx?id=306"
+   },
+   "lists_checked": [
+    {
+     "list": "OFAC SDN",
+     "published": "2026-12-07",
+     "entries": 19600
+    },
+    {
+     "list": "OFAC Consolidated (non-SDN)",
+     "published": "2026-12-07",
+     "entries": 486
+    },
+    {
+     "list": "UN Security Council Consolidated",
+     "published": "2026-12-08",
+     "entries": 1008
+    },
+    {
+     "list": "UK Sanctions List",
+     "published": "2026-12-07",
+     "entries": 6475
+    },
+    {
+     "list": "EU Financial Sanctions Consolidated List",
+     "published": "2026-12-07",
+     "entries": 6447
+    }
+   ],
+   "lists_not_checked": [],
+   "verdict": "unknown",
+   "confidence": 0,
+   "reason": "Not cleared: \"NATIONAL BANK\", the end of \"QATAR NATIONAL BANK\", is close to a listed party, and where the name starts cannot be told from this text. Review it, or send the name alone in the name parameter. Potential match: \"NATIONAL BANK\" matches BANCO NACIONAL DE CUBA on the OFAC SDN list (CUBA, entity, reference 306), score 0.95. A name match alone does not establish identity, so confirm it on further identifiers before acting. Screened against OFAC SDN (published 2026-12-07, 19,600 entries), OFAC Consolidated (non-SDN) (published 2026-12-07, 486 entries), UN Security Council Consolidated (generated 2026-12-08, 1,008 entries), UK Sanctions List (generated 2026-12-07, 6,475 entries) and EU Financial Sanctions Consolidated List (generated 2026-12-07, 6,447 entries), names and aliases.",
+   "error": "needs_review",
+   "name": "NATIONAL BANK",
+   "matched": null,
+   "lists": [
+    "OFAC SDN",
+    "OFAC Consolidated (non-SDN)",
+    "UN Security Council Consolidated",
+    "UK Sanctions List",
+    "EU Financial Sanctions Consolidated List"
+   ],
+   "match_score": 0.95,
+   "checked_at": "2026-12-09T17:41:38.273Z",
+   "receipt": {
+    "id": "9e1c3e68-2290-49a5-b40f-eb14faf3bee5",
+    "deployment": "local",
+    "answered_at": "2026-12-09T17:41:38.273Z",
+    "upstream": [],
+    "from_cache": false,
+    "note": "No upstream request was made for this answer: it was computed from the question alone, or from data this instance already held from an earlier request (for example sanctions lists, the ECB rate table, a weather forecast, a place lookup or a model reply). The answer's own source fields name where that data came from."
+   },
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources",
+    "notices": [
+     "EU financial sanctions list: © European Union, reused under CC BY 4.0; names re-encoded into a search index.",
+     "UK Sanctions List (FCDO): contains public sector information licensed under the Open Government Licence v3.0."
+    ]
+   }
+  }
+ },
+ {
+  "id": "f12",
+  "route": "/sanctions-screen",
+  "params": {
+   "name": "Satya Nadella"
+  },
+  "status": 200,
+  "ms": 115,
+  "body": {
+   "answer": "No match for \"Satya Nadella\" was found on the OFAC SDN, OFAC Consolidated (non-SDN), UN Security Council Consolidated, UK Sanctions List, EU Financial Sanctions Consolidated List lists, screened against 34016 records. This does not rule out other sanctions or watch lists.",
+   "subject": "Satya Nadella",
+   "subject_type": null,
+   "dob_year": null,
+   "matches": [],
+   "closest": null,
+   "lists_checked": [
+    {
+     "list": "OFAC SDN",
+     "published": "2026-12-07",
+     "entries": 19600
+    },
+    {
+     "list": "OFAC Consolidated (non-SDN)",
+     "published": "2026-12-07",
+     "entries": 486
+    },
+    {
+     "list": "UN Security Council Consolidated",
+     "published": "2026-12-08",
+     "entries": 1008
+    },
+    {
+     "list": "UK Sanctions List",
+     "published": "2026-12-07",
+     "entries": 6475
+    },
+    {
+     "list": "EU Financial Sanctions Consolidated List",
+     "published": "2026-12-07",
+     "entries": 6447
+    }
+   ],
+   "lists_not_checked": [],
+   "verdict": "no_match",
+   "confidence": 0.85,
+   "reason": "No match: \"Satya Nadella\" does not closely match any name or alias on these lists. Screened against OFAC SDN (published 2026-12-07, 19,600 entries), OFAC Consolidated (non-SDN) (published 2026-12-07, 486 entries), UN Security Council Consolidated (generated 2026-12-08, 1,008 entries), UK Sanctions List (generated 2026-12-07, 6,475 entries) and EU Financial Sanctions Consolidated List (generated 2026-12-07, 6,447 entries), names and aliases.",
+   "name": "Satya Nadella",
+   "matched": false,
+   "lists": [
+    "OFAC SDN",
+    "OFAC Consolidated (non-SDN)",
+    "UN Security Council Consolidated",
+    "UK Sanctions List",
+    "EU Financial Sanctions Consolidated List"
+   ],
+   "match_score": 0,
+   "checked_at": "2026-12-09T17:41:39.898Z",
+   "receipt": {
+    "id": "5ebbe2d1-d248-467d-8c26-e70440b43837",
+    "deployment": "local",
+    "answered_at": "2026-12-09T17:41:39.898Z",
+    "upstream": [],
+    "from_cache": false,
+    "note": "No upstream request was made for this answer: it was computed from the question alone, or from data this instance already held from an earlier request (for example sanctions lists, the ECB rate table, a weather forecast, a place lookup or a model reply). The answer's own source fields name where that data came from."
+   },
+   "summary": "No match for \"Satya Nadella\" was found on the OFAC SDN, OFAC Consolidated (non-SDN), UN Security Council Consolidated, UK Sanctions List, EU Financial Sanctions Consolidated List lists, screened against 34016 records. This does not rule out other sanctions or watch lists.",
+   "attribution": "UK Sanctions List: public sector information licensed under the Open Government Licence v3.0. EU financial sanctions list: (c) European Union, reused under CC BY 4.0.",
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources",
+    "notices": [
+     "EU financial sanctions list: © European Union, reused under CC BY 4.0; names re-encoded into a search index.",
+     "UK Sanctions List (FCDO): contains public sector information licensed under the Open Government Licence v3.0."
+    ]
+   }
+  }
+ }
+]

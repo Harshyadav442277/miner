@@ -120,6 +120,17 @@ export const DESCRIPTORS = new Set(["exchange", "platform", "services", "service
   "market", "marketplace", "network", "protocol", "labs", "global", "international", "trading", "technologies",
   "solutions", "systems", "ventures", "io", "com", "net", "org", "cc", "ru", "xyz", "app"]);
 
+/**
+ * Ranks, styles and offices a caller puts before a person's name. They are not noise for every matcher (a registry lookup of
+ * "General Electric" needs "general"), so sanctions screening removes them from the subject only, and the whole name is still
+ * compared as well: the better reading counts.
+ */
+export const TITLES = new Set(["president", "vice", "prime", "minister", "chairman", "chairwoman", "general", "gen", "colonel", "col", "major",
+  "captain", "capt", "commander", "cdr", "admiral", "adm", "lieutenant", "lt", "sergeant", "sgt", "marshal", "ayatollah", "sheikh",
+  "shaykh", "sheik", "imam", "mullah", "sayyid", "hajji", "prince", "princess", "king", "queen", "emir", "sultan", "sir", "dame",
+  "lord", "lady", "senator", "governor", "mayor", "ambassador", "judge", "professor", "prof", "excellency", "honorable", "hon",
+  "mister", "madam", "miss", "mx", "reverend", "rev", "father", "chief", "comrade"]);
+
 /** Edit distance with adjacent swaps, for deciding whether a one-word name is a near-exact spelling. */
 export function editDistance(a: string, b: string): number {
   const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array<number>(b.length).fill(0)]);

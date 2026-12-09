@@ -83,8 +83,9 @@ export function chatEndMark(s: string): string {
 /** The first sentence of `text`; "。", "！", "？" end one without a following space. Pure. */
 export function chatOpening(text: string): string {
   const t = text.replace(/\s+/g, " ").trim();
-  // A full stop after a space is a path or a bullet ("find . -name"), not the end of a sentence.
-  return t.match(/^.+?(?:(?<=\S)[.!?؟।](?=\s|$)|[。！？])/)?.[0] ?? t;
+  // A full stop after a space is a path or a bullet ("find . -name"), not the end of a sentence; after an honorific or a
+  // name's initial it is not one either (a brief ended at "Mr.", G484).
+  return t.match(/^.+?(?:(?<=\S)(?<!(?:^|[\s(])(?:Mr|Mrs|Ms|Dr|Jr|Sr|St))(?<!\p{Lu}[\p{L}'’-]*\s\p{Lu})[.!?؟।](?=\s|$)|[。！？])/u)?.[0] ?? t;
 }
 
 const CJK = /[぀-ヿ㐀-鿿]/;

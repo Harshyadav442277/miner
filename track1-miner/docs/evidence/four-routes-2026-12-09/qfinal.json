@@ -1,0 +1,14 @@
+[
+ {"id":"f01","route":"/web-search","params":{"query":"Who won the 2026 Nobel Prize in Physics?"}},
+ {"id":"f02","route":"/web-search","params":{"query":"Who won the 2026 Nobel Prize in Chemistry?"}},
+ {"id":"f03","route":"/web-search","params":{"query":"Who won the 2026 Nobel Peace Prize?"}},
+ {"id":"f04","route":"/web-search","params":{"query":"Who won the 2026 Formula 1 drivers championship?"}},
+ {"id":"f05","route":"/web-search","params":{"query":"Who was the first woman to win the Nobel Prize in Physics?"}},
+ {"id":"f06","route":"/crypto-price","params":{"symbol":"FAKECOINXYZ"}},
+ {"id":"f07","route":"/crypto-price","params":{"symbol":"BTC"}},
+ {"id":"f08","route":"/crypto-price","params":{"symbol":"ETH","query":"How much ETH can I buy with $500?"}},
+ {"id":"f09","route":"/sanctions-screen","params":{"name":"Please check PAYMENT TO OLEG DERIPASKA before we wire it"}},
+ {"id":"f10","route":"/sanctions-screen","params":{"name":"PAYMENT TO ACME TRADING MAHAN AIR"}},
+ {"id":"f11","route":"/sanctions-screen","params":{"name":"QATAR NATIONAL BANK"}},
+ {"id":"f12","route":"/sanctions-screen","params":{"name":"Satya Nadella"}}
+]

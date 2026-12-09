@@ -11,9 +11,9 @@
  * its edition, and the lists that were not.
  */
 import { CORE_LISTS, OPTIONAL_LISTS, sanctionsLists, type Edition, type ListedParty, type ListName, type SanctionsLists } from "./sanctions-lists";
-import { DESCRIPTORS, editDistance, hasInvisible, nameTokens, stripInvisible } from "./sanctions-names";
+import { DESCRIPTORS, editDistance, hasInvisible, nameTokens, stripInvisible, TITLES } from "./sanctions-names";
 import { hasOtherScript, nativeHits } from "./sanctions-native";
-import { asksInSentence, carriesSentence, proseNames, vesselNumberOnly } from "./sanctions-prose";
+import { asksInSentence, carriesSentence, nameParts, proseNames, vesselNumberOnly } from "./sanctions-prose";
 
 export { nameTokens };
 
@@ -69,16 +69,6 @@ export function jaroWinkler(a: string, b: string): number {
  *   possible match for review; anything looser, or a word of 4 letters or
  *   fewer, is not a hit, so Tesla is not TELA and Atlassian is not ATLAS.
  */
-/**
- * Ranks, styles and offices a caller puts before a person's name. They are not noise for every matcher (a registry lookup of
- * "General Electric" needs "general"), so they are removed here, on the sanctions subject only, and the whole name is still
- * compared as well: the better reading counts.
- */
-const TITLES = new Set(["president", "vice", "prime", "minister", "chairman", "chairwoman", "general", "gen", "colonel", "col", "major",
-  "captain", "capt", "commander", "cdr", "admiral", "adm", "lieutenant", "lt", "sergeant", "sgt", "marshal", "ayatollah", "sheikh",
-  "shaykh", "sheik", "imam", "mullah", "sayyid", "hajji", "prince", "princess", "king", "queen", "emir", "sultan", "sir", "dame",
-  "lord", "lady", "senator", "governor", "mayor", "ambassador", "judge", "professor", "prof", "excellency", "honorable", "hon",
-  "mister", "madam", "miss", "mx", "reverend", "rev", "father", "chief", "comrade"]);
 
 /** The words after any leading titles, or null when there is no title or fewer than two words would remain. Pure. */
 export function stripTitles(tokens: string[]): string[] | null {
@@ -510,7 +500,47 @@ export async function screenSanctions(question: string, nameParam = ""): Promise
     return { ...read, subject: `IMO ${imo}`, subject_type: "vessel", verdict: "unknown", confidence: 0, error: "vessel_number_not_screened", matches: [], closest: null,
       reason: `Nothing was screened: IMO ${imo} is a vessel number, and these lists are screened here by name, not by IMO number. Send the vessel's name; this is not a clearance.` };
   }
-  return asksInSentence(typed) ? screenSentence(read, typed) : read;
+  const result = asksInSentence(typed) ? await screenSentence(read, typed) : read;
+  if (result.verdict !== "no_match" && result.error !== "no_subject") return result;
+  // Names are read from the first 500 characters only: a name after them was never compared (security review, 2026-12-09).
+  const whole = (String(nameParam ?? "").trim() || String(question ?? "").trim()).length;
+  if (whole > 500) {
+    return { ...result, verdict: "unknown", confidence: 0, error: "needs_review", matches: [], closest: null,
+      reason: `Not cleared: the request is ${whole} characters long and names are read from its first 500 only, so a name after them was not compared. Send the name alone in the name parameter.` };
+  }
+  return screenParts(result, typed);
+}
+
+/** A loose part's hit is a possible match only at this score: the listed name, near-exactly. */
+const EXACT = 0.99;
+
+/**
+ * A request is not cleared, or left unread, while part of it matches a listing (sanctions-prose.ts nameParts): a hit there is a
+ * possible match, because which words are the name is read, not given. A part gets the verdict it gets when sent alone; one word
+ * counts only after a title or a word describing it ("President Lukashenko", "the state bank Sberbank"), never as a stray word.
+ * A loose part (a run read without its first words) is a guess at where the name starts: "AL SAUD" and "NATIONAL BANK" of
+ * innocent names hit listings that way. It reports a possible match only on a near-exact listed name, and otherwise any hit
+ * leaves the request unknown for review: never a clearance (security review, 2026-12-09).
+ */
+async function screenParts(cleared: SanctionsResult, typed: string): Promise<SanctionsResult> {
+  let review: SanctionsResult | null = null;
+  const { parts, dropped } = nameParts(typed);
+  for (const part of parts) {
+    if (part.name.toLowerCase() === (cleared.subject ?? "").toLowerCase()) continue;
+    if (!part.name.includes(" ") && !part.titled) continue;
+    const r = await screenSubject({ name: part.name, dob_year: cleared.dob_year, kind: null, wallet: null }, typed, "");
+    if (r.verdict !== "match" && r.verdict !== "possible_match") continue;
+    if (!part.loose || (r.verdict === "match" && (r.closest?.score ?? 0) >= EXACT)) {
+      return { ...r, verdict: "possible_match", confidence: Math.min(r.confidence, 0.6),
+        reason: `Possible match, not a clearance: "${part.name}", read from "${typed.slice(0, 120)}", was screened on its own. ${r.reason}` };
+    }
+    review ??= { ...r, verdict: "unknown", confidence: 0, error: "needs_review",
+      reason: `Not cleared: "${part.name}", the end of "${typed.slice(0, 120)}", is close to a listed party, and where the name starts ` +
+        `cannot be told from this text. Review it, or send the name alone in the name parameter. ${r.reason}` };
+  }
+  if (review || !dropped) return review ?? cleared;
+  return { ...cleared, verdict: "unknown", confidence: 0, error: "needs_review", matches: [], closest: null,
+    reason: `Not cleared: "${typed.slice(0, 120)}" holds more possible names than are screened in one request, so not every reading of it was compared. Send the name alone in the name parameter.` };
 }
 
 /**

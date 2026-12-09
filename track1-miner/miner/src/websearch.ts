@@ -31,6 +31,7 @@
 import { knownAsset, lookupCryptoPrice } from "./cryptoprice";
 import { currentFactSourced } from "./currentfacts";
 import { findEventWinner, andList } from "./eventwinner";
+import { nobelLaureates } from "./nobel";
 import { opening } from "./genai";
 import { phrase, sanitise } from "./llm";
 import { citedAnswer } from "./qa";
@@ -282,6 +283,12 @@ export async function headlineAnswer(question: string, articles: Article[], ms =
 }
 
 /**
+ * A sentence about what the headlines cover, not what they say: "Headlines report on the 2026 Super Bowl but do not state the
+ * winner" lost its preamble and was served as "On the 2026 Super Bowl but do not state the winner." (production, 2026-12-09).
+ */
+const ABOUT_HEADLINES = /^(?:they|(?:the\s+)?(?:news\s+)?(?:headlines?|reports?|coverage|articles?|stories))\s+(?:(?:report|say|state|note|indicate|show|suggest)s?\s+(?:on|about|regarding|whether|who|what|how|when|where|which|why)\b|(?:cover|discuss|focus|mention|describe|concern|highlight|center|centre)(?:e?s)?\b(?!\s+that\b)|(?:are|is)\s+(?:about|on)\b)/i;
+
+/**
  * The model's reply as one served sentence, or null. Pure. A reply that opens "The headlines report that …" is the
  * answer with a preamble, so the preamble is removed rather than the answer thrown away; non-breaking hyphens
  * ("Musk‑backed", production 2026-11-08) become plain ones.
@@ -289,6 +296,7 @@ export async function headlineAnswer(question: string, articles: Article[], ms =
 export function headlineSentence(raw: string): string | null {
   const s = sanitise(String(raw ?? "").replace(/[‐‑−]/g, "-"));
   if (!s) return null;
+  if (ABOUT_HEADLINES.test(opening(s))) return null;
   let one = trimUnanswered(opening(s)).replace(/^(?:they|(?:the\s+)?(?:news\s+)?(?:headlines?|reports?|coverage))\s+(?:report|say|show|indicate|state|note|suggest)s?\s*(?:that\s+)?/i, "");
   one = one.charAt(0).toUpperCase() + one.slice(1);
   if (one.length < 20 || one.length > 300 || /\bheadlines?\b/i.test(one)) return null;
@@ -326,6 +334,10 @@ async function liveFigure(q: string): Promise<{ reason: string; sources: string[
       const r = await lookupCryptoPrice(q).catch(() => null);
       if (r && typeof r.price === "number") return { reason: r.reason, sources: r.source_url ? [r.source_url] : [], confidence: r.confidence };
     }
+  }
+  const nobel = await nobelLaureates(q).catch(() => null);
+  if (nobel) {
+    return { reason: `${andList(nobel.names)} won the ${nobel.year} ${nobel.prize}, as Wikidata records it. Source: ${nobel.urls.join(" ")}`, sources: nobel.urls, confidence: 0.85 };
   }
   if (/^\s*who\s+won\b/i.test(q)) {
     const w = await findEventWinner(q).catch(() => null);

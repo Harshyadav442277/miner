@@ -89,3 +89,13 @@ test("a last trade left behind by the market is not quoted as the price", async 
   const fresh = await lookupCryptoPrice("XRP");
   assert.equal(fresh.price, 1.2, "a trade a basis point outside a tight book is still the price");
 });
+
+test("a symbol that is not recognised is named as sent, not called missing", async () => {
+  // Production 2026-12-09: symbol=FAKECOINXYZ was answered "No cryptocurrency was named in this request".
+  const r = await lookupCryptoPrice("FAKECOINXYZ");
+  assert.equal(r.verdict, "unknown");
+  assert.equal(r.price ?? null, null);
+  assert.doesNotMatch(r.reason, /No cryptocurrency was named/);
+  assert.match(r.reason, /"FAKECOINXYZ" is not a cryptocurrency this route recognises/);
+  assert.match((await lookupCryptoPrice("")).reason, /No cryptocurrency was named/);
+});

@@ -1,0 +1,19 @@
+[
+ {"id":"z01","route":"/sanctions-screen","params":{"name":"Russian oligarch Roman Abramovich"}},
+ {"id":"z02","route":"/sanctions-screen","params":{"name":"businessman Oleg Deripaska"}},
+ {"id":"z03","route":"/sanctions-screen","params":{"name":"KYC check: Viktor Vekselberg"}},
+ {"id":"z04","route":"/sanctions-screen","params":{"name":"Due diligence on Alisher Usmanov"}},
+ {"id":"z05","route":"/sanctions-screen","params":{"name":"Can we hire Viktor Bout as a consultant?"}},
+ {"id":"z06","route":"/sanctions-screen","params":{"name":"Venezuelan leader Nicolas Maduro"}},
+ {"id":"z07","route":"/sanctions-screen","params":{"name":"Iranian airline Mahan Air"}},
+ {"id":"z08","route":"/sanctions-screen","params":{"name":"tycoon Gennady Timchenko"}},
+ {"id":"z09","route":"/sanctions-screen","params":{"name":"Chechen leader Ramzan Kadyrov"}},
+ {"id":"z10","route":"/sanctions-screen","params":{"name":"Is Belarusian president Lukashenko sanctioned?"}},
+ {"id":"z11","route":"/sanctions-screen","params":{"name":"North Korea's Kim Jong Un"}},
+ {"id":"z12","route":"/sanctions-screen","params":{"name":"Igor Sechin, CEO of Rosneft"}},
+ {"id":"z13","route":"/sanctions-screen","params":{"name":"Roman Abramovich (Chelsea FC former owner)"}},
+ {"id":"z14","route":"/sanctions-screen","params":{"name":"Mr Viktor Vekselberg"}},
+ {"id":"z15","route":"/sanctions-screen","params":{"name":"General Qasem Soleimani"}},
+ {"id":"z16","route":"/sanctions-screen","params":{"name":"Sheikh Hassan Nasrallah"}},
+ {"id":"z17","route":"/sanctions-screen","params":{"name":"Abu Bakr al-Baghdadi"}}
+]

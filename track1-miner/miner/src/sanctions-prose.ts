@@ -5,6 +5,7 @@
  * or to put the right name on a clearance it already gave, never to clear a request it had not read a name from.
  */
 import { PLACE_ROWS } from "./places-data";
+import { TITLES } from "./sanctions-names";
 
 /** Words of the question around a name. "of" is not one ("Bank of China"); "and" is, so that two names are screened apart. */
 const AROUND = new Set(("a about actually added against all allowed already also am american an and any anymore apply applies applicant are as at " +
@@ -65,6 +66,85 @@ export function proseNames(text: string): string[] {
     return r.length > 1 || (joined.length >= 4 && (!cased || /^\p{Lu}/u.test(joined)));
   }).map((r) => r.join(" "));
   return [...new Set(names)].slice(0, MOST);
+}
+
+const PARTS = 6;
+const LOOSE = 8;
+/** Characters of a request read for names: all a name parameter can hold (screenSanctions reads 500). */
+const READ = 500;
+/** Joining words a loose reading never starts at ("OF AMERICA"); every other word may start a name ("AL QAIDA"). */
+const JOINING = new Set(["of", "and", "the", "for", "to", "in", "on", "at", "by", "with", "&"]);
+/** Words that describe the party before its name, read only where case cannot tell them apart: "RUSSIAN OLIGARCH ROMAN ABRAMOVICH". */
+const ROLES = new Set(("oligarch oligarchs businessman businesswoman businessmen tycoon billionaire banker financier magnate leader founder ceo " +
+  "owner executive politician warlord dictator airline carrier shipowner trader smuggler").split(" "));
+
+/** A part of a request that could be the name. `loose`: a one-case run read without its first words (see nameParts). */
+export interface NamePart { name: string; titled: boolean; loose: boolean }
+
+/**
+ * The stretches of a request that could be the name, for a request about to be cleared or left unread. A word in front of a
+ * listed name ("Russian oligarch Roman Abramovich", "President Lukashenko", "KYC check: Viktor Vekselberg") made the matcher
+ * clear it (production, 2026-12-09). In text that has capitals, a lowercase word of four or more letters is not a word of the
+ * name; a shorter one is ("bin", "de", "of"), unless it is a word of the question, and so is a hyphenated one ("al-Baghdadi").
+ * A title, a number, a possessive and punctuation end a stretch too. `titled`: one word follows a title or a describing word
+ * ("president Lukashenko", "state bank Sberbank"), so it is the name.
+ * Text in one case ("PAYMENT TO ACME TRADING DERIPASKA OLEG") cannot tell a name from the words before it. A role word there
+ * does not end the run (a listed name may contain one: "OCEAN CARRIER LINES"); the run is kept whole and the words after the
+ * role are read as well. A run of three or more words in one case, wherever it sits ("Please check PAYMENT TO OLEG DERIPASKA"), or
+ * of four or more capitalised words, is also read without its first words, as `loose` parts: shortest first, so a cap never drops
+ * the two- and three-word tails where a name sits, and never starting at a joining word ("OF AMERICA"); "AL QAIDA" is read.
+ * `dropped`: a cap left readings unscreened, so the request must not be cleared. screenSanctions decides what a loose
+ * hit may say (security review, 2026-12-09). Pure.
+ */
+export function nameParts(text: string): { parts: NamePart[]; dropped: boolean } {
+  const t = text.slice(0, READ);
+  const cased = /\p{Lu}/u.test(t) && /\p{Ll}/u.test(t);
+  const sentence = asksInSentence(t);
+  const runs: { words: string[]; titled: boolean; roles: number[] }[] = [];
+  let words: string[] = [];
+  let roles: number[] = [];
+  let titled = false;
+  let start = true;
+  const close = (): void => { if (words.length) runs.push({ words, titled, roles }); words = []; roles = []; titled = false; };
+  for (const raw of t.split(/\s+/)) {
+    if (/^[(\["“‘']/.test(raw)) close();
+    const word = raw.replace(/['’]s(?=[^\p{L}\p{N}]*$)/iu, "").replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
+    const b = word.toLowerCase();
+    const title = TITLES.has(b);
+    const lower = /^\p{Ll}/u.test(word) && !word.includes("-");
+    const describes = cased && lower && word.length >= 4;
+    const around = cased ? (lower && (word.length >= 4 || AROUND.has(b))) || (start && sentence && AROUND.has(b)) : AROUND.has(b);
+    if (!word || title || around || /^\d/.test(word)) {
+      close();
+      titled = title || describes;
+    } else {
+      if (ROLES.has(b)) roles.push(words.length);
+      words.push(word);
+    }
+    start = /[.?!:]$/.test(raw);
+    if (/['’]s[^\p{L}\p{N}]*$/iu.test(raw) || /[,;:?!.)\]”"]$/.test(raw)) close();
+  }
+  close();
+  const particle = (w: string): boolean => cased && /^\p{Ll}/u.test(w);
+  for (const r of runs) {
+    while (r.words.length && particle(r.words[0]!)) { r.words.shift(); r.roles = r.roles.map((i) => i - 1); }
+    while (r.words.length && particle(r.words[r.words.length - 1]!)) r.words.pop();
+  }
+  const usable = (w: string[]): boolean => w.length > 0 && !PLACES.has(w.join(" ").toLowerCase()) && (w.length > 1 || w[0]!.length >= 4);
+  const kept = runs.filter((r) => usable(r.words));
+  const tail = (w: string[]): string[] => { const out = [...w]; while (out.length && particle(out[0]!)) out.shift(); return out; };
+  const firm = kept.flatMap((r) => [
+    { name: r.words.join(" "), titled: r.titled && r.words.length === 1, loose: false },
+    ...r.roles.map((i) => tail(r.words.slice(i + 1))).filter(usable).map((w) => ({ name: w.join(" "), titled: w.length === 1, loose: false })),
+  ]);
+  const oneCase = (w: string[]): boolean => w.every((x) => !/\p{Ll}/u.test(x)) || w.every((x) => !/\p{Lu}/u.test(x));
+  const loose = kept.filter((r) => r.words.length >= 3 && (oneCase(r.words) || (r.words.length >= 4 && r.words.every((x) => /^\p{Lu}/u.test(x)))))
+    .flatMap((r) => r.words.slice(1, -1).map((_, i) => r.words.slice(i + 1)))
+    .filter((w) => !JOINING.has(w[0]!.toLowerCase())).sort((a, b) => a.length - b.length)
+    .map((w) => ({ name: w.join(" "), titled: false, loose: true }));
+  const out = new Map<string, NamePart>();
+  for (const p of [...firm.slice(0, PARTS), ...loose.slice(0, LOOSE)]) if (!out.has(p.name.toLowerCase())) out.set(p.name.toLowerCase(), p);
+  return { parts: [...out.values()], dropped: text.trim().length > READ || firm.length > PARTS || loose.length > LOOSE };
 }
 
 /** The IMO number of a request that names a vessel by number alone. The lists are screened by name, and no IMO number is read. */
