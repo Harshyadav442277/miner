@@ -501,7 +501,14 @@ export async function screenSanctions(question: string, nameParam = ""): Promise
       reason: `Nothing was screened: IMO ${imo} is a vessel number, and these lists are screened here by name, not by IMO number. Send the vessel's name; this is not a clearance.` };
   }
   const result = asksInSentence(typed) ? await screenSentence(read, typed) : read;
-  return result.verdict === "no_match" || result.error === "no_subject" ? screenParts(result, typed) : result;
+  if (result.verdict !== "no_match" && result.error !== "no_subject") return result;
+  // Names are read from the first 500 characters only: a name after them was never compared (security review, 2026-12-09).
+  const whole = (String(nameParam ?? "").trim() || String(question ?? "").trim()).length;
+  if (whole > 500) {
+    return { ...result, verdict: "unknown", confidence: 0, error: "needs_review", matches: [], closest: null,
+      reason: `Not cleared: the request is ${whole} characters long and names are read from its first 500 only, so a name after them was not compared. Send the name alone in the name parameter.` };
+  }
+  return screenParts(result, typed);
 }
 
 /** A loose part's hit is a possible match only at this score: the listed name, near-exactly. */

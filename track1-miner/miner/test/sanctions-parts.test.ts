@@ -114,6 +114,16 @@ test("text past what is read is not cleared", async () => {
   assert.notEqual(r.verdict, "no_match", r.reason);
 });
 
+test("a listed name after 500 characters of filler is not cleared", async () => {
+  // Security review, 2026-12-09: screenSanctions cut the request to 500 characters before nameParts saw it, so the length check
+  // never fired and a name past it was never read.
+  // One pasted token, so neither the 24-word limit nor the reading cap catches it.
+  const filler = `ref:${"x".repeat(520)}`;
+  for (const r of [await screenSanctions("", `${filler} Mahan Air`), await screenSanctions(`${filler} Mahan Air`)]) {
+    assert.notEqual(r.verdict, "no_match", r.reason);
+  }
+});
+
 test("a request with more readings than are screened is not cleared", async () => {
   const text = "ALPHA BRAVO CHARLIE DELTA ECHO, FOXTROT GOLF HOTEL INDIA JULIET, KILO LIMA MIKE NOVEMBER OSCAR, PAPA QUEBEC ROMEO SIERRA TANGO";
   assert.equal(nameParts(text).dropped, true);
