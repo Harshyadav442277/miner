@@ -100,7 +100,7 @@ export function nameParts(text: string): { parts: NamePart[]; dropped: boolean }
   const t = text.slice(0, READ);
   const cased = /\p{Lu}/u.test(t) && /\p{Ll}/u.test(t);
   const sentence = asksInSentence(t);
-  const runs: { words: string[]; titled: boolean; roles: number[] }[] = [];
+  const runs: { words: string[]; titled: boolean; roles: number[]; joined?: boolean }[] = [];
   let words: string[] = [];
   let roles: number[] = [];
   let titled = false;
@@ -127,7 +127,10 @@ export function nameParts(text: string): { parts: NamePart[]; dropped: boolean }
   close();
   const particle = (w: string): boolean => cased && /^\p{Ll}/u.test(w);
   for (const r of runs) {
-    while (r.words.length && particle(r.words[0]!)) { r.words.shift(); r.roles = r.roles.map((i) => i - 1); }
+    while (r.words.length && particle(r.words[0]!)) {
+      if (JOINING.has(r.words.shift()!.toLowerCase())) r.joined = true;
+      r.roles = r.roles.map((i) => i - 1);
+    }
     while (r.words.length && particle(r.words[r.words.length - 1]!)) r.words.pop();
   }
   const usable = (w: string[]): boolean => w.length > 0 && !PLACES.has(w.join(" ").toLowerCase()) && (w.length > 1 || w[0]!.length >= 4);
@@ -138,8 +141,20 @@ export function nameParts(text: string): { parts: NamePart[]; dropped: boolean }
     ...r.roles.map((i) => tail(r.words.slice(i + 1))).filter(usable).map((w) => ({ name: w.join(" "), titled: w.length === 1, loose: false })),
   ]);
   const oneCase = (w: string[]): boolean => w.every((x) => !/\p{Ll}/u.test(x)) || w.every((x) => !/\p{Lu}/u.test(x));
-  const loose = kept.filter((r) => r.words.length >= 3 && (oneCase(r.words) || (r.words.length >= 4 && r.words.every((x) => /^\p{Lu}/u.test(x)))))
-    .flatMap((r) => r.words.slice(1, -1).map((_, i) => r.words.slice(i + 1)))
+  // The capitalised words that end a run: "CEO of Rosneft Igor Sechin" ends in "Rosneft Igor Sechin", an organisation before the
+  // person, and was cleared, on production too (2026-12-10). Three or more such words after a joining or role word ("of", "CEO")
+  // are read without their first words; after a name particle ("Mohammed bin Salman Al Saud") they are not: "Al Saud" is no name.
+  const capsTail = (w: string[]): string[] => { let i = w.length; while (i > 0 && /^\p{Lu}/u.test(w[i - 1]!)) i--; return w.slice(i); };
+  // `joined`: the run began with a joining word that was dropped ("the chairman of Rosneft Igor Sechin").
+  const looseRun = (w: string[], joined = false): string[] => {
+    if (oneCase(w)) return w;
+    const t = capsTail(w);
+    if (t.length === w.length) return w.length >= 4 || joined ? w : [];
+    const before = w[w.length - t.length - 1]!.toLowerCase();
+    return JOINING.has(before) || ROLES.has(before) ? t : [];
+  };
+  const loose = kept.map((r) => looseRun(r.words, r.joined)).filter((w) => w.length >= 3)
+    .flatMap((w) => w.slice(1, -1).map((_, i) => w.slice(i + 1)))
     .filter((w) => !JOINING.has(w[0]!.toLowerCase())).sort((a, b) => a.length - b.length)
     .map((w) => ({ name: w.join(" "), titled: false, loose: true }));
   const out = new Map<string, NamePart>();

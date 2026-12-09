@@ -181,3 +181,12 @@ test("the parts of a request: names apart from the words around them, at most si
   assert.equal(nameParts("Alpha Bravo Charlie Delta Echo Foxtrot ".repeat(10)).dropped, true);
   assert.equal(nameParts("Russian oligarch Roman Abramovich").dropped, false);
 });
+
+test("an organisation name before a listed person does not clear the person (CEO of Rosneft Igor Sechin)", async () => {
+  // Production and the four-route branch both cleared this (2026-12-10): the run ends "Rosneft Igor Sechin", and no part of
+  // it was read without its first word.
+  assert.ok(nameParts("Is the CEO of Rosneft Igor Sechin sanctioned?").parts.some((p) => p.name === "Igor Sechin" && p.loose));
+  for (const r of [await screenSanctions("Is the CEO of Rosneft Igor Sechin sanctioned?"), await screenSanctions("", "the chairman of Rosneft Igor Sechin")]) {
+    assert.notEqual(r.verdict, "no_match", r.reason);
+  }
+});
