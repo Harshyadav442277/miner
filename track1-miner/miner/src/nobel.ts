@@ -23,17 +23,23 @@ const PRIZES: Array<[RegExp, string, string]> = [
 
 export interface NobelAsked { item: string; prize: string; year: number | null }
 
+/** Questions about laureates that are not "who won it that year": the first, the most, a death, a quote, a nomination, a range. */
+const OTHER = /\b(?:first|most|youngest|oldest|only|ever|all|every|died|dies|death|dead|said|says|say|nominat\w*|how\s+many|woman|women|female|countr(?:y|ies)|university|before|after|since|until|between|history)\b/i;
+const RECENT = /\b(?:this\s+year(?:['’]s)?|latest|most\s+recent|newest|recent)\b/i;
+
 /**
- * Which Nobel prize, and which year, a question asks the winners of ("Who won …", "… laureates"); null for anything else, so
- * "Has Elon Musk won the Nobel Prize in Physics?" is not answered with a list of physicists. Pure.
+ * Which Nobel prize, and which year, a question asks the winners of; null for anything else. Only "who won / got / received it"
+ * or "winners / laureates", for one prize, in a year named or "this year" / "latest": "Who was the first woman to win the Nobel Prize
+ * in Physics?" and "Has Elon Musk won …?" are other questions, and the latest laureates would answer them wrongly. Pure.
  */
 export function nobelAsked(question: string): NobelAsked | null {
   const q = String(question ?? "");
-  if (!/\bnobel\b/i.test(q) || !/^\s*(?:who|which\s+(?:\w+\s+)?(?:person|people|scientists?|writers?|authors?|economists?))\b|\b(?:winners?|laureates?)\b/i.test(q)) return null;
+  if (!/\bnobel\b/i.test(q) || OTHER.test(q.replace(/\bmost\s+recent\b/i, ""))) return null;
+  if (!/^\s*who\s+(?:won|got|received|was\s+awarded|were\s+awarded|are|is|were|was)\b|\b(?:winners?|laureates?)\b/i.test(q)) return null;
   const hit = PRIZES.filter(([re]) => re.test(q));
-  if (hit.length !== 1) return null;
-  const year = q.match(/\b(19\d\d|20\d\d)\b/)?.[1];
-  return { item: hit[0]![1], prize: hit[0]![2], year: year ? Number(year) : null };
+  const years = q.match(/\b(?:19|20)\d\d\b/g) ?? [];
+  if (hit.length !== 1 || years.length > 1 || (!years.length && !RECENT.test(q))) return null;
+  return { item: hit[0]![1], prize: hit[0]![2], year: years.length ? Number(years[0]) : null };
 }
 
 export interface Laureates { prize: string; year: number; names: string[]; urls: string[] }

@@ -36,11 +36,16 @@ const row = (q: string, name: string, year: number) => ({ p: { value: `http://ww
 
 test("a Nobel question is read for its prize and year, and nothing else is", () => {
   assert.deepEqual(nobelAsked("Who won the 2026 Nobel Prize in Physics?"), { item: "Q38104", prize: "Nobel Prize in Physics", year: 2026 });
-  assert.equal(nobelAsked("Who got the Nobel prize for medicine?")?.item, "Q80061");
+  assert.deepEqual(nobelAsked("Who got this year's Nobel prize for medicine?"), { item: "Q80061", prize: "Nobel Prize in Physiology or Medicine", year: null });
   assert.equal(nobelAsked("2026 Nobel economics laureates")?.item, "Q47170");
   assert.equal(nobelAsked("Who won the Nobel Peace Prize in 2025?")?.year, 2025);
+  assert.equal(nobelAsked("Who are the most recent Nobel laureates in chemistry?")?.item, "Q44585");
+  // Other questions about laureates: the latest laureates would answer each of them wrongly.
   for (const q of ["Has Elon Musk won the Nobel Prize in Physics?", "Who won the 2026 Super Bowl?", "Who won the Nobel prizes in physics and chemistry?",
-    "Who won the 2026 Nobel Prize?"]) assert.equal(nobelAsked(q), null, q);
+    "Who won the 2026 Nobel Prize?", "Who was the first woman to win the Nobel Prize in Physics?", "Who won the first Nobel Peace Prize?",
+    "Who has won the most Nobel Prizes in Chemistry?", "What did Nobel laureate Paul Krugman say about the economy?",
+    "Which Nobel laureate in physics died this week?", "Who won the Nobel Prize in Physics?", "Nobel Peace Prize winners between 2010 and 2020",
+    "Who was the youngest Nobel Peace Prize winner?"]) assert.equal(nobelAsked(q), null, q);
 });
 
 test("the laureates of the year asked, or of the latest year; none when one has no name", () => {
