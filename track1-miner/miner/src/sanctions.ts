@@ -504,21 +504,33 @@ export async function screenSanctions(question: string, nameParam = ""): Promise
   return result.verdict === "no_match" || result.error === "no_subject" ? screenParts(result, typed) : result;
 }
 
+/** A loose part's hit is a possible match only at this score: the listed name, near-exactly. */
+const EXACT = 0.99;
+
 /**
  * A request is not cleared, or left unread, while part of it matches a listing (sanctions-prose.ts nameParts): a hit there is a
  * possible match, because which words are the name is read, not given. A part gets the verdict it gets when sent alone; one word
  * counts only after a title or a word describing it ("President Lukashenko", "the state bank Sberbank"), never as a stray word.
+ * A loose part (a one-case run without its first words) is a guess at where the name starts: "AL SAUD" and "NATIONAL BANK" of
+ * innocent names hit listings that way. It reports a possible match only on a near-exact listed name, and otherwise any hit
+ * leaves the request unknown for review: never a clearance (security review, 2026-12-09).
  */
 async function screenParts(cleared: SanctionsResult, typed: string): Promise<SanctionsResult> {
+  let review: SanctionsResult | null = null;
   for (const part of nameParts(typed)) {
     if (part.name.toLowerCase() === (cleared.subject ?? "").toLowerCase()) continue;
     if (!part.name.includes(" ") && !part.titled) continue;
     const r = await screenSubject({ name: part.name, dob_year: cleared.dob_year, kind: null, wallet: null }, typed, "");
     if (r.verdict !== "match" && r.verdict !== "possible_match") continue;
-    return { ...r, verdict: "possible_match", confidence: Math.min(r.confidence, 0.6),
-      reason: `Possible match, not a clearance: "${part.name}", read from "${typed.slice(0, 120)}", was screened on its own. ${r.reason}` };
+    if (!part.loose || (r.verdict === "match" && (r.closest?.score ?? 0) >= EXACT)) {
+      return { ...r, verdict: "possible_match", confidence: Math.min(r.confidence, 0.6),
+        reason: `Possible match, not a clearance: "${part.name}", read from "${typed.slice(0, 120)}", was screened on its own. ${r.reason}` };
+    }
+    review ??= { ...r, verdict: "unknown", confidence: 0, error: "needs_review",
+      reason: `Not cleared: "${part.name}", the end of "${typed.slice(0, 120)}", is close to a listed party, and which words are the name ` +
+        `cannot be told from text in one case. Review it, or send the name alone in the name parameter. ${r.reason}` };
   }
-  return cleared;
+  return review ?? cleared;
 }
 
 /**

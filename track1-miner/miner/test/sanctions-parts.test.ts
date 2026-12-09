@@ -22,7 +22,7 @@ reads[0]!.parties.push(
   entity("ma1", "MAHAN AIR"), party("v1", "VEKSELBERG, Viktor Feliksovich"), party("s1", "SECHIN, Igor Ivanovich"), entity("r1", "ROSNEFT"),
   party("k1", "KIM, Jong Un"), party("t1", "TIMCHENKO, Gennady Nikolayevich"), party("b1", "BOUT, Viktor Anatolijevitch"),
   party("m1", "MADURO MOROS, Nicolas"), party("u1", "USMANOV, Alisher Burhanovich"), party("p1", "PUTIN, Vladimir Vladimirovich"),
-  entity("sm1", "LLC SMITH"), entity("sb1", "PJSC SBERBANK"),
+  entity("sm1", "LLC SMITH"), entity("sb1", "PJSC SBERBANK"), entity("oc1", "OCEAN CARRIER LINES"),
   // Listings a part of an innocent name came close to on the real lists (2026-12-09).
   party("kh1", "KHAN, Mali"), entity("bn1", "BANCO NACIONAL DE CUBA"), party("aq1", "AL-QAHTANI, Saud"),
   party("pv1", "PETROV, Vladimir Sergeevich"), party("sa1", "SAID ARIF", { aliases: ["Abdullah"] }),
@@ -63,6 +63,28 @@ for (const [text, listed] of described) {
   });
 }
 
+// Security review, 2026-12-09: in one-case text, words before a listed name that no rule recognises, or a role word inside a
+// listed name, must not turn the request into a clearance.
+const oneCase: Array<[string, RegExp]> = [
+  ["PAYMENT TO ACME TRADING DERIPASKA OLEG", /DERIPASKA/], ["payment to acme trading deripaska oleg", /DERIPASKA/],
+  ["WIRE FUNDS ACME TRADING MAHAN AIR", /MAHAN/], ["invoice settlement acme mahan air", /MAHAN/],
+  ["PAYMENT TO OCEAN CARRIER LINES", /OCEAN CARRIER/], ["payment to ocean carrier lines", /OCEAN CARRIER/],
+  ["PLEASE PAY BILLIONAIRE ROMAN ABRAMOVICH", /ABRAMOVICH/], ["please pay billionaire roman abramovich", /ABRAMOVICH/],
+];
+for (const [text, listed] of oneCase) {
+  test(`a listed party in one-case text is flagged or held for review, not cleared: ${text}`, async () => {
+    for (const r of [await screenSanctions("", text), await screenSanctions(text)]) {
+      assert.notEqual(r.verdict, "no_match", `${r.verdict} for "${r.subject}": ${r.reason}`);
+      assert.match(r.matches.map((m) => m.name).join(" "), listed, `${r.verdict} "${r.subject}"`);
+    }
+  });
+}
+
+test("a role word inside a run keeps the whole run, and adds the words after it", () => {
+  assert.deepEqual(nameParts("PAYMENT TO OCEAN CARRIER LINES").filter((p) => !p.loose).map((p) => p.name), ["OCEAN CARRIER LINES", "LINES"]);
+  assert.deepEqual(nameParts("russian oligarch roman abramovich").filter((p) => !p.loose).map((p) => p.name), ["oligarch roman abramovich", "roman abramovich"]);
+});
+
 test("a hit on part of the request is a possible match, never a match", async () => {
   const r = await screenSanctions("", "Russian oligarch Roman Abramovich");
   assert.equal(r.verdict, "possible_match");
@@ -92,16 +114,16 @@ test("a part of an innocent name is not screened as if it were the name", async 
 
 test("the parts of a request: names apart from the words around them, at most six", () => {
   assert.deepEqual(nameParts("Russian oligarch Roman Abramovich").map((p) => p.name), ["Russian", "Roman Abramovich"]);
-  assert.deepEqual(nameParts("President Lukashenko"), [{ name: "Lukashenko", titled: true }]);
+  assert.deepEqual(nameParts("President Lukashenko"), [{ name: "Lukashenko", titled: true, loose: false }]);
   assert.deepEqual(nameParts("North Korea's Kim Jong Un").map((p) => p.name), ["Kim Jong Un"]);
-  // Short lowercase words are part of a name, and a name is never read without its first words.
+  // Short lowercase words are part of a name; only one-case text is also read without its first words, as loose parts.
   assert.deepEqual(nameParts("Mohammed bin Salman Al Saud").map((p) => p.name), ["Mohammed bin Salman Al Saud"]);
   assert.deepEqual(nameParts("Ivan Sergeyevich Petrov").map((p) => p.name), ["Ivan Sergeyevich Petrov"]);
-  assert.deepEqual(nameParts("IVAN SERGEYEVICH PETROV").map((p) => p.name), ["IVAN SERGEYEVICH PETROV"]);
+  assert.deepEqual(nameParts("IVAN SERGEYEVICH PETROV").map((p) => [p.name, p.loose]), [["IVAN SERGEYEVICH PETROV", false], ["SERGEYEVICH PETROV", true]]);
   assert.deepEqual(nameParts("Igor Sechin, CEO of Rosneft").map((p) => p.name), ["Igor Sechin", "CEO of Rosneft"]);
   assert.deepEqual(nameParts("Is Belarusian president Lukashenko sanctioned?").map((p) => p.name), ["Belarusian", "Lukashenko"]);
-  // Without case, a word of the question, a title or a role ends a name.
-  assert.deepEqual(nameParts("russian oligarch roman abramovich"), [{ name: "roman abramovich", titled: false }]);
-  assert.deepEqual(nameParts("QATAR NATIONAL BANK").map((p) => p.name), ["QATAR NATIONAL BANK"]);
-  assert.ok(nameParts("A B C D E F G H I J K L M N O P Q R S T U V W X Y Z ".repeat(3)).length <= 6);
+  // A loose part never starts at a short word: "AL SAUD", "OF AMERICA".
+  assert.deepEqual(nameParts("MOHAMMED BIN SALMAN AL SAUD").filter((p) => p.loose).map((p) => p.name), ["SALMAN AL SAUD"]);
+  assert.deepEqual(nameParts("QATAR NATIONAL BANK").map((p) => [p.name, p.loose]), [["QATAR NATIONAL BANK", false], ["NATIONAL BANK", true]]);
+  assert.ok(nameParts("Alpha Bravo Charlie Delta Echo Foxtrot ".repeat(10)).length <= 12);
 });
