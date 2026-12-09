@@ -5,6 +5,8 @@ import { DANGLING } from "../src/clause";
 import { sentenceBrief } from "../src/intent-fields";
 import { headlineSentence, webSearch } from "../src/websearch";
 import { laureatesOf, nobelAsked, nobelLaureates } from "../src/nobel";
+import { opening } from "../src/genai";
+import { chatOpening } from "../src/chat-guard";
 
 test("a brief never ends on a possessive", () => {
   // Production brief: "Andrea Kimi Antonelli won the 2026 Formula One World Championship drivers'." (G484).
@@ -79,4 +81,14 @@ test("a Nobel winner question is answered with the laureates' names, not a headl
 test("the 2026 Nobel laureates in physics and chemistry (live)", async () => {
   assert.deepEqual((await nobelLaureates("Who won the 2026 Nobel Prize in Physics?"))?.names, ["Francis Halzen"]);
   assert.deepEqual((await nobelLaureates("Who won the 2026 Nobel Prize in Chemistry?"))?.names.sort(), ["Henri B. Kagan", "Kensō Soai"]);
+});
+
+test("a first sentence does not end at an initial or an honorific", () => {
+  // Served locally 2026-12-09: the Chemistry brief was "Kensō Soai and Henri B." (G484: a chat brief ended at "Mr.").
+  for (const split of [opening, chatOpening]) {
+    assert.equal(split("Kensō Soai and Henri B. Kagan won the 2026 Nobel Prize in Chemistry, as Wikidata records it. Source: x"),
+      "Kensō Soai and Henri B. Kagan won the 2026 Nobel Prize in Chemistry, as Wikidata records it.");
+    assert.equal(split("Mr. Darcy proposes to Elizabeth Bennet. She refuses."), "Mr. Darcy proposes to Elizabeth Bennet.");
+    assert.equal(split("The correct answer is B. The others are wrong."), "The correct answer is B.");
+  }
 });

@@ -61,10 +61,13 @@ export function cut(text: string, n = 80): string {
   return whole ? `${out}.` : `${out.replace(/[.,;:!?\s—-]+$/, "")}…`;
 }
 
-/** The opening sentence of `text`. Pure. */
+/**
+ * The opening sentence of `text`. A full stop after an honorific or after a name's initial does not end it: the brief was
+ * "Kensō Soai and Henri B." (web search, 2026-12-09). "The answer is B." still ends. Pure.
+ */
 export function opening(text: string): string {
   const t = text.replace(/\s+/g, " ").trim();
-  return t.match(/^.+?[.!?](?=\s|$)/)?.[0] ?? t;
+  return t.match(/^.+?(?<!(?:^|[\s(])(?:Mr|Mrs|Ms|Dr|Jr|Sr|St))(?<!\p{Lu}[\p{L}'’-]*\s\p{Lu})[.!?](?=\s|$)/u)?.[0] ?? t;
 }
 
 function unavailable(what: string, extra: Record<string, unknown>): GenAnswer {
