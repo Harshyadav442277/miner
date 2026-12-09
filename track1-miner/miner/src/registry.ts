@@ -215,9 +215,13 @@ const US_STATES: Record<string, string> = {
 /** The sentence answering the specific fields a question asks for, or "" when it asks for none of them. */
 export function askedSentence(
   question: string, name: string, address: string | null, agent: string | null,
-  jurisdiction: string | null, edgarState: string | null,
+  jurisdiction: string | null, edgarState: string | null, number: string | null = null, register: string | null = null,
 ): string {
   const parts: string[] = [];
+  // "Give me its commercial register number" was answered with the address while HRB 6684 sat in a field (2026-12-09 feed).
+  if (number && /\b(?:commercial |company |trade )?regist(?:er|ry|ration) (?:number|no\b)|\bcompany (?:number|no\b)|\bHRB\b|\bcrn\b/i.test(question)) {
+    parts.push(`its company number is ${number}${register ? ` at ${register}` : ""}`);
+  }
   if (/\baddress\b|\bregistered office\b/i.test(question) && !/\bheadquarter/i.test(question) && address) {
     parts.push(`its registered address is ${address}`);
   }
@@ -347,7 +351,8 @@ export async function lookupRegistry(question: string, companyParam = "", number
   // A question that asks for the address, agent or state of incorporation gets that
   // first; the status sentence used to come first and the address only third
   // (audit replay 2026-11-04 row 149, Tesla).
-  const asked = askedSentence(question, e.legalName.name, registered, agent, e.jurisdiction ?? null, us?.state_of_incorporation ?? null);
+  const asked = askedSentence(question, e.legalName.name, registered, agent, e.jurisdiction ?? null, us?.state_of_incorporation ?? null,
+    e.registeredAs ?? null, register);
   // A record chosen by name that does not carry the name asked is the closest, not the company: "Toyota Motor
   // Corporation" matched Toyota Motor Credit Corporation at 0.92 (audit 2026-12-05). It is still returned, with the
   // confidence of a near match and a sentence saying so, so a caller does not act on it as an exact record.

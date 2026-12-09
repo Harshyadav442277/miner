@@ -86,6 +86,12 @@ test("a question for the address or state of incorporation gets them first", () 
   assert.equal(askedSentence("Where is Tesla headquartered, and what is its address?", "TESLA, INC.", addr, null, "US-TX", "TX"), "");
   assert.match(askedSentence("Who is Acme's registered agent?", "ACME", addr, "C/O C T Corporation System", "US-DE", null), /registered agent is C T Corporation System/);
   assert.match(askedSentence("Where is Siemens incorporated?", "SIEMENS AG", null, null, "DE", null), /incorporated in DE/);
+  // A routed buyer asked for the register number and was given the address (2026-12-09 feed).
+  assert.equal(
+    askedSentence("Is Siemens AG a registered company in Germany? Give me its commercial register number.", "Siemens Aktiengesellschaft",
+      "Werner-von-Siemens-Str. 1, München, DE-BY, 80333, DE", null, "DE", null, "HRB 6684", "Local Court München"),
+    "For Siemens Aktiengesellschaft, its company number is HRB 6684 at Local Court München. ");
+  assert.equal(askedSentence("What is the company number?", "X LTD", null, null, "GB", null, null, null), "");
 });
 
 test("the jurisdiction asked is enforced on the record: a country by address or jurisdiction, a subdivision exactly", () => {
