@@ -5,6 +5,7 @@
  * or to put the right name on a clearance it already gave, never to clear a request it had not read a name from.
  */
 import { PLACE_ROWS } from "./places-data";
+import { TITLES } from "./sanctions-names";
 
 /** Words of the question around a name. "of" is not one ("Bank of China"); "and" is, so that two names are screened apart. */
 const AROUND = new Set(("a about actually added against all allowed already also am american an and any anymore apply applies applicant are as at " +
@@ -65,6 +66,55 @@ export function proseNames(text: string): string[] {
     return r.length > 1 || (joined.length >= 4 && (!cased || /^\p{Lu}/u.test(joined)));
   }).map((r) => r.join(" "));
   return [...new Set(names)].slice(0, MOST);
+}
+
+const PARTS = 6;
+
+/**
+ * The stretches of a request that could be the name, for a request about to be cleared or left unread. A word in front of a
+ * listed name ("Russian oligarch Roman Abramovich", "President Lukashenko", "KYC check: Viktor Vekselberg") made the matcher
+ * clear it (production, 2026-12-09). In text that has capitals, a lowercase word of four or more letters is not a word of the
+ * name; a shorter one is ("bin", "de", "of"), unless it is a word of the question, and so is a hyphenated one ("al-Baghdadi").
+ * A title, a number, a possessive and punctuation end a stretch too. Text without capitals cannot tell a name from the words
+ * before it, so there a stretch of three or more words is also read without its first words. Cutting a name inside it made
+ * "Sergeyevich Petrov", "Al Saud" and "Abdullah" possible matches (real lists, 2026-12-09). `titled`: one word follows a title
+ * or a describing word ("president Lukashenko", "state bank Sberbank"), so it is the name and not a stray word. Pure.
+ */
+export function nameParts(text: string): { name: string; titled: boolean }[] {
+  const t = text.slice(0, 300);
+  const cased = /\p{Lu}/u.test(t) && /\p{Ll}/u.test(t);
+  const sentence = asksInSentence(t);
+  const runs: { words: string[]; titled: boolean }[] = [];
+  let words: string[] = [];
+  let titled = false;
+  let start = true;
+  const close = (): void => { if (words.length) runs.push({ words, titled }); words = []; titled = false; };
+  for (const raw of t.split(/\s+/)) {
+    if (/^[(\["“‘']/.test(raw)) close();
+    const word = raw.replace(/['’]s(?=[^\p{L}\p{N}]*$)/iu, "").replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
+    const b = word.toLowerCase();
+    const title = TITLES.has(b);
+    const lower = /^\p{Ll}/u.test(word) && !word.includes("-");
+    const around = cased ? (lower && (word.length >= 4 || AROUND.has(b))) || (start && sentence && AROUND.has(b)) : AROUND.has(b);
+    if (!word || title || around || /^\d/.test(word)) {
+      close();
+      titled = title || (cased && lower && word.length >= 4);
+    } else words.push(word);
+    start = /[.?!:]$/.test(raw);
+    if (/['’]s[^\p{L}\p{N}]*$/iu.test(raw) || /[,;:?!.)\]”"]$/.test(raw)) close();
+  }
+  close();
+  const particle = (w: string): boolean => cased && /^\p{Ll}/u.test(w);
+  for (const r of runs) {
+    while (r.words.length && particle(r.words[0]!)) r.words.shift();
+    while (r.words.length && particle(r.words[r.words.length - 1]!)) r.words.pop();
+  }
+  const kept = runs.filter((r) => r.words.length).filter((r) => !PLACES.has(r.words.join(" ").toLowerCase()) && (r.words.length > 1 || r.words[0]!.length >= 4));
+  const parts = [
+    ...kept.map((r) => ({ name: r.words.join(" "), titled: r.titled && r.words.length === 1 })),
+    ...(cased ? [] : kept.flatMap((r) => r.words.slice(1, -1).map((_, i) => ({ name: r.words.slice(i + 1).join(" "), titled: false })))),
+  ];
+  return [...new Map(parts.map((p) => [p.name.toLowerCase(), p])).values()].slice(0, PARTS);
 }
 
 /** The IMO number of a request that names a vessel by number alone. The lists are screened by name, and no IMO number is read. */
