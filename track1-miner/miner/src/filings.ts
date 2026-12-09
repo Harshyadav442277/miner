@@ -297,6 +297,13 @@ export async function monitorFilings(question: string, companyParam = "", formPa
     return { ...base, verdict: "unknown", confidence: 0, error: "no_subject",
       reason: "No issuer was named, so no filing was looked up. Name the company or ticker, for example: Has Tesla filed its latest 10-Q on SEC EDGAR?" };
   }
+  // "Companies House:09039178" was searched as a name and answered "0 US Federal Register documents name Companies
+  // House:09039178" to a routed buyer (2026-12-09 feed). A register's company number is not a filer name.
+  const regId = /^([A-Za-z][A-Za-z .'&-]{1,40}?)\s*[:#]\s*([A-Z]{0,3}\d{5,12})$/.exec(ask.company.trim());
+  if (regId) {
+    return { ...base, verdict: "unknown", confidence: 0, error: "register_number_not_name",
+      reason: `${ask.company} is a ${regId[1]!.trim()} company number, not a company name. SEC EDGAR and the US Federal Register are searched by name or ticker, so no filings were looked up; ask with the company's registered name.` };
+  }
   const ciks = await resolveCiks(ask.company, true);
   if (ciks === undefined) {
     return { ...base, verdict: "unknown", confidence: 0, error: "upstream_unavailable",

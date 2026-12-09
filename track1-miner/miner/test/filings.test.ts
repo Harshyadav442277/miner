@@ -174,3 +174,9 @@ test("a CIK and Form D are read as given; a D/A counts as a Form D (2026-12-03 a
   assert.equal(r.entity, "BlackRock USD Institutional Digital Liquidity Fund Ltd.");
   assert.equal(r.filing_count, 1);
 });
+
+test("a register's company number is not searched as a filer name (2026-12-09 feed)", async () => {
+  const r = await monitorFilings("Establish the exact legal entity behind Helio from authoritative filings.", "Companies House:09039178", "", new Date("2026-12-09T00:00:00Z"));
+  assert.equal(r.error, "register_number_not_name");
+  assert.match(r.reason, /^Companies House:09039178 is a Companies House company number, not a company name\./);
+});
