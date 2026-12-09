@@ -1,5 +1,24 @@
 # MEMORY.md — session continuity
 
+## 2026-12-09 ~21:05 UTC (02:35 IST Dec 10): quality pass `12889903` on preview `miner-r71wzgrcz`; AWAITING THE OWNER'S RELEASE YES
+
+- Owner asked: "improve the whole miner's quality", with a parallel agent on sanctions, chat, crypto price and web search.
+  Production unchanged: `68a1f8ee` (`miner-e4q0utldq`), registration 6347 active, also the rollback target.
+- Branch `PR/miner-quality-1209` (pushed) = `origin/main` + my lane + merged `PR/miner-four-routes-1209` (agent, pushed).
+  My lane, from the routed-question feed (G489): CVE reports NVD's v3.x over its v2.0 (Zerologon, ProxyLogon, PrintNightmare
+  were answered with v2.0) and honours a version the question names; registry leads with the company number when asked and
+  the lead sentence no longer stops at "Str."; on-chain "outstanding supply" reads totalSupply; filings decline a
+  "Companies House:<number>" subject. Agent lane: sanctions prose readings (no clear while a name inside is listed, fail
+  closed on one-case text, long requests and the reading cap), Nobel laureates from Wikidata, headline-sentence and possessive fixes, crypto symbol naming.
+  Then mine: "CEO of Rosneft Igor Sechin" was cleared, on production too; now a possible match.
+- Verified: unit 1472/1472, typecheck clean; real-index sanctions probe (no listed party cleared, three innocents cleared);
+  preview probes `C:/Users/hyada/tg-deploy/preview-probes-12889903.txt` (13 routes; registry needed one retry, GLEIF).
+  Full `npm test` (live) in `C:/Users/hyada/tg-deploy/m12889903`: 1601 pass, 0 fail, 1 skipped (live model test, no GROQ_API_KEY
+  there); log `C:/Users/hyada/tg-deploy/npmtest-12889903.log`.
+- NEXT, only with the owner's yes: `release-miner` for `12889903` (fast-forward `main`, deploy from `tg-deploy/m12889903`,
+  promote, preflight, watch 6347). Open: G486-G489. The main checkout is 47 commits behind `origin/main` with someone's
+  uncommitted Nov 7 URL Scan notes in GAPS/MEMORY/TASKS; its `dist-test` holds a stale `cryptoprice-thin-book` test.
+
 ## 2026-12-08 ~08:15 UTC (13:45 IST): `68a1f8ee` LIVE (`miner-e4q0utldq`), deployed AFTER the 08:00 deadline
 
 - At 08:00 production ran `7073eaa4` (`miner-4paetcctq`). `68a1f8ee` differs by the chat prompt's weekday sentence

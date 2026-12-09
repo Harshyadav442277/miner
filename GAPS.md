@@ -1,5 +1,21 @@
 # GAPS.md — honesty ledger
 
+## 2026-12-09 ~21:05 UTC (02:35 IST Dec 10): whole-miner quality pass on `PR/miner-quality-1209`; G485 closed; G486-G489 new
+
+- **G485 (closed):** the live rules page read 2026-12-08 ~16:25 UTC gives the main close as Dec 8 16:00 UTC, so `68a1f8ee`
+  (deployed ~08:04 UTC) went out before it.
+- **G486 (open):** sanctions prose readings now leave more requests `unknown`/`needs_review` (or `possible_match`) than before:
+  a listed name in all-lower text ("invoice for viktor bout consulting services") or past 500 characters is `unknown`, not
+  `match`; innocent names such as "Zhang Wei" and "Ahmed Hassan Mahmoud Ali" are flagged. Safe direction (no listed party
+  cleared in the probe set), but the rate on real routed traffic is not measured. Probes: `four-routes-2026-12-09/gate-final5.txt`.
+- **G487 (open):** the last four-route sanctions commit (`dd626a79`) and the follow-up `12889903` were not seen by the automated
+  security review (its push run hit HTTP 429). Checked by hand: the three review findings each have a test, and the real-index
+  probe of seven listed and three innocent cases cleared no listed party.
+- **G488 (open):** a CVSS source NVD names only by UUID is now said to be one ("the source NVD lists as 134c…"); which
+  organisation each UUID is was not looked up.
+- **G489 (open):** demand ranking came from the devnode question feed, last 3,000 rows (Dec 6-9): 208 to LiveCert. CVE 76,
+  sanctions 81, registry 18; nothing else above 7. The feed timed out past that, so older traffic is not counted.
+
 ## 2026-12-08 ~08:15 UTC: four-route fixes live; G479 closed; G485 new
 
 - **G479 (closed):** sentence-form sanctions questions match on production (`release-2026-12-08-four-routes/`).
