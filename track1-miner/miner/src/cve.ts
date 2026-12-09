@@ -173,6 +173,17 @@ export function affectedVersions(configurations: unknown, description: string):
 
 interface Metric { type?: string; source?: string; cvssData?: { baseScore?: number; baseSeverity?: string; version?: string }; baseSeverity?: string }
 
+/** The CVSS major version a question names ("CVSS v3.1", "CVSS 3.0 score", "v4 score"), or null. Pure. */
+export function askedCvssVersion(question: string): string | null {
+  const m = /\bcvss\s*v?\s?([234])(?:\.\d)?\b|\bv([234])(?:\.\d)?\s+(?:base\s+)?(?:score|rating|severity|vector)\b/i.exec(question);
+  return m ? (m[1] ?? m[2])! : null;
+}
+
+/** A source NVD names only by a UUID is said to be one: "assigned by 5f57b9bf-…" read as a garbled name (2026-12-09 feed). */
+function sourceName(source: string): string {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(source) ? `the source NVD lists as ${source}` : source;
+}
+
 /**
  * Pick the CVSS figure to report, and say where it came from.
  *
@@ -184,9 +195,9 @@ interface Metric { type?: string; source?: string; cvssData?: { baseScore?: numb
  * fixed: NVD's own metric before anyone else's, Primary before Secondary, then v3.1, v3.0, v4.0, v2.0 — and the source is
  * named in the answer, because "who says so" is part of a severity answer.
  */
-export function pickSeverity(metrics: Record<string, Metric[]> | undefined):
+export function pickSeverity(metrics: Record<string, Metric[]> | undefined, wanted: string | null = null):
   { score: number; severity: string; version: string; source: string; primary: boolean } | null {
-  const all: Array<{ score: number; severity: string; version: string; source: string; primary: boolean }> = [];
+  let all: Array<{ score: number; severity: string; version: string; source: string; primary: boolean }> = [];
   for (const list of Object.values(metrics ?? {})) {
     for (const m of list ?? []) {
       const score = m.cvssData?.baseScore;
@@ -194,12 +205,16 @@ export function pickSeverity(metrics: Record<string, Metric[]> | undefined):
       if (typeof score !== "number" || !severity) continue;
       all.push({
         score, severity, version: m.cvssData?.version ?? "3.1",
-        source: m.source === "nvd@nist.gov" ? "NVD" : (m.source ?? "the CNA"),
+        source: m.source === "nvd@nist.gov" ? "NVD" : m.source ? sourceName(m.source) : "the CNA",
         primary: m.type === "Primary",
       });
     }
   }
   if (all.length === 0) return null;
+  // A version the question names is honoured when any source published one: "What is the CVSS v3.1 base score of
+  // CVE-2008-4250?" was answered with NVD's v2.0 10.0 beside CISA-ADP's v3.1 9.8 (routed, 2026-12-09 feed).
+  const named = wanted ? all.filter((m) => m.version.startsWith(wanted)) : [];
+  if (named.length) all = named;
   // NVD's own score first, whatever the version: CVE-2025-0108 carries Palo Alto's v4.0 8.8 beside NVD's Primary
   // v3.1 9.1, and ordering by version first answered 8.8, the CNA's (2026-11-17; CVE_LOOKUP 1.0 → 0.776 beside the
   // CNA-reading miners). Within one authority, v3.1, then v3.0, then v4.0, then v2.0: NVD scores in v3.x, and every
@@ -256,7 +271,7 @@ export async function nvdMirror(id: string): Promise<Record<string, unknown> | n
   }
 }
 
-export async function lookupCve(id: string): Promise<CveResult> {
+export async function lookupCve(id: string, wanted: string | null = null): Promise<CveResult> {
   let body: { vulnerabilities?: Array<{ cve: Record<string, unknown> }> };
   let mirrored = false;
   // Without a key the NVD nearly always refuses, so the mirror is read alongside it rather than after it.
@@ -344,7 +359,9 @@ export async function lookupCve(id: string): Promise<CveResult> {
     };
   }
 
-  const sev = pickSeverity(entry.metrics);
+  const sev = pickSeverity(entry.metrics, wanted);
+  const missing = wanted && sev && !sev.version.startsWith(wanted)
+    ? ` No CVSS v${wanted} score is published for it, so the CVSS ${sev.version} score is given.` : "";
   const { product, versions, otherProducts } = affectedVersions(entry.configurations, description);
 
   // Severity clause. A record awaiting analysis genuinely has no score yet, and
@@ -385,7 +402,7 @@ export async function lookupCve(id: string): Promise<CveResult> {
     // score says how bad a flaw could be, this says it is being exploited. Absent means NVD shows no KEV entry.
     known_exploited: Boolean(entry.cisaExploitAdd),
     ...(entry.cisaExploitAdd ? { cisa_kev_added: entry.cisaExploitAdd, cisa_action_due: entry.cisaActionDue ?? null, cisa_vulnerability_name: entry.cisaVulnerabilityName ?? null } : {}),
-    reason: `${id} ${severityClause}.${versionClause} ${firstSentence(description)}${alsoClause}` +
+    reason: `${id} ${severityClause}.${missing}${versionClause} ${firstSentence(description)}${alsoClause}` +
       (entry.cisaExploitAdd
         ? ` CISA lists it in its Known Exploited Vulnerabilities catalog (added ${entry.cisaExploitAdd}${entry.cisaActionDue ? `; federal remediation due ${entry.cisaActionDue}` : ""}), so it is known to be exploited in the wild.` : ""),
   };

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { affectedVersions, cveId, lookupCve, malformedCveId, pickSeverity } from "../src/cve";
+import { affectedVersions, askedCvssVersion, cveId, lookupCve, malformedCveId, pickSeverity } from "../src/cve";
 
 test("cveId reads an identifier from prose and normalises case", () => {
   assert.equal(cveId("what about cve-2024-3094?"), "CVE-2024-3094");
@@ -56,6 +56,28 @@ test("pickSeverity keeps NVD's v2.0 when NVD scored nothing newer (CVE-2008-4250
   });
   assert.equal(picked?.score, 10);
   assert.equal(picked?.source, "NVD");
+});
+
+test("askedCvssVersion reads the version a question names, and only that", () => {
+  assert.equal(askedCvssVersion("What is the CVSS v3.1 base score of CVE-2008-4250?"), "3");
+  assert.equal(askedCvssVersion("CVSS v3 score of CVE-2021-44228?"), "3");
+  assert.equal(askedCvssVersion("cvss 4.0 for CVE-2025-0108"), "4");
+  assert.equal(askedCvssVersion("v2 base score of CVE-1999-0001"), "2");
+  assert.equal(askedCvssVersion("What is the CVSS score of CVE-2024-3094?"), null);
+  assert.equal(askedCvssVersion("CVE-2021-44228 for log4j-core 2.14.1 and @solana/web3.js 1.95.6"), null);
+});
+
+test("pickSeverity honours a named version another source published (CVE-2008-4250 asked for v3.1)", () => {
+  const metrics = {
+    cvssMetricV31: [{ type: "Secondary", source: "134c704f-9b21-4f2e-91b3-4a467353bcc0", cvssData: { baseScore: 9.8, baseSeverity: "CRITICAL", version: "3.1" } }],
+    cvssMetricV2: [{ type: "Primary", source: "nvd@nist.gov", cvssData: { baseScore: 10, version: "2.0" }, baseSeverity: "HIGH" }],
+  };
+  const v3 = pickSeverity(metrics, "3");
+  assert.equal(v3?.score, 9.8);
+  assert.equal(v3?.source, "the source NVD lists as 134c704f-9b21-4f2e-91b3-4a467353bcc0");
+  // Unnamed, NVD's own score still leads; a version nobody published falls back rather than inventing one.
+  assert.equal(pickSeverity(metrics)?.score, 10);
+  assert.equal(pickSeverity(metrics, "4")?.score, 10);
 });
 
 test("pickSeverity falls back to the CNA's v3.1 score over its v4.0 when NVD has none", () => {

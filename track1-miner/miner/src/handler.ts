@@ -32,7 +32,7 @@ import {
 } from "./onchain";
 import { applyClaim, claimedTransfer } from "./txclaim";
 import { endsDangling, refersElsewhere } from "./dangling";
-import { cveId, lookupCve, malformedCveId, type CveResult } from "./cve";
+import { askedCvssVersion, cveId, lookupCve, malformedCveId, type CveResult } from "./cve";
 import { surveyCves, surveyRequest, type SurveyResult } from "./cvesurvey";
 import { keywordRequest, lookupByKeyword, type CveKeywordResult } from "./cvekeyword";
 import {
@@ -1121,13 +1121,14 @@ function route(req: IncomingMessage, res: ServerResponse): void {
     // A published CVE record changes rarely, so the answer is cached like any
     // other; an unavailable upstream is not cached, so a rate-limit window does
     // not pin a non-answer for the rest of the TTL.
-    const key = `cve:${id}`;
+    const wanted = askedCvssVersion(q);
+    const key = `cve:${id}:${wanted ?? ""}`;
     const hit = fromCache(key);
     if (hit) {
       sendAnswer(res, q, hit);
       return;
     }
-    lookupCve(id)
+    lookupCve(id, wanted)
       .then((r) => {
         // Only a real record is cached long. An unavailable answer keeps the
         // default TTL so a rate-limit window does not pin a non-answer for six
