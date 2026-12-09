@@ -1,0 +1,173 @@
+--- innocent names
+no_match       name  "Mohammed bin Salman Al Saud" <- Mohammed bin Salman Al Saud
+unknown        query null <- Mohammed bin Salman Al Saud
+no_match       name  "Abdullah bin Zayed Al Nahyan" <- Abdullah bin Zayed Al Nahyan
+unknown        query null <- Abdullah bin Zayed Al Nahyan
+no_match       name  "Mohamed Salah Hamed Ghaly" <- Mohamed Salah Hamed Ghaly
+unknown        query null <- Mohamed Salah Hamed Ghaly
+match          name  "Ahmed Hassan Mahmoud Ali" <- Ahmed Hassan Mahmoud Ali  [HASSAN ALIYANI, Ahmed Mahamud]
+possible_match query "Ahmed Hassan Mahmoud Ali" <- Ahmed Hassan Mahmoud Ali  [HASSAN ALIYANI, Ahmed Mahamud] [PART]
+possible_match name  "Khalid Abdullah Al Rashid" <- Khalid Abdullah Al Rashid  [ABD-AL-GHAFUR, Humam abd-al-Khaliq]
+possible_match query "Khalid Abdullah Al Rashid" <- Khalid Abdullah Al Rashid  [ABD-AL-GHAFUR, Humam abd-al-Khaliq] [PART]
+no_match       name  "Fatima Zahra Benali" <- Fatima Zahra Benali
+unknown        query null <- Fatima Zahra Benali
+no_match       name  "Yusuf Ibrahim Abdi" <- Yusuf Ibrahim Abdi
+unknown        query null <- Yusuf Ibrahim Abdi
+no_match       name  "Hassan Ali Khan" <- Hassan Ali Khan
+unknown        query null <- Hassan Ali Khan
+no_match       name  "Ali Reza Tehrani" <- Ali Reza Tehrani
+unknown        query null <- Ali Reza Tehrani
+no_match       name  "Abdul Rahman Siddiqui" <- Abdul Rahman Siddiqui
+unknown        query null <- Abdul Rahman Siddiqui
+no_match       name  "Ivan Sergeyevich Petrov" <- Ivan Sergeyevich Petrov
+unknown        query null <- Ivan Sergeyevich Petrov
+no_match       name  "Anna Mikhailovna Volkova" <- Anna Mikhailovna Volkova
+unknown        query null <- Anna Mikhailovna Volkova
+no_match       name  "Dmitry Alexandrovich Smirnov" <- Dmitry Alexandrovich Smirnov
+unknown        query null <- Dmitry Alexandrovich Smirnov
+no_match       name  "Sergey Brin" <- Sergey Brin
+unknown        query null <- Sergey Brin
+no_match       name  "Pavel Durov" <- Pavel Durov
+unknown        query null <- Pavel Durov
+no_match       name  "Nikolai Storonsky" <- Nikolai Storonsky
+unknown        query null <- Nikolai Storonsky
+possible_match name  "Zhang Wei" <- Zhang Wei  [WEI, Zhao]
+possible_match query "Zhang Wei" <- Zhang Wei  [WEI, Zhao] [PART]
+no_match       name  "Li Na Wang" <- Li Na Wang
+unknown        query null <- Li Na Wang
+no_match       name  "Jack Ma" <- Jack Ma
+unknown        query null <- Jack Ma
+no_match       name  "Lei Jun" <- Lei Jun
+unknown        query null <- Lei Jun
+no_match       name  "Ma Huateng" <- Ma Huateng
+unknown        query null <- Ma Huateng
+possible_match name  "Wang Jianlin" <- Wang Jianlin  [WANG, Jiantong]
+possible_match query "Wang Jianlin" <- Wang Jianlin  [WANG, Jiantong] [PART]
+no_match       name  "National Bank of Canada" <- National Bank of Canada
+unknown        query null <- National Bank of Canada
+no_match       name  "Commonwealth Bank of Australia" <- Commonwealth Bank of Australia
+unknown        query null <- Commonwealth Bank of Australia
+no_match       name  "Bank of America" <- Bank of America
+unknown        query null <- Bank of America
+possible_match name  "Commercial Bank of China" <- Industrial and Commercial Bank of China  [JOINT STOCK COMMERCIAL BANK CHELINDBANK] [PART]
+possible_match query "Commercial Bank of China" <- Industrial and Commercial Bank of China  [JOINT STOCK COMMERCIAL BANK CHELINDBANK] [PART]
+no_match       name  "State Bank of India" <- State Bank of India
+unknown        query null <- State Bank of India
+no_match       name  "Emirates NBD Bank" <- Emirates NBD Bank
+unknown        query null <- Emirates NBD Bank
+no_match       name  "Qatar National Bank" <- Qatar National Bank
+unknown        query null <- Qatar National Bank
+no_match       name  "First Abu Dhabi Bank" <- First Abu Dhabi Bank
+unknown        query null <- First Abu Dhabi Bank
+no_match       name  "Saudi National Bank" <- Saudi National Bank
+unknown        query null <- Saudi National Bank
+no_match       name  "Al Rajhi Bank" <- Al Rajhi Bank
+unknown        query null <- Al Rajhi Bank
+no_match       name  "Turkish Airlines" <- Turkish Airlines
+unknown        query null <- Turkish Airlines
+no_match       name  "Qatar Airways" <- Qatar Airways
+unknown        query null <- Qatar Airways
+no_match       name  "Deutsche Bank AG" <- Deutsche Bank AG
+unknown        query null <- Deutsche Bank AG
+no_match       name  "HSBC Holdings plc" <- HSBC Holdings plc
+unknown        query null <- HSBC Holdings plc
+no_match       name  "Standard Chartered PLC" <- Standard Chartered PLC
+unknown        query null <- Standard Chartered PLC
+unknown        name  "Construction Bank Corporation" <- China Construction Bank Corporation  [PJSC BANK STAVR]
+unknown        query "Construction Bank Corporation" <- China Construction Bank Corporation  [PJSC BANK STAVR]
+no_match       name  "Bank of New York Mellon" <- Bank of New York Mellon
+unknown        query null <- Bank of New York Mellon
+possible_match name  "General Electric Company" <- General Electric Company  [JIANGSU CATOFISH GENERAL ELECTRIC CO LTD]
+unknown        query null <- General Electric Company
+no_match       name  "Will Smith" <- Will Smith
+unknown        query null <- Will Smith
+no_match       name  "Do Kwon" <- Do Kwon
+unknown        query null <- Do Kwon
+no_match       name  "Tim Cook" <- Tim Cook
+unknown        query null <- Tim Cook
+no_match       name  "Satya Nadella" <- Satya Nadella
+unknown        query null <- Satya Nadella
+innocent names { no_match: 37, unknown: 40, match: 1, possible_match: 10 }
+--- innocent with words around
+possible_match name  "Ivan Petrov" <- Russian businessman Ivan Petrov  [Iван Петрович ПАВЛIЧЕНКО] [PART]
+possible_match query "Ivan Petrov" <- Russian businessman Ivan Petrov  [Iван Петрович ПАВЛIЧЕНКО] [PART]
+no_match       name  "American CEO Tim Cook" <- American CEO Tim Cook
+unknown        query null <- American CEO Tim Cook
+no_match       name  "President Emmanuel Macron" <- President Emmanuel Macron
+unknown        query null <- President Emmanuel Macron
+no_match       name  "Prime Minister Narendra Modi" <- Prime Minister Narendra Modi
+unknown        query null <- Prime Minister Narendra Modi
+no_match       name  "Chancellor Olaf Scholz" <- Chancellor Olaf Scholz
+unknown        query null <- Chancellor Olaf Scholz
+no_match       name  "Indian billionaire Mukesh Ambani" <- Indian billionaire Mukesh Ambani
+unknown        query null <- Indian billionaire Mukesh Ambani
+no_match       name  "Chinese tech founder Jack Ma" <- Chinese tech founder Jack Ma
+unknown        query null <- Chinese tech founder Jack Ma
+no_match       name  "Emirati businessman Mohamed Alabbar" <- Emirati businessman Mohamed Alabbar
+unknown        query null <- Emirati businessman Mohamed Alabbar
+no_match       name  "KYC check: Satya Nadella" <- KYC check: Satya Nadella
+unknown        query null <- KYC check: Satya Nadella
+no_match       name  "Due diligence on Infosys Limited" <- Due diligence on Infosys Limited
+unknown        query null <- Due diligence on Infosys Limited
+no_match       name  "Tim Cook, CEO of Apple" <- Tim Cook, CEO of Apple
+unknown        query null <- Tim Cook, CEO of Apple
+no_match       name  "Satya Nadella (Microsoft chief executive)" <- Satya Nadella (Microsoft chief executive)
+unknown        query null <- Satya Nadella (Microsoft chief executive)
+no_match       name  "Saudi crown prince Mohammed bin Salman" <- Is Saudi crown prince Mohammed bin Salman sanctioned?
+no_match       query "Saudi crown prince Mohammed bin Salman" <- Is Saudi crown prince Mohammed bin Salman sanctioned?
+no_match       name  "Turkish president Recep Tayyip Erdogan" <- Is Turkish president Recep Tayyip Erdogan sanctioned?
+no_match       query "Turkish president Recep Tayyip Erdogan" <- Is Turkish president Recep Tayyip Erdogan sanctioned?
+no_match       name  "Qatar National Bank" <- Can we pay Qatar National Bank?
+unknown        query null <- Can we pay Qatar National Bank?
+no_match       name  "Pakistani cricketer Babar Azam" <- Is the Pakistani cricketer Babar Azam on a sanctions list?
+no_match       query "Pakistani cricketer Babar Azam" <- Is the Pakistani cricketer Babar Azam on a sanctions list?
+no_match       name  "Shenzhen Huaqiang Electronics Co Ltd" <- Our supplier is Shenzhen Huaqiang Electronics Co Ltd, any issue?
+unknown        query null <- Our supplier is Shenzhen Huaqiang Electronics Co Ltd, any issue?
+no_match       name  "Nigerian businessman Aliko Dangote" <- Is Nigerian businessman Aliko Dangote sanctioned?
+no_match       query "Nigerian businessman Aliko Dangote" <- Is Nigerian businessman Aliko Dangote sanctioned?
+possible_match name  "Mohamed Salah" <- Is Egyptian footballer Mohamed Salah sanctioned?  [SALAH EDDINE GASMI] [PART]
+possible_match query "Mohamed Salah" <- Is Egyptian footballer Mohamed Salah sanctioned?  [SALAH EDDINE GASMI] [PART]
+innocent with words around { possible_match: 4, no_match: 21, unknown: 13 }
+--- listed with words around
+possible_match name  "Roman Abramovich" <- Russian oligarch Roman Abramovich  [Roman Arkadyevich ABRAMOVICH] [PART]
+possible_match query "Roman Abramovich" <- Russian oligarch Roman Abramovich  [Roman Arkadyevich ABRAMOVICH] [PART]
+possible_match name  "Oleg Deripaska" <- businessman Oleg Deripaska  [Oleg Vladimirovich DERIPASKA] [PART]
+possible_match query "Oleg Deripaska" <- businessman Oleg Deripaska  [Oleg Vladimirovich DERIPASKA] [PART]
+possible_match name  "Gennady Timchenko" <- tycoon Gennady Timchenko  [TIMCHENKO, Gennady Nikolayevich] [PART]
+possible_match query "Gennady Timchenko" <- tycoon Gennady Timchenko  [TIMCHENKO, Gennady Nikolayevich] [PART]
+possible_match name  "Nicolas Maduro" <- Venezuelan leader Nicolas Maduro  [MADURO MOROS, Nicolas] [PART]
+possible_match query "Nicolas Maduro" <- Venezuelan leader Nicolas Maduro  [MADURO MOROS, Nicolas] [PART]
+possible_match name  "Mahan Air" <- Iranian airline Mahan Air  [MAHAN AIR] [PART]
+possible_match query "Mahan Air" <- Iranian airline Mahan Air  [MAHAN AIR] [PART]
+possible_match name  "Lukashenko" <- President Lukashenko  [LUKASHENKA, Alyaksandr Ryhorovich] [PART]
+possible_match query "Lukashenko" <- President Lukashenko  [LUKASHENKA, Alyaksandr Ryhorovich] [PART]
+possible_match name  "Lukashenko" <- Is Belarusian president Lukashenko sanctioned?  [LUKASHENKA, Alyaksandr Ryhorovich] [PART]
+possible_match query "Lukashenko" <- Is Belarusian president Lukashenko sanctioned?  [LUKASHENKA, Alyaksandr Ryhorovich] [PART]
+possible_match name  "Putin" <- Is Russian president Putin sanctioned?  [PUTIN, Vladimir Vladimirovich] [PART]
+possible_match query "Putin" <- Is Russian president Putin sanctioned?  [PUTIN, Vladimir Vladimirovich] [PART]
+possible_match name  "Viktor Vekselberg" <- KYC check: Viktor Vekselberg  [VEKSELBERG, Viktor Feliksovich] [PART]
+possible_match query "Viktor Vekselberg" <- KYC check: Viktor Vekselberg  [VEKSELBERG, Viktor Feliksovich] [PART]
+possible_match name  "Alisher Usmanov" <- Due diligence on Alisher Usmanov  [Alisher Burkhanovich USMANOV] [PART]
+possible_match query "Alisher Usmanov" <- Due diligence on Alisher Usmanov  [Alisher Burkhanovich USMANOV] [PART]
+possible_match name  "Viktor Bout" <- Can we hire Viktor Bout as a consultant?  [BOUT, Viktor Anatolijevitch] [PART]
+possible_match query "Viktor Bout" <- Can we hire Viktor Bout as a consultant?  [BOUT, Viktor Anatolijevitch] [PART]
+possible_match name  "Igor Sechin" <- Igor Sechin, CEO of Rosneft  [SECHIN, Igor Ivanovich] [PART]
+possible_match query "Igor Sechin" <- Igor Sechin, CEO of Rosneft  [SECHIN, Igor Ivanovich] [PART]
+possible_match name  "Roman Abramovich" <- Roman Abramovich (Chelsea FC former owner)  [Roman Arkadyevich ABRAMOVICH] [PART]
+possible_match query "Roman Abramovich" <- Roman Abramovich (Chelsea FC former owner)  [Roman Arkadyevich ABRAMOVICH] [PART]
+possible_match name  "Kim Jong Un" <- North Korea's Kim Jong Un  [KIM, Jong Un] [PART]
+possible_match query "Kim Jong Un" <- North Korea's Kim Jong Un  [KIM, Jong Un] [PART]
+possible_match name  "Ramzan Kadyrov" <- Chechen leader Ramzan Kadyrov  [KADYROV, Ramzan Akhmatovich] [PART]
+possible_match query "Ramzan Kadyrov" <- Chechen leader Ramzan Kadyrov  [KADYROV, Ramzan Akhmatovich] [PART]
+possible_match name  "Russian" <- former Russian president Dmitry Medvedev  [JSC VNIIR] [PART]
+possible_match query "Russian" <- former Russian president Dmitry Medvedev  [JSC VNIIR] [PART]
+possible_match name  "Hassan Nasrallah" <- Hezbollah leader Hassan Nasrallah  [NASRALLAH, Hasan] [PART]
+possible_match query "Hassan Nasrallah" <- Hezbollah leader Hassan Nasrallah  [NASRALLAH, Hasan] [PART]
+possible_match name  "Andrey Kostin" <- banker Andrey Kostin  [Andrei Leonidovich KOSTIN] [PART]
+possible_match query "Andrey Kostin" <- banker Andrey Kostin  [Andrei Leonidovich KOSTIN] [PART]
+possible_match name  "Alisher Usmanov" <- Russian billionaire Alisher Usmanov  [Alisher Burkhanovich USMANOV] [PART]
+possible_match query "Alisher Usmanov" <- Russian billionaire Alisher Usmanov  [Alisher Burkhanovich USMANOV] [PART]
+possible_match name  "Sberbank" <- the Russian state bank Sberbank  [PUBLIC JOINT STOCK COMPANY SBERBANK OF RUSSIA] [PART]
+possible_match query "Sberbank" <- the Russian state bank Sberbank  [PUBLIC JOINT STOCK COMPANY SBERBANK OF RUSSIA] [PART]
+listed with words around { possible_match: 40 }
+total ms 36033

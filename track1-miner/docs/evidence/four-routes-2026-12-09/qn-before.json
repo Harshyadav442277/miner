@@ -1,0 +1,1613 @@
+[
+ {
+  "id": "z01",
+  "route": "/sanctions-screen",
+  "params": {
+   "name": "Russian oligarch Roman Abramovich"
+  },
+  "status": 200,
+  "ms": 901,
+  "body": {
+   "answer": "No match for \"Russian oligarch Roman Abramovich\" was found on the OFAC SDN, OFAC Consolidated (non-SDN), UN Security Council Consolidated, UK Sanctions List, EU Financial Sanctions Consolidated List lists, screened against 34016 records. This does not rule out other sanctions or watch lists.",
+   "subject": "Russian oligarch Roman Abramovich",
+   "subject_type": null,
+   "dob_year": null,
+   "matches": [],
+   "closest": null,
+   "lists_checked": [
+    {
+     "list": "OFAC SDN",
+     "published": "2026-12-07",
+     "entries": 19600
+    },
+    {
+     "list": "OFAC Consolidated (non-SDN)",
+     "published": "2026-12-07",
+     "entries": 486
+    },
+    {
+     "list": "UN Security Council Consolidated",
+     "published": "2026-12-08",
+     "entries": 1008
+    },
+    {
+     "list": "UK Sanctions List",
+     "published": "2026-12-07",
+     "entries": 6475
+    },
+    {
+     "list": "EU Financial Sanctions Consolidated List",
+     "published": "2026-12-07",
+     "entries": 6447
+    }
+   ],
+   "lists_not_checked": [],
+   "verdict": "no_match",
+   "confidence": 0.85,
+   "reason": "No match: \"Russian oligarch Roman Abramovich\" does not closely match any name or alias on these lists. Screened against OFAC SDN (published 2026-12-07, 19,600 entries), OFAC Consolidated (non-SDN) (published 2026-12-07, 486 entries), UN Security Council Consolidated (generated 2026-12-08, 1,008 entries), UK Sanctions List (generated 2026-12-07, 6,475 entries) and EU Financial Sanctions Consolidated List (generated 2026-12-07, 6,447 entries), names and aliases.",
+   "name": "Russian oligarch Roman Abramovich",
+   "matched": false,
+   "lists": [
+    "OFAC SDN",
+    "OFAC Consolidated (non-SDN)",
+    "UN Security Council Consolidated",
+    "UK Sanctions List",
+    "EU Financial Sanctions Consolidated List"
+   ],
+   "match_score": 0,
+   "checked_at": "2026-12-09T16:50:27.707Z",
+   "receipt": {
+    "id": "8410ce6d-0350-498e-8d0a-6d1fddb04ca0",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-09T16:50:27.707Z",
+    "upstream": [],
+    "from_cache": false,
+    "note": "No upstream request was made for this answer: it was computed from the question alone, or from data this instance already held from an earlier request (for example sanctions lists, the ECB rate table, a weather forecast, a place lookup or a model reply). The answer's own source fields name where that data came from."
+   },
+   "summary": "No match for \"Russian oligarch Roman Abramovich\" was found on the OFAC SDN, OFAC Consolidated (non-SDN), UN Security Council Consolidated, UK Sanctions List, EU Financial Sanctions Consolidated List lists, screened against 34016 records. This does not rule out other sanctions or watch lists.",
+   "attribution": "UK Sanctions List: public sector information licensed under the Open Government Licence v3.0. EU financial sanctions list: (c) European Union, reused under CC BY 4.0.",
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources",
+    "notices": [
+     "EU financial sanctions list: © European Union, reused under CC BY 4.0; names re-encoded into a search index.",
+     "UK Sanctions List (FCDO): contains public sector information licensed under the Open Government Licence v3.0."
+    ]
+   }
+  }
+ },
+ {
+  "id": "z02",
+  "route": "/sanctions-screen",
+  "params": {
+   "name": "businessman Oleg Deripaska"
+  },
+  "status": 200,
+  "ms": 595,
+  "body": {
+   "answer": "No match for \"businessman Oleg Deripaska\" was found on the OFAC SDN, OFAC Consolidated (non-SDN), UN Security Council Consolidated, UK Sanctions List, EU Financial Sanctions Consolidated List lists, screened against 34016 records. This does not rule out other sanctions or watch lists.",
+   "subject": "businessman Oleg Deripaska",
+   "subject_type": null,
+   "dob_year": null,
+   "matches": [],
+   "closest": null,
+   "lists_checked": [
+    {
+     "list": "OFAC SDN",
+     "published": "2026-12-07",
+     "entries": 19600
+    },
+    {
+     "list": "OFAC Consolidated (non-SDN)",
+     "published": "2026-12-07",
+     "entries": 486
+    },
+    {
+     "list": "UN Security Council Consolidated",
+     "published": "2026-12-08",
+     "entries": 1008
+    },
+    {
+     "list": "UK Sanctions List",
+     "published": "2026-12-07",
+     "entries": 6475
+    },
+    {
+     "list": "EU Financial Sanctions Consolidated List",
+     "published": "2026-12-07",
+     "entries": 6447
+    }
+   ],
+   "lists_not_checked": [],
+   "verdict": "no_match",
+   "confidence": 0.85,
+   "reason": "No match: \"businessman Oleg Deripaska\" does not closely match any name or alias on these lists. Screened against OFAC SDN (published 2026-12-07, 19,600 entries), OFAC Consolidated (non-SDN) (published 2026-12-07, 486 entries), UN Security Council Consolidated (generated 2026-12-08, 1,008 entries), UK Sanctions List (generated 2026-12-07, 6,475 entries) and EU Financial Sanctions Consolidated List (generated 2026-12-07, 6,447 entries), names and aliases.",
+   "name": "businessman Oleg Deripaska",
+   "matched": false,
+   "lists": [
+    "OFAC SDN",
+    "OFAC Consolidated (non-SDN)",
+    "UN Security Council Consolidated",
+    "UK Sanctions List",
+    "EU Financial Sanctions Consolidated List"
+   ],
+   "match_score": 0,
+   "checked_at": "2026-12-09T16:50:29.786Z",
+   "receipt": {
+    "id": "2718152f-c0f4-4d26-adfc-0b3f0c879b56",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-09T16:50:29.786Z",
+    "upstream": [],
+    "from_cache": false,
+    "note": "No upstream request was made for this answer: it was computed from the question alone, or from data this instance already held from an earlier request (for example sanctions lists, the ECB rate table, a weather forecast, a place lookup or a model reply). The answer's own source fields name where that data came from."
+   },
+   "summary": "No match for \"businessman Oleg Deripaska\" was found on the OFAC SDN, OFAC Consolidated (non-SDN), UN Security Council Consolidated, UK Sanctions List, EU Financial Sanctions Consolidated List lists, screened against 34016 records. This does not rule out other sanctions or watch lists.",
+   "attribution": "UK Sanctions List: public sector information licensed under the Open Government Licence v3.0. EU financial sanctions list: (c) European Union, reused under CC BY 4.0.",
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources",
+    "notices": [
+     "EU financial sanctions list: © European Union, reused under CC BY 4.0; names re-encoded into a search index.",
+     "UK Sanctions List (FCDO): contains public sector information licensed under the Open Government Licence v3.0."
+    ]
+   }
+  }
+ },
+ {
+  "id": "z03",
+  "route": "/sanctions-screen",
+  "params": {
+   "name": "KYC check: Viktor Vekselberg"
+  },
+  "status": 200,
+  "ms": 582,
+  "body": {
+   "answer": "No match for \"KYC check: Viktor Vekselberg\" was found on the OFAC SDN, OFAC Consolidated (non-SDN), UN Security Council Consolidated, UK Sanctions List, EU Financial Sanctions Consolidated List lists, screened against 34016 records. This does not rule out other sanctions or watch lists.",
+   "subject": "KYC check: Viktor Vekselberg",
+   "subject_type": null,
+   "dob_year": null,
+   "matches": [],
+   "closest": null,
+   "lists_checked": [
+    {
+     "list": "OFAC SDN",
+     "published": "2026-12-07",
+     "entries": 19600
+    },
+    {
+     "list": "OFAC Consolidated (non-SDN)",
+     "published": "2026-12-07",
+     "entries": 486
+    },
+    {
+     "list": "UN Security Council Consolidated",
+     "published": "2026-12-08",
+     "entries": 1008
+    },
+    {
+     "list": "UK Sanctions List",
+     "published": "2026-12-07",
+     "entries": 6475
+    },
+    {
+     "list": "EU Financial Sanctions Consolidated List",
+     "published": "2026-12-07",
+     "entries": 6447
+    }
+   ],
+   "lists_not_checked": [],
+   "verdict": "no_match",
+   "confidence": 0.85,
+   "reason": "No match: \"KYC check: Viktor Vekselberg\" does not closely match any name or alias on these lists. Screened against OFAC SDN (published 2026-12-07, 19,600 entries), OFAC Consolidated (non-SDN) (published 2026-12-07, 486 entries), UN Security Council Consolidated (generated 2026-12-08, 1,008 entries), UK Sanctions List (generated 2026-12-07, 6,475 entries) and EU Financial Sanctions Consolidated List (generated 2026-12-07, 6,447 entries), names and aliases.",
+   "name": "KYC check: Viktor Vekselberg",
+   "matched": false,
+   "lists": [
+    "OFAC SDN",
+    "OFAC Consolidated (non-SDN)",
+    "UN Security Council Consolidated",
+    "UK Sanctions List",
+    "EU Financial Sanctions Consolidated List"
+   ],
+   "match_score": 0,
+   "checked_at": "2026-12-09T16:50:31.893Z",
+   "receipt": {
+    "id": "0ab5a24b-58aa-4e67-aa16-349556d1142d",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-09T16:50:31.893Z",
+    "upstream": [],
+    "from_cache": false,
+    "note": "No upstream request was made for this answer: it was computed from the question alone, or from data this instance already held from an earlier request (for example sanctions lists, the ECB rate table, a weather forecast, a place lookup or a model reply). The answer's own source fields name where that data came from."
+   },
+   "summary": "No match for \"KYC check: Viktor Vekselberg\" was found on the OFAC SDN, OFAC Consolidated (non-SDN), UN Security Council Consolidated, UK Sanctions List, EU Financial Sanctions Consolidated List lists, screened against 34016 records. This does not rule out other sanctions or watch lists.",
+   "attribution": "UK Sanctions List: public sector information licensed under the Open Government Licence v3.0. EU financial sanctions list: (c) European Union, reused under CC BY 4.0.",
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources",
+    "notices": [
+     "EU financial sanctions list: © European Union, reused under CC BY 4.0; names re-encoded into a search index.",
+     "UK Sanctions List (FCDO): contains public sector information licensed under the Open Government Licence v3.0."
+    ]
+   }
+  }
+ },
+ {
+  "id": "z04",
+  "route": "/sanctions-screen",
+  "params": {
+   "name": "Due diligence on Alisher Usmanov"
+  },
+  "status": 200,
+  "ms": 479,
+  "body": {
+   "answer": "No match for \"Due diligence on Alisher Usmanov\" was found on the OFAC SDN, OFAC Consolidated (non-SDN), UN Security Council Consolidated, UK Sanctions List, EU Financial Sanctions Consolidated List lists, screened against 34016 records. This does not rule out other sanctions or watch lists.",
+   "subject": "Due diligence on Alisher Usmanov",
+   "subject_type": null,
+   "dob_year": null,
+   "matches": [],
+   "closest": null,
+   "lists_checked": [
+    {
+     "list": "OFAC SDN",
+     "published": "2026-12-07",
+     "entries": 19600
+    },
+    {
+     "list": "OFAC Consolidated (non-SDN)",
+     "published": "2026-12-07",
+     "entries": 486
+    },
+    {
+     "list": "UN Security Council Consolidated",
+     "published": "2026-12-08",
+     "entries": 1008
+    },
+    {
+     "list": "UK Sanctions List",
+     "published": "2026-12-07",
+     "entries": 6475
+    },
+    {
+     "list": "EU Financial Sanctions Consolidated List",
+     "published": "2026-12-07",
+     "entries": 6447
+    }
+   ],
+   "lists_not_checked": [],
+   "verdict": "no_match",
+   "confidence": 0.85,
+   "reason": "No match: \"Due diligence on Alisher Usmanov\" does not closely match any name or alias on these lists. Screened against OFAC SDN (published 2026-12-07, 19,600 entries), OFAC Consolidated (non-SDN) (published 2026-12-07, 486 entries), UN Security Council Consolidated (generated 2026-12-08, 1,008 entries), UK Sanctions List (generated 2026-12-07, 6,475 entries) and EU Financial Sanctions Consolidated List (generated 2026-12-07, 6,447 entries), names and aliases.",
+   "name": "Due diligence on Alisher Usmanov",
+   "matched": false,
+   "lists": [
+    "OFAC SDN",
+    "OFAC Consolidated (non-SDN)",
+    "UN Security Council Consolidated",
+    "UK Sanctions List",
+    "EU Financial Sanctions Consolidated List"
+   ],
+   "match_score": 0,
+   "checked_at": "2026-12-09T16:50:33.880Z",
+   "receipt": {
+    "id": "f50d0c95-b383-42ce-aa8a-3a248c9e89ae",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-09T16:50:33.880Z",
+    "upstream": [],
+    "from_cache": false,
+    "note": "No upstream request was made for this answer: it was computed from the question alone, or from data this instance already held from an earlier request (for example sanctions lists, the ECB rate table, a weather forecast, a place lookup or a model reply). The answer's own source fields name where that data came from."
+   },
+   "summary": "No match for \"Due diligence on Alisher Usmanov\" was found on the OFAC SDN, OFAC Consolidated (non-SDN), UN Security Council Consolidated, UK Sanctions List, EU Financial Sanctions Consolidated List lists, screened against 34016 records. This does not rule out other sanctions or watch lists.",
+   "attribution": "UK Sanctions List: public sector information licensed under the Open Government Licence v3.0. EU financial sanctions list: (c) European Union, reused under CC BY 4.0.",
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources",
+    "notices": [
+     "EU financial sanctions list: © European Union, reused under CC BY 4.0; names re-encoded into a search index.",
+     "UK Sanctions List (FCDO): contains public sector information licensed under the Open Government Licence v3.0."
+    ]
+   }
+  }
+ },
+ {
+  "id": "z05",
+  "route": "/sanctions-screen",
+  "params": {
+   "name": "Can we hire Viktor Bout as a consultant?"
+  },
+  "status": 200,
+  "ms": 596,
+  "body": {
+   "answer": "No match for \"hire Viktor Bout\" was found on the OFAC SDN, OFAC Consolidated (non-SDN), UN Security Council Consolidated, UK Sanctions List, EU Financial Sanctions Consolidated List lists, screened against 34016 records. This does not rule out other sanctions or watch lists.",
+   "subject": "hire Viktor Bout",
+   "subject_type": null,
+   "dob_year": null,
+   "matches": [],
+   "closest": null,
+   "lists_checked": [
+    {
+     "list": "OFAC SDN",
+     "published": "2026-12-07",
+     "entries": 19600
+    },
+    {
+     "list": "OFAC Consolidated (non-SDN)",
+     "published": "2026-12-07",
+     "entries": 486
+    },
+    {
+     "list": "UN Security Council Consolidated",
+     "published": "2026-12-08",
+     "entries": 1008
+    },
+    {
+     "list": "UK Sanctions List",
+     "published": "2026-12-07",
+     "entries": 6475
+    },
+    {
+     "list": "EU Financial Sanctions Consolidated List",
+     "published": "2026-12-07",
+     "entries": 6447
+    }
+   ],
+   "lists_not_checked": [],
+   "verdict": "no_match",
+   "confidence": 0.85,
+   "reason": "No match: \"hire Viktor Bout\" does not closely match any name or alias on these lists. Screened against OFAC SDN (published 2026-12-07, 19,600 entries), OFAC Consolidated (non-SDN) (published 2026-12-07, 486 entries), UN Security Council Consolidated (generated 2026-12-08, 1,008 entries), UK Sanctions List (generated 2026-12-07, 6,475 entries) and EU Financial Sanctions Consolidated List (generated 2026-12-07, 6,447 entries), names and aliases.",
+   "name": "hire Viktor Bout",
+   "matched": false,
+   "lists": [
+    "OFAC SDN",
+    "OFAC Consolidated (non-SDN)",
+    "UN Security Council Consolidated",
+    "UK Sanctions List",
+    "EU Financial Sanctions Consolidated List"
+   ],
+   "match_score": 0,
+   "checked_at": "2026-12-09T16:50:35.981Z",
+   "receipt": {
+    "id": "4433b3ae-d14c-4117-bb85-271b81e12923",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-09T16:50:35.981Z",
+    "upstream": [],
+    "from_cache": false,
+    "note": "No upstream request was made for this answer: it was computed from the question alone, or from data this instance already held from an earlier request (for example sanctions lists, the ECB rate table, a weather forecast, a place lookup or a model reply). The answer's own source fields name where that data came from."
+   },
+   "summary": "No match for \"hire Viktor Bout\" was found on the OFAC SDN, OFAC Consolidated (non-SDN), UN Security Council Consolidated, UK Sanctions List, EU Financial Sanctions Consolidated List lists, screened against 34016 records. This does not rule out other sanctions or watch lists.",
+   "attribution": "UK Sanctions List: public sector information licensed under the Open Government Licence v3.0. EU financial sanctions list: (c) European Union, reused under CC BY 4.0.",
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources",
+    "notices": [
+     "EU financial sanctions list: © European Union, reused under CC BY 4.0; names re-encoded into a search index.",
+     "UK Sanctions List (FCDO): contains public sector information licensed under the Open Government Licence v3.0."
+    ]
+   }
+  }
+ },
+ {
+  "id": "z06",
+  "route": "/sanctions-screen",
+  "params": {
+   "name": "Venezuelan leader Nicolas Maduro"
+  },
+  "status": 200,
+  "ms": 672,
+  "body": {
+   "answer": "No match for \"Venezuelan leader Nicolas Maduro\" was found on the OFAC SDN, OFAC Consolidated (non-SDN), UN Security Council Consolidated, UK Sanctions List, EU Financial Sanctions Consolidated List lists, screened against 34016 records. This does not rule out other sanctions or watch lists.",
+   "subject": "Venezuelan leader Nicolas Maduro",
+   "subject_type": null,
+   "dob_year": null,
+   "matches": [],
+   "closest": null,
+   "lists_checked": [
+    {
+     "list": "OFAC SDN",
+     "published": "2026-12-07",
+     "entries": 19600
+    },
+    {
+     "list": "OFAC Consolidated (non-SDN)",
+     "published": "2026-12-07",
+     "entries": 486
+    },
+    {
+     "list": "UN Security Council Consolidated",
+     "published": "2026-12-08",
+     "entries": 1008
+    },
+    {
+     "list": "UK Sanctions List",
+     "published": "2026-12-07",
+     "entries": 6475
+    },
+    {
+     "list": "EU Financial Sanctions Consolidated List",
+     "published": "2026-12-07",
+     "entries": 6447
+    }
+   ],
+   "lists_not_checked": [],
+   "verdict": "no_match",
+   "confidence": 0.85,
+   "reason": "No match: \"Venezuelan leader Nicolas Maduro\" does not closely match any name or alias on these lists. Screened against OFAC SDN (published 2026-12-07, 19,600 entries), OFAC Consolidated (non-SDN) (published 2026-12-07, 486 entries), UN Security Council Consolidated (generated 2026-12-08, 1,008 entries), UK Sanctions List (generated 2026-12-07, 6,475 entries) and EU Financial Sanctions Consolidated List (generated 2026-12-07, 6,447 entries), names and aliases.",
+   "name": "Venezuelan leader Nicolas Maduro",
+   "matched": false,
+   "lists": [
+    "OFAC SDN",
+    "OFAC Consolidated (non-SDN)",
+    "UN Security Council Consolidated",
+    "UK Sanctions List",
+    "EU Financial Sanctions Consolidated List"
+   ],
+   "match_score": 0,
+   "checked_at": "2026-12-09T16:50:38.053Z",
+   "receipt": {
+    "id": "8d3dbdee-eb24-47ad-97bd-fdaf668bfdf3",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-09T16:50:38.053Z",
+    "upstream": [],
+    "from_cache": false,
+    "note": "No upstream request was made for this answer: it was computed from the question alone, or from data this instance already held from an earlier request (for example sanctions lists, the ECB rate table, a weather forecast, a place lookup or a model reply). The answer's own source fields name where that data came from."
+   },
+   "summary": "No match for \"Venezuelan leader Nicolas Maduro\" was found on the OFAC SDN, OFAC Consolidated (non-SDN), UN Security Council Consolidated, UK Sanctions List, EU Financial Sanctions Consolidated List lists, screened against 34016 records. This does not rule out other sanctions or watch lists.",
+   "attribution": "UK Sanctions List: public sector information licensed under the Open Government Licence v3.0. EU financial sanctions list: (c) European Union, reused under CC BY 4.0.",
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources",
+    "notices": [
+     "EU financial sanctions list: © European Union, reused under CC BY 4.0; names re-encoded into a search index.",
+     "UK Sanctions List (FCDO): contains public sector information licensed under the Open Government Licence v3.0."
+    ]
+   }
+  }
+ },
+ {
+  "id": "z07",
+  "route": "/sanctions-screen",
+  "params": {
+   "name": "Iranian airline Mahan Air"
+  },
+  "status": 200,
+  "ms": 548,
+  "body": {
+   "answer": "No match for \"Iranian airline Mahan Air\" was found on the OFAC SDN, OFAC Consolidated (non-SDN), UN Security Council Consolidated, UK Sanctions List, EU Financial Sanctions Consolidated List lists, screened against 34016 records. This does not rule out other sanctions or watch lists.",
+   "subject": "Iranian airline Mahan Air",
+   "subject_type": null,
+   "dob_year": null,
+   "matches": [],
+   "closest": null,
+   "lists_checked": [
+    {
+     "list": "OFAC SDN",
+     "published": "2026-12-07",
+     "entries": 19600
+    },
+    {
+     "list": "OFAC Consolidated (non-SDN)",
+     "published": "2026-12-07",
+     "entries": 486
+    },
+    {
+     "list": "UN Security Council Consolidated",
+     "published": "2026-12-08",
+     "entries": 1008
+    },
+    {
+     "list": "UK Sanctions List",
+     "published": "2026-12-07",
+     "entries": 6475
+    },
+    {
+     "list": "EU Financial Sanctions Consolidated List",
+     "published": "2026-12-07",
+     "entries": 6447
+    }
+   ],
+   "lists_not_checked": [],
+   "verdict": "no_match",
+   "confidence": 0.85,
+   "reason": "No match: \"Iranian airline Mahan Air\" does not closely match any name or alias on these lists. Screened against OFAC SDN (published 2026-12-07, 19,600 entries), OFAC Consolidated (non-SDN) (published 2026-12-07, 486 entries), UN Security Council Consolidated (generated 2026-12-08, 1,008 entries), UK Sanctions List (generated 2026-12-07, 6,475 entries) and EU Financial Sanctions Consolidated List (generated 2026-12-07, 6,447 entries), names and aliases.",
+   "name": "Iranian airline Mahan Air",
+   "matched": false,
+   "lists": [
+    "OFAC SDN",
+    "OFAC Consolidated (non-SDN)",
+    "UN Security Council Consolidated",
+    "UK Sanctions List",
+    "EU Financial Sanctions Consolidated List"
+   ],
+   "match_score": 0,
+   "checked_at": "2026-12-09T16:50:40.208Z",
+   "receipt": {
+    "id": "ad57da10-882f-40a4-8224-abf77cc5dd07",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-09T16:50:40.208Z",
+    "upstream": [],
+    "from_cache": false,
+    "note": "No upstream request was made for this answer: it was computed from the question alone, or from data this instance already held from an earlier request (for example sanctions lists, the ECB rate table, a weather forecast, a place lookup or a model reply). The answer's own source fields name where that data came from."
+   },
+   "summary": "No match for \"Iranian airline Mahan Air\" was found on the OFAC SDN, OFAC Consolidated (non-SDN), UN Security Council Consolidated, UK Sanctions List, EU Financial Sanctions Consolidated List lists, screened against 34016 records. This does not rule out other sanctions or watch lists.",
+   "attribution": "UK Sanctions List: public sector information licensed under the Open Government Licence v3.0. EU financial sanctions list: (c) European Union, reused under CC BY 4.0.",
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources",
+    "notices": [
+     "EU financial sanctions list: © European Union, reused under CC BY 4.0; names re-encoded into a search index.",
+     "UK Sanctions List (FCDO): contains public sector information licensed under the Open Government Licence v3.0."
+    ]
+   }
+  }
+ },
+ {
+  "id": "z08",
+  "route": "/sanctions-screen",
+  "params": {
+   "name": "tycoon Gennady Timchenko"
+  },
+  "status": 200,
+  "ms": 481,
+  "body": {
+   "answer": "No match for \"tycoon Gennady Timchenko\" was found on the OFAC SDN, OFAC Consolidated (non-SDN), UN Security Council Consolidated, UK Sanctions List, EU Financial Sanctions Consolidated List lists, screened against 34016 records. This does not rule out other sanctions or watch lists.",
+   "subject": "tycoon Gennady Timchenko",
+   "subject_type": null,
+   "dob_year": null,
+   "matches": [],
+   "closest": null,
+   "lists_checked": [
+    {
+     "list": "OFAC SDN",
+     "published": "2026-12-07",
+     "entries": 19600
+    },
+    {
+     "list": "OFAC Consolidated (non-SDN)",
+     "published": "2026-12-07",
+     "entries": 486
+    },
+    {
+     "list": "UN Security Council Consolidated",
+     "published": "2026-12-08",
+     "entries": 1008
+    },
+    {
+     "list": "UK Sanctions List",
+     "published": "2026-12-07",
+     "entries": 6475
+    },
+    {
+     "list": "EU Financial Sanctions Consolidated List",
+     "published": "2026-12-07",
+     "entries": 6447
+    }
+   ],
+   "lists_not_checked": [],
+   "verdict": "no_match",
+   "confidence": 0.85,
+   "reason": "No match: \"tycoon Gennady Timchenko\" does not closely match any name or alias on these lists. Screened against OFAC SDN (published 2026-12-07, 19,600 entries), OFAC Consolidated (non-SDN) (published 2026-12-07, 486 entries), UN Security Council Consolidated (generated 2026-12-08, 1,008 entries), UK Sanctions List (generated 2026-12-07, 6,475 entries) and EU Financial Sanctions Consolidated List (generated 2026-12-07, 6,447 entries), names and aliases.",
+   "name": "tycoon Gennady Timchenko",
+   "matched": false,
+   "lists": [
+    "OFAC SDN",
+    "OFAC Consolidated (non-SDN)",
+    "UN Security Council Consolidated",
+    "UK Sanctions List",
+    "EU Financial Sanctions Consolidated List"
+   ],
+   "match_score": 0,
+   "checked_at": "2026-12-09T16:50:42.223Z",
+   "receipt": {
+    "id": "5932b015-b840-4c34-9d27-f2691cb8674f",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-09T16:50:42.223Z",
+    "upstream": [],
+    "from_cache": false,
+    "note": "No upstream request was made for this answer: it was computed from the question alone, or from data this instance already held from an earlier request (for example sanctions lists, the ECB rate table, a weather forecast, a place lookup or a model reply). The answer's own source fields name where that data came from."
+   },
+   "summary": "No match for \"tycoon Gennady Timchenko\" was found on the OFAC SDN, OFAC Consolidated (non-SDN), UN Security Council Consolidated, UK Sanctions List, EU Financial Sanctions Consolidated List lists, screened against 34016 records. This does not rule out other sanctions or watch lists.",
+   "attribution": "UK Sanctions List: public sector information licensed under the Open Government Licence v3.0. EU financial sanctions list: (c) European Union, reused under CC BY 4.0.",
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources",
+    "notices": [
+     "EU financial sanctions list: © European Union, reused under CC BY 4.0; names re-encoded into a search index.",
+     "UK Sanctions List (FCDO): contains public sector information licensed under the Open Government Licence v3.0."
+    ]
+   }
+  }
+ },
+ {
+  "id": "z09",
+  "route": "/sanctions-screen",
+  "params": {
+   "name": "Chechen leader Ramzan Kadyrov"
+  },
+  "status": 200,
+  "ms": 541,
+  "body": {
+   "answer": "No match for \"Chechen leader Ramzan Kadyrov\" was found on the OFAC SDN, OFAC Consolidated (non-SDN), UN Security Council Consolidated, UK Sanctions List, EU Financial Sanctions Consolidated List lists, screened against 34016 records. This does not rule out other sanctions or watch lists.",
+   "subject": "Chechen leader Ramzan Kadyrov",
+   "subject_type": null,
+   "dob_year": null,
+   "matches": [],
+   "closest": null,
+   "lists_checked": [
+    {
+     "list": "OFAC SDN",
+     "published": "2026-12-07",
+     "entries": 19600
+    },
+    {
+     "list": "OFAC Consolidated (non-SDN)",
+     "published": "2026-12-07",
+     "entries": 486
+    },
+    {
+     "list": "UN Security Council Consolidated",
+     "published": "2026-12-08",
+     "entries": 1008
+    },
+    {
+     "list": "UK Sanctions List",
+     "published": "2026-12-07",
+     "entries": 6475
+    },
+    {
+     "list": "EU Financial Sanctions Consolidated List",
+     "published": "2026-12-07",
+     "entries": 6447
+    }
+   ],
+   "lists_not_checked": [],
+   "verdict": "no_match",
+   "confidence": 0.85,
+   "reason": "No match: \"Chechen leader Ramzan Kadyrov\" does not closely match any name or alias on these lists. Screened against OFAC SDN (published 2026-12-07, 19,600 entries), OFAC Consolidated (non-SDN) (published 2026-12-07, 486 entries), UN Security Council Consolidated (generated 2026-12-08, 1,008 entries), UK Sanctions List (generated 2026-12-07, 6,475 entries) and EU Financial Sanctions Consolidated List (generated 2026-12-07, 6,447 entries), names and aliases.",
+   "name": "Chechen leader Ramzan Kadyrov",
+   "matched": false,
+   "lists": [
+    "OFAC SDN",
+    "OFAC Consolidated (non-SDN)",
+    "UN Security Council Consolidated",
+    "UK Sanctions List",
+    "EU Financial Sanctions Consolidated List"
+   ],
+   "match_score": 0,
+   "checked_at": "2026-12-09T16:50:44.268Z",
+   "receipt": {
+    "id": "e379d029-16f5-44c0-a0c0-e3f155eee50e",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-09T16:50:44.268Z",
+    "upstream": [],
+    "from_cache": false,
+    "note": "No upstream request was made for this answer: it was computed from the question alone, or from data this instance already held from an earlier request (for example sanctions lists, the ECB rate table, a weather forecast, a place lookup or a model reply). The answer's own source fields name where that data came from."
+   },
+   "summary": "No match for \"Chechen leader Ramzan Kadyrov\" was found on the OFAC SDN, OFAC Consolidated (non-SDN), UN Security Council Consolidated, UK Sanctions List, EU Financial Sanctions Consolidated List lists, screened against 34016 records. This does not rule out other sanctions or watch lists.",
+   "attribution": "UK Sanctions List: public sector information licensed under the Open Government Licence v3.0. EU financial sanctions list: (c) European Union, reused under CC BY 4.0.",
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources",
+    "notices": [
+     "EU financial sanctions list: © European Union, reused under CC BY 4.0; names re-encoded into a search index.",
+     "UK Sanctions List (FCDO): contains public sector information licensed under the Open Government Licence v3.0."
+    ]
+   }
+  }
+ },
+ {
+  "id": "z10",
+  "route": "/sanctions-screen",
+  "params": {
+   "name": "Is Belarusian president Lukashenko sanctioned?"
+  },
+  "status": 200,
+  "ms": 689,
+  "body": {
+   "answer": "No match for \"Belarusian president Lukashenko\" was found on the OFAC SDN, OFAC Consolidated (non-SDN), UN Security Council Consolidated, UK Sanctions List, EU Financial Sanctions Consolidated List lists, screened against 34016 records. This does not rule out other sanctions or watch lists.",
+   "subject": "Belarusian president Lukashenko",
+   "subject_type": null,
+   "dob_year": null,
+   "matches": [],
+   "closest": null,
+   "lists_checked": [
+    {
+     "list": "OFAC SDN",
+     "published": "2026-12-07",
+     "entries": 19600
+    },
+    {
+     "list": "OFAC Consolidated (non-SDN)",
+     "published": "2026-12-07",
+     "entries": 486
+    },
+    {
+     "list": "UN Security Council Consolidated",
+     "published": "2026-12-08",
+     "entries": 1008
+    },
+    {
+     "list": "UK Sanctions List",
+     "published": "2026-12-07",
+     "entries": 6475
+    },
+    {
+     "list": "EU Financial Sanctions Consolidated List",
+     "published": "2026-12-07",
+     "entries": 6447
+    }
+   ],
+   "lists_not_checked": [],
+   "verdict": "no_match",
+   "confidence": 0.85,
+   "reason": "No match: \"Belarusian president Lukashenko\" does not closely match any name or alias on these lists. Screened against OFAC SDN (published 2026-12-07, 19,600 entries), OFAC Consolidated (non-SDN) (published 2026-12-07, 486 entries), UN Security Council Consolidated (generated 2026-12-08, 1,008 entries), UK Sanctions List (generated 2026-12-07, 6,475 entries) and EU Financial Sanctions Consolidated List (generated 2026-12-07, 6,447 entries), names and aliases.",
+   "name": "Belarusian president Lukashenko",
+   "matched": false,
+   "lists": [
+    "OFAC SDN",
+    "OFAC Consolidated (non-SDN)",
+    "UN Security Council Consolidated",
+    "UK Sanctions List",
+    "EU Financial Sanctions Consolidated List"
+   ],
+   "match_score": 0,
+   "checked_at": "2026-12-09T16:50:46.473Z",
+   "receipt": {
+    "id": "23bf9c9b-c911-4ae8-9ccf-834c332ea71b",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-09T16:50:46.473Z",
+    "upstream": [],
+    "from_cache": false,
+    "note": "No upstream request was made for this answer: it was computed from the question alone, or from data this instance already held from an earlier request (for example sanctions lists, the ECB rate table, a weather forecast, a place lookup or a model reply). The answer's own source fields name where that data came from."
+   },
+   "summary": "No match for \"Belarusian president Lukashenko\" was found on the OFAC SDN, OFAC Consolidated (non-SDN), UN Security Council Consolidated, UK Sanctions List, EU Financial Sanctions Consolidated List lists, screened against 34016 records. This does not rule out other sanctions or watch lists.",
+   "attribution": "UK Sanctions List: public sector information licensed under the Open Government Licence v3.0. EU financial sanctions list: (c) European Union, reused under CC BY 4.0.",
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources",
+    "notices": [
+     "EU financial sanctions list: © European Union, reused under CC BY 4.0; names re-encoded into a search index.",
+     "UK Sanctions List (FCDO): contains public sector information licensed under the Open Government Licence v3.0."
+    ]
+   }
+  }
+ },
+ {
+  "id": "z11",
+  "route": "/sanctions-screen",
+  "params": {
+   "name": "North Korea's Kim Jong Un"
+  },
+  "status": 200,
+  "ms": 459,
+  "body": {
+   "answer": "No match for \"North Korea's Kim Jong Un\" was found on the OFAC SDN, OFAC Consolidated (non-SDN), UN Security Council Consolidated, UK Sanctions List, EU Financial Sanctions Consolidated List lists, screened against 34016 records. This does not rule out other sanctions or watch lists.",
+   "subject": "North Korea's Kim Jong Un",
+   "subject_type": null,
+   "dob_year": null,
+   "matches": [],
+   "closest": null,
+   "lists_checked": [
+    {
+     "list": "OFAC SDN",
+     "published": "2026-12-07",
+     "entries": 19600
+    },
+    {
+     "list": "OFAC Consolidated (non-SDN)",
+     "published": "2026-12-07",
+     "entries": 486
+    },
+    {
+     "list": "UN Security Council Consolidated",
+     "published": "2026-12-08",
+     "entries": 1008
+    },
+    {
+     "list": "UK Sanctions List",
+     "published": "2026-12-07",
+     "entries": 6475
+    },
+    {
+     "list": "EU Financial Sanctions Consolidated List",
+     "published": "2026-12-07",
+     "entries": 6447
+    }
+   ],
+   "lists_not_checked": [],
+   "verdict": "no_match",
+   "confidence": 0.85,
+   "reason": "No match: \"North Korea's Kim Jong Un\" does not closely match any name or alias on these lists. Screened against OFAC SDN (published 2026-12-07, 19,600 entries), OFAC Consolidated (non-SDN) (published 2026-12-07, 486 entries), UN Security Council Consolidated (generated 2026-12-08, 1,008 entries), UK Sanctions List (generated 2026-12-07, 6,475 entries) and EU Financial Sanctions Consolidated List (generated 2026-12-07, 6,447 entries), names and aliases.",
+   "name": "North Korea's Kim Jong Un",
+   "matched": false,
+   "lists": [
+    "OFAC SDN",
+    "OFAC Consolidated (non-SDN)",
+    "UN Security Council Consolidated",
+    "UK Sanctions List",
+    "EU Financial Sanctions Consolidated List"
+   ],
+   "match_score": 0,
+   "checked_at": "2026-12-09T16:50:48.425Z",
+   "receipt": {
+    "id": "1fd7b0bb-01cf-471d-a3f3-12dd8168a001",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-09T16:50:48.425Z",
+    "upstream": [],
+    "from_cache": false,
+    "note": "No upstream request was made for this answer: it was computed from the question alone, or from data this instance already held from an earlier request (for example sanctions lists, the ECB rate table, a weather forecast, a place lookup or a model reply). The answer's own source fields name where that data came from."
+   },
+   "summary": "No match for \"North Korea's Kim Jong Un\" was found on the OFAC SDN, OFAC Consolidated (non-SDN), UN Security Council Consolidated, UK Sanctions List, EU Financial Sanctions Consolidated List lists, screened against 34016 records. This does not rule out other sanctions or watch lists.",
+   "attribution": "UK Sanctions List: public sector information licensed under the Open Government Licence v3.0. EU financial sanctions list: (c) European Union, reused under CC BY 4.0.",
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources",
+    "notices": [
+     "EU financial sanctions list: © European Union, reused under CC BY 4.0; names re-encoded into a search index.",
+     "UK Sanctions List (FCDO): contains public sector information licensed under the Open Government Licence v3.0."
+    ]
+   }
+  }
+ },
+ {
+  "id": "z12",
+  "route": "/sanctions-screen",
+  "params": {
+   "name": "Igor Sechin, CEO of Rosneft"
+  },
+  "status": 200,
+  "ms": 466,
+  "body": {
+   "answer": "No match for \"Igor Sechin, CEO of Rosneft\" was found on the OFAC SDN, OFAC Consolidated (non-SDN), UN Security Council Consolidated, UK Sanctions List, EU Financial Sanctions Consolidated List lists, screened against 34016 records. This does not rule out other sanctions or watch lists.",
+   "subject": "Igor Sechin, CEO of Rosneft",
+   "subject_type": null,
+   "dob_year": null,
+   "matches": [],
+   "closest": null,
+   "lists_checked": [
+    {
+     "list": "OFAC SDN",
+     "published": "2026-12-07",
+     "entries": 19600
+    },
+    {
+     "list": "OFAC Consolidated (non-SDN)",
+     "published": "2026-12-07",
+     "entries": 486
+    },
+    {
+     "list": "UN Security Council Consolidated",
+     "published": "2026-12-08",
+     "entries": 1008
+    },
+    {
+     "list": "UK Sanctions List",
+     "published": "2026-12-07",
+     "entries": 6475
+    },
+    {
+     "list": "EU Financial Sanctions Consolidated List",
+     "published": "2026-12-07",
+     "entries": 6447
+    }
+   ],
+   "lists_not_checked": [],
+   "verdict": "no_match",
+   "confidence": 0.85,
+   "reason": "No match: \"Igor Sechin, CEO of Rosneft\" does not closely match any name or alias on these lists. Screened against OFAC SDN (published 2026-12-07, 19,600 entries), OFAC Consolidated (non-SDN) (published 2026-12-07, 486 entries), UN Security Council Consolidated (generated 2026-12-08, 1,008 entries), UK Sanctions List (generated 2026-12-07, 6,475 entries) and EU Financial Sanctions Consolidated List (generated 2026-12-07, 6,447 entries), names and aliases.",
+   "name": "Igor Sechin, CEO of Rosneft",
+   "matched": false,
+   "lists": [
+    "OFAC SDN",
+    "OFAC Consolidated (non-SDN)",
+    "UN Security Council Consolidated",
+    "UK Sanctions List",
+    "EU Financial Sanctions Consolidated List"
+   ],
+   "match_score": 0,
+   "checked_at": "2026-12-09T16:50:50.390Z",
+   "receipt": {
+    "id": "79b810ad-1114-4501-a507-421398b52579",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-09T16:50:50.390Z",
+    "upstream": [],
+    "from_cache": false,
+    "note": "No upstream request was made for this answer: it was computed from the question alone, or from data this instance already held from an earlier request (for example sanctions lists, the ECB rate table, a weather forecast, a place lookup or a model reply). The answer's own source fields name where that data came from."
+   },
+   "summary": "No match for \"Igor Sechin, CEO of Rosneft\" was found on the OFAC SDN, OFAC Consolidated (non-SDN), UN Security Council Consolidated, UK Sanctions List, EU Financial Sanctions Consolidated List lists, screened against 34016 records. This does not rule out other sanctions or watch lists.",
+   "attribution": "UK Sanctions List: public sector information licensed under the Open Government Licence v3.0. EU financial sanctions list: (c) European Union, reused under CC BY 4.0.",
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources",
+    "notices": [
+     "EU financial sanctions list: © European Union, reused under CC BY 4.0; names re-encoded into a search index.",
+     "UK Sanctions List (FCDO): contains public sector information licensed under the Open Government Licence v3.0."
+    ]
+   }
+  }
+ },
+ {
+  "id": "z13",
+  "route": "/sanctions-screen",
+  "params": {
+   "name": "Roman Abramovich (Chelsea FC former owner)"
+  },
+  "status": 200,
+  "ms": 474,
+  "body": {
+   "answer": "No match for \"Roman Abramovich (Chelsea FC former owner)\" was found on the OFAC SDN, OFAC Consolidated (non-SDN), UN Security Council Consolidated, UK Sanctions List, EU Financial Sanctions Consolidated List lists, screened against 34016 records. This does not rule out other sanctions or watch lists.",
+   "subject": "Roman Abramovich (Chelsea FC former owner)",
+   "subject_type": null,
+   "dob_year": null,
+   "matches": [],
+   "closest": null,
+   "lists_checked": [
+    {
+     "list": "OFAC SDN",
+     "published": "2026-12-07",
+     "entries": 19600
+    },
+    {
+     "list": "OFAC Consolidated (non-SDN)",
+     "published": "2026-12-07",
+     "entries": 486
+    },
+    {
+     "list": "UN Security Council Consolidated",
+     "published": "2026-12-08",
+     "entries": 1008
+    },
+    {
+     "list": "UK Sanctions List",
+     "published": "2026-12-07",
+     "entries": 6475
+    },
+    {
+     "list": "EU Financial Sanctions Consolidated List",
+     "published": "2026-12-07",
+     "entries": 6447
+    }
+   ],
+   "lists_not_checked": [],
+   "verdict": "no_match",
+   "confidence": 0.85,
+   "reason": "No match: \"Roman Abramovich (Chelsea FC former owner)\" does not closely match any name or alias on these lists. Screened against OFAC SDN (published 2026-12-07, 19,600 entries), OFAC Consolidated (non-SDN) (published 2026-12-07, 486 entries), UN Security Council Consolidated (generated 2026-12-08, 1,008 entries), UK Sanctions List (generated 2026-12-07, 6,475 entries) and EU Financial Sanctions Consolidated List (generated 2026-12-07, 6,447 entries), names and aliases.",
+   "name": "Roman Abramovich (Chelsea FC former owner)",
+   "matched": false,
+   "lists": [
+    "OFAC SDN",
+    "OFAC Consolidated (non-SDN)",
+    "UN Security Council Consolidated",
+    "UK Sanctions List",
+    "EU Financial Sanctions Consolidated List"
+   ],
+   "match_score": 0,
+   "checked_at": "2026-12-09T16:50:52.380Z",
+   "receipt": {
+    "id": "7a74febf-e4a7-4a53-8913-a554fb8c55f1",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-09T16:50:52.380Z",
+    "upstream": [],
+    "from_cache": false,
+    "note": "No upstream request was made for this answer: it was computed from the question alone, or from data this instance already held from an earlier request (for example sanctions lists, the ECB rate table, a weather forecast, a place lookup or a model reply). The answer's own source fields name where that data came from."
+   },
+   "summary": "No match for \"Roman Abramovich (Chelsea FC former owner)\" was found on the OFAC SDN, OFAC Consolidated (non-SDN), UN Security Council Consolidated, UK Sanctions List, EU Financial Sanctions Consolidated List lists, screened against 34016 records. This does not rule out other sanctions or watch lists.",
+   "attribution": "UK Sanctions List: public sector information licensed under the Open Government Licence v3.0. EU financial sanctions list: (c) European Union, reused under CC BY 4.0.",
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources",
+    "notices": [
+     "EU financial sanctions list: © European Union, reused under CC BY 4.0; names re-encoded into a search index.",
+     "UK Sanctions List (FCDO): contains public sector information licensed under the Open Government Licence v3.0."
+    ]
+   }
+  }
+ },
+ {
+  "id": "z14",
+  "route": "/sanctions-screen",
+  "params": {
+   "name": "Mr Viktor Vekselberg"
+  },
+  "status": 200,
+  "ms": 459,
+  "body": {
+   "answer": "\"Mr Viktor Vekselberg\" is a possible match for \"VEKSELBERG, Victor\" (individual) on the US Treasury OFAC Specially Designated Nationals (SDN) list under the programs UKRAINE-EO13662, RUSSIA-EO14024, screened against 34016 records, match score 0.956. A name match alone does not establish identity. This does not rule out other sanctions or watch lists.",
+   "subject": "Mr Viktor Vekselberg",
+   "subject_type": null,
+   "dob_year": null,
+   "matches": [
+    {
+     "list": "OFAC SDN",
+     "id": "24306",
+     "name": "VEKSELBERG, Viktor Feliksovich",
+     "matched_name": "VEKSELBERG, Victor",
+     "type": "individual",
+     "programs": [
+      "UKRAINE-EO13662",
+      "RUSSIA-EO14024"
+     ],
+     "score": 0.956,
+     "dob_years": [
+      1957
+     ],
+     "dob_check": "not_given",
+     "nationalities": [],
+     "listed_on": null,
+     "url": "https://sanctionssearch.ofac.treas.gov/Details.aspx?id=24306"
+    },
+    {
+     "list": "UK Sanctions List",
+     "id": "RUS0867",
+     "name": "Viktor Feliksovich VEKSELBERG",
+     "matched_name": "Viktor Feliksovich VEKSELBERG",
+     "type": "individual",
+     "programs": [
+      "The Russia (Sanctions) (EU Exit) Regulations 2019"
+     ],
+     "score": 0.95,
+     "dob_years": [
+      1957
+     ],
+     "dob_check": "not_given",
+     "nationalities": [
+      "Russia"
+     ],
+     "listed_on": "2022-03-15",
+     "url": "https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.xml"
+    }
+   ],
+   "closest": {
+    "list": "OFAC SDN",
+    "id": "24306",
+    "name": "VEKSELBERG, Viktor Feliksovich",
+    "matched_name": "VEKSELBERG, Victor",
+    "type": "individual",
+    "programs": [
+     "UKRAINE-EO13662",
+     "RUSSIA-EO14024"
+    ],
+    "score": 0.956,
+    "dob_years": [
+     1957
+    ],
+    "dob_check": "not_given",
+    "nationalities": [],
+    "listed_on": null,
+    "url": "https://sanctionssearch.ofac.treas.gov/Details.aspx?id=24306"
+   },
+   "lists_checked": [
+    {
+     "list": "OFAC SDN",
+     "published": "2026-12-07",
+     "entries": 19600
+    },
+    {
+     "list": "OFAC Consolidated (non-SDN)",
+     "published": "2026-12-07",
+     "entries": 486
+    },
+    {
+     "list": "UN Security Council Consolidated",
+     "published": "2026-12-08",
+     "entries": 1008
+    },
+    {
+     "list": "UK Sanctions List",
+     "published": "2026-12-07",
+     "entries": 6475
+    },
+    {
+     "list": "EU Financial Sanctions Consolidated List",
+     "published": "2026-12-07",
+     "entries": 6447
+    }
+   ],
+   "lists_not_checked": [],
+   "verdict": "match",
+   "confidence": 0.96,
+   "reason": "Potential match: \"Mr Viktor Vekselberg\" matches VEKSELBERG, Viktor Feliksovich on the OFAC SDN list (UKRAINE-EO13662, RUSSIA-EO14024, individual, born 1957, reference 24306), score 0.956. A name match alone does not establish identity, so confirm it on further identifiers before acting. Screened against OFAC SDN (published 2026-12-07, 19,600 entries), OFAC Consolidated (non-SDN) (published 2026-12-07, 486 entries), UN Security Council Consolidated (generated 2026-12-08, 1,008 entries), UK Sanctions List (generated 2026-12-07, 6,475 entries) and EU Financial Sanctions Consolidated List (generated 2026-12-07, 6,447 entries), names and aliases.",
+   "name": "Mr Viktor Vekselberg",
+   "matched": true,
+   "lists": [
+    "OFAC SDN",
+    "OFAC Consolidated (non-SDN)",
+    "UN Security Council Consolidated",
+    "UK Sanctions List",
+    "EU Financial Sanctions Consolidated List"
+   ],
+   "match_score": 0.956,
+   "checked_at": "2026-12-09T16:50:54.368Z",
+   "receipt": {
+    "id": "92474ab2-eb72-49bd-86c7-dd63dc4ecce0",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-09T16:50:54.368Z",
+    "upstream": [],
+    "from_cache": false,
+    "note": "No upstream request was made for this answer: it was computed from the question alone, or from data this instance already held from an earlier request (for example sanctions lists, the ECB rate table, a weather forecast, a place lookup or a model reply). The answer's own source fields name where that data came from."
+   },
+   "summary": "\"Mr Viktor Vekselberg\" is a possible match for \"VEKSELBERG, Victor\" (individual) on the US Treasury OFAC Specially Designated Nationals (SDN) list under the programs UKRAINE-EO13662, RUSSIA-EO14024, screened against 34016 records, match score 0.956. A name match alone does not establish identity. This does not rule out other sanctions or watch lists.",
+   "attribution": "UK Sanctions List: public sector information licensed under the Open Government Licence v3.0. EU financial sanctions list: (c) European Union, reused under CC BY 4.0.",
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources",
+    "notices": [
+     "EU financial sanctions list: © European Union, reused under CC BY 4.0; names re-encoded into a search index.",
+     "UK Sanctions List (FCDO): contains public sector information licensed under the Open Government Licence v3.0."
+    ]
+   }
+  }
+ },
+ {
+  "id": "z15",
+  "route": "/sanctions-screen",
+  "params": {
+   "name": "General Qasem Soleimani"
+  },
+  "status": 200,
+  "ms": 691,
+  "body": {
+   "answer": "\"General Qasem Soleimani\" is a match for \"SOLEIMANI, Qasem\" (individual) on the US Treasury OFAC Specially Designated Nationals (SDN) list under the programs SDGT, NPWMD, IRGC, IFSR, screened against 34016 records, match score 1. A name match alone does not establish identity. This does not rule out other sanctions or watch lists.",
+   "subject": "General Qasem Soleimani",
+   "subject_type": null,
+   "dob_year": null,
+   "matches": [
+    {
+     "list": "OFAC SDN",
+     "id": "10481",
+     "name": "SOLEIMANI, Qasem",
+     "matched_name": "SOLEIMANI, Qasem",
+     "type": "individual",
+     "programs": [
+      "SDGT",
+      "NPWMD",
+      "IRGC",
+      "IFSR"
+     ],
+     "score": 1,
+     "dob_years": [
+      1957
+     ],
+     "dob_check": "not_given",
+     "nationalities": [
+      "Iran",
+      "Iran"
+     ],
+     "listed_on": null,
+     "url": "https://sanctionssearch.ofac.treas.gov/Details.aspx?id=10481"
+    },
+    {
+     "list": "UN Security Council Consolidated",
+     "id": "IRi.039",
+     "name": "QASEM SOLEIMANI",
+     "matched_name": "QASEM SOLEIMANI",
+     "type": "individual",
+     "programs": [
+      "Iran"
+     ],
+     "score": 1,
+     "dob_years": [
+      1957
+     ],
+     "dob_check": "not_given",
+     "nationalities": [],
+     "listed_on": "2007-03-24",
+     "url": null
+    },
+    {
+     "list": "UK Sanctions List",
+     "id": "INU0398",
+     "name": "Qasem Soleimani",
+     "matched_name": "Qasem Soleimani",
+     "type": "individual",
+     "programs": [
+      "The Iran (Sanctions) (Nuclear) (EU Exit) Regulations 2019"
+     ],
+     "score": 1,
+     "dob_years": [
+      1957
+     ],
+     "dob_check": "not_given",
+     "nationalities": [
+      "Iran"
+     ],
+     "listed_on": "2025-09-28",
+     "url": "https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.xml"
+    },
+    {
+     "list": "EU Financial Sanctions Consolidated List",
+     "id": "EU.13621.86",
+     "name": "Qasim Sulaimani",
+     "matched_name": "Qasem Soleimani",
+     "type": "individual",
+     "programs": [
+      "IRN"
+     ],
+     "score": 1,
+     "dob_years": [
+      1957
+     ],
+     "dob_check": "not_given",
+     "nationalities": [],
+     "listed_on": "2025-09-29",
+     "url": "https://webgate.ec.europa.eu/fsd/fsf/public/files/xmlFullSanctionsList_1_1/content?token=dG9rZW4tMjAxNw"
+    }
+   ],
+   "closest": {
+    "list": "OFAC SDN",
+    "id": "10481",
+    "name": "SOLEIMANI, Qasem",
+    "matched_name": "SOLEIMANI, Qasem",
+    "type": "individual",
+    "programs": [
+     "SDGT",
+     "NPWMD",
+     "IRGC",
+     "IFSR"
+    ],
+    "score": 1,
+    "dob_years": [
+     1957
+    ],
+    "dob_check": "not_given",
+    "nationalities": [
+     "Iran",
+     "Iran"
+    ],
+    "listed_on": null,
+    "url": "https://sanctionssearch.ofac.treas.gov/Details.aspx?id=10481"
+   },
+   "lists_checked": [
+    {
+     "list": "OFAC SDN",
+     "published": "2026-12-07",
+     "entries": 19600
+    },
+    {
+     "list": "OFAC Consolidated (non-SDN)",
+     "published": "2026-12-07",
+     "entries": 486
+    },
+    {
+     "list": "UN Security Council Consolidated",
+     "published": "2026-12-08",
+     "entries": 1008
+    },
+    {
+     "list": "UK Sanctions List",
+     "published": "2026-12-07",
+     "entries": 6475
+    },
+    {
+     "list": "EU Financial Sanctions Consolidated List",
+     "published": "2026-12-07",
+     "entries": 6447
+    }
+   ],
+   "lists_not_checked": [],
+   "verdict": "match",
+   "confidence": 0.97,
+   "reason": "Potential match: \"General Qasem Soleimani\" matches SOLEIMANI, Qasem on the OFAC SDN list (SDGT, NPWMD, IRGC, IFSR, individual, born 1957, Iran / Iran, reference 10481), score 1. A name match alone does not establish identity, so confirm it on further identifiers before acting. Screened against OFAC SDN (published 2026-12-07, 19,600 entries), OFAC Consolidated (non-SDN) (published 2026-12-07, 486 entries), UN Security Council Consolidated (generated 2026-12-08, 1,008 entries), UK Sanctions List (generated 2026-12-07, 6,475 entries) and EU Financial Sanctions Consolidated List (generated 2026-12-07, 6,447 entries), names and aliases.",
+   "name": "General Qasem Soleimani",
+   "matched": true,
+   "lists": [
+    "OFAC SDN",
+    "OFAC Consolidated (non-SDN)",
+    "UN Security Council Consolidated",
+    "UK Sanctions List",
+    "EU Financial Sanctions Consolidated List"
+   ],
+   "match_score": 1,
+   "checked_at": "2026-12-09T16:50:56.554Z",
+   "receipt": {
+    "id": "c93015e8-437e-4afd-b9a7-dc6ba6d0b3ad",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-09T16:50:56.554Z",
+    "upstream": [],
+    "from_cache": false,
+    "note": "No upstream request was made for this answer: it was computed from the question alone, or from data this instance already held from an earlier request (for example sanctions lists, the ECB rate table, a weather forecast, a place lookup or a model reply). The answer's own source fields name where that data came from."
+   },
+   "summary": "\"General Qasem Soleimani\" is a match for \"SOLEIMANI, Qasem\" (individual) on the US Treasury OFAC Specially Designated Nationals (SDN) list under the programs SDGT, NPWMD, IRGC, IFSR, screened against 34016 records, match score 1. A name match alone does not establish identity. This does not rule out other sanctions or watch lists.",
+   "attribution": "UK Sanctions List: public sector information licensed under the Open Government Licence v3.0. EU financial sanctions list: (c) European Union, reused under CC BY 4.0.",
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources",
+    "notices": [
+     "EU financial sanctions list: © European Union, reused under CC BY 4.0; names re-encoded into a search index.",
+     "UK Sanctions List (FCDO): contains public sector information licensed under the Open Government Licence v3.0."
+    ]
+   }
+  }
+ },
+ {
+  "id": "z16",
+  "route": "/sanctions-screen",
+  "params": {
+   "name": "Sheikh Hassan Nasrallah"
+  },
+  "status": 200,
+  "ms": 694,
+  "body": {
+   "answer": "\"Sheikh Hassan Nasrallah\" is a possible match for \"NASRALLAH, Hasan\" (individual) on the US Treasury OFAC Specially Designated Nationals (SDN) list under the program SDGT, screened against 34016 records, match score 0.981. A name match alone does not establish identity. This does not rule out other sanctions or watch lists.",
+   "subject": "Sheikh Hassan Nasrallah",
+   "subject_type": null,
+   "dob_year": null,
+   "matches": [
+    {
+     "list": "OFAC SDN",
+     "id": "2686",
+     "name": "NASRALLAH, Hasan",
+     "matched_name": "NASRALLAH, Hasan",
+     "type": "individual",
+     "programs": [
+      "SDGT"
+     ],
+     "score": 0.981,
+     "dob_years": [
+      1960,
+      1953,
+      1955,
+      1958
+     ],
+     "dob_check": "not_given",
+     "nationalities": [],
+     "listed_on": null,
+     "url": "https://sanctionssearch.ofac.treas.gov/Details.aspx?id=2686"
+    }
+   ],
+   "closest": {
+    "list": "OFAC SDN",
+    "id": "2686",
+    "name": "NASRALLAH, Hasan",
+    "matched_name": "NASRALLAH, Hasan",
+    "type": "individual",
+    "programs": [
+     "SDGT"
+    ],
+    "score": 0.981,
+    "dob_years": [
+     1960,
+     1953,
+     1955,
+     1958
+    ],
+    "dob_check": "not_given",
+    "nationalities": [],
+    "listed_on": null,
+    "url": "https://sanctionssearch.ofac.treas.gov/Details.aspx?id=2686"
+   },
+   "lists_checked": [
+    {
+     "list": "OFAC SDN",
+     "published": "2026-12-07",
+     "entries": 19600
+    },
+    {
+     "list": "OFAC Consolidated (non-SDN)",
+     "published": "2026-12-07",
+     "entries": 486
+    },
+    {
+     "list": "UN Security Council Consolidated",
+     "published": "2026-12-08",
+     "entries": 1008
+    },
+    {
+     "list": "UK Sanctions List",
+     "published": "2026-12-07",
+     "entries": 6475
+    },
+    {
+     "list": "EU Financial Sanctions Consolidated List",
+     "published": "2026-12-07",
+     "entries": 6447
+    }
+   ],
+   "lists_not_checked": [],
+   "verdict": "match",
+   "confidence": 0.97,
+   "reason": "Potential match: \"Sheikh Hassan Nasrallah\" matches NASRALLAH, Hasan on the OFAC SDN list (SDGT, individual, born 1960 or 1953 or 1955 or 1958, reference 2686), score 0.981. A name match alone does not establish identity, so confirm it on further identifiers before acting. Screened against OFAC SDN (published 2026-12-07, 19,600 entries), OFAC Consolidated (non-SDN) (published 2026-12-07, 486 entries), UN Security Council Consolidated (generated 2026-12-08, 1,008 entries), UK Sanctions List (generated 2026-12-07, 6,475 entries) and EU Financial Sanctions Consolidated List (generated 2026-12-07, 6,447 entries), names and aliases.",
+   "name": "Sheikh Hassan Nasrallah",
+   "matched": true,
+   "lists": [
+    "OFAC SDN",
+    "OFAC Consolidated (non-SDN)",
+    "UN Security Council Consolidated",
+    "UK Sanctions List",
+    "EU Financial Sanctions Consolidated List"
+   ],
+   "match_score": 0.981,
+   "checked_at": "2026-12-09T16:50:58.753Z",
+   "receipt": {
+    "id": "92bed09a-b9f7-49ab-9b8c-2788fee195a4",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-09T16:50:58.753Z",
+    "upstream": [],
+    "from_cache": false,
+    "note": "No upstream request was made for this answer: it was computed from the question alone, or from data this instance already held from an earlier request (for example sanctions lists, the ECB rate table, a weather forecast, a place lookup or a model reply). The answer's own source fields name where that data came from."
+   },
+   "summary": "\"Sheikh Hassan Nasrallah\" is a possible match for \"NASRALLAH, Hasan\" (individual) on the US Treasury OFAC Specially Designated Nationals (SDN) list under the program SDGT, screened against 34016 records, match score 0.981. A name match alone does not establish identity. This does not rule out other sanctions or watch lists.",
+   "attribution": "UK Sanctions List: public sector information licensed under the Open Government Licence v3.0. EU financial sanctions list: (c) European Union, reused under CC BY 4.0.",
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources",
+    "notices": [
+     "EU financial sanctions list: © European Union, reused under CC BY 4.0; names re-encoded into a search index.",
+     "UK Sanctions List (FCDO): contains public sector information licensed under the Open Government Licence v3.0."
+    ]
+   }
+  }
+ },
+ {
+  "id": "z17",
+  "route": "/sanctions-screen",
+  "params": {
+   "name": "Abu Bakr al-Baghdadi"
+  },
+  "status": 200,
+  "ms": 430,
+  "body": {
+   "answer": "\"Abu Bakr al-Baghdadi\" is a match for \"Abu Bakr al-Baghdadi\" (individual) on the UK Sanctions List (FCDO) under the program Isil (Da'esh) and Al-Qaeda (United Nations Sanctions) (EU Exit) Regulations 2019, screened against 34016 records, match score 1. A name match alone does not establish identity. This does not rule out other sanctions or watch lists.",
+   "subject": "Abu Bakr al-Baghdadi",
+   "subject_type": null,
+   "dob_year": null,
+   "matches": [
+    {
+     "list": "UK Sanctions List",
+     "id": "AQD0198",
+     "name": "Ibrahim Awwad Ibrahim ALI AL-BADRI AL-SAMARRAI",
+     "matched_name": "Abu Bakr al-Baghdadi",
+     "type": "individual",
+     "programs": [
+      "Isil (Da'esh) and Al-Qaeda (United Nations Sanctions) (EU Exit) Regulations 2019"
+     ],
+     "score": 1,
+     "dob_years": [
+      1971
+     ],
+     "dob_check": "not_given",
+     "nationalities": [
+      "Iraq"
+     ],
+     "listed_on": "2011-10-05",
+     "url": "https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.xml"
+    },
+    {
+     "list": "EU Financial Sanctions Consolidated List",
+     "id": "EU.3311.55",
+     "name": "Ibrahim Awwad Ibrahim Ali Al-Badri Al-Samarrai",
+     "matched_name": "Abu Bakr al-Baghdadi",
+     "type": "individual",
+     "programs": [
+      "TAQA"
+     ],
+     "score": 1,
+     "dob_years": [
+      1971
+     ],
+     "dob_check": "not_given",
+     "nationalities": [
+      "IRAQ"
+     ],
+     "listed_on": "2011-10-05",
+     "url": "https://webgate.ec.europa.eu/fsd/fsf/public/files/xmlFullSanctionsList_1_1/content?token=dG9rZW4tMjAxNw"
+    },
+    {
+     "list": "OFAC SDN",
+     "id": "12926",
+     "name": "AL-BADRI, Dr. Ibrahim 'Awwad Ibrahim 'Ali",
+     "matched_name": "AL-BAGHDADI, Abu Bakr al-Husayni",
+     "type": "individual",
+     "programs": [
+      "SDGT"
+     ],
+     "score": 0.95,
+     "dob_years": [
+      1971
+     ],
+     "dob_check": "not_given",
+     "nationalities": [],
+     "listed_on": null,
+     "url": "https://sanctionssearch.ofac.treas.gov/Details.aspx?id=12926"
+    },
+    {
+     "list": "UN Security Council Consolidated",
+     "id": "QDi.299",
+     "name": "IBRAHIM AWWAD IBRAHIM ALI AL-BADRI AL-SAMARRAI",
+     "matched_name": "أبو بكر البغدادي الحسيني القريشي (Abu Bakr al-Baghdadi al-Husayni al-Quraishi; Abu Bakr al-Baghdadi)",
+     "type": "individual",
+     "programs": [
+      "Al-Qaida"
+     ],
+     "score": 0.9,
+     "dob_years": [
+      1971
+     ],
+     "dob_check": "not_given",
+     "nationalities": [
+      "Iraq"
+     ],
+     "listed_on": "2011-10-05",
+     "url": null
+    }
+   ],
+   "closest": {
+    "list": "UK Sanctions List",
+    "id": "AQD0198",
+    "name": "Ibrahim Awwad Ibrahim ALI AL-BADRI AL-SAMARRAI",
+    "matched_name": "Abu Bakr al-Baghdadi",
+    "type": "individual",
+    "programs": [
+     "Isil (Da'esh) and Al-Qaeda (United Nations Sanctions) (EU Exit) Regulations 2019"
+    ],
+    "score": 1,
+    "dob_years": [
+     1971
+    ],
+    "dob_check": "not_given",
+    "nationalities": [
+     "Iraq"
+    ],
+    "listed_on": "2011-10-05",
+    "url": "https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.xml"
+   },
+   "lists_checked": [
+    {
+     "list": "OFAC SDN",
+     "published": "2026-12-07",
+     "entries": 19600
+    },
+    {
+     "list": "OFAC Consolidated (non-SDN)",
+     "published": "2026-12-07",
+     "entries": 486
+    },
+    {
+     "list": "UN Security Council Consolidated",
+     "published": "2026-12-08",
+     "entries": 1008
+    },
+    {
+     "list": "UK Sanctions List",
+     "published": "2026-12-07",
+     "entries": 6475
+    },
+    {
+     "list": "EU Financial Sanctions Consolidated List",
+     "published": "2026-12-07",
+     "entries": 6447
+    }
+   ],
+   "lists_not_checked": [],
+   "verdict": "match",
+   "confidence": 0.97,
+   "reason": "Potential match: \"Abu Bakr al-Baghdadi\" matches Ibrahim Awwad Ibrahim ALI AL-BADRI AL-SAMARRAI on the UK Sanctions List list (Isil (Da'esh) and Al-Qaeda (United Nations Sanctions) (EU Exit) Regulations 2019, individual, born 1971, Iraq, reference AQD0198), score 1. A name match alone does not establish identity, so confirm it on further identifiers before acting. Screened against OFAC SDN (published 2026-12-07, 19,600 entries), OFAC Consolidated (non-SDN) (published 2026-12-07, 486 entries), UN Security Council Consolidated (generated 2026-12-08, 1,008 entries), UK Sanctions List (generated 2026-12-07, 6,475 entries) and EU Financial Sanctions Consolidated List (generated 2026-12-07, 6,447 entries), names and aliases.",
+   "name": "Abu Bakr al-Baghdadi",
+   "matched": true,
+   "lists": [
+    "OFAC SDN",
+    "OFAC Consolidated (non-SDN)",
+    "UN Security Council Consolidated",
+    "UK Sanctions List",
+    "EU Financial Sanctions Consolidated List"
+   ],
+   "match_score": 1,
+   "checked_at": "2026-12-09T16:51:00.696Z",
+   "receipt": {
+    "id": "d660896f-a2ab-4912-a151-c442aba1df68",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-09T16:51:00.696Z",
+    "upstream": [],
+    "from_cache": false,
+    "note": "No upstream request was made for this answer: it was computed from the question alone, or from data this instance already held from an earlier request (for example sanctions lists, the ECB rate table, a weather forecast, a place lookup or a model reply). The answer's own source fields name where that data came from."
+   },
+   "summary": "\"Abu Bakr al-Baghdadi\" is a match for \"Abu Bakr al-Baghdadi\" (individual) on the UK Sanctions List (FCDO) under the program Isil (Da'esh) and Al-Qaeda (United Nations Sanctions) (EU Exit) Regulations 2019, screened against 34016 records, match score 1. A name match alone does not establish identity. This does not rule out other sanctions or watch lists.",
+   "attribution": "UK Sanctions List: public sector information licensed under the Open Government Licence v3.0. EU financial sanctions list: (c) European Union, reused under CC BY 4.0.",
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources",
+    "notices": [
+     "EU financial sanctions list: © European Union, reused under CC BY 4.0; names re-encoded into a search index.",
+     "UK Sanctions List (FCDO): contains public sector information licensed under the Open Government Licence v3.0."
+    ]
+   }
+  }
+ }
+]

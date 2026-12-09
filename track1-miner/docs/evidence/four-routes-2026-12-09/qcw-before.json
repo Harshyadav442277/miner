@@ -1,0 +1,2194 @@
+[
+ {
+  "id": "m01",
+  "route": "/chat",
+  "params": {
+   "message": "Convert 72 degrees Fahrenheit to Celsius."
+  },
+  "status": 200,
+  "ms": 2011,
+  "body": {
+   "answer": "22.2 °C is the result of converting 72 °F to Celsius, using the formula (°F-32)×5/9.",
+   "reply": "22.2 °C is the result of converting 72 °F to Celsius, using the formula (°F-32)×5/9. This equals (72-32)×5/9 = 40×5/9 ≈ 22.22 °C, which is commonly rounded to 22.2 °C.",
+   "brief": "22.2 °C is the result of converting 72 °F to Celsius.",
+   "confidence": 0.7,
+   "source": "Groq (gpt-oss-120b, falling back to qwen3.8-27b and gpt-oss-20b)",
+   "reason": "22.2 °C is the result of converting 72 °F to Celsius, using the formula (°F-32)×5/9. This equals (72-32)×5/9 = 40×5/9 ≈ 22.22 °C, which is commonly rounded to 22.2 °C.",
+   "checked_at": "2026-12-09T16:48:00.288Z",
+   "receipt": {
+    "id": "4273c621-195f-4762-8c26-62744e675ac4",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-09T16:48:00.288Z",
+    "upstream": [
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:47:58.803Z",
+      "ms": 684
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:47:59.492Z",
+      "ms": 427
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:47:59.920Z",
+      "ms": 366
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources"
+   }
+  }
+ },
+ {
+  "id": "m02",
+  "route": "/chat",
+  "params": {
+   "message": "Who wrote 'One Hundred Years of Solitude'?"
+  },
+  "status": 200,
+  "ms": 2005,
+  "body": {
+   "answer": "Gabriel García Márquez wrote 'One Hundred Years of Solitude'.",
+   "reply": "Gabriel García Márquez wrote 'One Hundred Years of Solitude'. He is the Colombian author who published the novel in 1967, and it is considered a masterpiece of magical realism.",
+   "brief": "Gabriel García Márquez wrote it.",
+   "confidence": 0.7,
+   "source": "Groq (gpt-oss-120b, falling back to qwen3.8-27b and gpt-oss-20b)",
+   "reason": "Gabriel García Márquez wrote 'One Hundred Years of Solitude'. He is the Colombian author who published the novel in 1967, and it is considered a masterpiece of magical realism.",
+   "checked_at": "2026-12-09T16:48:12.301Z",
+   "receipt": {
+    "id": "1e0c67f0-d107-4816-9db4-9be583bc4d6e",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-09T16:48:12.301Z",
+    "upstream": [
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:48:10.720Z",
+      "ms": 1578
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources"
+   }
+  }
+ },
+ {
+  "id": "m03",
+  "route": "/chat",
+  "params": {
+   "message": "What's 15 * 23 - 7?"
+  },
+  "status": 200,
+  "ms": 923,
+  "body": {
+   "answer": "338 is the result of multiplying 15 by 23 and then subtracting 7.",
+   "reply": "338 is the result of multiplying 15 by 23 and then subtracting 7.",
+   "brief": "338 is the result of multiplying 15 by 23 and then subtracting 7.",
+   "confidence": 0.7,
+   "source": "Groq (gpt-oss-120b, falling back to qwen3.8-27b and gpt-oss-20b)",
+   "reason": "338 is the result of multiplying 15 by 23 and then subtracting 7.",
+   "checked_at": "2026-12-09T16:48:23.242Z",
+   "receipt": {
+    "id": "8137f5ed-5802-4a10-b5c6-6275cd11da84",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-09T16:48:23.242Z",
+    "upstream": [
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:48:22.811Z",
+      "ms": 430
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources"
+   }
+  }
+ },
+ {
+  "id": "m04",
+  "route": "/chat",
+  "params": {
+   "message": "Is 221 a prime number?"
+  },
+  "status": 200,
+  "ms": 770,
+  "body": {
+   "answer": "No, 221 is not a prime number.",
+   "reply": "No, 221 is not a prime number. It equals 13 × 17, so it has divisors other than 1 and itself.",
+   "brief": "No, 221 is not a prime number.",
+   "confidence": 0.7,
+   "source": "Groq (gpt-oss-120b, falling back to qwen3.8-27b and gpt-oss-20b)",
+   "reason": "No, 221 is not a prime number. It equals 13 × 17, so it has divisors other than 1 and itself.",
+   "checked_at": "2026-12-09T16:48:34.011Z",
+   "receipt": {
+    "id": "b14ccaad-c172-4fd0-9e58-c3b31a4d4a0f",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-09T16:48:34.011Z",
+    "upstream": [
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:48:33.560Z",
+      "ms": 450
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources"
+   }
+  }
+ },
+ {
+  "id": "m05",
+  "route": "/chat",
+  "params": {
+   "message": "Summarise in one sentence: The quarterly report shows revenue grew 12% while costs rose 20%, so operating margin fell from 18% to 14%."
+  },
+  "status": 200,
+  "ms": 1038,
+  "body": {
+   "answer": "Revenue grew 12% and costs 20%, dropping operating margin from 18% to 14%.",
+   "reply": "Revenue grew 12% and costs 20%, dropping operating margin from 18% to 14%. The quarterly report indicates that while top-line sales increased modestly, expense growth outpaced it, resulting in a four-percentage-point decline in operating profitability. This suggests pressure on efficiency and may require cost-control measures to restore margin levels.",
+   "brief": "Revenue grew 12% and costs 20%, dropping operating margin from 18% to 14%.",
+   "confidence": 0.7,
+   "source": "Groq (gpt-oss-120b, falling back to qwen3.8-27b and gpt-oss-20b)",
+   "reason": "Revenue grew 12% and costs 20%, dropping operating margin from 18% to 14%. The quarterly report indicates that while top-line sales increased modestly, expense growth outpaced it, resulting in a four-percentage-point decline in operating profitability. This suggests pressure on efficiency and may require cost-control measures to restore margin levels.",
+   "checked_at": "2026-12-09T16:48:45.047Z",
+   "receipt": {
+    "id": "7a4a376c-8a46-42c3-9e2f-7d530cb8ac5f",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-09T16:48:45.047Z",
+    "upstream": [
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:48:44.353Z",
+      "ms": 693
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources"
+   }
+  }
+ },
+ {
+  "id": "m06",
+  "route": "/chat",
+  "params": {
+   "message": "Write a haiku about autumn."
+  },
+  "status": 200,
+  "ms": 1017,
+  "body": {
+   "answer": "Crimson leaves drift, cool wind sighs, dusk whispers amber.",
+   "reply": "Crimson leaves drift, cool wind sighs, dusk whispers amber.\n\nCrimson leaves drift,\ncool wind sighs, dusk whispers\namber twilight fades.",
+   "brief": "Crimson leaves drift, cool wind sighs, dusk whispers amber.",
+   "confidence": 0.7,
+   "source": "Groq (gpt-oss-120b, falling back to qwen3.8-27b and gpt-oss-20b)",
+   "reason": "Crimson leaves drift, cool wind sighs, dusk whispers amber.\n\nCrimson leaves drift,\ncool wind sighs, dusk whispers\namber twilight fades.",
+   "checked_at": "2026-12-09T16:48:56.084Z",
+   "receipt": {
+    "id": "c00676cd-44c6-4d5d-a329-43d365fd3ae7",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-09T16:48:56.084Z",
+    "upstream": [
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:48:55.389Z",
+      "ms": 694
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources"
+   }
+  }
+ },
+ {
+  "id": "m07",
+  "route": "/chat",
+  "params": {
+   "message": "What is today's date?"
+  },
+  "status": 200,
+  "ms": 971,
+  "body": {
+   "answer": "9 December 2026 is the current date (UTC).",
+   "reply": "9 December 2026 is the current date (UTC).",
+   "brief": "9 December 2026 is the current date (UTC).",
+   "confidence": 0.7,
+   "source": "Groq (gpt-oss-120b, falling back to qwen3.8-27b and gpt-oss-20b)",
+   "reason": "9 December 2026 is the current date (UTC).",
+   "checked_at": "2026-12-09T16:49:06.973Z",
+   "receipt": {
+    "id": "26e6c720-fa55-4dfe-84e2-0ada88b7af70",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-09T16:49:06.973Z",
+    "upstream": [
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:49:06.400Z",
+      "ms": 571
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources"
+   }
+  }
+ },
+ {
+  "id": "m08",
+  "route": "/chat",
+  "params": {
+   "message": "How many days are there between 1 March 2026 and 1 June 2026?"
+  },
+  "status": 200,
+  "ms": 3214,
+  "body": {
+   "answer": "92 days separate 1 March 2026 and 1 June 2026, counting the full months of March, April, and May.",
+   "reply": "92 days separate 1 March 2026 and 1 June 2026, counting the full months of March, April, and May.",
+   "brief": "There are 92 days between 1 March 2026 and 1 June 2026.",
+   "confidence": 0.7,
+   "source": "Groq (gpt-oss-120b, falling back to qwen3.8-27b and gpt-oss-20b)",
+   "reason": "92 days separate 1 March 2026 and 1 June 2026, counting the full months of March, April, and May.",
+   "checked_at": "2026-12-09T16:49:20.282Z",
+   "receipt": {
+    "id": "c8a7a5d3-0847-479a-a11f-6c76a64c63dd",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-09T16:49:20.282Z",
+    "upstream": [
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*&gsrsearch=March%202026",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T16:49:17.432Z",
+      "ms": 461
+     },
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*&gsrsearch=How%20many%20days%20are%20there%20between%201%20March%202026%20and%201%20June%202026%3F",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T16:49:17.433Z",
+      "ms": 565
+     },
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*&gsrsearch=days%20between%201%20march%202026%201%20june%202026",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T16:49:17.433Z",
+      "ms": 1207
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:49:18.643Z",
+      "ms": 535
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:49:19.180Z",
+      "ms": 806
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:49:19.988Z",
+      "ms": 293
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources"
+   }
+  }
+ },
+ {
+  "id": "m09",
+  "route": "/chat",
+  "params": {
+   "message": "Qual é a capital do Canadá?"
+  },
+  "status": 200,
+  "ms": 759,
+  "body": {
+   "answer": "Ottawa é a capital do Canadá, localizada na província de Ontário.",
+   "reply": "Ottawa é a capital do Canadá, localizada na província de Ontário.",
+   "brief": "Ottawa é a capital do Canadá, localizada na província de Ontário.",
+   "confidence": 0.7,
+   "source": "Groq (gpt-oss-120b, falling back to qwen3.8-27b and gpt-oss-20b)",
+   "reason": "Ottawa é a capital do Canadá, localizada na província de Ontário.",
+   "checked_at": "2026-12-09T16:49:31.043Z",
+   "receipt": {
+    "id": "4facc373-5994-4f7e-9007-cab31e349ffe",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-09T16:49:31.043Z",
+    "upstream": [
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:49:30.608Z",
+      "ms": 434
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources"
+   }
+  }
+ },
+ {
+  "id": "m10",
+  "route": "/chat",
+  "params": {
+   "message": "日本の首都はどこですか？"
+  },
+  "status": 200,
+  "ms": 1059,
+  "body": {
+   "answer": "東京です。日本の首都は東京で、政府機関や皇居が所在しています。",
+   "reply": "東京です。日本の首都は東京で、政府機関や皇居が所在しています。",
+   "brief": "東京です。",
+   "confidence": 0.7,
+   "source": "Groq (gpt-oss-120b, falling back to qwen3.8-27b and gpt-oss-20b)",
+   "reason": "東京です。日本の首都は東京で、政府機関や皇居が所在しています。",
+   "checked_at": "2026-12-09T16:49:42.115Z",
+   "receipt": {
+    "id": "c3fcb32e-54b0-485c-86b2-7190d6562d1a",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-09T16:49:42.115Z",
+    "upstream": [
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:49:41.432Z",
+      "ms": 452
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:49:41.886Z",
+      "ms": 228
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources"
+   }
+  }
+ },
+ {
+  "id": "m11",
+  "route": "/chat",
+  "params": {
+   "message": "What is the current price of gold per ounce?"
+  },
+  "status": 200,
+  "ms": 1805,
+  "body": {
+   "answer": "Current gold price needs a live source; I cannot provide up-to-date pricing without accessing real-time market data.",
+   "reply": "Current gold price needs a live source; I cannot provide up-to-date pricing without accessing real-time market data.",
+   "brief": "Current gold price needs a live source.",
+   "confidence": 0.4,
+   "source": "Groq (gpt-oss-120b, falling back to qwen3.8-27b and gpt-oss-20b)",
+   "reason": "Current gold price needs a live source; I cannot provide up-to-date pricing without accessing real-time market data.",
+   "checked_at": "2026-12-09T16:49:53.878Z",
+   "receipt": {
+    "id": "a2f94144-96fe-446f-b7e5-17df0acce8b6",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-09T16:49:53.878Z",
+    "upstream": [
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:49:52.500Z",
+      "ms": 348
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:49:52.849Z",
+      "ms": 495
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:49:53.345Z",
+      "ms": 192
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:49:53.538Z",
+      "ms": 339
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources"
+   }
+  }
+ },
+ {
+  "id": "m12",
+  "route": "/chat",
+  "params": {
+   "message": "Who won the 2022 FIFA World Cup?"
+  },
+  "status": 200,
+  "ms": 969,
+  "body": {
+   "answer": "Argentina won the 2022 FIFA World Cup, defeating France in the final on December 18, 2022.",
+   "reply": "Argentina won the 2022 FIFA World Cup, defeating France in the final on December 18, 2022. The match ended 3-3 after extra time, and Argentina prevailed 4-2 in the penalty shootout, securing their third World Cup title.",
+   "brief": "Argentina won the 2022 FIFA World Cup.",
+   "confidence": 0.7,
+   "source": "Groq (gpt-oss-120b, falling back to qwen3.8-27b and gpt-oss-20b)",
+   "reason": "Argentina won the 2022 FIFA World Cup, defeating France in the final on December 18, 2022. The match ended 3-3 after extra time, and Argentina prevailed 4-2 in the penalty shootout, securing their third World Cup title.",
+   "checked_at": "2026-12-09T16:50:04.902Z",
+   "receipt": {
+    "id": "79f27b9c-d6f5-4329-a3df-4d0267a19c9b",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-09T16:50:04.902Z",
+    "upstream": [
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:50:04.267Z",
+      "ms": 635
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources"
+   }
+  }
+ },
+ {
+  "id": "m13",
+  "route": "/chat",
+  "params": {
+   "message": "Give me a Python one-liner to reverse a string."
+  },
+  "status": 200,
+  "ms": 2056,
+  "body": {
+   "answer": "Use slicing: s[::-1] is a Python one-liner that returns the reversed string, e.g., reversed = s[::-1].",
+   "reply": "Use slicing: s[::-1] is a Python one-liner that returns the reversed string, e.g., reversed = s[::-1].",
+   "brief": "Use slicing: s[::-1] is a Python one-liner that returns the reversed string.",
+   "confidence": 0.7,
+   "source": "Groq (gpt-oss-120b, falling back to qwen3.8-27b and gpt-oss-20b)",
+   "reason": "Use slicing: s[::-1] is a Python one-liner that returns the reversed string, e.g., reversed = s[::-1].",
+   "checked_at": "2026-12-09T16:50:16.966Z",
+   "receipt": {
+    "id": "95c4725d-43d0-4bc3-bf0d-cd19f108f1a5",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-09T16:50:16.966Z",
+    "upstream": [
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:50:15.256Z",
+      "ms": 458
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:50:15.715Z",
+      "ms": 1250
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources"
+   }
+  }
+ },
+ {
+  "id": "m14",
+  "route": "/chat",
+  "params": {
+   "message": "If I invest $1,000 at 5% compounded annually, what will it be worth after 3 years?"
+  },
+  "status": 200,
+  "ms": 1368,
+  "body": {
+   "answer": "$1,157.63 after 3 years.",
+   "reply": "$1,157.63 after 3 years. Investing $1,000 at a 5% annual compound interest rate for three years yields $1,000 × (1.05)^3 ≈ $1,157.63.",
+   "brief": "$1,157.63 after 3 years.",
+   "confidence": 0.7,
+   "source": "Groq (gpt-oss-120b, falling back to qwen3.8-27b and gpt-oss-20b)",
+   "reason": "$1,157.63 after 3 years. Investing $1,000 at a 5% annual compound interest rate for three years yields $1,000 × (1.05)^3 ≈ $1,157.63.",
+   "checked_at": "2026-12-09T16:50:28.350Z",
+   "receipt": {
+    "id": "6c787b96-9407-4099-8556-2bbc883778be",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-09T16:50:28.350Z",
+    "upstream": [
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:50:27.534Z",
+      "ms": 808
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources"
+   }
+  }
+ },
+ {
+  "id": "m15",
+  "route": "/chat",
+  "params": {
+   "message": "Explain the difference between TCP and UDP in two sentences."
+  },
+  "status": 200,
+  "ms": 1852,
+  "body": {
+   "answer": "TCP provides reliable, ordered delivery by establishing a connection and retransmitting lost packets, whereas UDP offers connectionless, unordered transmission without error correction, making it faster but less reliable.",
+   "reply": "TCP provides reliable, ordered delivery by establishing a connection and retransmitting lost packets, whereas UDP offers connectionless, unordered transmission without error correction, making it faster but less reliable. This fundamental difference determines their typical uses: TCP for web pages and file transfers, UDP for streaming and gaming.",
+   "brief": "TCP provides reliable, ordered delivery by establishing a connection.",
+   "confidence": 0.7,
+   "source": "Groq (gpt-oss-120b, falling back to qwen3.8-27b and gpt-oss-20b)",
+   "reason": "TCP provides reliable, ordered delivery by establishing a connection and retransmitting lost packets, whereas UDP offers connectionless, unordered transmission without error correction, making it faster but less reliable. This fundamental difference determines their typical uses: TCP for web pages and file transfers, UDP for streaming and gaming.",
+   "checked_at": "2026-12-09T16:50:40.211Z",
+   "receipt": {
+    "id": "36c623a8-02dc-402f-a416-509f00835928",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-09T16:50:40.211Z",
+    "upstream": [
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:50:38.694Z",
+      "ms": 1004
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:50:39.700Z",
+      "ms": 510
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources"
+   }
+  }
+ },
+ {
+  "id": "m16",
+  "route": "/chat",
+  "params": {
+   "message": "What year did the Berlin Wall fall?"
+  },
+  "status": 200,
+  "ms": 753,
+  "body": {
+   "answer": "The Berlin Wall fell in 1989, marking the end of the division between East and West Germany and a pivotal moment in the Cold War.",
+   "reply": "The Berlin Wall fell in 1989, marking the end of the division between East and West Germany and a pivotal moment in the Cold War.",
+   "brief": "The Berlin Wall fell in 1989.",
+   "confidence": 0.7,
+   "source": "Groq (gpt-oss-120b, falling back to qwen3.8-27b and gpt-oss-20b)",
+   "reason": "The Berlin Wall fell in 1989, marking the end of the division between East and West Germany and a pivotal moment in the Cold War.",
+   "checked_at": "2026-12-09T16:50:50.963Z",
+   "receipt": {
+    "id": "984d10cd-c9d7-4a23-9ad2-a6e6f5609331",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-09T16:50:50.963Z",
+    "upstream": [
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:50:50.538Z",
+      "ms": 424
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources"
+   }
+  }
+ },
+ {
+  "id": "m17",
+  "route": "/chat",
+  "params": {
+   "message": "Who is the current president of the United States?"
+  },
+  "status": 200,
+  "ms": 1381,
+  "body": {
+   "answer": "Donald Trump is the current U.S. president, having begun his term in 2025 and serving until 20 January 2029, according to Wikidata.",
+   "reply": "Donald Trump is the current U.S. president, having begun his term in 2025 and serving until 20 January 2029, according to Wikidata.",
+   "brief": "Donald Trump is the current U.S. president (term 2025-2029).",
+   "confidence": 0.85,
+   "source": "Wikidata (read at answer time), wording by Groq (gpt-oss-120b, falling back to qwen3.8-27b and gpt-oss-20b)",
+   "reason": "Donald Trump is the current U.S. president, having begun his term in 2025 and serving until 20 January 2029, according to Wikidata.",
+   "checked_at": "2026-12-09T16:51:02.359Z",
+   "receipt": {
+    "id": "3ec599f5-1882-420b-9614-0ac69a60975d",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-09T16:51:02.359Z",
+    "upstream": [
+     {
+      "url": "https://www.wikidata.org/w/api.php?action=wbsearchentities&search=president+of+the+United+States&language=en&format=json&limit=3",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T16:51:01.355Z",
+      "ms": 153
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?action=wbgetclaims&entity=Q11696&property=P1308&format=json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T16:51:01.509Z",
+      "ms": 47
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?action=wbgetclaims&entity=Q17512211&property=P1308&format=json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T16:51:01.510Z",
+      "ms": 47
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q22686&props=labels&languages=en%7Cmul&format=json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T16:51:01.559Z",
+      "ms": 137
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?action=wbgetclaims&entity=Q22686&property=P570&format=json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T16:51:01.559Z",
+      "ms": 131
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:51:01.698Z",
+      "ms": 659
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unclear",
+    "ledger": "/sources"
+   }
+  }
+ },
+ {
+  "id": "v01",
+  "route": "/web-search",
+  "params": {
+   "query": "Who won the 2026 Nobel Prize in Literature?"
+  },
+  "status": 200,
+  "ms": 3201,
+  "body": {
+   "answer": "Anne Carson won the 2026 Nobel Prize in Literature.",
+   "articles": [
+    {
+     "title": "Why Anne Carson Won the 2026 Nobel Prize in Literature",
+     "source": "Harvard Independent",
+     "published": "2026-10-22T07:00:00.000Z",
+     "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxNWktHeXhqZ2ZVVHJ0NGd6ZklKYkhLdG1Cd2U3RXR1RHE0VlRhZUN5WEJuVXpLN2dmbEIyOVZ1NS03N2tFenk4WkNJSERfTEZUVGxUZFp6YVFoTmdudm1wemtCcTd0a3VYLWFhRldVLU5kOVBjRFN3X0RVV2JVdTZmWEtZdVJzSF9NSnFnR1dnQQ?oc=5"
+    },
+    {
+     "title": "Anne Carson has won the 2026 Nobel Prize in Literature.",
+     "source": "Literary Hub",
+     "published": "2026-10-08T07:00:00.000Z",
+     "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE1yRkpsMkZiaVB3LWtPZmFqZ3VUdUZWS3lNTWIxWlNfbGpNMDF6X1FVLWNPMWwwX3JDWnQ3bWVxWDVfc29obElkaTRhYkxYRTRDLWJvd3lTOXlyaVUtb2l0RTFRaElfcVhCckZVWGNYSS10YV9lMWEzREZJWm5CMnc?oc=5"
+    }
+   ],
+   "sources": [
+    "https://news.google.com/rss/articles/CBMijwFBVV95cUxNWktHeXhqZ2ZVVHJ0NGd6ZklKYkhLdG1Cd2U3RXR1RHE0VlRhZUN5WEJuVXpLN2dmbEIyOVZ1NS03N2tFenk4WkNJSERfTEZUVGxUZFp6YVFoTmdudm1wemtCcTd0a3VYLWFhRldVLU5kOVBjRFN3X0RVV2JVdTZmWEtZdVJzSF9NSnFnR1dnQQ?oc=5",
+    "https://news.google.com/rss/articles/CBMif0FVX3lxTE1yRkpsMkZiaVB3LWtPZmFqZ3VUdUZWS3lNTWIxWlNfbGpNMDF6X1FVLWNPMWwwX3JDWnQ3bWVxWDVfc29obElkaTRhYkxYRTRDLWJvd3lTOXlyaVUtb2l0RTFRaElfcVhCckZVWGNYSS10YV9lMWEzREZJWm5CMnc?oc=5"
+   ],
+   "background": "The Nobel Prizes are awards administered by the Nobel Foundation and granted in accordance with the principle of \"for the greatest benefit to humankind\".",
+   "verdict": "answered",
+   "confidence": 0.8,
+   "direct_answer": "Anne Carson won the 2026 Nobel Prize in Literature.",
+   "brief_basis": "one sentence written by a language model (Groq) from what this search found",
+   "reason": "Anne Carson won the 2026 Nobel Prize in Literature. The most relevant available reports are \"Why Anne Carson Won the 2026 Nobel Prize in Literature\" (Harvard Independent, 22 October 2026) and \"Anne Carson has won the 2026 Nobel Prize in Literature.\" (Literary Hub, 8 October 2026). Source: Google News search.",
+   "brief": "Anne Carson won the 2026 Nobel Prize in Literature.",
+   "checked_at": "2026-12-09T16:51:15.573Z",
+   "receipt": {
+    "id": "3cbab5dd-0250-4cc7-90f1-5a9051d5cb7a",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-09T16:51:15.573Z",
+    "upstream": [
+     {
+      "url": "https://www.wikidata.org/w/api.php?format=json&action=wbsearchentities&language=en&type=item&limit=7&search=2026+Nobel+Prize+in+Literature",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T16:51:12.712Z",
+      "ms": 111
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?format=json&action=wbgetentities&props=claims%7Clabels&languages=en%7Cmul&ids=Q137760462",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T16:51:12.825Z",
+      "ms": 70
+     },
+     {
+      "url": "https://news.google.com/rss/search?q=won%20the%202026%20Nobel%20Prize%20in%20Literature",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T16:51:12.898Z",
+      "ms": 763
+     },
+     {
+      "url": "https://en.wikipedia.org/api/rest_v1/page/summary/Nobel_Prize",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T16:51:12.900Z",
+      "ms": 107
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:51:13.679Z",
+      "ms": 387
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:51:14.070Z",
+      "ms": 761
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:51:14.070Z",
+      "ms": 1501
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "v02",
+  "route": "/web-search",
+  "params": {
+   "query": "Who is the current president of France?"
+  },
+  "status": 200,
+  "ms": 510,
+  "body": {
+   "answer": "The current President of the French Republic is Emmanuel Macron, in office since 2017.",
+   "articles": [],
+   "sources": [
+    "https://www.wikidata.org/wiki/Q191954"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.9,
+   "reason": "The current President of the French Republic is Emmanuel Macron, in office since 2017. Source: Wikidata.",
+   "brief": "The current President of the French Republic is Emmanuel Macron.",
+   "checked_at": "2026-12-09T16:51:26.119Z",
+   "receipt": {
+    "id": "fcbeb470-c567-41b9-974f-81094e817d4b",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-09T16:51:26.119Z",
+    "upstream": [
+     {
+      "url": "https://www.wikidata.org/w/api.php?action=wbsearchentities&search=president+of+France&language=en&format=json&limit=3",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T16:51:25.918Z",
+      "ms": 95
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?action=wbgetclaims&entity=Q191954&property=P1308&format=json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T16:51:26.014Z",
+      "ms": 40
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q3052772&props=labels&languages=en%7Cmul&format=json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T16:51:26.055Z",
+      "ms": 59
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?action=wbgetclaims&entity=Q3052772&property=P570&format=json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T16:51:26.056Z",
+      "ms": 63
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "v03",
+  "route": "/web-search",
+  "params": {
+   "query": "What is the latest stable version of Python?"
+  },
+  "status": 200,
+  "ms": 377,
+  "body": {
+   "answer": "The latest stable Python release is 3.15.3, released on 8 December 2026 (the 3.15 release cycle).",
+   "articles": [],
+   "sources": [
+    "https://endoflife.date/python"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.9,
+   "reason": "The latest stable Python release is 3.15.3, released on 8 December 2026 (the 3.15 release cycle). Source: endoflife.date.",
+   "brief": "The latest stable Python release is 3.15.3, released on 8 December 2026.",
+   "checked_at": "2026-12-09T16:51:36.491Z",
+   "receipt": {
+    "id": "223f9ea7-7a47-43f8-8f2e-d609b66aee3e",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-09T16:51:36.491Z",
+    "upstream": [
+     {
+      "url": "https://endoflife.date/api/python.json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T16:51:36.476Z",
+      "ms": 14
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "v04",
+  "route": "/web-search",
+  "params": {
+   "query": "Who won the 2026 World Series?"
+  },
+  "status": 200,
+  "ms": 661,
+  "body": {
+   "answer": "Milwaukee Brewers won the 2026 World Series, which ended on 2026-10-28, as Wikidata records it.",
+   "articles": [],
+   "sources": [
+    "https://www.wikidata.org/wiki/Q141598237"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.85,
+   "reason": "Milwaukee Brewers won the 2026 World Series, which ended on 2026-10-28, as Wikidata records it. Source: https://www.wikidata.org/wiki/Q141598237",
+   "direct_answer": "Milwaukee Brewers won the 2026 World Series, which ended on 2026-10-28, as Wikidata records it.",
+   "brief": "Milwaukee Brewers won the 2026 World Series, which ended on 2026-10-28.",
+   "checked_at": "2026-12-09T16:51:47.156Z",
+   "receipt": {
+    "id": "cb4105e1-8208-4d1b-abdb-0c28772a9bd0",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-09T16:51:47.156Z",
+    "upstream": [
+     {
+      "url": "https://www.wikidata.org/w/api.php?format=json&action=wbsearchentities&language=en&type=item&limit=7&search=2026+World+Series",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T16:51:46.858Z",
+      "ms": 161
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?format=json&action=wbgetentities&props=claims%7Clabels&languages=en%7Cmul&ids=Q141598237%7CQ136455972%7CQ138632082%7CQ141175231%7CQ138008481",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T16:51:47.021Z",
+      "ms": 72
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?format=json&action=wbgetentities&props=labels&languages=en%7Cmul&ids=Q848103",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T16:51:47.095Z",
+      "ms": 60
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "v05",
+  "route": "/web-search",
+  "params": {
+   "query": "What is the current US inflation rate?"
+  },
+  "status": 200,
+  "ms": 2310,
+  "body": {
+   "answer": "The US Federal Reserve is expected to raise interest rates in a battle against sustained inflation.",
+   "articles": [
+    {
+     "title": "Federal Reserve expected to raise interest rates, ratcheting up inflation fight - ABC News",
+     "source": "Breaking News, Latest News and Videos",
+     "published": "2026-12-09T10:18:49.000Z",
+     "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxOemRqUWpIMHhHVjNBVVJ0QVViRm5qWEJKWnBCWDZGNWdNRGhHVnQ2Snp2T2hpS3ZTLWoyVS03eUNjZGM2YnV6V05lcm1icm5RZ1ZnT2hBUXVkU0tDZ1VYTVYxekFzV1N1LXZ3MU5GZnBwbU5pdnVqcVhUVXUxS1ZucjlxVFpkLXpJSzktei1Ha1pZUF9PN0prc19IOWJGVmt4QnJuU1NlY0NyOXNtQWZCSlVnNTjSAboBQVVfeXFMTmlqX2NPWnU3TlNWOUU0MlkzR2FmUzZ4eGo2VDFJSXljSnRvTFhlSnJQUUl4aVdEdjM1NEtyclVFa1dCZS1YTXFGcTNpWDZnYmFjRl9wc3Y5bU1fejNPcGpIZGhudDhTY3RGRlBEdU1ZcWRYeWh3Q2toUUNCQ0ZrM2FLRjJWcFl0a0FOUUJyN1hWM2pTcGFNUEQ5b0hXLXNFcHNUdF9LZHFuTnNqYk5NOGJoTWpmY050Tlln?oc=5"
+    },
+    {
+     "title": "US Fed expected to raise rates in battle against sustained inflation",
+     "source": "AFP.com",
+     "published": "2026-12-09T07:25:15.000Z",
+     "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxPTk4tMFNPNzJYemVCb1RJbFlpeEc0WmhyTUgySUFnZHliNVcwQWw2Z2NPYUtmQ0tWbFNEOFQtMUVmZ0pTTXpLY3lyWmpzdzgxRjlsSGZCeE52MVRlN0p6R3NuNzFlc3NzR1dqbjMwYmoybkRFbkd2Ym5IOTRjbEpHMDJkb0hJVzFFaHM0ZDBB?oc=5"
+    }
+   ],
+   "sources": [
+    "https://news.google.com/rss/articles/CBMitAFBVV95cUxOemRqUWpIMHhHVjNBVVJ0QVViRm5qWEJKWnBCWDZGNWdNRGhHVnQ2Snp2T2hpS3ZTLWoyVS03eUNjZGM2YnV6V05lcm1icm5RZ1ZnT2hBUXVkU0tDZ1VYTVYxekFzV1N1LXZ3MU5GZnBwbU5pdnVqcVhUVXUxS1ZucjlxVFpkLXpJSzktei1Ha1pZUF9PN0prc19IOWJGVmt4QnJuU1NlY0NyOXNtQWZCSlVnNTjSAboBQVVfeXFMTmlqX2NPWnU3TlNWOUU0MlkzR2FmUzZ4eGo2VDFJSXljSnRvTFhlSnJQUUl4aVdEdjM1NEtyclVFa1dCZS1YTXFGcTNpWDZnYmFjRl9wc3Y5bU1fejNPcGpIZGhudDhTY3RGRlBEdU1ZcWRYeWh3Q2toUUNCQ0ZrM2FLRjJWcFl0a0FOUUJyN1hWM2pTcGFNUEQ5b0hXLXNFcHNUdF9LZHFuTnNqYk5NOGJoTWpmY050Tlln?oc=5",
+    "https://news.google.com/rss/articles/CBMijgFBVV95cUxPTk4tMFNPNzJYemVCb1RJbFlpeEc0WmhyTUgySUFnZHliNVcwQWw2Z2NPYUtmQ0tWbFNEOFQtMUVmZ0pTTXpLY3lyWmpzdzgxRjlsSGZCeE52MVRlN0p6R3NuNzFlc3NzR1dqbjMwYmoybkRFbkd2Ym5IOTRjbEpHMDJkb0hJVzFFaHM0ZDBB?oc=5"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.8,
+   "direct_answer": "The US Federal Reserve is expected to raise interest rates in a battle against sustained inflation.",
+   "reason": "The US Federal Reserve is expected to raise interest rates in a battle against sustained inflation. The most relevant current reports are \"Federal Reserve expected to raise interest rates, ratcheting up inflation fight - ABC News\" (Breaking News, Latest News and Videos, 9 December 2026) and \"US Fed expected to raise rates in battle against sustained inflation\" (AFP.com, 9 December 2026). Source: Google News search.",
+   "brief": "The US Federal Reserve is expected to raise interest rates in a battle.",
+   "checked_at": "2026-12-09T16:51:59.470Z",
+   "receipt": {
+    "id": "baf2684c-1f9e-4fff-a91d-9cdaf5fedcd1",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-09T16:51:59.470Z",
+    "upstream": [
+     {
+      "url": "https://news.google.com/rss/search?q=inflation%20rate%20when%3A30d",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T16:51:57.531Z",
+      "ms": 618
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:51:58.163Z",
+      "ms": 429
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:51:58.594Z",
+      "ms": 763
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:51:58.595Z",
+      "ms": 874
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "v06",
+  "route": "/web-search",
+  "params": {
+   "query": "What did the Bank of England decide at its last meeting?"
+  },
+  "status": 200,
+  "ms": 4095,
+  "body": {
+   "answer": "The Bank of England meeting is about deciding mortgage rates and that the next base-rate decision will be announced later.",
+   "articles": [
+    {
+     "title": "Inside the secret Bank of England meeting that decides what rate you pay on your mortgage",
+     "source": "The i Paper",
+     "published": "2023-09-18T07:00:00.000Z",
+     "url": "https://news.google.com/rss/articles/CBMizgFBVV95cUxQR1QyYmVuQjVMX0oxRVZmUlllS3dCY2RpVHdlZEplempmTVRHd3A3cUlQc2NXMzJTZnlXQTNySVNfNUlIdy11X3FNdnQ2UmM5U3pWcVBrd2lDdnIwMVRKUkYzTnJjNHREdnNIcVY1QktwRzctdURXUlZWdEJmZ2szSHhOUWw4MUFib1RSSWN4RDZkVmp3RVVRcFZibE5oT0N0X09HRWZwT1FjWXFQWDdRQktjdHdxNi0xTEJZZzgxaDhpdV9OS1A0Q3hHdmN6dw?oc=5"
+    },
+    {
+     "title": "When will the next Bank of England base rate decision be announced?",
+     "source": "MoneyWeek",
+     "published": "2026-11-09T08:00:00.000Z",
+     "url": "https://news.google.com/rss/articles/CBMikgFBVV95cUxNamFxbWpIU3dRc0dEcDYtZ1VOOS1zWVYyMEluX3lYdmJkdmlMR1N4RlN4cl9RUFZrZ3BJMldENmp3SkR0dm8wcHRhOUV6eUxvcEpoWUNxS2xfanhPaUpjYWtVZ2IwVmh6VEZCME5XZG5NOTRrRDNVUVV1X0h1bXpWbTlXTFI5bEctMGt4X0NFRzBGUQ?oc=5"
+    }
+   ],
+   "sources": [
+    "https://news.google.com/rss/articles/CBMizgFBVV95cUxQR1QyYmVuQjVMX0oxRVZmUlllS3dCY2RpVHdlZEplempmTVRHd3A3cUlQc2NXMzJTZnlXQTNySVNfNUlIdy11X3FNdnQ2UmM5U3pWcVBrd2lDdnIwMVRKUkYzTnJjNHREdnNIcVY1QktwRzctdURXUlZWdEJmZ2szSHhOUWw4MUFib1RSSWN4RDZkVmp3RVVRcFZibE5oT0N0X09HRWZwT1FjWXFQWDdRQktjdHdxNi0xTEJZZzgxaDhpdV9OS1A0Q3hHdmN6dw?oc=5",
+    "https://news.google.com/rss/articles/CBMikgFBVV95cUxNamFxbWpIU3dRc0dEcDYtZ1VOOS1zWVYyMEluX3lYdmJkdmlMR1N4RlN4cl9RUFZrZ3BJMldENmp3SkR0dm8wcHRhOUV6eUxvcEpoWUNxS2xfanhPaUpjYWtVZ2IwVmh6VEZCME5XZG5NOTRrRDNVUVV1X0h1bXpWbTlXTFI5bEctMGt4X0NFRzBGUQ?oc=5"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.8,
+   "direct_answer": "The Bank of England meeting is about deciding mortgage rates and that the next base-rate decision will be announced later.",
+   "reason": "The Bank of England meeting is about deciding mortgage rates and that the next base-rate decision will be announced later. The most relevant available reports are \"Inside the secret Bank of England meeting that decides what rate you pay on your mortgage\" (The i Paper, 18 September 2023) and \"When will the next Bank of England base rate decision be announced?\" (MoneyWeek, 9 November 2026). Source: Google News search.",
+   "brief": "The Bank of England meeting is about deciding mortgage rates and that the next.",
+   "checked_at": "2026-12-09T16:52:13.543Z",
+   "receipt": {
+    "id": "337ab542-37f7-4044-8093-55a281e57cd1",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-09T16:52:13.543Z",
+    "upstream": [
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*&gsrsearch=What%20did%20the%20Bank%20of%20England%20decide%20at%20its%20last%20meeting%3F",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T16:52:09.835Z",
+      "ms": 596
+     },
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*&gsrsearch=bank%20england%20decide%20last%20meeting",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T16:52:09.836Z",
+      "ms": 418
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:52:10.433Z",
+      "ms": 229
+     },
+     {
+      "url": "https://news.google.com/rss/search?q=Bank%20of%20England%20decide%20at%20its%20last%20meeting",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T16:52:10.663Z",
+      "ms": 694
+     },
+     {
+      "url": "https://en.wikipedia.org/api/rest_v1/page/summary/Bank",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T16:52:10.664Z",
+      "ms": 4
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:52:11.364Z",
+      "ms": 1779
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:52:13.145Z",
+      "ms": 374
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:52:13.146Z",
+      "ms": 396
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "v07",
+  "route": "/web-search",
+  "params": {
+   "query": "When is Python 3.10 end of life?"
+  },
+  "status": 200,
+  "ms": 395,
+  "body": {
+   "answer": "Python 3.10 reached end of life on 1 October 2026.",
+   "articles": [],
+   "sources": [
+    "https://endoflife.date/python"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.9,
+   "reason": "Python 3.10 reached end of life on 1 October 2026. Source: endoflife.date.",
+   "brief": "Python 3.10 reached end of life on 1 October 2026.",
+   "checked_at": "2026-12-09T16:52:23.998Z",
+   "receipt": {
+    "id": "5142df6a-4724-4171-aacc-43bc95aa7cc2",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-09T16:52:23.998Z",
+    "upstream": [
+     {
+      "url": "https://endoflife.date/api/python.json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T16:52:23.980Z",
+      "ms": 17
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "v08",
+  "route": "/web-search",
+  "params": {
+   "query": "Who is the CEO of OpenAI?"
+  },
+  "status": 200,
+  "ms": 620,
+  "body": {
+   "answer": "The current CEO of OpenAI is Sam Altman, in office since 2023.",
+   "articles": [],
+   "sources": [
+    "https://www.wikidata.org/wiki/Q21708200"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.9,
+   "reason": "The current CEO of OpenAI is Sam Altman, in office since 2023. Source: Wikidata.",
+   "brief": "The current CEO of OpenAI is Sam Altman, in office since 2023.",
+   "checked_at": "2026-12-09T16:52:34.640Z",
+   "receipt": {
+    "id": "42455b89-678d-4ce7-9180-4ffca0f00d59",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-09T16:52:34.640Z",
+    "upstream": [
+     {
+      "url": "https://www.wikidata.org/w/api.php?action=wbsearchentities&search=OpenAI&language=en&format=json&limit=3",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T16:52:34.392Z",
+      "ms": 114
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?action=wbgetclaims&entity=Q21708200&property=P169&format=json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T16:52:34.507Z",
+      "ms": 60
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q7407093&props=labels&languages=en%7Cmul&format=json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T16:52:34.569Z",
+      "ms": 70
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?action=wbgetclaims&entity=Q7407093&property=P570&format=json",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T16:52:34.569Z",
+      "ms": 51
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "v09",
+  "route": "/web-search",
+  "params": {
+   "query": "Who won the 2026 Tour de France?"
+  },
+  "status": 200,
+  "ms": 3213,
+  "body": {
+   "answer": "Who earned the most prize money at the 2026 Tour de France.",
+   "articles": [
+    {
+     "title": "Who won the most prize money at the 2026 Tour de France?",
+     "source": "Cyclist",
+     "published": "2026-07-29T07:00:00.000Z",
+     "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE5ESWtWUThYdkd0V3FmNWlFLVBnUWZyaWRmdHl0bG0tU2ZxUUxzX2xhNnBWbDZLZVNGZUV6aER3eEtHakl2bU9tYmRYc3dVclp3S01wOExfM1dLYl82dXJGbVJUWGJ1anZjcUxpVlJ5bUhkU3oz?oc=5"
+    },
+    {
+     "title": "How much prize money is won at the 2026 Tour de France?",
+     "source": "IDLprocycling.com",
+     "published": "2026-07-27T07:00:00.000Z",
+     "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxNNXRlMHN1Tl8zblN0c18tX2xUdW5MZkJnMVY1Ml9EZEU5MFMxZ243dXpUNlVBOVpRUnh4Umk2OVo5NXMzTlBERzZOcWdaQ1dHcldaMFVfeFNyM3VqU3Z5QVhVZ2JpcGlRSHY0cFZmbmloUzMxYUl5c1Q0ZHR5alVYd1JXZTU5Wk1rX2RsVC1MOTVPNk9pTk5fSGt2alRGaVpnRmczelBsXzNxUUEzLXRpTjEwazRTNlY1SzR3?oc=5"
+    }
+   ],
+   "sources": [
+    "https://news.google.com/rss/articles/CBMidEFVX3lxTE5ESWtWUThYdkd0V3FmNWlFLVBnUWZyaWRmdHl0bG0tU2ZxUUxzX2xhNnBWbDZLZVNGZUV6aER3eEtHakl2bU9tYmRYc3dVclp3S01wOExfM1dLYl82dXJGbVJUWGJ1anZjcUxpVlJ5bUhkU3oz?oc=5",
+    "https://news.google.com/rss/articles/CBMiuwFBVV95cUxNNXRlMHN1Tl8zblN0c18tX2xUdW5MZkJnMVY1Ml9EZEU5MFMxZ243dXpUNlVBOVpRUnh4Umk2OVo5NXMzTlBERzZOcWdaQ1dHcldaMFVfeFNyM3VqU3Z5QVhVZ2JpcGlRSHY0cFZmbmloUzMxYUl5c1Q0ZHR5alVYd1JXZTU5Wk1rX2RsVC1MOTVPNk9pTk5fSGt2alRGaVpnRmczelBsXzNxUUEzLXRpTjEwazRTNlY1SzR3?oc=5"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.8,
+   "direct_answer": "Who earned the most prize money at the 2026 Tour de France.",
+   "reason": "Who earned the most prize money at the 2026 Tour de France. The most relevant available reports are \"Who won the most prize money at the 2026 Tour de France?\" (Cyclist, 29 July 2026) and \"How much prize money is won at the 2026 Tour de France?\" (IDLprocycling.com, 27 July 2026). Source: Google News search.",
+   "brief": "Who earned the most prize money at the 2026 Tour de France.",
+   "checked_at": "2026-12-09T16:52:47.853Z",
+   "receipt": {
+    "id": "0a67295e-463c-4421-80c0-79629ecfb289",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-09T16:52:47.853Z",
+    "upstream": [
+     {
+      "url": "https://www.wikidata.org/w/api.php?format=json&action=wbsearchentities&language=en&type=item&limit=7&search=2026+Tour+de+France",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T16:52:44.979Z",
+      "ms": 104
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?format=json&action=wbgetentities&props=claims%7Clabels&languages=en%7Cmul&ids=Q126721429%7CQ134717284%7CQ130729369%7CQ130729386%7CQ130755144%7CQ135993990%7CQ135982990",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T16:52:45.084Z",
+      "ms": 161
+     },
+     {
+      "url": "https://news.google.com/rss/search?q=won%20the%202026%20Tour%20de%20France",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T16:52:45.287Z",
+      "ms": 912
+     },
+     {
+      "url": "https://en.wikipedia.org/api/rest_v1/page/summary/Tour",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T16:52:45.288Z",
+      "ms": 13
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:52:46.218Z",
+      "ms": 1148
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:52:47.368Z",
+      "ms": 136
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:52:47.368Z",
+      "ms": 321
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:52:47.505Z",
+      "ms": 347
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "v10",
+  "route": "/web-search",
+  "params": {
+   "query": "What is the capital of Australia?"
+  },
+  "status": 200,
+  "ms": 1216,
+  "body": {
+   "answer": "Canberra is the capital of Australia [1][4].",
+   "articles": [],
+   "sources": [
+    "https://en.wikipedia.org/wiki/Australian_Capital_Territory",
+    "https://en.wikipedia.org/wiki/Canberra"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.8,
+   "reason": "Canberra is the capital of Australia [1][4]. Sources: [1] Wikipedia's \"Australian Capital Territory\"; [4] Wikipedia's \"Canberra\".",
+   "brief": "Canberra is the capital of Australia.",
+   "checked_at": "2026-12-09T16:52:59.081Z",
+   "receipt": {
+    "id": "52e05daf-1b37-4eda-b635-37e4a4a6629e",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-09T16:52:59.081Z",
+    "upstream": [
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*&gsrsearch=What%20is%20the%20capital%20of%20Australia%3F",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T16:52:58.183Z",
+      "ms": 501
+     },
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*&gsrsearch=capital%20australia",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T16:52:58.184Z",
+      "ms": 414
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:52:58.686Z",
+      "ms": 393
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "v11",
+  "route": "/web-search",
+  "params": {
+   "query": "When will GTA 6 be released?"
+  },
+  "status": 200,
+  "ms": 5182,
+  "body": {
+   "answer": "The most relevant current reports are \"GTA 6: When Will It Be Released On PC?\"",
+   "articles": [
+    {
+     "title": "GTA 6: When Will It Be Released On PC?",
+     "source": "HuffPost UK",
+     "published": "2026-12-01T08:00:00.000Z",
+     "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxOWW5vYjZJcU91TWlHbjdCeUZ4OW5tRnpTWlVod3VVR0M4a2ZmX0hFUEdNVkVObWFCTUx3SmZwZlhyTkNJM2FleGhzaFlkREVzUnhRdGphVnlOeU9OMmVuM1VvYjg5NW10aEEzNlBNeUhkcnUxWUpuSmtZTFZhb0JObGhydU1ONXNBSklYS1lwN3U?oc=5"
+    },
+    {
+     "title": "GTA 6 Is Finally Out. When Will It Be Released On PC?",
+     "source": "Yahoo News UK",
+     "published": "2026-11-19T08:00:00.000Z",
+     "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTFBYMGpPTjNUYm1vY2pzR2pqdkJhb2hBOEJMOFNWVC1Ic0ZDNFpub0o1M0lndXFUWm5kWVVNelhrTVVnVjc5VkRzbENZT1BaS0JOaGtqb0xzSHhadHlMZWZ1TWNVRmJZVjE4c1B2WHc1ZEhqVEtf?oc=5"
+    }
+   ],
+   "sources": [
+    "https://news.google.com/rss/articles/CBMikAFBVV95cUxOWW5vYjZJcU91TWlHbjdCeUZ4OW5tRnpTWlVod3VVR0M4a2ZmX0hFUEdNVkVObWFCTUx3SmZwZlhyTkNJM2FleGhzaFlkREVzUnhRdGphVnlOeU9OMmVuM1VvYjg5NW10aEEzNlBNeUhkcnUxWUpuSmtZTFZhb0JObGhydU1ONXNBSklYS1lwN3U?oc=5",
+    "https://news.google.com/rss/articles/CBMidEFVX3lxTFBYMGpPTjNUYm1vY2pzR2pqdkJhb2hBOEJMOFNWVC1Ic0ZDNFpub0o1M0lndXFUWm5kWVVNelhrTVVnVjc5VkRzbENZT1BaS0JOaGtqb0xzSHhadHlMZWZ1TWNVRmJZVjE4c1B2WHc1ZEhqVEtf?oc=5"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.8,
+   "direct_answer": null,
+   "reason": "The most relevant current reports are \"GTA 6: When Will It Be Released On PC?\" (HuffPost UK, 1 December 2026) and \"GTA 6 Is Finally Out. When Will It Be Released On PC?\" (Yahoo News UK, 19 November 2026). Source: Google News search.",
+   "brief": "GTA 6: When Will It Be Released On PC? (HuffPost UK)",
+   "checked_at": "2026-12-09T16:53:14.280Z",
+   "receipt": {
+    "id": "22e4386e-dde6-4444-89fb-98148ee73425",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-09T16:53:14.280Z",
+    "upstream": [
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*&gsrsearch=When%20will%20GTA%206%20be%20released%3F",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T16:53:09.436Z",
+      "ms": 270
+     },
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*&gsrsearch=gta%206%20released",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T16:53:09.438Z",
+      "ms": 338
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:53:09.777Z",
+      "ms": 469
+     },
+     {
+      "url": "https://news.google.com/rss/search?q=When%20will%20GTA%206%20be%20released",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T16:53:10.248Z",
+      "ms": 936
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:53:11.203Z",
+      "ms": 1140
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:53:12.346Z",
+      "ms": 272
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:53:12.346Z",
+      "ms": 125
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:53:12.618Z",
+      "ms": 1661
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "v12",
+  "route": "/web-search",
+  "params": {
+   "query": "Who won the 2026 Nobel Prize in Physics?"
+  },
+  "status": 200,
+  "ms": 4786,
+  "body": {
+   "answer": "On the 2026 Nobel Prize in Physics and a lecture by Francis Halzen.",
+   "articles": [
+    {
+     "title": "Decoding the 2026 Nobel Prize in Physics: Exploring the universe with 1 km³ of Antarctic ice",
+     "source": "Phys.org",
+     "published": "2026-12-08T19:20:10.000Z",
+     "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTE52ZmJXMXN3SlQ1S2x4LTdwUUxoNTBfRkttLU5hWlFvOXI3LWhTdGFtS1pDUEl2dlBOeTJfdVdyYkJXSnpObzRKOTFwNWpHbFNkcm9jaTFXbjVhdkJkVVpqQzZWeTlDRkx0bHBESE1HbVJPZWp1dnBMSjRXSVI0dw?oc=5"
+    },
+    {
+     "title": "Transcript: 2026 Nobel Prize Lecture In Physics w/ Francis Halzen",
+     "source": "The Singju Post",
+     "published": "2026-12-08T12:39:52.000Z",
+     "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxPWHRuZFJMWXVuZERzWHNfMzlpckxDR192cE55X2dRcjcxMk94SHRuQ19JQy1uNkRoUzhNWHM2aTZLT3oyNkZ5WmFXM2J0c25LRjZPQ1EwOVlnTU43SWgwdVhoaWpXSmtGVmNKYmhkbUZSX2VXc1pCNkxMdHI1aXdhN1RRZmwwNDBwZHRGekRPc24?oc=5"
+    }
+   ],
+   "sources": [
+    "https://news.google.com/rss/articles/CBMifkFVX3lxTE52ZmJXMXN3SlQ1S2x4LTdwUUxoNTBfRkttLU5hWlFvOXI3LWhTdGFtS1pDUEl2dlBOeTJfdVdyYkJXSnpObzRKOTFwNWpHbFNkcm9jaTFXbjVhdkJkVVpqQzZWeTlDRkx0bHBESE1HbVJPZWp1dnBMSjRXSVI0dw?oc=5",
+    "https://news.google.com/rss/articles/CBMikAFBVV95cUxPWHRuZFJMWXVuZERzWHNfMzlpckxDR192cE55X2dRcjcxMk94SHRuQ19JQy1uNkRoUzhNWHM2aTZLT3oyNkZ5WmFXM2J0c25LRjZPQ1EwOVlnTU43SWgwdVhoaWpXSmtGVmNKYmhkbUZSX2VXc1pCNkxMdHI1aXdhN1RRZmwwNDBwZHRGekRPc24?oc=5"
+   ],
+   "background": "The Nobel Prizes are awards administered by the Nobel Foundation and granted in accordance with the principle of \"for the greatest benefit to humankind\".",
+   "verdict": "answered",
+   "confidence": 0.8,
+   "direct_answer": "On the 2026 Nobel Prize in Physics and a lecture by Francis Halzen.",
+   "reason": "On the 2026 Nobel Prize in Physics and a lecture by Francis Halzen. The most relevant current reports are \"Decoding the 2026 Nobel Prize in Physics: Exploring the universe with 1 km³ of Antarctic ice\" (Phys.org, 8 December 2026) and \"Transcript: 2026 Nobel Prize Lecture In Physics w/ Francis Halzen\" (The Singju Post, 8 December 2026). Source: Google News search.",
+   "brief": "On the 2026 Nobel Prize in Physics and a lecture by Francis Halzen.",
+   "checked_at": "2026-12-09T16:53:29.040Z",
+   "receipt": {
+    "id": "b140d4b6-64e4-4d0e-8ecf-b694b3fdeee3",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-09T16:53:29.040Z",
+    "upstream": [
+     {
+      "url": "https://www.wikidata.org/w/api.php?format=json&action=wbsearchentities&language=en&type=item&limit=7&search=2026+Nobel+Prize+in+Physics",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T16:53:24.606Z",
+      "ms": 116
+     },
+     {
+      "url": "https://news.google.com/rss/search?q=won%20the%202026%20Nobel%20Prize%20in%20Physics",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T16:53:24.723Z",
+      "ms": 1193
+     },
+     {
+      "url": "https://en.wikipedia.org/api/rest_v1/page/summary/Nobel_Prize",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T16:53:24.724Z",
+      "ms": 12
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:53:25.933Z",
+      "ms": 2432
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:53:28.367Z",
+      "ms": 391
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:53:28.368Z",
+      "ms": 318
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 429,
+      "started_at": "2026-12-09T16:53:28.759Z",
+      "ms": 41
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:53:28.801Z",
+      "ms": 238
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "v13",
+  "route": "/web-search",
+  "params": {
+   "query": "Who won the 2026 Formula 1 drivers championship?"
+  },
+  "status": 200,
+  "ms": 693,
+  "body": {
+   "answer": "Andrea Kimi Antonelli won the 2026 Formula One World Championship drivers' title, which ended on 2026-12-06, as Wikidata records it.",
+   "articles": [],
+   "sources": [
+    "https://www.wikidata.org/wiki/Q115942640"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.85,
+   "reason": "Andrea Kimi Antonelli won the 2026 Formula One World Championship drivers' title, which ended on 2026-12-06, as Wikidata records it. Source: https://www.wikidata.org/wiki/Q115942640",
+   "direct_answer": "Andrea Kimi Antonelli won the 2026 Formula One World Championship drivers' title, which ended on 2026-12-06, as Wikidata records it.",
+   "brief": "Andrea Kimi Antonelli won the 2026 Formula One World Championship drivers'.",
+   "checked_at": "2026-12-09T16:53:39.774Z",
+   "receipt": {
+    "id": "9ebb469c-1fe7-44d7-8f26-e49d85723f70",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-09T16:53:39.774Z",
+    "upstream": [
+     {
+      "url": "https://www.wikidata.org/w/api.php?format=json&action=wbsearchentities&language=en&type=item&limit=7&search=2026+Formula+One+World+Championship",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T16:53:39.429Z",
+      "ms": 152
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?format=json&action=wbgetentities&props=claims%7Clabels&languages=en%7Cmul&ids=Q115942640",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T16:53:39.582Z",
+      "ms": 139
+     },
+     {
+      "url": "https://www.wikidata.org/w/api.php?format=json&action=wbgetentities&props=labels&languages=en%7Cmul&ids=Q112073790%7CQ63436479%7CQ172721%7CQ63436495",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T16:53:39.724Z",
+      "ms": 49
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "v14",
+  "route": "/web-search",
+  "params": {
+   "query": "Who won the 2026 Nobel Prize in Chemistry?"
+  },
+  "status": 200,
+  "ms": 2803,
+  "body": {
+   "answer": "The 2026 Nobel Prize in Chemistry was awarded to two scientists for their work.",
+   "articles": [
+    {
+     "title": "Life Is Asymmetric. The Scientists Who Figured Out Why Won the 2026 Nobel Prize in Chemistry",
+     "source": "WIRED",
+     "published": "2026-10-08T07:00:00.000Z",
+     "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxOMGJDa0UxLXBvTU1ZMzZna3V5WDZmRDVUc1hrVmdQbnZLeFRrT2pjand5XzFRZS1zZ0d0RHVUZUoyMGtob1A5ZDgzV3JFaVhpajJ5SVdjUTBEWXZvclE1OHFEQ190RGJESFJONVM0NDV2Z1NyNG1GcXZNY0FYeFFmSVVwbjd5YXNGT18wd0pEcDYzcGFKV0ZoUnNGSGNCNDRMQW9aU2tQR2llZ3RiaDNWOW95cGNhMGo2c1hlcA?oc=5"
+    },
+    {
+     "title": "Meet the two scientists who have just won the 2026 Nobel prize in chemistry",
+     "source": "Chemistry World",
+     "published": "2026-10-08T07:00:00.000Z",
+     "url": "https://news.google.com/rss/articles/CBMixgFBVV95cUxNQ3NwYkxNRTVyczhqNTBxSmJXaHA4bV9pQllVakFwZ3k3MlNwNmp5eTl2VG5nMWlSRjA5UlF4N1I3ZnlkSjhCdXpDUDlBRnN2YzVKZFBMOFNWcEdVWkMxS3QxLXpkVG9MTUVFcm0yaF9pcDNyNzMyT2ZYREpaLVllS1dLMnpQQmtNSnh6RDFqaDYyT2pMRy11T3N6cUJ2R2tkSURVZk4tM2JYMjhNYllPMEtVRDBkeEJ5V01uY2lVMlJKaXpha3c?oc=5"
+    }
+   ],
+   "sources": [
+    "https://news.google.com/rss/articles/CBMivAFBVV95cUxOMGJDa0UxLXBvTU1ZMzZna3V5WDZmRDVUc1hrVmdQbnZLeFRrT2pjand5XzFRZS1zZ0d0RHVUZUoyMGtob1A5ZDgzV3JFaVhpajJ5SVdjUTBEWXZvclE1OHFEQ190RGJESFJONVM0NDV2Z1NyNG1GcXZNY0FYeFFmSVVwbjd5YXNGT18wd0pEcDYzcGFKV0ZoUnNGSGNCNDRMQW9aU2tQR2llZ3RiaDNWOW95cGNhMGo2c1hlcA?oc=5",
+    "https://news.google.com/rss/articles/CBMixgFBVV95cUxNQ3NwYkxNRTVyczhqNTBxSmJXaHA4bV9pQllVakFwZ3k3MlNwNmp5eTl2VG5nMWlSRjA5UlF4N1I3ZnlkSjhCdXpDUDlBRnN2YzVKZFBMOFNWcEdVWkMxS3QxLXpkVG9MTUVFcm0yaF9pcDNyNzMyT2ZYREpaLVllS1dLMnpQQmtNSnh6RDFqaDYyT2pMRy11T3N6cUJ2R2tkSURVZk4tM2JYMjhNYllPMEtVRDBkeEJ5V01uY2lVMlJKaXpha3c?oc=5"
+   ],
+   "background": "The Nobel Prizes are awards administered by the Nobel Foundation and granted in accordance with the principle of \"for the greatest benefit to humankind\".",
+   "verdict": "answered",
+   "confidence": 0.8,
+   "direct_answer": "The 2026 Nobel Prize in Chemistry was awarded to two scientists for their work.",
+   "brief_basis": "one sentence written by a language model (Groq) from what this search found",
+   "reason": "The 2026 Nobel Prize in Chemistry was awarded to two scientists for their work. The most relevant available reports are \"Life Is Asymmetric. The Scientists Who Figured Out Why Won the 2026 Nobel Prize in Chemistry\" (WIRED, 8 October 2026) and \"Meet the two scientists who have just won the 2026 Nobel prize in chemistry\" (Chemistry World, 8 October 2026). Source: Google News search.",
+   "brief": "The 2026 Nobel Prize in Chemistry was awarded to two scientists for their work.",
+   "checked_at": "2026-12-09T16:53:52.585Z",
+   "receipt": {
+    "id": "5a34c3a4-2031-489e-9d42-d274d71176b0",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-09T16:53:52.585Z",
+    "upstream": [
+     {
+      "url": "https://www.wikidata.org/w/api.php?format=json&action=wbsearchentities&language=en&type=item&limit=7&search=2026+Nobel+Prize+in+Chemistry",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T16:53:50.115Z",
+      "ms": 88
+     },
+     {
+      "url": "https://news.google.com/rss/search?q=won%20the%202026%20Nobel%20Prize%20in%20Chemistry",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T16:53:50.205Z",
+      "ms": 857
+     },
+     {
+      "url": "https://en.wikipedia.org/api/rest_v1/page/summary/Nobel_Prize",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T16:53:50.206Z",
+      "ms": 14
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:53:51.082Z",
+      "ms": 291
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:53:51.376Z",
+      "ms": 1209
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 429,
+      "started_at": "2026-12-09T16:53:51.376Z",
+      "ms": 46
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:53:51.423Z",
+      "ms": 132
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "v15",
+  "route": "/web-search",
+  "params": {
+   "query": "Who won the 2026 Super Bowl?"
+  },
+  "status": 200,
+  "ms": 4699,
+  "body": {
+   "answer": "On the 2026 Super Bowl but do not state the winner.",
+   "articles": [
+    {
+     "title": "Who won the Super Bowl? What was Seahawks-Patriots Super Bowl 2026 score?",
+     "source": "The Courier-Journal",
+     "published": "2026-02-08T08:00:00.000Z",
+     "url": "https://news.google.com/rss/articles/CBMigwJBVV95cUxOUXl3NzZ6SWgxZTRieHhabmlkZVdQb25JMUJvazQ3UTk0cTNnZ2ZQa1ZRVjBFQVZ0ZmZmbFYwYjlEazlwUFNnZkQ1aEM1ZnEzVXZFLU5qdWZZR0dtSlZxT2VyTlJCRHo0SHFCd1MzWnctdkl6a2hpNHJOejNMR2RzYThNNVVKRUN3TTFqS2hBTHFvN2pDV1BsYkg3bnV4c3RNcUx6NzhIVGgwaGlBMGVYUy13STdUSHd0dTlRejZMUFNzNlNYdm0tZkFYYWhtSkRLRUVzeE1WWk1fMHljd3RzOTZPS2VkYnMwcmZVTHByb2RPOFA1Q2M1R1FrWVZXa3JLOUtJ?oc=5"
+    },
+    {
+     "title": "Time Magazine names Bad Bunny 2026 Icon of the Year after Super Bowl halftime show backlash",
+     "source": "New York Post",
+     "published": "2026-12-09T08:41:00.000Z",
+     "url": "https://news.google.com/rss/articles/CBMixwFBVV95cUxOeXdmQmhzeVFBYjNmOVU4YnBwWjJ0Tmd4WUpOcjJ6b1MtazJvWEs1VDFtd0hLQXBfNWhrWHhaZGJtaDNRRU5rWlFjSnRxX2ZzaDk2blFvcTFqa3dwRGpHcVc0ZVd3a2JaUEhhczlkSVU3T29hSTR0Tm1sN0I1V2ZUWTdXZmpOZVdwSHJtdXlQZEhXdFJLTEZqNG1kSGFMSVdhVGZTeWJFUjdTSmdIUjdDdW1icXdSMDh5amJPRDU5azl6aTlRSFFF?oc=5"
+    }
+   ],
+   "sources": [
+    "https://news.google.com/rss/articles/CBMigwJBVV95cUxOUXl3NzZ6SWgxZTRieHhabmlkZVdQb25JMUJvazQ3UTk0cTNnZ2ZQa1ZRVjBFQVZ0ZmZmbFYwYjlEazlwUFNnZkQ1aEM1ZnEzVXZFLU5qdWZZR0dtSlZxT2VyTlJCRHo0SHFCd1MzWnctdkl6a2hpNHJOejNMR2RzYThNNVVKRUN3TTFqS2hBTHFvN2pDV1BsYkg3bnV4c3RNcUx6NzhIVGgwaGlBMGVYUy13STdUSHd0dTlRejZMUFNzNlNYdm0tZkFYYWhtSkRLRUVzeE1WWk1fMHljd3RzOTZPS2VkYnMwcmZVTHByb2RPOFA1Q2M1R1FrWVZXa3JLOUtJ?oc=5",
+    "https://news.google.com/rss/articles/CBMixwFBVV95cUxOeXdmQmhzeVFBYjNmOVU4YnBwWjJ0Tmd4WUpOcjJ6b1MtazJvWEs1VDFtd0hLQXBfNWhrWHhaZGJtaDNRRU5rWlFjSnRxX2ZzaDk2blFvcTFqa3dwRGpHcVc0ZVd3a2JaUEhhczlkSVU3T29hSTR0Tm1sN0I1V2ZUWTdXZmpOZVdwSHJtdXlQZEhXdFJLTEZqNG1kSGFMSVdhVGZTeWJFUjdTSmdIUjdDdW1icXdSMDh5amJPRDU5azl6aTlRSFFF?oc=5"
+   ],
+   "background": "The Super Bowl is the league championship final game of the National Football League (NFL) of the United States.",
+   "verdict": "answered",
+   "confidence": 0.8,
+   "direct_answer": "On the 2026 Super Bowl but do not state the winner.",
+   "reason": "On the 2026 Super Bowl but do not state the winner. The most relevant available reports are \"Who won the Super Bowl? What was Seahawks-Patriots Super Bowl 2026 score?\" (The Courier-Journal, 8 February 2026) and \"Time Magazine names Bad Bunny 2026 Icon of the Year after Super Bowl halftime show backlash\" (New York Post, 9 December 2026). Source: Google News search.",
+   "brief": "On the 2026 Super Bowl but do not state the winner.",
+   "checked_at": "2026-12-09T16:54:07.299Z",
+   "receipt": {
+    "id": "ef0895a3-50a7-4f83-8c71-e05878433dc8",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-09T16:54:07.299Z",
+    "upstream": [
+     {
+      "url": "https://www.wikidata.org/w/api.php?format=json&action=wbsearchentities&language=en&type=item&limit=7&search=2026+Super+Bowl",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T16:54:02.952Z",
+      "ms": 178
+     },
+     {
+      "url": "https://news.google.com/rss/search?q=won%20the%202026%20Super%20Bowl",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T16:54:03.131Z",
+      "ms": 601
+     },
+     {
+      "url": "https://en.wikipedia.org/api/rest_v1/page/summary/Super_Bowl",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T16:54:03.132Z",
+      "ms": 20
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": null,
+      "started_at": "2026-12-09T16:54:03.750Z",
+      "ms": 2501
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:54:06.252Z",
+      "ms": 274
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:54:06.253Z",
+      "ms": 207
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:54:06.527Z",
+      "ms": 411
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:54:06.939Z",
+      "ms": 359
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "v16",
+  "route": "/web-search",
+  "params": {
+   "query": "What is the population of Tokyo?"
+  },
+  "status": 200,
+  "ms": 3569,
+  "body": {
+   "answer": "Tokyo's population is about 14 million people.",
+   "articles": [
+    {
+     "title": "Tokyo wards weigh household garbage fees as incinerator limits loom amid population growth",
+     "source": "毎日新聞",
+     "published": "2026-10-24T07:00:00.000Z",
+     "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTE9kSjVRVlU5akQ4dDZOdWhUR2tXLWppVkp6bzA3WlNJVmlkYU5lRjFPZldGVHh3SWhQZ2l2VnRSaENoM1J1NDg4b29hSWdGemdkTlNvU2ZxMjlqX19rTDAwUnRTNDN2b3RtbXdwNFB4a3NyRmM?oc=5"
+    },
+    {
+     "title": "As population grays, Tokyo mulls more crematoria to meet demand",
+     "source": "The Japan Times",
+     "published": "2026-10-15T07:00:00.000Z",
+     "url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxPR2JZcHJYTlN3OF9aMURSb09iRE9TeGxUT2wwTDNCeUJ6Y2V3ckE0WTZfTWJEeW8wRHVSdWt3c3N6WTZvX2o3TWFLNkp0bGhfV0xFaXItdnN6VEJsazV3bzNxR054ZGIwNVpqaGphLVk2ZlAxOEJaaUh5ZXpxT05wUnhjalNaUmd0UkE?oc=5"
+    }
+   ],
+   "sources": [
+    "https://news.google.com/rss/articles/CBMic0FVX3lxTE9kSjVRVlU5akQ4dDZOdWhUR2tXLWppVkp6bzA3WlNJVmlkYU5lRjFPZldGVHh3SWhQZ2l2VnRSaENoM1J1NDg4b29hSWdGemdkTlNvU2ZxMjlqX19rTDAwUnRTNDN2b3RtbXdwNFB4a3NyRmM?oc=5",
+    "https://news.google.com/rss/articles/CBMiigFBVV95cUxPR2JZcHJYTlN3OF9aMURSb09iRE9TeGxUT2wwTDNCeUJ6Y2V3ckE0WTZfTWJEeW8wRHVSdWt3c3N6WTZvX2o3TWFLNkp0bGhfV0xFaXItdnN6VEJsazV3bzNxR054ZGIwNVpqaGphLVk2ZlAxOEJaaUh5ZXpxT05wUnhjalNaUmd0UkE?oc=5"
+   ],
+   "background": "Tokyo, officially the Tokyo Metropolis, is the capital and most populous city of Japan.",
+   "verdict": "answered",
+   "confidence": 0.8,
+   "direct_answer": "Tokyo's population is about 14 million people.",
+   "brief_basis": "one sentence written by a language model (Groq) from general knowledge: the search did not answer the question",
+   "reason": "Tokyo's population is about 14 million people. The most relevant available reports are \"Tokyo wards weigh household garbage fees as incinerator limits loom amid population growth\" (毎日新聞, 24 October 2026) and \"As population grays, Tokyo mulls more crematoria to meet demand\" (The Japan Times, 15 October 2026). Source: Google News search.",
+   "brief": "Tokyo's population is about 14 million people.",
+   "checked_at": "2026-12-09T16:54:20.878Z",
+   "receipt": {
+    "id": "4dfba9ee-c077-4fd0-b179-edba7f2c01ab",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-09T16:54:20.878Z",
+    "upstream": [
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*&gsrsearch=What%20is%20the%20population%20of%20Tokyo%3F",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T16:54:17.617Z",
+      "ms": 544
+     },
+     {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrlimit=4&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&format=json&origin=*&gsrsearch=population%20tokyo",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T16:54:17.618Z",
+      "ms": 368
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:54:18.163Z",
+      "ms": 453
+     },
+     {
+      "url": "https://news.google.com/rss/search?q=population%20of%20Tokyo",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T16:54:18.619Z",
+      "ms": 638
+     },
+     {
+      "url": "https://en.wikipedia.org/api/rest_v1/page/summary/Tokyo",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T16:54:18.620Z",
+      "ms": 3
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:54:19.268Z",
+      "ms": 1305
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:54:20.575Z",
+      "ms": 225
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:54:20.576Z",
+      "ms": 301
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ },
+ {
+  "id": "v17",
+  "route": "/web-search",
+  "params": {
+   "query": "Who won the 2026 Wimbledon men's singles title?"
+  },
+  "status": 200,
+  "ms": 2684,
+  "body": {
+   "answer": "Jannik Sinner won the 2026 Wimbledon men's singles title.",
+   "articles": [
+    {
+     "title": "Jannik Sinner wins second men's Wimbledon singles title",
+     "source": "Sky News",
+     "published": "2026-07-13T07:00:00.000Z",
+     "url": "https://news.google.com/rss/articles/CBMilAFBVV95cUxOaFBDQnlGRDJiQ056Y3dfZU5xcXJCN3JfOHBuWWRTMElNN2c5ekFUODk0YWVhZUhETFNSaUw4d3hCN1Z6OUY0TGo1NzZocUJCOWJvVWlXbVhUQUItN2pLaU9tMHk5QU03bWlJaklnOEFPQ0IyZlFyQTFKck5BMVUyOFdXdFYxTGVvUHcxREtSSE1EYjdu?oc=5"
+    },
+    {
+     "title": "Sinner beats Zverev to defend Wimbledon men’s singles tennis title",
+     "source": "Al Jazeera",
+     "published": "2026-07-12T07:00:00.000Z",
+     "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxQVlJ3ZGFSbWdJOURYdVRHOTg0bjA4U0ZUTjlXRC1fRFg4Ni00SFAxRDd1REpQUFdHYl9XMjMwbkhrTUtfM1k1Yk5GTTBzUDlDZnZRemh2Q0NXU3ppTC1DeUJZNHBxYU54QXVuZGhYQnNHZUJCd1g4S0I5VEpaQWphNlFtS1lLTmpheXpXVWdxYThYNzFzcV95ZDB0UFFZSlpMVkxBMFBtNmNDcDlk0gGyAUFVX3lxTE8tNmxiZmZxdWxpamhnR3RpcF9kYm5fQnVyNFYzb3U3SEkyM0hmZ0hLMFl2bVl4QmpZZ29WVXl3QXlkSlFaa3JaQmpWS3JLdjQwWWdVTDFZenVPaWtGWVdBZ3M0c0JxSWlEb2FQRGhwb3lYYTdfd20tU1RKV1ZRUktoeVlENE5LRWoySEFMSV9DaWQ5OHJTa3k4SlBWbjJpMTNhamdTcFNTUzY1Y0FHQ2Mtbmc?oc=5"
+    }
+   ],
+   "sources": [
+    "https://news.google.com/rss/articles/CBMilAFBVV95cUxOaFBDQnlGRDJiQ056Y3dfZU5xcXJCN3JfOHBuWWRTMElNN2c5ekFUODk0YWVhZUhETFNSaUw4d3hCN1Z6OUY0TGo1NzZocUJCOWJvVWlXbVhUQUItN2pLaU9tMHk5QU03bWlJaklnOEFPQ0IyZlFyQTFKck5BMVUyOFdXdFYxTGVvUHcxREtSSE1EYjdu?oc=5",
+    "https://news.google.com/rss/articles/CBMirAFBVV95cUxQVlJ3ZGFSbWdJOURYdVRHOTg0bjA4U0ZUTjlXRC1fRFg4Ni00SFAxRDd1REpQUFdHYl9XMjMwbkhrTUtfM1k1Yk5GTTBzUDlDZnZRemh2Q0NXU3ppTC1DeUJZNHBxYU54QXVuZGhYQnNHZUJCd1g4S0I5VEpaQWphNlFtS1lLTmpheXpXVWdxYThYNzFzcV95ZDB0UFFZSlpMVkxBMFBtNmNDcDlk0gGyAUFVX3lxTE8tNmxiZmZxdWxpamhnR3RpcF9kYm5fQnVyNFYzb3U3SEkyM0hmZ0hLMFl2bVl4QmpZZ29WVXl3QXlkSlFaa3JaQmpWS3JLdjQwWWdVTDFZenVPaWtGWVdBZ3M0c0JxSWlEb2FQRGhwb3lYYTdfd20tU1RKV1ZRUktoeVlENE5LRWoySEFMSV9DaWQ5OHJTa3k4SlBWbjJpMTNhamdTcFNTUzY1Y0FHQ2Mtbmc?oc=5"
+   ],
+   "background": null,
+   "verdict": "answered",
+   "confidence": 0.8,
+   "direct_answer": "Jannik Sinner won the 2026 Wimbledon men's singles title.",
+   "brief_basis": "one sentence written by a language model (Groq) from what this search found",
+   "reason": "Jannik Sinner won the 2026 Wimbledon men's singles title. The most relevant available reports are \"Jannik Sinner wins second men's Wimbledon singles title\" (Sky News, 13 July 2026) and \"Sinner beats Zverev to defend Wimbledon men’s singles tennis title\" (Al Jazeera, 12 July 2026). Source: Google News search.",
+   "brief": "Jannik Sinner won the 2026 Wimbledon men's singles title.",
+   "checked_at": "2026-12-09T16:54:33.573Z",
+   "receipt": {
+    "id": "8688a491-be10-443e-9eaa-81116885107c",
+    "deployment": "miner-e4q0utldq-wukong4.vercel.app",
+    "answered_at": "2026-12-09T16:54:33.573Z",
+    "upstream": [
+     {
+      "url": "https://www.wikidata.org/w/api.php?format=json&action=wbsearchentities&language=en&type=item&limit=7&search=2026+Wimbledon+men%27s+singles",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T16:54:31.224Z",
+      "ms": 80
+     },
+     {
+      "url": "https://news.google.com/rss/search?q=won%20the%202026%20Wimbledon%20men%27s%20singles%20title",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T16:54:31.305Z",
+      "ms": 533
+     },
+     {
+      "url": "https://en.wikipedia.org/api/rest_v1/page/summary/Wimbledon",
+      "method": "GET",
+      "status": 200,
+      "started_at": "2026-12-09T16:54:31.306Z",
+      "ms": 21
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:54:31.854Z",
+      "ms": 1142
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:54:32.997Z",
+      "ms": 318
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:54:32.998Z",
+      "ms": 275
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:54:33.275Z",
+      "ms": 297
+     },
+     {
+      "url": "https://api.groq.com/openai/v1/chat/completions",
+      "method": "POST",
+      "status": 200,
+      "started_at": "2026-12-09T16:54:33.316Z",
+      "ms": 235
+     }
+    ],
+    "from_cache": false
+   },
+   "licensing": {
+    "endpoint_status": "unread",
+    "ledger": "/sources",
+    "notices": [
+     "European Central Bank data are available free of charge at https://www.ecb.europa.eu."
+    ]
+   }
+  }
+ }
+]

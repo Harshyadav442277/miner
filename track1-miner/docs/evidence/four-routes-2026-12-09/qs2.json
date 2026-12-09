@@ -1,0 +1,22 @@
+[
+ {"id":"y01","route":"/sanctions-screen","params":{"query":"Is Lukashenko sanctioned?"}},
+ {"id":"y02","route":"/sanctions-screen","params":{"query":"Is Russian oligarch Roman Abramovich sanctioned?"}},
+ {"id":"y03","route":"/sanctions-screen","params":{"query":"Is Venezuelan leader Nicolas Maduro sanctioned?"}},
+ {"id":"y04","route":"/sanctions-screen","params":{"query":"Is Chechen leader Ramzan Kadyrov on the SDN list?"}},
+ {"id":"y05","route":"/sanctions-screen","params":{"query":"Is the Russian bank VTB sanctioned?"}},
+ {"id":"y06","route":"/sanctions-screen","params":{"query":"Is North Korea's Kim Jong Un sanctioned?"}},
+ {"id":"y07","route":"/sanctions-screen","params":{"query":"Is businessman Oleg Deripaska sanctioned?"}},
+ {"id":"y08","route":"/sanctions-screen","params":{"query":"Is Russian president Putin sanctioned?"}},
+ {"id":"y09","route":"/sanctions-screen","params":{"query":"Is Iranian airline Mahan Air sanctioned?"}},
+ {"id":"y10","route":"/sanctions-screen","params":{"query":"Is Mr. Igor Sechin sanctioned?"}},
+ {"id":"y11","route":"/sanctions-screen","params":{"query":"Is Dr. Ayman al-Zawahiri sanctioned?"}},
+ {"id":"y12","route":"/sanctions-screen","params":{"query":"Is former Russian president Dmitry Medvedev sanctioned?"}},
+ {"id":"y13","route":"/sanctions-screen","params":{"query":"Is American CEO Tim Cook sanctioned?"}},
+ {"id":"y14","route":"/sanctions-screen","params":{"query":"Is Belarusian businessman John Smith sanctioned?"}},
+ {"id":"y15","route":"/sanctions-screen","params":{"name":"President Lukashenko"}},
+ {"id":"y16","route":"/sanctions-screen","params":{"name":"Lukashenko"}},
+ {"id":"y17","route":"/sanctions-screen","params":{"query":"Due diligence on Alisher Usmanov"}},
+ {"id":"y18","route":"/sanctions-screen","params":{"query":"Should I worry about doing business with Viktor Bout?"}},
+ {"id":"y19","route":"/sanctions-screen","params":{"query":"Run a sanctions screen on Gennady Timchenko"}},
+ {"id":"y20","route":"/sanctions-screen","params":{"query":"Is our counterparty, Rosneft Oil Company, sanctioned?"}}
+]
