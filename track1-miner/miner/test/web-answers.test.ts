@@ -3,7 +3,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { DANGLING } from "../src/clause";
 import { sentenceBrief } from "../src/intent-fields";
-import { headlineSentence } from "../src/websearch";
+import { headlineSentence, webSearch } from "../src/websearch";
+import { laureatesOf, nobelAsked, nobelLaureates } from "../src/nobel";
 
 test("a brief never ends on a possessive", () => {
   // Production brief: "Andrea Kimi Antonelli won the 2026 Formula One World Championship drivers'." (G484).
@@ -29,4 +30,48 @@ test("a model sentence about what the headlines cover is no answer, and is not c
   // A reported clause is still the answer, with the preamble removed.
   assert.equal(headlineSentence("Headlines report that Jannik Sinner won the 2026 Wimbledon title."), "Jannik Sinner won the 2026 Wimbledon title.");
   assert.equal(headlineSentence("Reports say the Fed held rates at 3.75-4.00%."), "The Fed held rates at 3.75-4.00%.");
+});
+
+const row = (q: string, name: string, year: number) => ({ p: { value: `http://www.wikidata.org/entity/${q}` }, pLabel: { value: name }, t: { value: `${year}-01-01T00:00:00Z` } });
+
+test("a Nobel question is read for its prize and year, and nothing else is", () => {
+  assert.deepEqual(nobelAsked("Who won the 2026 Nobel Prize in Physics?"), { item: "Q38104", prize: "Nobel Prize in Physics", year: 2026 });
+  assert.equal(nobelAsked("Who got the Nobel prize for medicine?")?.item, "Q80061");
+  assert.equal(nobelAsked("2026 Nobel economics laureates")?.item, "Q47170");
+  assert.equal(nobelAsked("Who won the Nobel Peace Prize in 2025?")?.year, 2025);
+  for (const q of ["Has Elon Musk won the Nobel Prize in Physics?", "Who won the 2026 Super Bowl?", "Who won the Nobel prizes in physics and chemistry?",
+    "Who won the 2026 Nobel Prize?"]) assert.equal(nobelAsked(q), null, q);
+});
+
+test("the laureates of the year asked, or of the latest year; none when one has no name", () => {
+  const rows = [row("Q1", "Kensō Soai", 2026), row("Q2", "Henri B. Kagan", 2026), row("Q3", "Omar M. Yaghi", 2025)];
+  assert.deepEqual(laureatesOf({ item: "Q44585", prize: "Nobel Prize in Chemistry", year: null }, rows)?.names, ["Kensō Soai", "Henri B. Kagan"]);
+  assert.deepEqual(laureatesOf({ item: "Q44585", prize: "Nobel Prize in Chemistry", year: 2025 }, rows)?.names, ["Omar M. Yaghi"]);
+  assert.equal(laureatesOf({ item: "Q44585", prize: "Nobel Prize in Chemistry", year: 2024 }, rows), null);
+  assert.equal(laureatesOf({ item: "Q80061", prize: "x", year: 2026 }, [row("Q9", "Georg Nagel", 2026), row("Q935993", "Q935993", 2026)]), null);
+});
+
+test("a Nobel winner question is answered with the laureates' names, not a headline about the prize", async () => {
+  const real = globalThis.fetch;
+  globalThis.fetch = (async (u: string | URL | Request) => {
+    const url = String(u instanceof Request ? u.url : u);
+    if (url.startsWith("https://query.wikidata.org/sparql")) {
+      assert.match(decodeURIComponent(url), /wd:Q38104/);
+      return new Response(JSON.stringify({ results: { bindings: [row("Q20942818", "Francis Halzen", 2026)] } }), { status: 200 });
+    }
+    return new Response("", { status: 503 });
+  }) as typeof globalThis.fetch;
+  try {
+    const r = await webSearch("Who won the 2026 Nobel Prize in Physics?");
+    assert.equal(r.verdict, "answered");
+    assert.match(r.reason, /^Francis Halzen won the 2026 Nobel Prize in Physics, as Wikidata records it\./);
+    assert.deepEqual(r.sources, ["https://www.wikidata.org/entity/Q20942818"]);
+  } finally {
+    globalThis.fetch = real;
+  }
+});
+
+test("the 2026 Nobel laureates in physics and chemistry (live)", async () => {
+  assert.deepEqual((await nobelLaureates("Who won the 2026 Nobel Prize in Physics?"))?.names, ["Francis Halzen"]);
+  assert.deepEqual((await nobelLaureates("Who won the 2026 Nobel Prize in Chemistry?"))?.names.sort(), ["Henri B. Kagan", "Kensō Soai"]);
 });

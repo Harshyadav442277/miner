@@ -31,6 +31,7 @@
 import { knownAsset, lookupCryptoPrice } from "./cryptoprice";
 import { currentFactSourced } from "./currentfacts";
 import { findEventWinner, andList } from "./eventwinner";
+import { nobelLaureates } from "./nobel";
 import { opening } from "./genai";
 import { phrase, sanitise } from "./llm";
 import { citedAnswer } from "./qa";
@@ -333,6 +334,10 @@ async function liveFigure(q: string): Promise<{ reason: string; sources: string[
       const r = await lookupCryptoPrice(q).catch(() => null);
       if (r && typeof r.price === "number") return { reason: r.reason, sources: r.source_url ? [r.source_url] : [], confidence: r.confidence };
     }
+  }
+  const nobel = await nobelLaureates(q).catch(() => null);
+  if (nobel) {
+    return { reason: `${andList(nobel.names)} won the ${nobel.year} ${nobel.prize}, as Wikidata records it. Source: ${nobel.urls.join(" ")}`, sources: nobel.urls, confidence: 0.85 };
   }
   if (/^\s*who\s+won\b/i.test(q)) {
     const w = await findEventWinner(q).catch(() => null);
