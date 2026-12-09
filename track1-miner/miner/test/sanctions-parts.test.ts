@@ -22,7 +22,7 @@ reads[0]!.parties.push(
   entity("ma1", "MAHAN AIR"), party("v1", "VEKSELBERG, Viktor Feliksovich"), party("s1", "SECHIN, Igor Ivanovich"), entity("r1", "ROSNEFT"),
   party("k1", "KIM, Jong Un"), party("t1", "TIMCHENKO, Gennady Nikolayevich"), party("b1", "BOUT, Viktor Anatolijevitch"),
   party("m1", "MADURO MOROS, Nicolas"), party("u1", "USMANOV, Alisher Burhanovich"), party("p1", "PUTIN, Vladimir Vladimirovich"),
-  entity("sm1", "LLC SMITH"), entity("sb1", "PJSC SBERBANK"), entity("oc1", "OCEAN CARRIER LINES"),
+  entity("sm1", "LLC SMITH"), entity("sb1", "PJSC SBERBANK"), entity("oc1", "OCEAN CARRIER LINES"), entity("qa1", "AL QAIDA"),
   // Listings a part of an innocent name came close to on the real lists (2026-12-09).
   party("kh1", "KHAN, Mali"), entity("bn1", "BANCO NACIONAL DE CUBA"), party("aq1", "AL-QAHTANI, Saud"),
   party("pv1", "PETROV, Vladimir Sergeevich"), party("sa1", "SAID ARIF", { aliases: ["Abdullah"] }),
@@ -95,6 +95,25 @@ for (const [text, listed] of perRun) {
   });
 }
 
+test("a listed name that starts with a short word, after filler in one case, is not cleared", async () => {
+  // Advisor review 2026-12-09: "PAYMENT ACME WIDGETS AL QAIDA" was cleared on the real lists; loose tails skipped every word of
+  // three letters or fewer, so "AL QAIDA" was never read.
+  for (const text of ["PAYMENT ACME WIDGETS AL QAIDA", "payment acme widgets al qaida"]) {
+    const r = await screenSanctions("", text);
+    assert.notEqual(r.verdict, "no_match", `${r.verdict} "${r.subject}"`);
+    assert.match(r.matches.map((m) => m.name).join(" "), /QAIDA/);
+  }
+  assert.ok(nameParts("PAYMENT ACME WIDGETS AL QAIDA").parts.some((p) => p.name === "AL QAIDA" && p.loose));
+  assert.ok(!nameParts("BANK OF AMERICA CORP").parts.some((p) => /^OF\b/.test(p.name)), "a joining word never starts a reading");
+});
+
+test("text past what is read is not cleared", async () => {
+  const filler = "Lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor. ".repeat(6);
+  assert.equal(nameParts(`${filler} Mahan Air`).dropped, true);
+  const r = await screenSanctions("", `${filler} Payment to Acme`);
+  assert.notEqual(r.verdict, "no_match", r.reason);
+});
+
 test("a request with more readings than are screened is not cleared", async () => {
   const text = "ALPHA BRAVO CHARLIE DELTA ECHO, FOXTROT GOLF HOTEL INDIA JULIET, KILO LIMA MIKE NOVEMBER OSCAR, PAPA QUEBEC ROMEO SIERRA TANGO";
   assert.equal(nameParts(text).dropped, true);
@@ -145,8 +164,8 @@ test("the parts of a request: names apart from the words around them, at most si
   assert.deepEqual(nameParts("IVAN SERGEYEVICH PETROV").parts.map((p) => [p.name, p.loose]), [["IVAN SERGEYEVICH PETROV", false], ["SERGEYEVICH PETROV", true]]);
   assert.deepEqual(nameParts("Igor Sechin, CEO of Rosneft").parts.map((p) => p.name), ["Igor Sechin", "CEO of Rosneft", "Rosneft"]);
   assert.deepEqual(nameParts("Is Belarusian president Lukashenko sanctioned?").parts.map((p) => p.name), ["Belarusian", "Lukashenko"]);
-  // A loose part never starts at a short word: "AL SAUD", "OF AMERICA".
-  assert.deepEqual(nameParts("MOHAMMED BIN SALMAN AL SAUD").parts.filter((p) => p.loose).map((p) => p.name), ["SALMAN AL SAUD"]);
+  // A loose part never starts at a joining word ("OF AMERICA"); a weak hit on one is held for review, never a flag.
+  assert.deepEqual(nameParts("MOHAMMED BIN SALMAN AL SAUD").parts.filter((p) => p.loose).map((p) => p.name), ["AL SAUD", "SALMAN AL SAUD", "BIN SALMAN AL SAUD"]);
   assert.deepEqual(nameParts("QATAR NATIONAL BANK").parts.map((p) => [p.name, p.loose]), [["QATAR NATIONAL BANK", false], ["NATIONAL BANK", true]]);
   assert.ok(nameParts("Alpha Bravo Charlie Delta Echo Foxtrot ".repeat(10)).parts.length <= 14);
   assert.equal(nameParts("Alpha Bravo Charlie Delta Echo Foxtrot ".repeat(10)).dropped, true);

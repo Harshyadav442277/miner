@@ -70,6 +70,10 @@ export function proseNames(text: string): string[] {
 
 const PARTS = 6;
 const LOOSE = 8;
+/** Characters of a request read for names: all a name parameter can hold (screenSanctions reads 500). */
+const READ = 500;
+/** Joining words a loose reading never starts at ("OF AMERICA"); every other word may start a name ("AL QAIDA"). */
+const JOINING = new Set(["of", "and", "the", "for", "to", "in", "on", "at", "by", "with", "&"]);
 /** Words that describe the party before its name, read only where case cannot tell them apart: "RUSSIAN OLIGARCH ROMAN ABRAMOVICH". */
 const ROLES = new Set(("oligarch oligarchs businessman businesswoman businessmen tycoon billionaire banker financier magnate leader founder ceo " +
   "owner executive politician warlord dictator airline carrier shipowner trader smuggler").split(" "));
@@ -88,12 +92,12 @@ export interface NamePart { name: string; titled: boolean; loose: boolean }
  * does not end the run (a listed name may contain one: "OCEAN CARRIER LINES"); the run is kept whole and the words after the
  * role are read as well. A run of three or more words in one case, wherever it sits ("Please check PAYMENT TO OLEG DERIPASKA"), or
  * of four or more capitalised words, is also read without its first words, as `loose` parts: shortest first, so a cap never drops
- * the two- and three-word tails where a name sits, and never starting at a word of three letters or fewer ("AL SAUD", "OF
- * AMERICA"). `dropped`: a cap left readings unscreened, so the request must not be cleared. screenSanctions decides what a loose
+ * the two- and three-word tails where a name sits, and never starting at a joining word ("OF AMERICA"); "AL QAIDA" is read.
+ * `dropped`: a cap left readings unscreened, so the request must not be cleared. screenSanctions decides what a loose
  * hit may say (security review, 2026-12-09). Pure.
  */
 export function nameParts(text: string): { parts: NamePart[]; dropped: boolean } {
-  const t = text.slice(0, 300);
+  const t = text.slice(0, READ);
   const cased = /\p{Lu}/u.test(t) && /\p{Ll}/u.test(t);
   const sentence = asksInSentence(t);
   const runs: { words: string[]; titled: boolean; roles: number[] }[] = [];
@@ -136,11 +140,11 @@ export function nameParts(text: string): { parts: NamePart[]; dropped: boolean }
   const oneCase = (w: string[]): boolean => w.every((x) => !/\p{Ll}/u.test(x)) || w.every((x) => !/\p{Lu}/u.test(x));
   const loose = kept.filter((r) => r.words.length >= 3 && (oneCase(r.words) || (r.words.length >= 4 && r.words.every((x) => /^\p{Lu}/u.test(x)))))
     .flatMap((r) => r.words.slice(1, -1).map((_, i) => r.words.slice(i + 1)))
-    .filter((w) => w[0]!.length > 3).sort((a, b) => a.length - b.length)
+    .filter((w) => !JOINING.has(w[0]!.toLowerCase())).sort((a, b) => a.length - b.length)
     .map((w) => ({ name: w.join(" "), titled: false, loose: true }));
   const out = new Map<string, NamePart>();
   for (const p of [...firm.slice(0, PARTS), ...loose.slice(0, LOOSE)]) if (!out.has(p.name.toLowerCase())) out.set(p.name.toLowerCase(), p);
-  return { parts: [...out.values()], dropped: firm.length > PARTS || loose.length > LOOSE };
+  return { parts: [...out.values()], dropped: text.trim().length > READ || firm.length > PARTS || loose.length > LOOSE };
 }
 
 /** The IMO number of a request that names a vessel by number alone. The lists are screened by name, and no IMO number is read. */
