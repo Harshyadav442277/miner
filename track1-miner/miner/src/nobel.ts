@@ -10,7 +10,8 @@
 
 const SPARQL = "https://query.wikidata.org/sparql";
 const UA = "livecert-miner/1.0 (+https://miner-wine.vercel.app)";
-const TIMEOUT_MS = 3_000;
+// A cold query took 2.4 s (2026-12-09); the route's watchdog is 11 s.
+const TIMEOUT_MS = 4_000;
 
 const PRIZES: Array<[RegExp, string, string]> = [
   [/\bphysics\b/i, "Q38104", "Nobel Prize in Physics"],
