@@ -16,6 +16,12 @@ test("the lead sentence ends at the first full stop that ends a sentence", () =>
   assert.equal(leadSentence("Is it raining? No, it is dry in London."), "Is it raining?");
   assert.equal(leadSentence("Бонжур"), "Бонжур");
   assert.equal(leadSentence('He said "stop." Then left.'), 'He said "stop."');
+  // A street abbreviation is not a sentence end, after a hyphen too: the registry answered "...Werner-von-Siemens-Str." (2026-12-09).
+  assert.equal(
+    leadSentence("For Siemens Aktiengesellschaft, its registered address is Werner-von-Siemens-Str. 1, München, DE-BY, 80333, DE. Siemens is active."),
+    "For Siemens Aktiengesellschaft, its registered address is Werner-von-Siemens-Str. 1, München, DE-BY, 80333, DE.");
+  assert.equal(leadSentence("Its office is at 12 Hauptstr. 5, Berlin. More."), "Its office is at 12 Hauptstr. 5, Berlin.");
+  assert.equal(leadSentence("The office is at 100 Main Ave. Suite 4 is upstairs."), "The office is at 100 Main Ave. Suite 4 is upstairs.");
   // A month abbreviation is not a sentence end: briefs read "SpaceX sets Nov." (2026-11-08).
   assert.equal(leadSentence("SpaceX sets Nov. 12 launch for Starship. More."), "SpaceX sets Nov. 12 launch for Starship.");
   assert.equal(leadSentence("Filed Sept. 3 and Jan. 9 by the board. Next."), "Filed Sept. 3 and Jan. 9 by the board.");
