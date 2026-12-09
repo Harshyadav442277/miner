@@ -80,9 +80,32 @@ for (const [text, listed] of oneCase) {
   });
 }
 
+// Security review, 2026-12-09 (second pass): case is read per run, and a cap never drops the short tails or clears a request.
+const perRun: Array<[string, RegExp]> = [
+  ["Please check PAYMENT TO OLEG DERIPASKA before we wire it", /DERIPASKA/],
+  ["Payment To Acme Trading Oleg Deripaska", /DERIPASKA/],
+  ["ALPHA BRAVO CHARLIE DELTA, ECHO FOXTROT GOLF HOTEL, INDIA JULIET KILO LIMA, MIKE NOVEMBER OSCAR PAPA, QUEBEC ROMEO SIERRA MAHAN AIR", /MAHAN/],
+];
+for (const [text, listed] of perRun) {
+  test(`a listed name is flagged or held for review wherever its run sits: ${text.slice(0, 60)}`, async () => {
+    for (const r of [await screenSanctions("", text), await screenSanctions(text)]) {
+      assert.notEqual(r.verdict, "no_match", `${r.verdict} for "${r.subject}": ${r.reason}`);
+      assert.match(r.matches.map((m) => m.name).join(" "), listed, `${r.verdict} "${r.subject}"`);
+    }
+  });
+}
+
+test("a request with more readings than are screened is not cleared", async () => {
+  const text = "ALPHA BRAVO CHARLIE DELTA ECHO, FOXTROT GOLF HOTEL INDIA JULIET, KILO LIMA MIKE NOVEMBER OSCAR, PAPA QUEBEC ROMEO SIERRA TANGO";
+  assert.equal(nameParts(text).dropped, true);
+  const r = await screenSanctions("", text);
+  assert.equal(r.verdict, "unknown", r.reason);
+  assert.equal(r.error, "needs_review");
+});
+
 test("a role word inside a run keeps the whole run, and adds the words after it", () => {
-  assert.deepEqual(nameParts("PAYMENT TO OCEAN CARRIER LINES").filter((p) => !p.loose).map((p) => p.name), ["OCEAN CARRIER LINES", "LINES"]);
-  assert.deepEqual(nameParts("russian oligarch roman abramovich").filter((p) => !p.loose).map((p) => p.name), ["oligarch roman abramovich", "roman abramovich"]);
+  assert.deepEqual(nameParts("PAYMENT TO OCEAN CARRIER LINES").parts.filter((p) => !p.loose).map((p) => p.name), ["OCEAN CARRIER LINES", "LINES"]);
+  assert.deepEqual(nameParts("russian oligarch roman abramovich").parts.filter((p) => !p.loose).map((p) => p.name), ["oligarch roman abramovich", "roman abramovich"]);
 });
 
 test("a hit on part of the request is a possible match, never a match", async () => {
@@ -113,17 +136,19 @@ test("a part of an innocent name is not screened as if it were the name", async 
 });
 
 test("the parts of a request: names apart from the words around them, at most six", () => {
-  assert.deepEqual(nameParts("Russian oligarch Roman Abramovich").map((p) => p.name), ["Russian", "Roman Abramovich"]);
-  assert.deepEqual(nameParts("President Lukashenko"), [{ name: "Lukashenko", titled: true, loose: false }]);
-  assert.deepEqual(nameParts("North Korea's Kim Jong Un").map((p) => p.name), ["Kim Jong Un"]);
+  assert.deepEqual(nameParts("Russian oligarch Roman Abramovich").parts.map((p) => p.name), ["Russian", "Roman Abramovich"]);
+  assert.deepEqual(nameParts("President Lukashenko").parts, [{ name: "Lukashenko", titled: true, loose: false }]);
+  assert.deepEqual(nameParts("North Korea's Kim Jong Un").parts.map((p) => p.name), ["Kim Jong Un"]);
   // Short lowercase words are part of a name; only one-case text is also read without its first words, as loose parts.
-  assert.deepEqual(nameParts("Mohammed bin Salman Al Saud").map((p) => p.name), ["Mohammed bin Salman Al Saud"]);
-  assert.deepEqual(nameParts("Ivan Sergeyevich Petrov").map((p) => p.name), ["Ivan Sergeyevich Petrov"]);
-  assert.deepEqual(nameParts("IVAN SERGEYEVICH PETROV").map((p) => [p.name, p.loose]), [["IVAN SERGEYEVICH PETROV", false], ["SERGEYEVICH PETROV", true]]);
-  assert.deepEqual(nameParts("Igor Sechin, CEO of Rosneft").map((p) => p.name), ["Igor Sechin", "CEO of Rosneft"]);
-  assert.deepEqual(nameParts("Is Belarusian president Lukashenko sanctioned?").map((p) => p.name), ["Belarusian", "Lukashenko"]);
+  assert.deepEqual(nameParts("Mohammed bin Salman Al Saud").parts.map((p) => p.name), ["Mohammed bin Salman Al Saud"]);
+  assert.deepEqual(nameParts("Ivan Sergeyevich Petrov").parts.map((p) => p.name), ["Ivan Sergeyevich Petrov"]);
+  assert.deepEqual(nameParts("IVAN SERGEYEVICH PETROV").parts.map((p) => [p.name, p.loose]), [["IVAN SERGEYEVICH PETROV", false], ["SERGEYEVICH PETROV", true]]);
+  assert.deepEqual(nameParts("Igor Sechin, CEO of Rosneft").parts.map((p) => p.name), ["Igor Sechin", "CEO of Rosneft", "Rosneft"]);
+  assert.deepEqual(nameParts("Is Belarusian president Lukashenko sanctioned?").parts.map((p) => p.name), ["Belarusian", "Lukashenko"]);
   // A loose part never starts at a short word: "AL SAUD", "OF AMERICA".
-  assert.deepEqual(nameParts("MOHAMMED BIN SALMAN AL SAUD").filter((p) => p.loose).map((p) => p.name), ["SALMAN AL SAUD"]);
-  assert.deepEqual(nameParts("QATAR NATIONAL BANK").map((p) => [p.name, p.loose]), [["QATAR NATIONAL BANK", false], ["NATIONAL BANK", true]]);
-  assert.ok(nameParts("Alpha Bravo Charlie Delta Echo Foxtrot ".repeat(10)).length <= 12);
+  assert.deepEqual(nameParts("MOHAMMED BIN SALMAN AL SAUD").parts.filter((p) => p.loose).map((p) => p.name), ["SALMAN AL SAUD"]);
+  assert.deepEqual(nameParts("QATAR NATIONAL BANK").parts.map((p) => [p.name, p.loose]), [["QATAR NATIONAL BANK", false], ["NATIONAL BANK", true]]);
+  assert.ok(nameParts("Alpha Bravo Charlie Delta Echo Foxtrot ".repeat(10)).parts.length <= 14);
+  assert.equal(nameParts("Alpha Bravo Charlie Delta Echo Foxtrot ".repeat(10)).dropped, true);
+  assert.equal(nameParts("Russian oligarch Roman Abramovich").dropped, false);
 });

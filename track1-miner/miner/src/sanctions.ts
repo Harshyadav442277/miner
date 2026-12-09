@@ -511,13 +511,14 @@ const EXACT = 0.99;
  * A request is not cleared, or left unread, while part of it matches a listing (sanctions-prose.ts nameParts): a hit there is a
  * possible match, because which words are the name is read, not given. A part gets the verdict it gets when sent alone; one word
  * counts only after a title or a word describing it ("President Lukashenko", "the state bank Sberbank"), never as a stray word.
- * A loose part (a one-case run without its first words) is a guess at where the name starts: "AL SAUD" and "NATIONAL BANK" of
+ * A loose part (a run read without its first words) is a guess at where the name starts: "AL SAUD" and "NATIONAL BANK" of
  * innocent names hit listings that way. It reports a possible match only on a near-exact listed name, and otherwise any hit
  * leaves the request unknown for review: never a clearance (security review, 2026-12-09).
  */
 async function screenParts(cleared: SanctionsResult, typed: string): Promise<SanctionsResult> {
   let review: SanctionsResult | null = null;
-  for (const part of nameParts(typed)) {
+  const { parts, dropped } = nameParts(typed);
+  for (const part of parts) {
     if (part.name.toLowerCase() === (cleared.subject ?? "").toLowerCase()) continue;
     if (!part.name.includes(" ") && !part.titled) continue;
     const r = await screenSubject({ name: part.name, dob_year: cleared.dob_year, kind: null, wallet: null }, typed, "");
@@ -527,10 +528,12 @@ async function screenParts(cleared: SanctionsResult, typed: string): Promise<San
         reason: `Possible match, not a clearance: "${part.name}", read from "${typed.slice(0, 120)}", was screened on its own. ${r.reason}` };
     }
     review ??= { ...r, verdict: "unknown", confidence: 0, error: "needs_review",
-      reason: `Not cleared: "${part.name}", the end of "${typed.slice(0, 120)}", is close to a listed party, and which words are the name ` +
-        `cannot be told from text in one case. Review it, or send the name alone in the name parameter. ${r.reason}` };
+      reason: `Not cleared: "${part.name}", the end of "${typed.slice(0, 120)}", is close to a listed party, and where the name starts ` +
+        `cannot be told from this text. Review it, or send the name alone in the name parameter. ${r.reason}` };
   }
-  return review ?? cleared;
+  if (review || !dropped) return review ?? cleared;
+  return { ...cleared, verdict: "unknown", confidence: 0, error: "needs_review", matches: [], closest: null,
+    reason: `Not cleared: "${typed.slice(0, 120)}" holds more possible names than are screened in one request, so not every reading of it was compared. Send the name alone in the name parameter.` };
 }
 
 /**
