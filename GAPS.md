@@ -1,5 +1,9 @@
 # GAPS.md — honesty ledger
 
+## Part 2 | Requested lists missing
+
+The hosted sanctions probe reported no_match with the requested EU list unavailable. [Reproduction](docs/PART2_WIN_PLAN.md). Routing estimates and registration counts do not establish consumption points or accepted units.
+
 ## 2026-12-20 | URL scan coverage
 
 Reputation checks apply only to the initial hostname. Cross host redirects now abstain locally, even for legitimate destinations. No page body inspection. Verify on the current release base before deployment. One full run timed out in onchain-request-shapes. Clean build and standard rerun passed 1362/1362.

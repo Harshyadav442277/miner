@@ -1,5 +1,9 @@
 # WINNING.md — the goal: win Season II in the Miner and Evaluator tracks
 
+## Current objective | Season II Part 2
+
+Win a provider award with distinct, qualified services. See the [prize plan and 44 Intent results](docs/PART2_WIN_PLAN.md) for tests, evidence and timeline.
+
 **Season II Part 2 closes 1 January 2027 at 23:59 UTC (2 January at 05:29 IST).** See the [current rules, scoring and evidence plan](RULES_SEASON2_PART2.md). Part 1 dates and strategy below are historical.
 
 Written 2026-10-22 ~17:10 UTC (22:40 IST); dates, prizes and protocol facts re-checked 2026-10-29; §4 rewritten 2026-10-31. This is the

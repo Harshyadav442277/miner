@@ -1,5 +1,10 @@
 # TASKS.md — execution board
 
+## Part 2 | Prize plan, 20 December
+
+- [x] Compare 44 Intents with demand and catalog competition. [Evidence](docs/PART2_WIN_PLAN.md).
+- [ ] Verify entry and MCP evidence, reconcile production source, then test sanctions list coverage and block identity.
+
 ## Part 2 | Mission 10 URL evidence
 
 - [x] Stop unsupported safe verdicts across redirects, incomplete walks and missing DNS evidence. Replay both URL outputs and compare a real redirect with a direct control.

@@ -1,5 +1,9 @@
 # MEMORY.md — session continuity
 
+## 2026-12-20 | Prize plan and demand snapshot
+
+[Read the plan](docs/PART2_WIN_PLAN.md). Epoch 232, four first places. Focus on missing sanctions coverage and onchain metrics. No authenticated action, release or submission.
+
 ## 2026-12-20 | Mission 10 URL evidence
 
 Local candidate only. Registration 6347 returned active. Production miner-bya8ox0rk returned safe=true at 06:31:06 UTC for https://github.blog/changelog/ after a redirect to blog.github.com. Local scan with live upstream reads returned unknown and safe=null for the same 301 then 200. Both passed https://example.com/ as a control. Repeat with the two inputs using scanUrl and scoredFields, then compare the hosted /url-scan query. No MCP or paid routing evidence. No deployment.
