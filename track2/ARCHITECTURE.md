@@ -16,10 +16,9 @@ with a minimum of 28; integrity 20; reproducibility 15; coverage 20; docs 5.
   - It must reproduce the network's reference rule exactly; the docs say there is no "better" comparator.
   - So the work is correctness, proved: a line-for-line port, checked in the node's own runtime against the
     reference on every edge case and on a large seeded random set.
-- **Judgment and hybrid intents get a wide adapter.**
-  - It is a ModernBERT-base LoRA reward model, packaged with the kit `telegraph-wasm-baseline` (branch
-    `feature/v2-integration`) as one `.wasm` of about 1.2 GB.
-  - It competes on a hidden pool of 200 preference pairs. The first canonical module needs ≥ 70%; a
+- **Judgment and hybrid intents get a safetensors delta on the shared foundation.**
+  - It is a ModernBERT-base LoRA reward model, packaged with the kit `telegraph-wasm-baseline`.
+  - It competes on a hidden sample of up to 30 preference pairs. The first canonical module needs ≥ 70%; a
     challenger must beat the incumbent by 2 points. Nothing is evaluated before an intent's pool holds
     material from 5 contributors.
 

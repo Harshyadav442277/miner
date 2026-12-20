@@ -8,6 +8,14 @@ and files were deleted on 2026-10-18/23 and its links no longer resolved: `git l
 
 ---
 
+## 2026-12-26 (IST): 16 Part 2 evaluators trained, 13 pass
+
+- Read [part2/HANDOFF.md](part2/HANDOFF.md) first. Results, limits, packages and post drafts are in [part2/](part2/README.md).
+- Nothing is published, registered or submitted. Next: the owner's yes to publish, then serve, register, MCP evidence and the entry form.
+- Saved 27 December: every checkpoint, the shared core, training rows and logs are in `part2/archive/` (not in git, not for publishing).
+- [ARCHITECTURE.md](ARCHITECTURE.md) A1 is out of date: the foundation is MiniCheck-DeBERTa-v3-Large `ec915083`, a pool needs 3 contributors, and a
+  first module must beat the foundation by 2 pairs (build guide, read 26 December).
+
 ## 2026-12-07 ~18:20 UTC (23:50 IST): last evaluator = INVOICE_LEDGER_RECONCILE; server restored; entries close Dec 8 08:00 UTC
 
 - The scoring server (watchdog, tunnel, front, backend) had been dead since ~11:20 UTC. Restored ~17:58 UTC

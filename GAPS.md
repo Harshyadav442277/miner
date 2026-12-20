@@ -1640,8 +1640,10 @@ Evidence: `track1-miner/docs/evidence/intents-2026-11-04/`. Facts: docs/TELEGRAP
 - **URL_SCAN_VERDICT preflight. `OPEN`.** Sepolia confirmed `URL_SCAN` is the hybrid prefix on Nov 7 IST.
   The epoch 2030 leaderboard listed eight miners, and routing resolves to `GENERIC`. The public pool
   counts do not identify the hybrid reference material. The generic judgment component scored 8/16 on
-  controlled pairs. A challenger, fused scores and workflow improvement still need verification.
-  See [the replay evidence](track2/adapter/url_scan/README.md).
+  controlled pairs. V1 is built and measured on two independent captures. It fails the fresh pilot gate,
+  getting only 1/8 decision pairs right versus generic's 8/8, although its target binding improves.
+  Live fusion thresholds and reference values remain unavailable, and a fused workflow improvement is unproven.
+  See [the experiment](track2/adapter/url_scan/EXPERIMENT_V1.md).
 
 ## 2026-11-01 evaluation material — G247
 

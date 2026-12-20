@@ -1,5 +1,32 @@
 # MEMORY.md — session continuity
 
+## 2026-12-30 ~17:00 UTC: sanctions, epochs 307-311
+
+- Judge `7981b403` (registration 2417, author `0x8b22...`) since epoch 307. Five epochs, five different winners, none above
+  0.655. We average 0.619 over 307, 308, 310, 311 (4th of the miners in all four); the best steady one 0.647.
+- Feed since 28 Dec: 251 requests, 174 name a miner, none routed to us.
+- Found: 10 "... Demo Marine Inc" names were possible matches for a person's alias "Marine". Fix `e0ba1fcd` on
+  `claude/sanctions-marine-dec30` (worktree `.claude/worktrees/sanctions-fix`), unit 1962/1962, those 10 the only verdicts
+  changed across 73 real names. `e0ba1fcd` is LIVE (deploy run 52796561564), but a security review found it weakens a listed
+  person before a legal form from `possible_match` to `unknown` (live: Sechin, Deripaska, Vekselberg are not cleared; a
+  masked case could be). Correction `2c257749` (same branch, tests pass) replaces it: check whether it is in `release/miner`.
+- Not done: the judge file (6.3 MB, `tga1.zkasuran.dev`) is not downloaded; it needs the owner's yes. No wording fitted.
+
+## 2026-12-30 ~12:30 UTC (18:00 IST): chat and text generation out of Groq quota
+
+- Live build `16fd3cb5` (`miner-8jtd6aqc1`). From 12:15:25 UTC: /chat 99 of 100 and /generate 26 of 27 answered `upstream_unavailable`; 429s on all three models.
+  Still no model at 12:29:47. Daily limit is inferred (refusals long outlast a minute); the log does not say requests or tokens.
+- Groq free plan, read live 2026-12-30: 10/min, 100/day, 8K tokens/min, 200K/day per model.
+- **Cloudflare spare ON and proven live 12:57 UTC** (`miner-d02gthtok`, same commit `d5eaf750`; rollback `miner-m79qvk5jz`, no keys
+  in its build). Code review and contract audit logged `via=gemma-4-26b-a4b-it`, about 2 s. About 300 calls a day, resets 00:00 UTC.
+  Account: most likely the college one (owner's screenshot), not the `AGENTS.md` one; flagged, no exception stated.
+- Open: `referenceReply` answered "Why does ice float on water?" with the definition of ice. Fix state below.
+- ~12:45 UTC: no extra Groq accounts (AUP bans multiple accounts to pass limits; AGENTS.md one-account rule). No free third provider clearly qualified.
+- Why-question fallback fix: `d5eaf750` on `claude/provider-failover-dec30` (worktree `.claude/worktrees/provider-failover`), unit 1962/1962.
+  LIVE 12:43 UTC (`miner-m79qvk5jz`, deploy run 52751932145, owner approved the push). At 12:44 the ice question answered
+  unknown, photosynthesis was quoted and gas price answered; models still out. Rollback: `miner-8jtd6aqc1` (`16fd3cb5`).
+- Logs (untracked, local only): `docs/evidence/groq-quota-2026-12-30/`. Outside limits quoted to us came from old commit `f572707b`, not the live code.
+
 ## 2026-12-20 | Integrated Part 2 candidate
 
 Main ff22d60 passed typecheck and 1372 tests. codex/livecert-p2-integrated 881767eb includes December 13 work and passed typecheck and 1494 tests. Weather pilot passed 3 tests. See [results](docs/PART2_RESULTS.md) and [prompt guide](docs/TELEGRAPH_PROMPTS.md). Public MCP discovery only. No release, submission or signing.
@@ -1072,6 +1099,17 @@ Next sessions run on Sonnet. Read this block, then `track1-miner/docs/SUBMISSION
   the four answer when the update lands.
 - **Hash to sign is now `0xfc08c9ac530e9c7425ae7ca289e17fd46b2350be86567f67404e4e9b2219580c`** (YAML at
   `fc041f4`). The `0xdb6e…` hash recorded earlier is stale.
+
+## 2026-11-07: URL Scan V1 built and rejected for registration
+
+- Trained rank-8 hybrid delta on 768 synthetic pairs. Synthetic test 70/96; actual foundation Stage 1 and
+  repeat scoring pass. Package is `C:/Users/hyada/tg-eval/runs-v2/URL_SCAN_v1/URL_SCAN.safetensors`.
+- Captured two cohorts with 232 response attempts, excluding LiveCert from comparisons. Fresh CERT Polska
+  cohort: V1 raw 13/21 versus generic 12/21. Decision pairs regress 8/8 to 1/8, while wrong-query controls
+  improve 4/13 to 12/13 (10/13 after native integer conversion). V1 fails the pilot gate.
+- Boolean comparator resolves all decision pairs against our references. Exact live fused scores remain
+  unverified because current database thresholds/reference values are not public. No signing is warranted.
+  Full evidence and replay steps are in `track2/adapter/url_scan/EXPERIMENT_V1.md`.
 
 ## 2026-11-07 ~03:30 UTC (09:00 IST): CURRENT — `3f33508` LIVE (threshold regex fix); PR #18 open
 

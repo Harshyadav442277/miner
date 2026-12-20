@@ -1,0 +1,48 @@
+# Fragment for miner.yaml. Three parts, each under the key named above it.
+
+# endpoints:
+  - path: /swap-route
+    external_path: /swap-route
+    method: GET
+    intents: [OPTIMAL_EXECUTION_ROUTE_GENERAL]
+    description: >-
+      The best on-chain route for a stated trade, from quotes the venues' own
+      contracts give at one pinned block: Uniswap v2, v3 and v4, PancakeSwap v3,
+      SushiSwap, Aerodrome and a Curve pool, direct and two-hop, whole or divided
+      across pools, ranked after gas. Example questions: "Best route to swap
+      250,000 USDC into ETH on Base?", "Sell 1 ETH for USDC on Ethereum". Chains:
+      Ethereum, Base, Arbitrum. Returns amount_out (base units), amount_out_tokens,
+      effective_price, price_impact_pct, gas_cost_in_buy_token, route,
+      alternatives, block_number, providers_agree and routes_unread. A read-only
+      quote: it sends nothing, and market makers are not asked.
+    params:
+      query:
+        required:
+          - name: pair
+            type: string
+            intents: ["*"]
+            description: "Sold token, then bought token, e.g. ETH/USDC."
+        optional:
+          - name: amount
+            type: string
+            intents: ["*"]
+            description: "Units of the sold token, e.g. 250000. 1 when absent."
+          - name: chain
+            type: string
+            intents: ["*"]
+            description: "ethereum, base or arbitrum. Ethereum when absent."
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "The question, verbatim."
+
+# semantics.supported_intents:
+    - OPTIMAL_EXECUTION_ROUTE_GENERAL
+
+# intent_mapping:
+  OPTIMAL_EXECUTION_ROUTE_GENERAL:
+    endpoint: /swap-route
+    input:
+      pair: { from: pair }
+    output:
+      amount_out: { path: amount_out }

@@ -4,6 +4,17 @@ The Season I gaps (G13–G27: rank_answer corpora, calibration thresholds, regis
 The modules they describe are retired: they were deleted from the tree, and the V2 registry no longer lists 1882.
 They are in `git log -p -- track2/GAPS.md`.
 
+## G35 — the 13 Part 2 adapters have only been tested on our own rows (2026-12-27) — `OPEN`
+
+1. **Hidden pairs.** The node decides on pairs written by other contributors. None of the 13 has been scored on those, or on the saved node
+   pairs in `tg-eval`. Earlier adapters of ours won locally and lost there.
+2. **Distinctness.** All 13 start from one shared core. `SENSOR_TELEMETRY_VERIFY` beats it by 1 pair in 300 and `TRAVEL_DISRUPTION` by 2, so a
+   judge may not count each one separately.
+3. **One author.** For the rule-computed intents the same author wrote the training and the test builder.
+4. **Serving.** No runnable URL exists for any of them. Engine agreement was checked on 5 pairs each, not on a node-size batch.
+
+Numbers and other limits: [part2/README.md](part2/README.md).
+
 ## G34 — the adapter format changed again: safetensors deltas on a shared Foundation Model (2026-10-31) — `OPEN, blocked on Telegraph`
 
 `/docs/scoring/upgrade-shared-foundation` (updated 2026-10-31): an adapter is a LoRA delta plus a reward head in a

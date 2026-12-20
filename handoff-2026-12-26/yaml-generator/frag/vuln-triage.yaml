@@ -1,0 +1,43 @@
+# Fragment for miner.yaml. Three parts, each under the key named above it.
+
+# endpoints:
+  - path: /vuln-triage
+    external_path: /vuln-triage
+    method: GET
+    intents: [VULNERABILITY_TRIAGE_GENERAL]
+    description: >-
+      Which of up to 15 CVEs to fix first and by when, using the remediation table
+      CISA published in BOD 26-04: internet exposure, KEV listing, automatable, and
+      technical impact. Example questions: "Rank CVE-2021-44228, CVE-2019-0880 and
+      CVE-2023-50387 on an internet-facing payments server", "Triage
+      CVE-2021-44228". Returns priority_order, findings (rank, remediate, days,
+      forensic_triage, known_exploited, ransomware_use, epss_probability, CVSS),
+      excluded, and cvss_base_score of the first. An exposure not stated gives both
+      dates; an unread source is named and never counted as safe.
+    params:
+      query:
+        required:
+          - name: cve_id
+            type: string
+            intents: ["*"]
+            description: "One CVE id, or several separated by commas."
+        optional:
+          - name: exposure
+            type: string
+            intents: ["*"]
+            description: "internet-facing or internal, for every CVE listed."
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "The question, verbatim, with each finding's asset if known."
+
+# semantics.supported_intents:
+    - VULNERABILITY_TRIAGE_GENERAL
+
+# intent_mapping:
+  VULNERABILITY_TRIAGE_GENERAL:
+    endpoint: /vuln-triage
+    input:
+      cve_id: { from: cve_id }
+    output:
+      cvss_base_score: { path: cvss_base_score }

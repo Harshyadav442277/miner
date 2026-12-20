@@ -1,0 +1,39 @@
+{
+ "WALLET_BALANCE_CHECK_GENERAL": [
+  "as_of"
+ ],
+ "GAS_PRICE_GENERAL": [
+  "transfer_fee_usd",
+  "as_of"
+ ],
+ "WEATHER_FORECAST_GENERAL": [
+  "condition"
+ ],
+ "IP_GEOLOCATION_GENERAL": [
+  "isp"
+ ],
+ "NEWS_HEADLINES_GENERAL": [
+  "urls",
+  "window"
+ ],
+ "EVENT_OUTCOME_RESOLUTION_GENERAL": [
+  "resolved_at"
+ ],
+ "ONCHAIN_METRIC_VERIFY_GENERAL": [
+  "tx_count"
+ ],
+ "CODE_REVIEW_GENERAL": [
+  "findings",
+  "summary"
+ ],
+ "MINING_HASHPRICE_VERIFY_GENERAL": [
+  "block_height",
+  "hashrate_eh_s",
+  "hashprice_usd_per_ph_day"
+ ],
+ "RESEARCH_SYNTHESIS_GENERAL": [
+  "answer",
+  "source_count",
+  "sources"
+ ]
+}

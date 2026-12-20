@@ -1,0 +1,1455 @@
+{
+  "fetched_at_utc": "2026-11-11T13:33:59.673666+00:00",
+  "captures": {
+    "registration": {
+      "url": "https://devnode.telegraphprotocol.com/api/miners/5152",
+      "elapsed_ms": 766,
+      "body": {
+        "miner": {
+          "registration_id": 5152,
+          "slug": "livecert",
+          "miner_address": "0xdad201ef02f5c1fbb8f9e931ae9b7c1bf493a39e",
+          "activation_status": "active",
+          "yaml_url": "https://raw.githubusercontent.com/Harshyadav442277/miner/15ecfd65dc247f265ef6a62a6784c733ee3f4290/track1-miner/miner.yaml",
+          "yaml_hash": "b721afd72f117de397a04f991ebf13b7fbb694d9f1d2c7507d390d9c1d3b7b5a",
+          "supported_intents": [
+            "SSL_VERIFICATION_CERT",
+            "STORM_ALERT_GENERAL",
+            "WEATHER_FORECAST_GENERAL",
+            "LANGUAGE_TRANSLATION_GENERAL",
+            "ACADEMIC_SEARCH_GENERAL",
+            "CONTENT_EXTRACTION_GENERAL",
+            "WALLET_BALANCE_CHECK_GENERAL",
+            "WEATHER_CHECK_TEMPERATURE",
+            "FACT_CHECK_GENERAL",
+            "ONCHAIN_TX_LOOKUP_GENERAL",
+            "CVE_LOOKUP_CVSS",
+            "CURRENCY_EXCHANGE_CONVERT",
+            "GAS_PRICE_GENERAL",
+            "FINANCIAL_DATA_GENERAL",
+            "FRAUD_DETECTION_GENERAL",
+            "TOKEN_HOLDER_COUNT_GENERAL",
+            "RESEARCH_QUERY_GENERAL",
+            "CRYPTO_PRICE_USD",
+            "CROSS_CHAIN_STATE_VERIFY_GENERAL",
+            "EVENT_OUTCOME_RESOLUTION_GENERAL",
+            "URL_SCAN_VERDICT",
+            "WEB_SEARCH_GENERAL",
+            "SENTIMENT_ANALYSIS_GENERAL",
+            "TEXT_CLASSIFICATION_GENERAL",
+            "RESEARCH_SYNTHESIS_GENERAL",
+            "SANCTIONS_SCREENING_MATCH_GENERAL",
+            "CORPORATE_REGISTRY_LOOKUP_GENERAL",
+            "REGULATORY_FILING_MONITOR_GENERAL",
+            "CRYPTO_TRANSFER_VERIFY_GENERAL",
+            "MACRO_ECONOMIC_INDICATOR_GENERAL",
+            "URL_SAFE_GENERAL",
+            "QUESTION_ANSWERING_GENERAL",
+            "DNS_RECORD_LOOKUP_GENERAL",
+            "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+            "ONCHAIN_METRIC_VERIFY_GENERAL",
+            "CHAT_COMPLETION_GENERAL",
+            "CODE_REVIEW_GENERAL",
+            "SMART_CONTRACT_AUDIT_GENERAL",
+            "TEXT_GENERATION_GENERAL",
+            "IP_GEOLOCATION_GENERAL",
+            "NEWS_HEADLINES_GENERAL",
+            "NEWS_SEARCH_GENERAL",
+            "STOCK_PRICE_US_EQUITY"
+          ],
+          "fee_address": "0xdad201ef02f5c1fbb8f9e931ae9b7c1bf493a39e",
+          "min_price_usdc": 10000,
+          "rejection_reason": null,
+          "fetch_attempts": 0,
+          "retrying": false,
+          "registered_at": "2026-11-09T01:25:02Z",
+          "updated_at": "2026-11-09T01:25:02Z"
+        }
+      }
+    },
+    "evaluators": {
+      "url": "https://devnode.telegraphprotocol.com/engine/validator/v1/addresses/0xdad201ef02f5c1fbb8f9e931ae9b7c1bf493a39e/wasm",
+      "elapsed_ms": 2609,
+      "body": {
+        "address": "0xdad201ef02f5c1fbb8f9e931ae9b7c1bf493a39e",
+        "count": 10,
+        "wasm": [
+          {
+            "RegistrationID": 46,
+            "AuthorAddress": "0xdad201ef02f5c1fbb8f9e931ae9b7c1bf493a39e",
+            "FeeAddress": "0xdad201ef02f5c1fbb8f9e931ae9b7c1bf493a39e",
+            "WasmRunnableURL": "https://medicaid-lat-maria-janet.trycloudflare.com/",
+            "WasmURL": "https://raw.githubusercontent.com/Harshyadav442277/telegraph-factscore/1e4733c15875c5bf2eba86ea881cb9094c748f6a/season2/adapter/SANCTIONS_SCREENING_MATCH/SANCTIONS_SCREENING_MATCH.safetensors",
+            "WasmHash": "49de41078f6bb39ab183a715263c648543945565b4ce97c9a9214de59b09f2f0",
+            "WasmRaw": null,
+            "ActivationStatus": "deregistered",
+            "IntentID": "SANCTIONS_SCREENING_MATCH",
+            "BondAmount": 0,
+            "RejectionReason": "remote executor check failed before download: rejected: at its runnable URL the adapter ordered 7 of 15 public pairs correctly (46.7%), below the 70% floor",
+            "EvalScore": null,
+            "EvalDetails": null,
+            "EvalErrorCount": 0,
+            "RegisteredAt": "2026-11-01T15:29:42.053848Z",
+            "UpdatedAt": "2026-11-01T18:48:00.05228Z"
+          },
+          {
+            "RegistrationID": 277,
+            "AuthorAddress": "0xdad201ef02f5c1fbb8f9e931ae9b7c1bf493a39e",
+            "FeeAddress": "0xdad201ef02f5c1fbb8f9e931ae9b7c1bf493a39e",
+            "WasmRunnableURL": "https://livecert-comparator.vercel.app/MINING_HASHPRICE_VERIFY/runnable",
+            "WasmURL": "https://raw.githubusercontent.com/Harshyadav442277/telegraph-factscore/2825b06f8ae7e4a0cd16e9e8824d66ef8b8fa5a9/season2/comparator/dist/MINING_HASHPRICE_VERIFY.wasm",
+            "WasmHash": "7519e81a734ca85fba736ce2df47621b70f5fb07349541efd16a67b73303e5aa",
+            "WasmRaw": null,
+            "ActivationStatus": "pending",
+            "IntentID": "MINING_HASHPRICE_VERIFY",
+            "BondAmount": 0,
+            "RejectionReason": null,
+            "EvalScore": 0,
+            "EvalDetails": "{\"decision\":\"awaiting_material\",\"reason\":\"awaiting_compatible_material: no public material to ask MINING_HASHPRICE_VERIFY's runnable URL about yet: eval-pool: no published snapshot\"}",
+            "EvalErrorCount": 0,
+            "RegisteredAt": "2026-11-08T20:11:25.870195Z",
+            "UpdatedAt": "2026-11-11T12:45:07.136388Z"
+          },
+          {
+            "RegistrationID": 267,
+            "AuthorAddress": "0xdad201ef02f5c1fbb8f9e931ae9b7c1bf493a39e",
+            "FeeAddress": "0xdad201ef02f5c1fbb8f9e931ae9b7c1bf493a39e",
+            "WasmRunnableURL": "https://livecert-comparator.vercel.app/FX_NOW/runnable",
+            "WasmURL": "https://raw.githubusercontent.com/Harshyadav442277/telegraph-factscore/2825b06f8ae7e4a0cd16e9e8824d66ef8b8fa5a9/season2/comparator/dist/FX_NOW.wasm",
+            "WasmHash": "a92fd5769698ee985f3c505dae116e7341363d6eefdbc02c55079fd38e5813ca",
+            "WasmRaw": null,
+            "ActivationStatus": "superseded",
+            "IntentID": "FX_NOW",
+            "BondAmount": 0,
+            "RejectionReason": null,
+            "EvalScore": 1,
+            "EvalDetails": "{\"gate\":\"comparator\",\"cases\":1120,\"mismatches\":0,\"margin_bps\":10,\"max_deviation_bps\":0,\"deterministic\":true,\"intent_spec\":{\"code\":0,\"tolerance\":0}}",
+            "EvalErrorCount": 0,
+            "RegisteredAt": "2026-11-08T15:29:43.969219Z",
+            "UpdatedAt": "2026-11-08T21:09:18.606736Z"
+          },
+          {
+            "RegistrationID": 269,
+            "AuthorAddress": "0xdad201ef02f5c1fbb8f9e931ae9b7c1bf493a39e",
+            "FeeAddress": "0xdad201ef02f5c1fbb8f9e931ae9b7c1bf493a39e",
+            "WasmRunnableURL": "https://livecert-comparator.vercel.app/WEATHER_CHECK/runnable",
+            "WasmURL": "https://raw.githubusercontent.com/Harshyadav442277/telegraph-factscore/2825b06f8ae7e4a0cd16e9e8824d66ef8b8fa5a9/season2/comparator/dist/WEATHER_CHECK.wasm",
+            "WasmHash": "ecc319e96f8b34f89e6e22d0b94632097d7d8a19e7567c36b67f865d50dfe535",
+            "WasmRaw": null,
+            "ActivationStatus": "superseded",
+            "IntentID": "WEATHER_CHECK",
+            "BondAmount": 0,
+            "RejectionReason": null,
+            "EvalScore": 1,
+            "EvalDetails": "{\"gate\":\"comparator\",\"cases\":1120,\"mismatches\":0,\"margin_bps\":10,\"max_deviation_bps\":0,\"deterministic\":true,\"intent_spec\":{\"code\":0,\"tolerance\":0}}",
+            "EvalErrorCount": 0,
+            "RegisteredAt": "2026-11-08T15:29:55.868478Z",
+            "UpdatedAt": "2026-11-08T21:09:19.337529Z"
+          },
+          {
+            "RegistrationID": 275,
+            "AuthorAddress": "0xdad201ef02f5c1fbb8f9e931ae9b7c1bf493a39e",
+            "FeeAddress": "0xdad201ef02f5c1fbb8f9e931ae9b7c1bf493a39e",
+            "WasmRunnableURL": "https://livecert-comparator.vercel.app/LIQUIDITY_DEPTH_VERIFY/runnable",
+            "WasmURL": "https://raw.githubusercontent.com/Harshyadav442277/telegraph-factscore/2825b06f8ae7e4a0cd16e9e8824d66ef8b8fa5a9/season2/comparator/dist/LIQUIDITY_DEPTH_VERIFY.wasm",
+            "WasmHash": "3d1b423ccabb5dbddf2907ffdd6495993acb4e40971751ac6e8fa3ad644b65d2",
+            "WasmRaw": null,
+            "ActivationStatus": "pending",
+            "IntentID": "LIQUIDITY_DEPTH_VERIFY",
+            "BondAmount": 0,
+            "RejectionReason": null,
+            "EvalScore": 0,
+            "EvalDetails": "{\"decision\":\"awaiting_material\",\"reason\":\"awaiting_compatible_material: no public material to ask LIQUIDITY_DEPTH_VERIFY's runnable URL about yet: eval-pool: no published snapshot\"}",
+            "EvalErrorCount": 0,
+            "RegisteredAt": "2026-11-08T20:11:19.866184Z",
+            "UpdatedAt": "2026-11-11T12:45:07.134154Z"
+          },
+          {
+            "RegistrationID": 278,
+            "AuthorAddress": "0xdad201ef02f5c1fbb8f9e931ae9b7c1bf493a39e",
+            "FeeAddress": "0xdad201ef02f5c1fbb8f9e931ae9b7c1bf493a39e",
+            "WasmRunnableURL": "https://livecert-comparator.vercel.app/FINANCIAL_DATA/runnable",
+            "WasmURL": "https://raw.githubusercontent.com/Harshyadav442277/telegraph-factscore/2825b06f8ae7e4a0cd16e9e8824d66ef8b8fa5a9/season2/comparator/dist/FINANCIAL_DATA.wasm",
+            "WasmHash": "4c073c921a55721b4e8b706a7445e0545a2146adc2b3d8f84e29591c4d478f18",
+            "WasmRaw": null,
+            "ActivationStatus": "pending",
+            "IntentID": "FINANCIAL_DATA",
+            "BondAmount": 0,
+            "RejectionReason": null,
+            "EvalScore": 0,
+            "EvalDetails": "{\"decision\":\"awaiting_material\",\"reason\":\"awaiting_compatible_material: no public material to ask FINANCIAL_DATA's runnable URL about yet: eval-pool: no published snapshot\"}",
+            "EvalErrorCount": 0,
+            "RegisteredAt": "2026-11-08T20:17:37.870325Z",
+            "UpdatedAt": "2026-11-11T12:45:07.13754Z"
+          },
+          {
+            "RegistrationID": 276,
+            "AuthorAddress": "0xdad201ef02f5c1fbb8f9e931ae9b7c1bf493a39e",
+            "FeeAddress": "0xdad201ef02f5c1fbb8f9e931ae9b7c1bf493a39e",
+            "WasmRunnableURL": "https://livecert-comparator.vercel.app/GRID_POWER_PRICE/runnable",
+            "WasmURL": "https://raw.githubusercontent.com/Harshyadav442277/telegraph-factscore/2825b06f8ae7e4a0cd16e9e8824d66ef8b8fa5a9/season2/comparator/dist/GRID_POWER_PRICE.wasm",
+            "WasmHash": "cc7a1ec6fe7162bbaa1d2e3f422d2503da5e685b8b46f5be50bf2f580206795d",
+            "WasmRaw": null,
+            "ActivationStatus": "pending",
+            "IntentID": "GRID_POWER_PRICE",
+            "BondAmount": 0,
+            "RejectionReason": null,
+            "EvalScore": 0,
+            "EvalDetails": "{\"decision\":\"awaiting_material\",\"reason\":\"awaiting_compatible_material: no public material to ask GRID_POWER_PRICE's runnable URL about yet: eval-pool: no published snapshot\"}",
+            "EvalErrorCount": 0,
+            "RegisteredAt": "2026-11-08T20:11:25.865545Z",
+            "UpdatedAt": "2026-11-11T12:45:07.135266Z"
+          },
+          {
+            "RegistrationID": 268,
+            "AuthorAddress": "0xdad201ef02f5c1fbb8f9e931ae9b7c1bf493a39e",
+            "FeeAddress": "0xdad201ef02f5c1fbb8f9e931ae9b7c1bf493a39e",
+            "WasmRunnableURL": "https://livecert-comparator.vercel.app/CRYPTO_PRICE/runnable",
+            "WasmURL": "https://raw.githubusercontent.com/Harshyadav442277/telegraph-factscore/2825b06f8ae7e4a0cd16e9e8824d66ef8b8fa5a9/season2/comparator/dist/CRYPTO_PRICE.wasm",
+            "WasmHash": "30dd31e3d35f287eaa7ba0db5656a0b067ab62d1eb5d24308a5ce813200cd9a3",
+            "WasmRaw": null,
+            "ActivationStatus": "superseded",
+            "IntentID": "CRYPTO_PRICE",
+            "BondAmount": 0,
+            "RejectionReason": null,
+            "EvalScore": 1,
+            "EvalDetails": "{\"gate\":\"comparator\",\"cases\":1120,\"mismatches\":0,\"margin_bps\":10,\"max_deviation_bps\":0,\"deterministic\":true,\"intent_spec\":{\"code\":0,\"tolerance\":0}}",
+            "EvalErrorCount": 0,
+            "RegisteredAt": "2026-11-08T15:29:49.866793Z",
+            "UpdatedAt": "2026-11-08T21:09:18.510334Z"
+          },
+          {
+            "RegistrationID": 273,
+            "AuthorAddress": "0xdad201ef02f5c1fbb8f9e931ae9b7c1bf493a39e",
+            "FeeAddress": "0xdad201ef02f5c1fbb8f9e931ae9b7c1bf493a39e",
+            "WasmRunnableURL": "https://livecert-comparator.vercel.app/REGULATORY_FILING_MONITOR/runnable",
+            "WasmURL": "https://raw.githubusercontent.com/Harshyadav442277/telegraph-factscore/2825b06f8ae7e4a0cd16e9e8824d66ef8b8fa5a9/season2/comparator/dist/REGULATORY_FILING_MONITOR.wasm",
+            "WasmHash": "99d21ca63338375e236bd25e81a52070506447d266ed2c6b3c9a61893a9ff35e",
+            "WasmRaw": null,
+            "ActivationStatus": "pending",
+            "IntentID": "REGULATORY_FILING_MONITOR",
+            "BondAmount": 0,
+            "RejectionReason": null,
+            "EvalScore": 0,
+            "EvalDetails": "{\"decision\":\"awaiting_material\",\"reason\":\"awaiting_compatible_material: no public material to ask REGULATORY_FILING_MONITOR's runnable URL about yet: eval-pool: no published snapshot\"}",
+            "EvalErrorCount": 0,
+            "RegisteredAt": "2026-11-08T20:11:13.865983Z",
+            "UpdatedAt": "2026-11-11T12:45:07.128697Z"
+          },
+          {
+            "RegistrationID": 274,
+            "AuthorAddress": "0xdad201ef02f5c1fbb8f9e931ae9b7c1bf493a39e",
+            "FeeAddress": "0xdad201ef02f5c1fbb8f9e931ae9b7c1bf493a39e",
+            "WasmRunnableURL": "https://livecert-comparator.vercel.app/CORPORATE_REGISTRY_LOOKUP/runnable",
+            "WasmURL": "https://raw.githubusercontent.com/Harshyadav442277/telegraph-factscore/2825b06f8ae7e4a0cd16e9e8824d66ef8b8fa5a9/season2/comparator/dist/CORPORATE_REGISTRY_LOOKUP.wasm",
+            "WasmHash": "1ab0d329db3ad549f1ec5c9c064bd9184d45765eb68512b23594671d10fcd652",
+            "WasmRaw": null,
+            "ActivationStatus": "pending",
+            "IntentID": "CORPORATE_REGISTRY_LOOKUP",
+            "BondAmount": 0,
+            "RejectionReason": null,
+            "EvalScore": 0,
+            "EvalDetails": "{\"decision\":\"awaiting_material\",\"reason\":\"awaiting_compatible_material: no public material to ask CORPORATE_REGISTRY_LOOKUP's runnable URL about yet: eval-pool: no published snapshot\"}",
+            "EvalErrorCount": 0,
+            "RegisteredAt": "2026-11-08T20:11:13.870285Z",
+            "UpdatedAt": "2026-11-11T12:45:07.131274Z"
+          }
+        ]
+      }
+    },
+    "url_scan_champion": {
+      "url": "https://devnode.telegraphprotocol.com/api/wasm?intent=URL_SCAN",
+      "elapsed_ms": 2000,
+      "body": {
+        "count": 3,
+        "intents": {
+          "URL_SCAN": {
+            "champion": {
+              "rank": 1,
+              "registration_id": 294,
+              "author_address": "0x8b224783fe5b3c52b7db0cb9b1754f8812b75287",
+              "intent_id": "URL_SCAN",
+              "wasm_url": "https://raw.githubusercontent.com/zkasuran/telegraph-catalog-miners/e463eec3c476e8077542f14a1738c659b00a9606/adapters/URL_SCAN-32bbab70.safetensors",
+              "wasm_runnable_url": "https://tga1.zkasuran.dev/runnable",
+              "wasm_hash": "32bbab709322610806d85b31dcd417fde0f7edeb2c5bf55d885086065041fbb5",
+              "activation_status": "active",
+              "stage": "canonical",
+              "bond_amount": 0,
+              "is_champion": true,
+              "eval_score": 1,
+              "eval": {
+                "decision": "won",
+                "reason": "promoted: won the competition for URL_SCAN at 100.00% vs incumbent 291 at 96.55% (margin 2.00 points, 29 pairs, corpus 625d29842024)",
+                "corpus_version": "625d29842024e97685fd5b6e4f08eb0287fbd373bc2df18bf391aabd9e710317",
+                "sample_root": "94c40a2faeb72877364bb85c47bdb6a5cf41058a8e16ec01dbbbab89a0d70fc8",
+                "seed": {
+                  "epoch_id": 2056,
+                  "block_hash": "3436733d6ed7a93b4180011c189ac1f0aec12a71a345c1e7b3574d06130f0658",
+                  "intent_id": "URL_SCAN",
+                  "corpus_version": "625d29842024e97685fd5b6e4f08eb0287fbd373bc2df18bf391aabd9e710317",
+                  "seed": "dabdb2ed616f3dce08965cb4faf0f53198cdab527429c437a4c6ec008b333080"
+                },
+                "candidate_win_rate": 1,
+                "candidate_pairs": 29,
+                "incumbent_registration_id": "291",
+                "incumbent_win_rate": 0.9655172413793104,
+                "incumbent_pairs": 29,
+                "replacement_margin": 0.02,
+                "min_win_rate": 0.7,
+                "child_min_win_rate": 0.6,
+                "rank": 1,
+                "round_candidates": 1,
+                "foundation_hash": "0a49b325304bb4cf292e683929689d0457966be264f60bfc94d0072b614bf8e6",
+                "engine_hash": "77643d6e1176ab8744801cef93ccb844d0136ed32b8daa865d541f37d13292de",
+                "tokenizer_hash": "67bc76f8b9386efba1a761c1c8e5ad439fd0eaf1c2826e9dd1a205c7af4dc456",
+                "precision": "wasm-f32",
+                "input_root": "f3cf0e612ba35c172f4268115881116d443ae5370fb2dee1ac6ddbb3ac9a099d"
+              },
+              "registered_at": "2026-11-10T06:51:31Z",
+              "updated_at": "2026-11-10T09:17:39Z"
+            },
+            "entries": [
+              {
+                "rank": 1,
+                "registration_id": 294,
+                "author_address": "0x8b224783fe5b3c52b7db0cb9b1754f8812b75287",
+                "intent_id": "URL_SCAN",
+                "wasm_url": "https://raw.githubusercontent.com/zkasuran/telegraph-catalog-miners/e463eec3c476e8077542f14a1738c659b00a9606/adapters/URL_SCAN-32bbab70.safetensors",
+                "wasm_runnable_url": "https://tga1.zkasuran.dev/runnable",
+                "wasm_hash": "32bbab709322610806d85b31dcd417fde0f7edeb2c5bf55d885086065041fbb5",
+                "activation_status": "active",
+                "stage": "canonical",
+                "bond_amount": 0,
+                "is_champion": true,
+                "eval_score": 1,
+                "eval": {
+                  "decision": "won",
+                  "reason": "promoted: won the competition for URL_SCAN at 100.00% vs incumbent 291 at 96.55% (margin 2.00 points, 29 pairs, corpus 625d29842024)",
+                  "corpus_version": "625d29842024e97685fd5b6e4f08eb0287fbd373bc2df18bf391aabd9e710317",
+                  "sample_root": "94c40a2faeb72877364bb85c47bdb6a5cf41058a8e16ec01dbbbab89a0d70fc8",
+                  "seed": {
+                    "epoch_id": 2056,
+                    "block_hash": "3436733d6ed7a93b4180011c189ac1f0aec12a71a345c1e7b3574d06130f0658",
+                    "intent_id": "URL_SCAN",
+                    "corpus_version": "625d29842024e97685fd5b6e4f08eb0287fbd373bc2df18bf391aabd9e710317",
+                    "seed": "dabdb2ed616f3dce08965cb4faf0f53198cdab527429c437a4c6ec008b333080"
+                  },
+                  "candidate_win_rate": 1,
+                  "candidate_pairs": 29,
+                  "incumbent_registration_id": "291",
+                  "incumbent_win_rate": 0.9655172413793104,
+                  "incumbent_pairs": 29,
+                  "replacement_margin": 0.02,
+                  "min_win_rate": 0.7,
+                  "child_min_win_rate": 0.6,
+                  "rank": 1,
+                  "round_candidates": 1,
+                  "foundation_hash": "0a49b325304bb4cf292e683929689d0457966be264f60bfc94d0072b614bf8e6",
+                  "engine_hash": "77643d6e1176ab8744801cef93ccb844d0136ed32b8daa865d541f37d13292de",
+                  "tokenizer_hash": "67bc76f8b9386efba1a761c1c8e5ad439fd0eaf1c2826e9dd1a205c7af4dc456",
+                  "precision": "wasm-f32",
+                  "input_root": "f3cf0e612ba35c172f4268115881116d443ae5370fb2dee1ac6ddbb3ac9a099d"
+                },
+                "registered_at": "2026-11-10T06:51:31Z",
+                "updated_at": "2026-11-10T09:17:39Z"
+              },
+              {
+                "rank": 2,
+                "registration_id": 291,
+                "author_address": "0x8b224783fe5b3c52b7db0cb9b1754f8812b75287",
+                "intent_id": "URL_SCAN",
+                "wasm_url": "https://raw.githubusercontent.com/zkasuran/telegraph-catalog-miners/24a69bf9d6912a47c0739e5b095bd949842f39f3/adapters/URL_SCAN-865bd76b.safetensors",
+                "wasm_runnable_url": "https://tga1.zkasuran.dev/runnable",
+                "wasm_hash": "865bd76b9b813c3a0b14d07275fc104e6ee25631b28d24300ef9dbbf9bb296aa",
+                "activation_status": "superseded",
+                "stage": "replaced",
+                "bond_amount": 0,
+                "is_champion": false,
+                "eval_score": 1,
+                "eval": {
+                  "decision": "first_canonical",
+                  "reason": "promoted: first Canonical for URL_SCAN at 100.00% on 29 pairs (floor 70%, corpus 625d29842024)",
+                  "corpus_version": "625d29842024e97685fd5b6e4f08eb0287fbd373bc2df18bf391aabd9e710317",
+                  "sample_root": "18f3b627960a5115cdef0038793072e4a06dcc115fc3ca5ec2c62d557085a068",
+                  "seed": {
+                    "epoch_id": 2055,
+                    "block_hash": "f7b3452697f699970ea46cf493193add62fa3853743acddbccc0de5baaf51af2",
+                    "intent_id": "URL_SCAN",
+                    "corpus_version": "625d29842024e97685fd5b6e4f08eb0287fbd373bc2df18bf391aabd9e710317",
+                    "seed": "05acd463138bf2e1061f81e05e798cbd268df0869339a2b53406504dd689894b"
+                  },
+                  "candidate_win_rate": 1,
+                  "candidate_pairs": 29,
+                  "replacement_margin": 0.02,
+                  "min_win_rate": 0.7,
+                  "child_min_win_rate": 0.6,
+                  "rank": 1,
+                  "round_candidates": 1,
+                  "foundation_hash": "0a49b325304bb4cf292e683929689d0457966be264f60bfc94d0072b614bf8e6",
+                  "engine_hash": "77643d6e1176ab8744801cef93ccb844d0136ed32b8daa865d541f37d13292de",
+                  "tokenizer_hash": "67bc76f8b9386efba1a761c1c8e5ad439fd0eaf1c2826e9dd1a205c7af4dc456",
+                  "precision": "wasm-f32",
+                  "input_root": "7baf57d086166f5e1b7f69ca6ae34ce277d5f5a2e5ebf2581498597aecc04a81"
+                },
+                "registered_at": "2026-11-10T03:39:31Z",
+                "updated_at": "2026-11-10T09:17:39Z"
+              },
+              {
+                "rank": null,
+                "registration_id": 283,
+                "author_address": "0x8b224783fe5b3c52b7db0cb9b1754f8812b75287",
+                "intent_id": "URL_SCAN",
+                "wasm_url": "https://raw.githubusercontent.com/zkasuran/telegraph-catalog-miners/e56aa6bcb7fe1a36468816529feb9a9b5477e65f/adapters/URL_SCAN-aa24173d.safetensors",
+                "wasm_runnable_url": "https://tga4.zkasuran.dev/runnable",
+                "wasm_hash": "aa24173d5aababb28831c318a6f69e801c82eda6b08f6526613e03f9d643455b",
+                "activation_status": "rejected",
+                "stage": "rejected",
+                "bond_amount": 0,
+                "is_champion": false,
+                "eval_score": null,
+                "rejection_reason": "remote executor check failed before download: rejected: at its runnable URL the adapter ordered 6 of 15 public pairs correctly (40.0%), below the 70% floor",
+                "registered_at": "2026-11-09T15:29:37Z",
+                "updated_at": "2026-11-09T18:24:30Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "catalog": {
+      "url": "https://devnode.telegraphprotocol.com/api/miners",
+      "elapsed_ms": 2906,
+      "body": [
+        {
+          "id": "4433",
+          "slug": "livecert",
+          "wallet_address": "0xdad201ef02f5c1fbb8f9e931ae9b7c1bf493a39e",
+          "activation_status": "active",
+          "yaml_url": "https://raw.githubusercontent.com/Harshyadav442277/miner/15ecfd65dc247f265ef6a62a6784c733ee3f4290/track1-miner/miner.yaml",
+          "last_scored_epoch": 2065,
+          "last_scored_at": "2026-11-11T12:31:30Z",
+          "scores": [
+            {
+              "intent_id": "CROSS_CHAIN_STATE_VERIFY_GENERAL",
+              "epoch_id": 2065,
+              "rank": 1,
+              "score": 0.9992,
+              "scored_at": "2026-11-11T12:08:33.307108Z"
+            },
+            {
+              "intent_id": "NEWS_HEADLINES_GENERAL",
+              "epoch_id": 2065,
+              "rank": 1,
+              "score": 0.9985,
+              "scored_at": "2026-11-11T11:46:27.941641Z"
+            },
+            {
+              "intent_id": "STOCK_PRICE_US_EQUITY",
+              "epoch_id": 2065,
+              "rank": 1,
+              "score": 0.9885,
+              "scored_at": "2026-11-11T11:42:34.199498Z"
+            },
+            {
+              "intent_id": "WALLET_BALANCE_CHECK_GENERAL",
+              "epoch_id": 2065,
+              "rank": 1,
+              "score": 0.9402,
+              "scored_at": "2026-11-11T11:10:01.16352Z"
+            },
+            {
+              "intent_id": "IP_GEOLOCATION_GENERAL",
+              "epoch_id": 2065,
+              "rank": 2,
+              "score": 0.8538,
+              "scored_at": "2026-11-11T10:54:12.01355Z"
+            },
+            {
+              "intent_id": "ONCHAIN_METRIC_VERIFY_GENERAL",
+              "epoch_id": 2065,
+              "rank": 2,
+              "score": 0.9982,
+              "scored_at": "2026-11-11T12:29:53.341678Z"
+            },
+            {
+              "intent_id": "CRYPTO_TRANSFER_VERIFY_GENERAL",
+              "epoch_id": 2065,
+              "rank": 3,
+              "score": 0.9461,
+              "scored_at": "2026-11-11T10:08:11.330224Z"
+            },
+            {
+              "intent_id": "ONCHAIN_TX_LOOKUP_GENERAL",
+              "epoch_id": 2065,
+              "rank": 3,
+              "score": 0.9347,
+              "scored_at": "2026-11-11T11:17:52.373771Z"
+            },
+            {
+              "intent_id": "RESEARCH_SYNTHESIS_GENERAL",
+              "epoch_id": 2065,
+              "rank": 3,
+              "score": 0.9694,
+              "scored_at": "2026-11-11T10:46:23.390074Z"
+            },
+            {
+              "intent_id": "TOKEN_HOLDER_COUNT_GENERAL",
+              "epoch_id": 2065,
+              "rank": 3,
+              "score": 0.7788,
+              "scored_at": "2026-11-11T11:26:30.205866Z"
+            },
+            {
+              "intent_id": "GAS_PRICE_GENERAL",
+              "epoch_id": 2065,
+              "rank": 4,
+              "score": 0.9716,
+              "scored_at": "2026-11-11T10:08:18.369766Z"
+            },
+            {
+              "intent_id": "TEXT_GENERATION_GENERAL",
+              "epoch_id": 2065,
+              "rank": 4,
+              "score": 0.9972,
+              "scored_at": "2026-11-11T10:42:48.287096Z"
+            },
+            {
+              "intent_id": "CHAT_COMPLETION_GENERAL",
+              "epoch_id": 2065,
+              "rank": 5,
+              "score": 0.9649,
+              "scored_at": "2026-11-11T10:29:18.857685Z"
+            },
+            {
+              "intent_id": "RESEARCH_QUERY_GENERAL",
+              "epoch_id": 2065,
+              "rank": 6,
+              "score": 0.9704,
+              "scored_at": "2026-11-11T12:31:30.743586Z"
+            },
+            {
+              "intent_id": "SSL_VERIFICATION_CERT",
+              "epoch_id": 2065,
+              "rank": 6,
+              "score": 0.9821,
+              "scored_at": "2026-11-11T10:31:16.110903Z"
+            },
+            {
+              "intent_id": "CODE_REVIEW_GENERAL",
+              "epoch_id": 2065,
+              "rank": 7,
+              "score": 0.9998,
+              "scored_at": "2026-11-11T11:47:41.908213Z"
+            },
+            {
+              "intent_id": "FRAUD_DETECTION_GENERAL",
+              "epoch_id": 2065,
+              "rank": 7,
+              "score": 0.9966,
+              "scored_at": "2026-11-11T12:14:54.661987Z"
+            },
+            {
+              "intent_id": "FINANCIAL_DATA_GENERAL",
+              "epoch_id": 2065,
+              "rank": 8,
+              "score": 0.9676,
+              "scored_at": "2026-11-11T11:30:56.742994Z"
+            },
+            {
+              "intent_id": "FACT_CHECK_GENERAL",
+              "epoch_id": 2065,
+              "rank": 10,
+              "score": 0.8245,
+              "scored_at": "2026-11-11T12:18:32.67931Z"
+            },
+            {
+              "intent_id": "MACRO_ECONOMIC_INDICATOR_GENERAL",
+              "epoch_id": 2065,
+              "rank": 10,
+              "score": 0.6982,
+              "scored_at": "2026-11-11T12:06:49.966147Z"
+            },
+            {
+              "intent_id": "NEWS_SEARCH_GENERAL",
+              "epoch_id": 2065,
+              "rank": 10,
+              "score": 0.7716,
+              "scored_at": "2026-11-11T11:49:54.92484Z"
+            },
+            {
+              "intent_id": "ACADEMIC_SEARCH_GENERAL",
+              "epoch_id": 2065,
+              "rank": 12,
+              "score": 0.8576,
+              "scored_at": "2026-11-11T10:03:00.964129Z"
+            },
+            {
+              "intent_id": "LANGUAGE_TRANSLATION_GENERAL",
+              "epoch_id": 2065,
+              "rank": 12,
+              "score": 0.9543,
+              "scored_at": "2026-11-11T10:23:16.653473Z"
+            },
+            {
+              "intent_id": "EVENT_OUTCOME_RESOLUTION_GENERAL",
+              "epoch_id": 2065,
+              "rank": 13,
+              "score": 0.0042,
+              "scored_at": "2026-11-11T10:28:19.324147Z"
+            },
+            {
+              "intent_id": "SANCTIONS_SCREENING_MATCH_GENERAL",
+              "epoch_id": 2065,
+              "rank": 13,
+              "score": 0.9879,
+              "scored_at": "2026-11-11T11:08:29.759258Z"
+            },
+            {
+              "intent_id": "STORM_ALERT_GENERAL",
+              "epoch_id": 2065,
+              "rank": 13,
+              "score": 0.8126,
+              "scored_at": "2026-11-11T12:20:21.199186Z"
+            },
+            {
+              "intent_id": "SENTIMENT_ANALYSIS_GENERAL",
+              "epoch_id": 2065,
+              "rank": 14,
+              "score": 0.5065,
+              "scored_at": "2026-11-11T10:00:47.259915Z"
+            },
+            {
+              "intent_id": "URL_SAFE_GENERAL",
+              "epoch_id": 2065,
+              "rank": 16,
+              "score": 0.9883,
+              "scored_at": "2026-11-11T10:40:48.374548Z"
+            },
+            {
+              "intent_id": "WEATHER_FORECAST_GENERAL",
+              "epoch_id": 2065,
+              "rank": 17,
+              "score": 0.7511,
+              "scored_at": "2026-11-11T10:47:51.849038Z"
+            }
+          ]
+        }
+      ]
+    },
+    "web_office": {
+      "url": "https://miner-wine.vercel.app/web-search?query=Who%20is%20the%20current%20Secretary-General%20of%20the%20United%20Nations%3F",
+      "elapsed_ms": 1563,
+      "body": {
+        "answer": "The current Secretary-General of the United Nations is Ant\u00f3nio Guterres, whose term began in 2017 and runs to 31 December 2026.",
+        "articles": [],
+        "sources": [],
+        "background": null,
+        "verdict": "answered",
+        "confidence": 0.9,
+        "reason": "The current Secretary-General of the United Nations is Ant\u00f3nio Guterres, whose term began in 2017 and runs to 31 December 2026. Source: Wikidata.",
+        "brief": "The current Secretary-General of the United Nations is Ant\u00f3nio Guterres, whose",
+        "checked_at": "2026-11-11T13:33:58.033Z",
+        "receipt": {
+          "id": "2e1c1c3f-4e05-4ab2-94da-c4adc64440fe",
+          "deployment": "miner-o6dy8wc6k-wukong4.vercel.app",
+          "answered_at": "2026-11-11T13:33:58.033Z",
+          "upstream": [
+            {
+              "url": "https://www.wikidata.org/w/api.php?action=wbsearchentities&search=Secretary-General+of+the+United+Nations&language=en&format=json&limit=3",
+              "method": "GET",
+              "status": 200,
+              "started_at": "2026-11-11T13:33:57.739Z",
+              "ms": 131
+            },
+            {
+              "url": "https://www.wikidata.org/w/api.php?action=wbgetclaims&entity=Q81066&property=P1308&format=json",
+              "method": "GET",
+              "status": 200,
+              "started_at": "2026-11-11T13:33:57.877Z",
+              "ms": 62
+            },
+            {
+              "url": "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q311440&props=labels&languages=en%7Cmul&format=json",
+              "method": "GET",
+              "status": 200,
+              "started_at": "2026-11-11T13:33:57.942Z",
+              "ms": 82
+            },
+            {
+              "url": "https://www.wikidata.org/w/api.php?action=wbgetclaims&entity=Q311440&property=P570&format=json",
+              "method": "GET",
+              "status": 200,
+              "started_at": "2026-11-11T13:33:57.943Z",
+              "ms": 73
+            }
+          ],
+          "from_cache": false
+        },
+        "licensing": {
+          "endpoint_status": "unread",
+          "upstreams": [
+            {
+              "source": "ClinicalTrials.gov",
+              "status": "unclear"
+            },
+            {
+              "source": "EMBL-EBI / Europe PMC",
+              "status": "conditional"
+            },
+            {
+              "source": "endoflife.date",
+              "status": "licensed"
+            },
+            {
+              "source": "Google News RSS",
+              "status": "barred"
+            },
+            {
+              "source": "Groq",
+              "status": "unclear"
+            },
+            {
+              "source": "Technical documentation sites (Python, Node.js and others)",
+              "status": "unread"
+            },
+            {
+              "source": "Wikidata",
+              "status": "licensed"
+            },
+            {
+              "source": "Wikipedia",
+              "status": "conditional"
+            }
+          ],
+          "ledger": "/sources"
+        }
+      }
+    },
+    "sanctions": {
+      "url": "https://miner-wine.vercel.app/sanctions-screen?query=Screen%20Sberbank%20against%20sanctions%20lists",
+      "elapsed_ms": 1734,
+      "body": {
+        "answer": "Potential match: \"Sberbank\" matches PUBLIC JOINT STOCK COMPANY SBERBANK OF RUSSIA on the OFAC SDN list (UKRAINE-EO13662, RUSSIA-EO14024, entity, reference 17018), score 1. A name match alone does not establish identity, so confirm it on further identifiers before acting.",
+        "subject": "Sberbank",
+        "subject_type": null,
+        "dob_year": null,
+        "matches": [
+          {
+            "list": "OFAC SDN",
+            "id": "17018",
+            "name": "PUBLIC JOINT STOCK COMPANY SBERBANK OF RUSSIA",
+            "matched_name": "PJSC SBERBANK",
+            "type": "entity",
+            "programs": [
+              "UKRAINE-EO13662",
+              "RUSSIA-EO14024"
+            ],
+            "score": 1,
+            "dob_years": [],
+            "dob_check": "not_given",
+            "nationalities": [],
+            "listed_on": null,
+            "url": "https://sanctionssearch.ofac.treas.gov/Details.aspx?id=17018"
+          },
+          {
+            "list": "OFAC SDN",
+            "id": "18715",
+            "name": "JOINT STOCK COMPANY SBERBANK",
+            "matched_name": "JOINT STOCK COMPANY SBERBANK",
+            "type": "entity",
+            "programs": [
+              "UKRAINE-EO13662",
+              "RUSSIA-EO14024"
+            ],
+            "score": 1,
+            "dob_years": [],
+            "dob_check": "not_given",
+            "nationalities": [],
+            "listed_on": null,
+            "url": "https://sanctionssearch.ofac.treas.gov/Details.aspx?id=18715"
+          },
+          {
+            "list": "OFAC Consolidated (non-SDN)",
+            "id": "17018",
+            "name": "PUBLIC JOINT STOCK COMPANY SBERBANK OF RUSSIA",
+            "matched_name": "PJSC SBERBANK",
+            "type": "entity",
+            "programs": [
+              "UKRAINE-EO13662",
+              "RUSSIA-EO14024"
+            ],
+            "score": 1,
+            "dob_years": [],
+            "dob_check": "not_given",
+            "nationalities": [],
+            "listed_on": null,
+            "url": "https://sanctionssearch.ofac.treas.gov/Details.aspx?id=17018"
+          },
+          {
+            "list": "OFAC Consolidated (non-SDN)",
+            "id": "18715",
+            "name": "JOINT STOCK COMPANY SBERBANK",
+            "matched_name": "JOINT STOCK COMPANY SBERBANK",
+            "type": "entity",
+            "programs": [
+              "UKRAINE-EO13662",
+              "RUSSIA-EO14024"
+            ],
+            "score": 1,
+            "dob_years": [],
+            "dob_check": "not_given",
+            "nationalities": [],
+            "listed_on": null,
+            "url": "https://sanctionssearch.ofac.treas.gov/Details.aspx?id=18715"
+          },
+          {
+            "list": "UK Sanctions List",
+            "id": "RUS0256",
+            "name": "PJSC Sberbank (Public Joint-Stock Company Sberbank)",
+            "matched_name": "Sberbank",
+            "type": "entity",
+            "programs": [
+              "The Russia (Sanctions) (EU Exit) Regulations 2019"
+            ],
+            "score": 1,
+            "dob_years": [],
+            "dob_check": "not_given",
+            "nationalities": [],
+            "listed_on": "2022-03-01",
+            "url": "https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.xml"
+          }
+        ],
+        "closest": {
+          "list": "OFAC SDN",
+          "id": "17018",
+          "name": "PUBLIC JOINT STOCK COMPANY SBERBANK OF RUSSIA",
+          "matched_name": "PJSC SBERBANK",
+          "type": "entity",
+          "programs": [
+            "UKRAINE-EO13662",
+            "RUSSIA-EO14024"
+          ],
+          "score": 1,
+          "dob_years": [],
+          "dob_check": "not_given",
+          "nationalities": [],
+          "listed_on": null,
+          "url": "https://sanctionssearch.ofac.treas.gov/Details.aspx?id=17018"
+        },
+        "lists_checked": [
+          {
+            "list": "OFAC SDN",
+            "published": "2026-11-05",
+            "entries": 19563
+          },
+          {
+            "list": "OFAC Consolidated (non-SDN)",
+            "published": "2026-11-05",
+            "entries": 486
+          },
+          {
+            "list": "UN Security Council Consolidated",
+            "published": "2026-11-08",
+            "entries": 1007
+          },
+          {
+            "list": "UK Sanctions List",
+            "published": "2026-11-03",
+            "entries": 6420
+          }
+        ],
+        "lists_not_checked": [
+          "EU Financial Sanctions Consolidated List"
+        ],
+        "verdict": "match",
+        "confidence": 0.97,
+        "reason": "Potential match: \"Sberbank\" matches PUBLIC JOINT STOCK COMPANY SBERBANK OF RUSSIA on the OFAC SDN list (UKRAINE-EO13662, RUSSIA-EO14024, entity, reference 17018), score 1. A name match alone does not establish identity, so confirm it on further identifiers before acting. Screened against OFAC SDN (published 2026-11-05, 19,563 entries), OFAC Consolidated (non-SDN) (published 2026-11-05, 486 entries), UN Security Council Consolidated (generated 2026-11-08, 1,007 entries) and UK Sanctions List (generated 2026-11-03, 6,420 entries), names and aliases; the EU list was not screened.",
+        "name": "Sberbank",
+        "matched": true,
+        "lists": [
+          "OFAC SDN",
+          "OFAC Consolidated (non-SDN)",
+          "UN Security Council Consolidated",
+          "UK Sanctions List"
+        ],
+        "match_score": 1,
+        "checked_at": "2026-11-11T13:33:58.047Z",
+        "receipt": {
+          "id": "36049597-9d30-4fd8-b5a6-0a62a470a916",
+          "deployment": "miner-o6dy8wc6k-wukong4.vercel.app",
+          "answered_at": "2026-11-11T13:33:58.047Z",
+          "upstream": [
+            {
+              "url": "https://raw.githubusercontent.com/Harshyadav442277/miner/sanctions-data/sanctions-index.json",
+              "method": "GET",
+              "status": 200,
+              "started_at": "2026-11-11T13:33:56.767Z",
+              "ms": 172
+            }
+          ],
+          "from_cache": false
+        },
+        "licensing": {
+          "endpoint_status": "unclear",
+          "upstreams": [
+            {
+              "source": "EU financial sanctions consolidated list (European Commission)",
+              "status": "conditional"
+            },
+            {
+              "source": "US Treasury OFAC",
+              "status": "licensed"
+            },
+            {
+              "source": "OFAC addresses list (0xB10C, GitHub)",
+              "status": "licensed"
+            },
+            {
+              "source": "UK Sanctions List (FCDO)",
+              "status": "conditional"
+            },
+            {
+              "source": "UN Security Council Consolidated List",
+              "status": "unclear"
+            }
+          ],
+          "notices": [
+            "EU financial sanctions list: \u00a9 European Union, reused under CC BY 4.0; names re-encoded into a search index.",
+            "UK Sanctions List (FCDO): contains public sector information licensed under the Open Government Licence v3.0."
+          ],
+          "ledger": "/sources"
+        }
+      }
+    },
+    "security_review_champion": {
+      "url": "https://devnode.telegraphprotocol.com/api/wasm?intent=SECURITY_REVIEW",
+      "elapsed_ms": 2188,
+      "body": {
+        "count": 7,
+        "intents": {
+          "SECURITY_REVIEW": {
+            "champion": {
+              "rank": 1,
+              "registration_id": 42,
+              "author_address": "0x3035476c98dad83dcf609b93e6c6d49add171bc0",
+              "intent_id": "SECURITY_REVIEW",
+              "wasm_url": "http://adapter-exec.13.237.89.59.sslip.io/adapters/SECURITY_REVIEW-judgment.safetensors",
+              "wasm_runnable_url": "http://adapter-exec.13.237.89.59.sslip.io/adapters/SECURITY_REVIEW-judgment",
+              "wasm_hash": "c6b82b10c395f8b38f2e7ce82a1127e7e1803a0381949cae6b53f0a73bb1adac",
+              "activation_status": "active",
+              "stage": "canonical",
+              "bond_amount": 0,
+              "is_champion": true,
+              "eval_score": 0.71428573,
+              "eval": {
+                "decision": "first_canonical",
+                "reason": "promoted: first Canonical for SECURITY_REVIEW at 71.43% on 21 pairs (floor 70%, corpus 2afc8b7b234d)",
+                "corpus_version": "2afc8b7b234d764cdfdda10f83e056d86f642db597fa11a930a019ed7d01a201",
+                "sample_root": "38eb16c4d837bde2461ad6f20a495078ee7210e7e8a046261970291d04c4a7bf",
+                "seed": {
+                  "epoch_id": 1957,
+                  "block_hash": "f2c94c1ad039bb30f3de482290f2da0a9c258f7979843f05b3a7aecaf3613d42",
+                  "intent_id": "SECURITY_REVIEW",
+                  "corpus_version": "2afc8b7b234d764cdfdda10f83e056d86f642db597fa11a930a019ed7d01a201",
+                  "seed": "3cf03b8785a9957885770c16174b234935f74c69d1ab4716176f5290cec1cf8b"
+                },
+                "candidate_win_rate": 0.7142857142857143,
+                "candidate_pairs": 21,
+                "replacement_margin": 0.02,
+                "min_win_rate": 0.7,
+                "child_min_win_rate": 0.6,
+                "rank": 1,
+                "round_candidates": 1,
+                "foundation_hash": "0a49b325304bb4cf292e683929689d0457966be264f60bfc94d0072b614bf8e6",
+                "engine_hash": "77643d6e1176ab8744801cef93ccb844d0136ed32b8daa865d541f37d13292de",
+                "tokenizer_hash": "67bc76f8b9386efba1a761c1c8e5ad439fd0eaf1c2826e9dd1a205c7af4dc456",
+                "precision": "wasm-f32",
+                "input_root": "75cf2db242c1e84d2c90c03eceb6079eec13937b8c142b293709833dcf19aff5"
+              },
+              "registered_at": "2026-11-01T06:51:30Z",
+              "updated_at": "2026-11-01T08:01:20Z"
+            },
+            "entries": [
+              {
+                "rank": 1,
+                "registration_id": 42,
+                "author_address": "0x3035476c98dad83dcf609b93e6c6d49add171bc0",
+                "intent_id": "SECURITY_REVIEW",
+                "wasm_url": "http://adapter-exec.13.237.89.59.sslip.io/adapters/SECURITY_REVIEW-judgment.safetensors",
+                "wasm_runnable_url": "http://adapter-exec.13.237.89.59.sslip.io/adapters/SECURITY_REVIEW-judgment",
+                "wasm_hash": "c6b82b10c395f8b38f2e7ce82a1127e7e1803a0381949cae6b53f0a73bb1adac",
+                "activation_status": "active",
+                "stage": "canonical",
+                "bond_amount": 0,
+                "is_champion": true,
+                "eval_score": 0.71428573,
+                "eval": {
+                  "decision": "first_canonical",
+                  "reason": "promoted: first Canonical for SECURITY_REVIEW at 71.43% on 21 pairs (floor 70%, corpus 2afc8b7b234d)",
+                  "corpus_version": "2afc8b7b234d764cdfdda10f83e056d86f642db597fa11a930a019ed7d01a201",
+                  "sample_root": "38eb16c4d837bde2461ad6f20a495078ee7210e7e8a046261970291d04c4a7bf",
+                  "seed": {
+                    "epoch_id": 1957,
+                    "block_hash": "f2c94c1ad039bb30f3de482290f2da0a9c258f7979843f05b3a7aecaf3613d42",
+                    "intent_id": "SECURITY_REVIEW",
+                    "corpus_version": "2afc8b7b234d764cdfdda10f83e056d86f642db597fa11a930a019ed7d01a201",
+                    "seed": "3cf03b8785a9957885770c16174b234935f74c69d1ab4716176f5290cec1cf8b"
+                  },
+                  "candidate_win_rate": 0.7142857142857143,
+                  "candidate_pairs": 21,
+                  "replacement_margin": 0.02,
+                  "min_win_rate": 0.7,
+                  "child_min_win_rate": 0.6,
+                  "rank": 1,
+                  "round_candidates": 1,
+                  "foundation_hash": "0a49b325304bb4cf292e683929689d0457966be264f60bfc94d0072b614bf8e6",
+                  "engine_hash": "77643d6e1176ab8744801cef93ccb844d0136ed32b8daa865d541f37d13292de",
+                  "tokenizer_hash": "67bc76f8b9386efba1a761c1c8e5ad439fd0eaf1c2826e9dd1a205c7af4dc456",
+                  "precision": "wasm-f32",
+                  "input_root": "75cf2db242c1e84d2c90c03eceb6079eec13937b8c142b293709833dcf19aff5"
+                },
+                "registered_at": "2026-11-01T06:51:30Z",
+                "updated_at": "2026-11-01T08:01:20Z"
+              },
+              {
+                "rank": null,
+                "registration_id": 306,
+                "author_address": "0x8b224783fe5b3c52b7db0cb9b1754f8812b75287",
+                "intent_id": "SECURITY_REVIEW",
+                "wasm_url": "https://raw.githubusercontent.com/zkasuran/telegraph-catalog-miners/ed77cd28e219c66941602ba0e7e6b0c307b5ef52/adapters/SECURITY_REVIEW-02b26c06.safetensors",
+                "wasm_runnable_url": "https://tga7.zkasuran.dev/runnable",
+                "wasm_hash": "02b26c061f38b8f25fcd29c8a77514188a473cf370a16673142072d1737048fe",
+                "activation_status": "rejected",
+                "stage": "rejected",
+                "bond_amount": 0,
+                "is_champion": false,
+                "eval_score": 0.6923077,
+                "eval": {
+                  "decision": "lost",
+                  "reason": "lost the competition for SECURITY_REVIEW: win rate 69.23% on 26 pairs is below the absolute floor 70.00%",
+                  "corpus_version": "320867e3792c753703c356f1f6c37fe87f5c79b3d10618367869aa83fa2d838c",
+                  "sample_root": "83128727a1269ae0edfdc06d16146bd99f0142e696be2dcd0ac2d43faadbe17b",
+                  "seed": {
+                    "epoch_id": 2060,
+                    "block_hash": "6d455e135a54ba24c878913888a8b094a1fa102090087df2c6dd4d5753b4f622",
+                    "intent_id": "SECURITY_REVIEW",
+                    "corpus_version": "320867e3792c753703c356f1f6c37fe87f5c79b3d10618367869aa83fa2d838c",
+                    "seed": "a0040051f37869e5c4bdf02ca1186ba08da48ed53b5f484796d8ebc05dc63a38"
+                  },
+                  "candidate_win_rate": 0.6923076923076923,
+                  "candidate_pairs": 26,
+                  "incumbent_registration_id": "42",
+                  "incumbent_win_rate": 0.6538461538461539,
+                  "incumbent_pairs": 26,
+                  "replacement_margin": 0.02,
+                  "min_win_rate": 0.7,
+                  "child_min_win_rate": 0.6,
+                  "rank": 1,
+                  "round_candidates": 1,
+                  "foundation_hash": "0a49b325304bb4cf292e683929689d0457966be264f60bfc94d0072b614bf8e6",
+                  "engine_hash": "77643d6e1176ab8744801cef93ccb844d0136ed32b8daa865d541f37d13292de",
+                  "tokenizer_hash": "67bc76f8b9386efba1a761c1c8e5ad439fd0eaf1c2826e9dd1a205c7af4dc456",
+                  "precision": "wasm-f32",
+                  "input_root": "956fdd942dc0be2a513159d1f90779899725874b069eba72a5b6d3f2118995ca"
+                },
+                "rejection_reason": "lost the competition for SECURITY_REVIEW: win rate 69.23% on 26 pairs is below the absolute floor 70.00%",
+                "registered_at": "2026-11-10T18:54:32Z",
+                "updated_at": "2026-11-10T22:55:20Z"
+              },
+              {
+                "rank": null,
+                "registration_id": 299,
+                "author_address": "0x8b224783fe5b3c52b7db0cb9b1754f8812b75287",
+                "intent_id": "SECURITY_REVIEW",
+                "wasm_url": "https://raw.githubusercontent.com/zkasuran/telegraph-catalog-miners/2d85a7ca22d1d368f53c9c2237a8501a52729e4a/adapters/SECURITY_REVIEW-19bac8e6.safetensors",
+                "wasm_runnable_url": "https://tga1.zkasuran.dev/runnable",
+                "wasm_hash": "19bac8e67f38f6a3258a21efa0120bc464ba37442391d0d14ec94e01942398e1",
+                "activation_status": "rejected",
+                "stage": "rejected",
+                "bond_amount": 0,
+                "is_champion": false,
+                "eval_score": 0.6923077,
+                "eval": {
+                  "decision": "lost",
+                  "reason": "lost the competition for SECURITY_REVIEW: win rate 69.23% on 26 pairs is below the absolute floor 70.00%",
+                  "corpus_version": "320867e3792c753703c356f1f6c37fe87f5c79b3d10618367869aa83fa2d838c",
+                  "sample_root": "ebe24d877889ab209d69e1b1fbdcaa4d490180d2eab31d2c5a96a2aa4656e6c5",
+                  "seed": {
+                    "epoch_id": 2058,
+                    "block_hash": "b64c5bde7452352fe7d615965bc3f5cdd3d633079b8687fb28dad93f1478bef6",
+                    "intent_id": "SECURITY_REVIEW",
+                    "corpus_version": "320867e3792c753703c356f1f6c37fe87f5c79b3d10618367869aa83fa2d838c",
+                    "seed": "02398ae06ef8149828eeabb04317ab19c3be7ae9d8fcefbc07db4316e4bbb7fc"
+                  },
+                  "candidate_win_rate": 0.6923076923076923,
+                  "candidate_pairs": 26,
+                  "incumbent_registration_id": "42",
+                  "incumbent_win_rate": 0.6538461538461539,
+                  "incumbent_pairs": 26,
+                  "replacement_margin": 0.02,
+                  "min_win_rate": 0.7,
+                  "child_min_win_rate": 0.6,
+                  "rank": 1,
+                  "round_candidates": 1,
+                  "foundation_hash": "0a49b325304bb4cf292e683929689d0457966be264f60bfc94d0072b614bf8e6",
+                  "engine_hash": "77643d6e1176ab8744801cef93ccb844d0136ed32b8daa865d541f37d13292de",
+                  "tokenizer_hash": "67bc76f8b9386efba1a761c1c8e5ad439fd0eaf1c2826e9dd1a205c7af4dc456",
+                  "precision": "wasm-f32",
+                  "input_root": "90d7780c0d0e1db017ed43ff786cc0f6eb8772fc2297c0b6fd42348455a7e101"
+                },
+                "rejection_reason": "lost the competition for SECURITY_REVIEW: win rate 69.23% on 26 pairs is below the absolute floor 70.00%",
+                "registered_at": "2026-11-10T14:06:25Z",
+                "updated_at": "2026-11-10T15:17:22Z"
+              },
+              {
+                "rank": null,
+                "registration_id": 311,
+                "author_address": "0x8b224783fe5b3c52b7db0cb9b1754f8812b75287",
+                "intent_id": "SECURITY_REVIEW",
+                "wasm_url": "https://raw.githubusercontent.com/zkasuran/telegraph-catalog-miners/bea64116e19b3a07e0d382940843f74ffd395741/adapters/SECURITY_REVIEW-2ba60488.safetensors",
+                "wasm_runnable_url": "https://tga1.zkasuran.dev/runnable",
+                "wasm_hash": "2ba60488ab3355caf9852980d1f2bb62f327ec213c9225d68bb1a67133f9c873",
+                "activation_status": "deregistered",
+                "stage": "deactivated",
+                "bond_amount": 0,
+                "is_champion": false,
+                "eval_score": 0.3846154,
+                "eval": {
+                  "decision": "lost",
+                  "reason": "lost the competition for SECURITY_REVIEW: win rate 38.46% on 26 pairs is below the absolute floor 70.00%",
+                  "corpus_version": "320867e3792c753703c356f1f6c37fe87f5c79b3d10618367869aa83fa2d838c",
+                  "sample_root": "b80a44c63160bacbe45c13383d8ece59bd0f28d88d12926d9219c1d610e8310d",
+                  "seed": {
+                    "epoch_id": 2062,
+                    "block_hash": "bc5a886b3ac751d22415cfcd216a213aa4351fc76fe984327e50cd418949ccef",
+                    "intent_id": "SECURITY_REVIEW",
+                    "corpus_version": "320867e3792c753703c356f1f6c37fe87f5c79b3d10618367869aa83fa2d838c",
+                    "seed": "a20a7001a2e19b63c9cea746d18720ae3146437a8d06bfffb6ba55863f080eee"
+                  },
+                  "candidate_win_rate": 0.38461538461538464,
+                  "candidate_pairs": 26,
+                  "incumbent_registration_id": "42",
+                  "incumbent_win_rate": 0.6923076923076923,
+                  "incumbent_pairs": 26,
+                  "replacement_margin": 0.02,
+                  "min_win_rate": 0.7,
+                  "child_min_win_rate": 0.6,
+                  "rank": 1,
+                  "round_candidates": 1,
+                  "foundation_hash": "0a49b325304bb4cf292e683929689d0457966be264f60bfc94d0072b614bf8e6",
+                  "engine_hash": "77643d6e1176ab8744801cef93ccb844d0136ed32b8daa865d541f37d13292de",
+                  "tokenizer_hash": "67bc76f8b9386efba1a761c1c8e5ad439fd0eaf1c2826e9dd1a205c7af4dc456",
+                  "precision": "wasm-f32",
+                  "input_root": "a03e0898eba9758081e57818de3a6610d051e93ee133ee20abcba982f5544d45"
+                },
+                "rejection_reason": "lost the competition for SECURITY_REVIEW: win rate 38.46% on 26 pairs is below the absolute floor 70.00%",
+                "registered_at": "2026-11-11T03:00:56Z",
+                "updated_at": "2026-11-11T12:36:56Z"
+              },
+              {
+                "rank": null,
+                "registration_id": 317,
+                "author_address": "0x8b224783fe5b3c52b7db0cb9b1754f8812b75287",
+                "intent_id": "SECURITY_REVIEW",
+                "wasm_url": "https://raw.githubusercontent.com/zkasuran/telegraph-catalog-miners/fe5fa3890f2ff518e6a1d3cd5fc391b630aa9e29/adapters/SECURITY_REVIEW-2ba60488.safetensors",
+                "wasm_runnable_url": "https://tga5.zkasuran.dev/runnable",
+                "wasm_hash": "2ba60488ab3355caf9852980d1f2bb62f327ec213c9225d68bb1a67133f9c873",
+                "activation_status": "pending",
+                "stage": "awaiting_compatible_material",
+                "bond_amount": 0,
+                "is_champion": false,
+                "eval_score": 0,
+                "eval": {
+                  "decision": "awaiting_material",
+                  "reason": "awaiting_compatible_material: awaiting_seed_epoch: no confirmed epoch recorded after the registration (2026-11-11T12:36:56Z)"
+                },
+                "registered_at": "2026-11-11T12:36:56Z",
+                "updated_at": "2026-11-11T12:45:07Z"
+              },
+              {
+                "rank": null,
+                "registration_id": 216,
+                "author_address": "0x8b224783fe5b3c52b7db0cb9b1754f8812b75287",
+                "intent_id": "SECURITY_REVIEW",
+                "wasm_url": "https://raw.githubusercontent.com/zkasuran/telegraph-catalog-miners/2bddf6e0e1b59d943d3ddebd7c9b437fa14f474f/adapters/SECURITY_REVIEW-57a03fd6.safetensors",
+                "wasm_runnable_url": "https://tga4.zkasuran.dev/runnable",
+                "wasm_hash": "57a03fd652d0b89c779aab023c48944c249e09d9a0957f4934bcd4c96be38d35",
+                "activation_status": "rejected",
+                "stage": "rejected",
+                "bond_amount": 0,
+                "is_champion": false,
+                "eval_score": null,
+                "rejection_reason": "remote executor check failed before download: rejected: at its runnable URL the adapter ordered 8 of 15 public pairs correctly (53.3%), below the 70% floor",
+                "registered_at": "2026-11-06T04:04:56Z",
+                "updated_at": "2026-11-06T05:56:05Z"
+              },
+              {
+                "rank": null,
+                "registration_id": 34,
+                "author_address": "0x3035476c98dad83dcf609b93e6c6d49add171bc0",
+                "intent_id": "SECURITY_REVIEW",
+                "wasm_url": "http://adapter-exec.13.237.89.59.sslip.io/adapters/SECURITY_REVIEW.safetensors",
+                "wasm_runnable_url": "http://adapter-exec.13.237.89.59.sslip.io/adapters/SECURITY_REVIEW",
+                "wasm_hash": "888242a5d3483af9c398d3af2a0341df6e8aab28202a0a2c30665e793a793622",
+                "activation_status": "deregistered",
+                "stage": "deactivated",
+                "bond_amount": 0,
+                "is_champion": false,
+                "eval_score": null,
+                "rejection_reason": "structural validation failed on re-fetch: lora adapter: class_mismatch: class \"hybrid\", the intent needs \"judgment\"",
+                "registered_at": "2026-11-01T05:28:06Z",
+                "updated_at": "2026-11-01T13:08:48Z"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "forecast": {
+      "url": "https://miner-wine.vercel.app/weather-forecast?query=What%20is%20the%20forecast%20for%20London%20tomorrow%3F",
+      "elapsed_ms": 328,
+      "body": {
+        "answer": "A 24-hour hourly weather forecast for London, England, United Kingdom covering November 12 to November 12, 2026: hourly temperature in Celsius from 3.2\u00b0C to 7.4\u00b0C, no significant precipitation, the expected condition is cloudy, and a wind speed of up to 15.1 km/h, from MET Norway (CC BY 4.0).",
+        "location": "London, England, United Kingdom",
+        "verdict": "cloudy",
+        "window_hours": 24,
+        "span_days": null,
+        "start_time": "2026-11-12T00:00Z",
+        "end_time": "2026-11-12T23:00Z",
+        "hourly_count": 24,
+        "temp_min_c": 3.2,
+        "temp_max_c": 7.4,
+        "total_precipitation_mm": 0,
+        "precipitation_probability_max_pct": null,
+        "max_wind_speed_kmh": 15.1,
+        "precipitation_hours": 0,
+        "latitude": 51.5072,
+        "longitude": -0.1275,
+        "confidence": 1,
+        "reason": "A 24-hour hourly weather forecast for London, England, United Kingdom covering November 12 to November 12, 2026: hourly temperature in Celsius from 3.2\u00b0C to 7.4\u00b0C, no significant precipitation, the expected condition is cloudy, and a wind speed of up to 15.1 km/h, from MET Norway (CC BY 4.0).",
+        "checked_at": "2026-11-11T13:33:58.695Z",
+        "temperature_c": null,
+        "when": "2026-11-12T00:00Z to 2026-11-12T23:00Z",
+        "precipitation_probability_pct": null,
+        "receipt": {
+          "id": "394a6e61-c858-4027-bf0b-95f376b9fcff",
+          "deployment": "miner-o6dy8wc6k-wukong4.vercel.app",
+          "answered_at": "2026-11-11T13:33:58.698Z",
+          "upstream": [],
+          "from_cache": false,
+          "note": "No upstream request was made for this answer: it was computed from the question alone, or from data this instance already held from an earlier request (for example sanctions lists, the ECB rate table, a weather forecast, a place lookup or a model reply). The answer's own source fields name where that data came from."
+        },
+        "licensing": {
+          "endpoint_status": "conditional",
+          "upstreams": [
+            {
+              "source": "MET Norway",
+              "status": "conditional"
+            },
+            {
+              "source": "OpenStreetMap Nominatim",
+              "status": "conditional"
+            },
+            {
+              "source": "US National Weather Service",
+              "status": "licensed"
+            }
+          ],
+          "ledger": "/sources"
+        }
+      }
+    },
+    "event": {
+      "url": "https://miner-wine.vercel.app/event-outcome?query=Who%20won%20the%202022%20FIFA%20World%20Cup%3F",
+      "elapsed_ms": 984,
+      "body": {
+        "answer": "Argentina national football team won the 2022 FIFA World Cup, which ended 2022-12-18, as recorded on the event's Wikidata item (Q284163, https://www.wikidata.org/wiki/Q284163).",
+        "verdict": "resolved",
+        "confidence": 0.85,
+        "outcome": "yes",
+        "winner": "Argentina national football team",
+        "market": null,
+        "event": "2022 FIFA World Cup",
+        "venue": "Wikidata",
+        "play_money": false,
+        "source": "https://www.wikidata.org/wiki/Q284163",
+        "reason": "Argentina national football team won the 2022 FIFA World Cup, which ended 2022-12-18, as recorded on the event's Wikidata item (Q284163, https://www.wikidata.org/wiki/Q284163). No prediction market on it was found on Polymarket.",
+        "resolved_yes": true,
+        "sources": [
+          "https://www.wikidata.org/wiki/Q284163"
+        ],
+        "checked_at": "2026-11-11T13:33:59.017Z",
+        "receipt": {
+          "id": "7a47a858-a724-43e5-9963-0ddb99072246",
+          "deployment": "miner-o6dy8wc6k-wukong4.vercel.app",
+          "answered_at": "2026-11-11T13:33:59.017Z",
+          "upstream": [
+            {
+              "url": "https://gamma-api.polymarket.com/public-search?q=won%202022%20fifa%20world%20cup&limit_per_type=10&keep_closed_markets=1",
+              "method": "GET",
+              "status": 200,
+              "started_at": "2026-11-11T13:33:58.384Z",
+              "ms": 213
+            },
+            {
+              "url": "https://gamma-api.polymarket.com/public-search?q=fifa%20world%20cup%202022&limit_per_type=10&keep_closed_markets=1",
+              "method": "GET",
+              "status": 200,
+              "started_at": "2026-11-11T13:33:58.386Z",
+              "ms": 260
+            },
+            {
+              "url": "https://api.manifold.markets/v0/search-markets?term=won%202022%20fifa%20world%20cup&limit=20",
+              "method": "GET",
+              "status": 200,
+              "started_at": "2026-11-11T13:33:58.386Z",
+              "ms": 161
+            },
+            {
+              "url": "https://www.wikidata.org/w/api.php?format=json&action=wbsearchentities&language=en&type=item&limit=7&search=2022+FIFA+World+Cup",
+              "method": "GET",
+              "status": 200,
+              "started_at": "2026-11-11T13:33:58.648Z",
+              "ms": 113
+            },
+            {
+              "url": "https://www.wikidata.org/w/api.php?format=json&action=wbgetentities&props=claims%7Clabels&languages=en%7Cmul&ids=Q284163%7CQ5771590%7CQ54810034",
+              "method": "GET",
+              "status": 200,
+              "started_at": "2026-11-11T13:33:58.762Z",
+              "ms": 82
+            },
+            {
+              "url": "https://www.wikidata.org/w/api.php?format=json&action=wbgetentities&props=labels&languages=en%7Cmul&ids=Q79800",
+              "method": "GET",
+              "status": 200,
+              "started_at": "2026-11-11T13:33:58.851Z",
+              "ms": 165
+            }
+          ],
+          "from_cache": false
+        },
+        "licensing": {
+          "endpoint_status": "unread",
+          "upstreams": [
+            {
+              "source": "Manifold Markets",
+              "status": "barred"
+            },
+            {
+              "source": "Polymarket",
+              "status": "unread"
+            },
+            {
+              "source": "Wikidata",
+              "status": "licensed"
+            }
+          ],
+          "ledger": "/sources"
+        }
+      }
+    },
+    "storm": {
+      "url": "https://miner-wine.vercel.app/storm-alert?query=Is%20there%20a%20storm%20risk%20in%20Chennai%20in%20the%20next%2048%20hours%3F",
+      "elapsed_ms": 1031,
+      "body": {
+        "answer": "No storm conditions are forecast for Chennai over the next 48 hours.",
+        "location": "Chennai, Tamil Nadu, India",
+        "verdict": "none",
+        "risk_score": 0.16,
+        "wind_direction": "north",
+        "max_wind_gust_kmh": null,
+        "max_wind_speed_kmh": 25.6,
+        "max_precipitation_mm": 0.5,
+        "thunderstorm": false,
+        "window_hours": 48,
+        "valid_at": null,
+        "peak_at": "2026-11-12T11:00",
+        "latitude": 13.0825,
+        "longitude": 80.275,
+        "confidence": 1,
+        "threshold_exceeded": null,
+        "threshold_hours": null,
+        "reason": "No storm conditions are forecast for Chennai over the next 48 hours. Overall risk: 0.16 on a scale of 0 to 1, graded none. This grade is computed from the forecast; it is not an official weather warning. Wind speed: sustained winds up to 25.6 km/h, which is 7.1 metres per second. Gusts: no gust forecast is published for this location, so the grade uses sustained wind. Precipitation: up to 0.5 mm in the wettest forecast step. Wind direction: prevailing from the north. Forecast data from MET Norway (CC BY 4.0).",
+        "checked_at": "2026-11-11T13:33:58.389Z",
+        "risk_level": "LOW",
+        "risk_level_rule": "risk_score under 0.25 LOW, under 0.5 MODERATE, under 0.75 HIGH, else SEVERE",
+        "peak_gust_kmh": null,
+        "window": "48 hours",
+        "receipt": {
+          "id": "29a235e2-7cbb-4d46-962c-99f543c24512",
+          "deployment": "miner-o6dy8wc6k-wukong4.vercel.app",
+          "answered_at": "2026-11-11T13:33:59.068Z",
+          "upstream": [
+            {
+              "url": "https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=13.0825&lon=80.275",
+              "method": "GET",
+              "status": 200,
+              "started_at": "2026-11-11T13:33:58.418Z",
+              "ms": 643
+            }
+          ],
+          "from_cache": false
+        },
+        "licensing": {
+          "endpoint_status": "conditional",
+          "upstreams": [
+            {
+              "source": "MET Norway",
+              "status": "conditional"
+            },
+            {
+              "source": "OpenStreetMap Nominatim",
+              "status": "conditional"
+            }
+          ],
+          "ledger": "/sources"
+        }
+      }
+    },
+    "sentiment": {
+      "url": "https://miner-wine.vercel.app/sentiment?query=Classify%20the%20sentiment%3A%20I%20absolutely%20love%20this%20product.",
+      "elapsed_ms": 625,
+      "body": {
+        "answer": "Positive.",
+        "verdict": "positive",
+        "compound": 0.6997,
+        "positive_words": [
+          "love"
+        ],
+        "negative_words": [],
+        "tones": [],
+        "confidence": 0.83,
+        "reason": "Positive. The sentiment of this text is positive: I absolutely love this product. It is carried by the word love.",
+        "sentiment": "Positive",
+        "score": 0.6997,
+        "checked_at": "2026-11-11T13:33:59.309Z",
+        "receipt": {
+          "id": "c633d9d1-6691-4701-bfac-2a65ab23bf39",
+          "deployment": "miner-o6dy8wc6k-wukong4.vercel.app",
+          "answered_at": "2026-11-11T13:33:59.309Z",
+          "upstream": [
+            {
+              "url": "https://api.groq.com/openai/v1/chat/completions",
+              "method": "POST",
+              "status": null,
+              "started_at": "2026-11-11T13:33:59.056Z",
+              "ms": 252
+            }
+          ],
+          "from_cache": false
+        },
+        "licensing": {
+          "endpoint_status": "unclear",
+          "upstreams": [
+            {
+              "source": "Groq",
+              "status": "unclear"
+            }
+          ],
+          "ledger": "/sources"
+        }
+      }
+    }
+  }
+}

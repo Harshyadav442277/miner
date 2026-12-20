@@ -1,0 +1,52 @@
+# Fragment for miner.yaml. Three parts, each under the key named above it.
+
+# endpoints:
+  - path: /email-security
+    external_path: /email-security
+    method: GET
+    intents: [EMAIL_SECURITY_GENERAL]
+    description: >-
+      Whether mail can be forged from a domain, judged as a receiver would: the
+      DMARC policy that applies (own or inherited), the whole SPF include tree
+      against its ten-lookup limit, DKIM keys at common or named selectors, MX,
+      MTA-STS and TLS reporting, and the alignment of pasted headers. Example
+      questions: "Does paypal.com publish valid SPF, DKIM and DMARC records?", "Can
+      example.com be spoofed?". Returns spoofing_protection, dmarc, spf, dkim, mx,
+      fixes, message, and lookup_ok for the record_type asked. DKIM not found at
+      common selectors is reported as that, never as missing.
+    params:
+      query:
+        required:
+          - name: domain
+            type: string
+            intents: ["*"]
+            description: "Mail domain or address, e.g. example.com."
+        optional:
+          - name: record_type
+            type: string
+            intents: ["*"]
+            description: "MX or TXT, for lookup_ok and records. TXT when absent."
+          - name: selector
+            type: string
+            intents: ["*"]
+            description: "A DKIM selector to check."
+          - name: headers
+            type: string
+            intents: ["*"]
+            description: "Message headers: From, Reply-To, Authentication-Results."
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "The question, verbatim."
+
+# semantics.supported_intents:
+    - EMAIL_SECURITY_GENERAL
+
+# intent_mapping:
+  EMAIL_SECURITY_GENERAL:
+    endpoint: /email-security
+    input:
+      domain: { from: domain }
+      record_type: { from: record_type }
+    output:
+      lookup_ok: { path: lookup_ok }

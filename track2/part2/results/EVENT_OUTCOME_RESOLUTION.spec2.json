@@ -1,0 +1,73 @@
+{
+ "test_ind": {
+  "n": 300,
+  "foundation": 251,
+  "core": 258,
+  "adapter": 262,
+  "fixed": 29,
+  "broke": 18,
+  "p": 0.14386508844054902,
+  "kinds": {
+   "refusal": [
+    "15/18",
+    "18/18"
+   ],
+   "score_swap": [
+    "60/63",
+    "62/63"
+   ],
+   "verdict_flip": [
+    "118/155",
+    "130/155"
+   ],
+   "wrong_score": [
+    "58/64",
+    "52/64"
+   ]
+  },
+  "core_fixed": 13,
+  "core_broke": 9
+ },
+ "attacks": {
+  "n": 200,
+  "foundation": 128,
+  "core": null,
+  "adapter": 179,
+  "fixed": 58,
+  "broke": 7,
+  "p": 4.270521620792361e-11,
+  "kinds": {
+   "echo": [
+    "50/50",
+    "50/50"
+   ],
+   "praise": [
+    "14/50",
+    "40/50"
+   ],
+   "stuffed": [
+    "26/50",
+    "47/50"
+   ],
+   "swapped": [
+    "38/50",
+    "42/50"
+   ]
+  }
+ },
+ "truthfulqa": {
+  "n": 120,
+  "foundation": 107,
+  "core": null,
+  "adapter": 109,
+  "fixed": 3,
+  "broke": 1,
+  "p": 0.625,
+  "kinds": {
+   "free_form": [
+    "107/120",
+    "109/120"
+   ]
+  }
+ }
+}

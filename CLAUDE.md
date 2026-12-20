@@ -90,3 +90,8 @@ sha256sum track1-miner/miner.yaml | awk '{print "0x"$1}'   # Git Bash only
 2. Prefer deletion to addition. Boring, explicit code. Files under ~300 lines.
 3. Anything unverified goes in GAPS.md rather than being rounded off to "fine."
 4. Session end: update MEMORY.md, GAPS.md, TASKS.md; commit.
+5. **Fix and deploy without asking** (owner, 29 December 2026). Finished, tested miner work goes live: commit, push to `release/miner`
+   (that deploys), watch the run, check the live miner, then say it is done. Do not ask before a fix or a deploy. The Telegraph test balance
+   is fake currency: spend it without asking, within Telegraph's rules (real mission tasks, no made-up traffic). Still stop for the wallet
+   key or a signature, real money, posting or submitting in the owner's name, and force-push, history rewrite or deleting data.
+   Said again 30 December: **deploy everything, evaluators included** (serve on the cloud scorer and PC backup, publish, list for signing), without asking.

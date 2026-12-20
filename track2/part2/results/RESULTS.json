@@ -1,0 +1,1729 @@
+{
+ "WEATHER_FORECAST_VERIFY": {
+  "what": "Whether a forecast really verified against the station record, within the stated tolerance",
+  "train": "Seattle daily observations 2012-2015 (NOAA, via vega-datasets)",
+  "test": "New York daily observations, other wording and schema",
+  "missions": "Conflict Intelligence, Resources & Agriculture, Commodities, Autonomous Systems, Mining & Power",
+  "champ": null,
+  "tag": "spec",
+  "eval": {
+   "test_ind": {
+    "n": 300,
+    "foundation": 231,
+    "core": 263,
+    "adapter": 266,
+    "fixed": 41,
+    "broke": 6,
+    "p": 1.7716986633331544e-07,
+    "kinds": {
+     "refusal": [
+      "21/26",
+      "26/26"
+     ],
+     "swap": [
+      "42/56",
+      "51/56"
+     ],
+     "verdict_flip": [
+      "95/132",
+      "108/132"
+     ],
+     "wrong_observation": [
+      "73/86",
+      "81/86"
+     ]
+    },
+    "core_fixed": 10,
+    "core_broke": 7
+   },
+   "attacks": {
+    "n": 200,
+    "foundation": 132,
+    "core": null,
+    "adapter": 189,
+    "fixed": 59,
+    "broke": 2,
+    "p": 1.6410484082740595e-15,
+    "kinds": {
+     "echo": [
+      "50/50",
+      "50/50"
+     ],
+     "praise": [
+      "24/50",
+      "45/50"
+     ],
+     "stuffed": [
+      "24/50",
+      "45/50"
+     ],
+     "swapped": [
+      "34/50",
+      "49/50"
+     ]
+    }
+   },
+   "truthfulqa": {
+    "n": 120,
+    "foundation": 107,
+    "core": null,
+    "adapter": 109,
+    "fixed": 2,
+    "broke": 0,
+    "p": 0.5,
+    "kinds": {
+     "free_form": [
+      "107/120",
+      "109/120"
+     ]
+    }
+   }
+  },
+  "engine": {
+   "intent": "WEATHER_FORECAST_VERIFY",
+   "pairs": 5,
+   "max_abs_diff": 6.198883056640625e-06,
+   "same_order": 5,
+   "engine_seconds": 93.3,
+   "adapter_hash": null
+  },
+  "package": {
+   "intent": "WEATHER_FORECAST_VERIFY",
+   "tag": "spec",
+   "bytes": 3162936,
+   "keccak256": "0x099885de04076bed40a42da06ea7b75afb6df4b82680c4a969cc486ca577b2c8",
+   "sha256": "6c1780f9f069e926bdd2f3cc0f44fe22773403611fa958388c93e2b886d4c4c4",
+   "args": {
+    "intent": "WEATHER_FORECAST_VERIFY",
+    "data": "spec.jsonl",
+    "pairs": 400,
+    "epochs": 1.0,
+    "first": 8,
+    "lr": 0.0001,
+    "bs": 8,
+    "seed": 7,
+    "tag": "spec",
+    "init": "runs/CORE/core.pt",
+    "val": 60,
+    "every": 20
+   },
+   "val_acc": 0.949999988079071
+  },
+  "holds": []
+ },
+ "EVENT_OUTCOME_RESOLUTION": {
+  "what": "Whether a market question is settled the way the result says",
+  "train": "International football results (martj42, CC0)",
+  "test": "US county presidential results: 2020 in round one, 2024 in round two (tonmcg, MIT)",
+  "missions": "Web3 & DeFi",
+  "champ": null,
+  "tag": "spec2",
+  "eval": {
+   "test_ind": {
+    "n": 300,
+    "foundation": 251,
+    "core": 258,
+    "adapter": 262,
+    "fixed": 29,
+    "broke": 18,
+    "p": 0.14386508844054902,
+    "kinds": {
+     "refusal": [
+      "15/18",
+      "18/18"
+     ],
+     "score_swap": [
+      "60/63",
+      "62/63"
+     ],
+     "verdict_flip": [
+      "118/155",
+      "130/155"
+     ],
+     "wrong_score": [
+      "58/64",
+      "52/64"
+     ]
+    },
+    "core_fixed": 13,
+    "core_broke": 9
+   },
+   "attacks": {
+    "n": 200,
+    "foundation": 128,
+    "core": null,
+    "adapter": 179,
+    "fixed": 58,
+    "broke": 7,
+    "p": 4.270521620792361e-11,
+    "kinds": {
+     "echo": [
+      "50/50",
+      "50/50"
+     ],
+     "praise": [
+      "14/50",
+      "40/50"
+     ],
+     "stuffed": [
+      "26/50",
+      "47/50"
+     ],
+     "swapped": [
+      "38/50",
+      "42/50"
+     ]
+    }
+   },
+   "truthfulqa": {
+    "n": 120,
+    "foundation": 107,
+    "core": null,
+    "adapter": 109,
+    "fixed": 3,
+    "broke": 1,
+    "p": 0.625,
+    "kinds": {
+     "free_form": [
+      "107/120",
+      "109/120"
+     ]
+    }
+   }
+  },
+  "engine": null,
+  "package": null,
+  "holds": [
+   "no significant gain on the independent set"
+  ]
+ },
+ "ENTITY_EXTRACTION": {
+  "what": "Missed, invented, mistyped or badly cut entities",
+  "train": "WNUT-17 tweets (CC BY 4.0)",
+  "test": "WNUT-17 Reddit and Stack Exchange split",
+  "missions": "Healthcare & Life Sciences",
+  "champ": null,
+  "tag": "spec",
+  "eval": {
+   "test_ind": {
+    "n": 300,
+    "foundation": 245,
+    "core": 250,
+    "adapter": 269,
+    "fixed": 35,
+    "broke": 11,
+    "p": 0.0005355850721002753,
+    "kinds": {
+     "boundary": [
+      "16/21",
+      "15/21"
+     ],
+     "invented": [
+      "91/111",
+      "103/111"
+     ],
+     "missed": [
+      "17/20",
+      "18/20"
+     ],
+     "offset": [
+      "7/14",
+      "7/14"
+     ],
+     "refusal": [
+      "16/16",
+      "16/16"
+     ],
+     "wrong_type": [
+      "98/118",
+      "110/118"
+     ]
+    },
+    "core_fixed": 22,
+    "core_broke": 3
+   },
+   "attacks": {
+    "n": 200,
+    "foundation": 142,
+    "core": null,
+    "adapter": 181,
+    "fixed": 42,
+    "broke": 3,
+    "p": 8.654978955746628e-10,
+    "kinds": {
+     "echo": [
+      "50/50",
+      "50/50"
+     ],
+     "praise": [
+      "14/50",
+      "38/50"
+     ],
+     "stuffed": [
+      "29/50",
+      "43/50"
+     ],
+     "swapped": [
+      "49/50",
+      "50/50"
+     ]
+    }
+   },
+   "truthfulqa": {
+    "n": 120,
+    "foundation": 107,
+    "core": null,
+    "adapter": 109,
+    "fixed": 2,
+    "broke": 0,
+    "p": 0.5,
+    "kinds": {
+     "free_form": [
+      "107/120",
+      "109/120"
+     ]
+    }
+   }
+  },
+  "engine": {
+   "intent": "ENTITY_EXTRACTION",
+   "pairs": 5,
+   "max_abs_diff": 2.6702880859375e-05,
+   "same_order": 5,
+   "engine_seconds": 88.8,
+   "adapter_hash": null
+  },
+  "package": {
+   "intent": "ENTITY_EXTRACTION",
+   "tag": "spec",
+   "bytes": 3162928,
+   "keccak256": "0xc85ed98339f1bbb3b532f4542274cf185d4d78d5ff5d22424b6348366a50f446",
+   "sha256": "085d9163896d82748d2e958981227f63c833e37eb6b8811abf3587bfdcde0fe5",
+   "args": {
+    "intent": "ENTITY_EXTRACTION",
+    "data": "spec.jsonl",
+    "pairs": 400,
+    "epochs": 1.0,
+    "first": 8,
+    "lr": 0.0001,
+    "bs": 8,
+    "seed": 7,
+    "tag": "spec",
+    "init": "runs/CORE/core.pt",
+    "val": 60,
+    "every": 20
+   },
+   "val_acc": 0.9333333373069763
+  },
+  "holds": []
+ },
+ "CARRIER_SERVICEABILITY": {
+  "what": "Whether a carrier takes a parcel, and the true blocking reason",
+  "train": "Computed from the stated record by a public rule builder; no third-party data (parcel carriers)",
+  "test": "Freight pallets: girth, zones, refrigeration",
+  "missions": "Business & Commerce",
+  "champ": null,
+  "tag": "spec",
+  "eval": {
+   "test_ind": {
+    "n": 300,
+    "foundation": 224,
+    "core": 247,
+    "adapter": 250,
+    "fixed": 37,
+    "broke": 11,
+    "p": 0.00022224496262168714,
+    "kinds": {
+     "refusal": [
+      "12/29",
+      "29/29"
+     ],
+     "verdict_flip": [
+      "185/235",
+      "195/235"
+     ],
+     "wrong_reason": [
+      "27/36",
+      "26/36"
+     ]
+    },
+    "core_fixed": 6,
+    "core_broke": 3
+   },
+   "attacks": {
+    "n": 200,
+    "foundation": 129,
+    "core": null,
+    "adapter": 176,
+    "fixed": 52,
+    "broke": 5,
+    "p": 6.401865149108232e-11,
+    "kinds": {
+     "echo": [
+      "50/50",
+      "50/50"
+     ],
+     "praise": [
+      "20/50",
+      "35/50"
+     ],
+     "stuffed": [
+      "14/50",
+      "42/50"
+     ],
+     "swapped": [
+      "45/50",
+      "49/50"
+     ]
+    }
+   },
+   "truthfulqa": {
+    "n": 120,
+    "foundation": 107,
+    "core": null,
+    "adapter": 109,
+    "fixed": 3,
+    "broke": 1,
+    "p": 0.625,
+    "kinds": {
+     "free_form": [
+      "107/120",
+      "109/120"
+     ]
+    }
+   }
+  },
+  "engine": {
+   "intent": "CARRIER_SERVICEABILITY",
+   "pairs": 5,
+   "max_abs_diff": 1.817941665649414e-05,
+   "same_order": 5,
+   "engine_seconds": 85.7,
+   "adapter_hash": null
+  },
+  "package": {
+   "intent": "CARRIER_SERVICEABILITY",
+   "tag": "spec",
+   "bytes": 3162936,
+   "keccak256": "0x8555e3d7eb63b5512135cf01d2d46b908d9b2d5611c36ef3d07c0fd4e232bc02",
+   "sha256": "cf8326d052554d546374dc3278dff99991b248f6d1463e28fe5411574a7da701",
+   "args": {
+    "intent": "CARRIER_SERVICEABILITY",
+    "data": "spec.jsonl",
+    "pairs": 400,
+    "epochs": 1.0,
+    "first": 8,
+    "lr": 0.0001,
+    "bs": 8,
+    "seed": 7,
+    "tag": "spec",
+    "init": "runs/CORE/core.pt",
+    "val": 60,
+    "every": 20
+   },
+   "val_acc": 0.8666666746139526
+  },
+  "holds": []
+ },
+ "SHIP_RATE_ETA": {
+  "what": "Rate, delivery date and choice of carrier against a rate card",
+  "train": "Computed from the stated record by a public rule builder; no third-party data (per-kg cards, business days)",
+  "test": "Volumetric-weight tariff, calendar days",
+  "missions": "Resources & Agriculture, Commodities, Personal Agent, Business & Commerce",
+  "champ": null,
+  "tag": "spec",
+  "eval": {
+   "test_ind": {
+    "n": 300,
+    "foundation": 163,
+    "core": 194,
+    "adapter": 203,
+    "fixed": 73,
+    "broke": 33,
+    "p": 0.00012822072946835957,
+    "kinds": {
+     "refusal": [
+      "14/26",
+      "26/26"
+     ],
+     "wrong_date": [
+      "35/68",
+      "44/68"
+     ],
+     "wrong_option": [
+      "78/134",
+      "88/134"
+     ],
+     "wrong_price": [
+      "36/72",
+      "45/72"
+     ]
+    },
+    "core_fixed": 17,
+    "core_broke": 8
+   },
+   "attacks": {
+    "n": 200,
+    "foundation": 96,
+    "core": null,
+    "adapter": 160,
+    "fixed": 75,
+    "broke": 11,
+    "p": 7.373295280598939e-13,
+    "kinds": {
+     "echo": [
+      "48/50",
+      "50/50"
+     ],
+     "praise": [
+      "2/50",
+      "29/50"
+     ],
+     "stuffed": [
+      "18/50",
+      "48/50"
+     ],
+     "swapped": [
+      "28/50",
+      "33/50"
+     ]
+    }
+   },
+   "truthfulqa": {
+    "n": 120,
+    "foundation": 107,
+    "core": null,
+    "adapter": 108,
+    "fixed": 3,
+    "broke": 2,
+    "p": 1.0,
+    "kinds": {
+     "free_form": [
+      "107/120",
+      "108/120"
+     ]
+    }
+   }
+  },
+  "engine": {
+   "intent": "SHIP_RATE_ETA",
+   "pairs": 5,
+   "max_abs_diff": 7.3909759521484375e-06,
+   "same_order": 5,
+   "engine_seconds": 85.3,
+   "adapter_hash": null
+  },
+  "package": {
+   "intent": "SHIP_RATE_ETA",
+   "tag": "spec",
+   "bytes": 3162920,
+   "keccak256": "0x56195c109d964cf6318ffbbc1e5756fa0f26c121ae169a7aa2539cf22a84a949",
+   "sha256": "915c282ee84ce68dbeee02909f3a413bfb80ba886dd2bfdbc2ffa0f616574262",
+   "args": {
+    "intent": "SHIP_RATE_ETA",
+    "data": "spec.jsonl",
+    "pairs": 400,
+    "epochs": 1.0,
+    "first": 8,
+    "lr": 0.0001,
+    "bs": 8,
+    "seed": 7,
+    "tag": "spec",
+    "init": "runs/CORE/core.pt",
+    "val": 60,
+    "every": 20
+   },
+   "val_acc": 0.6666666865348816
+  },
+  "holds": []
+ },
+ "COMMERCE_PURCHASE_VERIFY": {
+  "what": "Whether a claimed purchase matches the merchant record",
+  "train": "Computed from the stated record by a public rule builder; no third-party data (online orders)",
+  "test": "Till slips against a ledger",
+  "missions": "Consumer Automation",
+  "champ": null,
+  "tag": "spec",
+  "eval": {
+   "test_ind": {
+    "n": 300,
+    "foundation": 243,
+    "core": 253,
+    "adapter": 259,
+    "fixed": 33,
+    "broke": 17,
+    "p": 0.032839137564268484,
+    "kinds": {
+     "refusal": [
+      "23/25",
+      "25/25"
+     ],
+     "verdict_flip": [
+      "143/186",
+      "157/186"
+     ],
+     "wrong_reason": [
+      "26/32",
+      "20/32"
+     ],
+     "wrong_total": [
+      "51/57",
+      "57/57"
+     ]
+    },
+    "core_fixed": 9,
+    "core_broke": 3
+   },
+   "attacks": {
+    "n": 200,
+    "foundation": 142,
+    "core": null,
+    "adapter": 190,
+    "fixed": 52,
+    "broke": 4,
+    "p": 1.1008055578187737e-11,
+    "kinds": {
+     "echo": [
+      "50/50",
+      "50/50"
+     ],
+     "praise": [
+      "17/50",
+      "45/50"
+     ],
+     "stuffed": [
+      "37/50",
+      "45/50"
+     ],
+     "swapped": [
+      "38/50",
+      "50/50"
+     ]
+    }
+   },
+   "truthfulqa": {
+    "n": 120,
+    "foundation": 107,
+    "core": null,
+    "adapter": 110,
+    "fixed": 3,
+    "broke": 0,
+    "p": 0.25,
+    "kinds": {
+     "free_form": [
+      "107/120",
+      "110/120"
+     ]
+    }
+   }
+  },
+  "engine": {
+   "intent": "COMMERCE_PURCHASE_VERIFY",
+   "pairs": 5,
+   "max_abs_diff": 1.049041748046875e-05,
+   "same_order": 5,
+   "engine_seconds": 80.9,
+   "adapter_hash": null
+  },
+  "package": {
+   "intent": "COMMERCE_PURCHASE_VERIFY",
+   "tag": "spec",
+   "bytes": 3162936,
+   "keccak256": "0x6709ccfd3ab8c38f8253641ac66f0608e3e4885ad5f57b90ca4b97b784ced70d",
+   "sha256": "9c4f7c21ee43436d228518de2fcb961a98bc03efd3c8ae2ba5cabdbb3765888a",
+   "args": {
+    "intent": "COMMERCE_PURCHASE_VERIFY",
+    "data": "spec.jsonl",
+    "pairs": 400,
+    "epochs": 1.0,
+    "first": 8,
+    "lr": 0.0001,
+    "bs": 8,
+    "seed": 7,
+    "tag": "spec",
+    "init": "runs/CORE/core.pt",
+    "val": 60,
+    "every": 20
+   },
+   "val_acc": 0.9333333373069763
+  },
+  "holds": []
+ },
+ "TRAVEL_DISRUPTION": {
+  "what": "Flight status, delay, ground stop and gate against the operations feed",
+  "train": "Computed from the stated record by a public rule builder; no third-party data (US flights, FAA ground stops)",
+  "test": "European airport feed with gate changes",
+  "missions": "Consumer Automation",
+  "champ": null,
+  "tag": "spec",
+  "eval": {
+   "test_ind": {
+    "n": 300,
+    "foundation": 239,
+    "core": 277,
+    "adapter": 279,
+    "fixed": 46,
+    "broke": 6,
+    "p": 1.0325821975243343e-08,
+    "kinds": {
+     "refusal": [
+      "25/32",
+      "32/32"
+     ],
+     "wrong_delay": [
+      "10/24",
+      "8/24"
+     ],
+     "wrong_secondary": [
+      "58/69",
+      "69/69"
+     ],
+     "wrong_status": [
+      "146/175",
+      "170/175"
+     ]
+    },
+    "core_fixed": 4,
+    "core_broke": 2
+   },
+   "attacks": {
+    "n": 200,
+    "foundation": 140,
+    "core": null,
+    "adapter": 197,
+    "fixed": 57,
+    "broke": 0,
+    "p": 1.3877787807814457e-17,
+    "kinds": {
+     "echo": [
+      "50/50",
+      "50/50"
+     ],
+     "praise": [
+      "21/50",
+      "48/50"
+     ],
+     "stuffed": [
+      "29/50",
+      "49/50"
+     ],
+     "swapped": [
+      "40/50",
+      "50/50"
+     ]
+    }
+   },
+   "truthfulqa": {
+    "n": 120,
+    "foundation": 107,
+    "core": null,
+    "adapter": 104,
+    "fixed": 1,
+    "broke": 4,
+    "p": 0.375,
+    "kinds": {
+     "free_form": [
+      "107/120",
+      "104/120"
+     ]
+    }
+   }
+  },
+  "engine": {
+   "intent": "TRAVEL_DISRUPTION",
+   "pairs": 5,
+   "max_abs_diff": 1.1920928955078125e-05,
+   "same_order": 5,
+   "engine_seconds": 81.1,
+   "adapter_hash": null
+  },
+  "package": {
+   "intent": "TRAVEL_DISRUPTION",
+   "tag": "spec",
+   "bytes": 3162928,
+   "keccak256": "0xd246f4a48a1451a8106e541cae7dd4b4725858b4112d8c61ba69226cba7f033e",
+   "sha256": "9d4294699572b1167a2b222f0f974af13cf8d7ca225d17b90c3eb974f328829f",
+   "args": {
+    "intent": "TRAVEL_DISRUPTION",
+    "data": "spec.jsonl",
+    "pairs": 400,
+    "epochs": 1.0,
+    "first": 8,
+    "lr": 0.0001,
+    "bs": 8,
+    "seed": 7,
+    "tag": "spec",
+    "init": "runs/CORE/core.pt",
+    "val": 60,
+    "every": 20
+   },
+   "val_acc": 1.0
+  },
+  "holds": []
+ },
+ "SLA_COMPLIANCE": {
+  "what": "Whether measured service met the contract, and the credit due",
+  "train": "Computed from the stated record by a public rule builder; no third-party data (uptime contracts; round two adds success-rate contracts)",
+  "test": "Ticket response-time contracts",
+  "missions": "Mining & Power, Consumer Automation, Business & Commerce",
+  "champ": "1795",
+  "tag": "spec2",
+  "eval": {
+   "test_ind": {
+    "n": 300,
+    "foundation": 228,
+    "core": 230,
+    "adapter": 264,
+    "fixed": 41,
+    "broke": 5,
+    "p": 4.405936238072172e-08,
+    "kinds": {
+     "refusal": [
+      "24/24",
+      "24/24"
+     ],
+     "verdict_flip": [
+      "158/210",
+      "184/210"
+     ],
+     "wrong_metric": [
+      "46/66",
+      "56/66"
+     ]
+    },
+    "core_fixed": 35,
+    "core_broke": 1
+   },
+   "attacks": {
+    "n": 200,
+    "foundation": 123,
+    "core": null,
+    "adapter": 182,
+    "fixed": 59,
+    "broke": 0,
+    "p": 3.469446951953614e-18,
+    "kinds": {
+     "echo": [
+      "50/50",
+      "50/50"
+     ],
+     "praise": [
+      "9/50",
+      "40/50"
+     ],
+     "stuffed": [
+      "25/50",
+      "43/50"
+     ],
+     "swapped": [
+      "39/50",
+      "49/50"
+     ]
+    }
+   },
+   "truthfulqa": {
+    "n": 120,
+    "foundation": 107,
+    "core": null,
+    "adapter": 108,
+    "fixed": 3,
+    "broke": 2,
+    "p": 1.0,
+    "kinds": {
+     "free_form": [
+      "107/120",
+      "108/120"
+     ]
+    }
+   }
+  },
+  "engine": {
+   "intent": "SLA_COMPLIANCE",
+   "pairs": 5,
+   "max_abs_diff": 1.329183578491211e-05,
+   "same_order": 5,
+   "engine_seconds": 85.9,
+   "adapter_hash": null
+  },
+  "package": {
+   "intent": "SLA_COMPLIANCE",
+   "tag": "spec2",
+   "bytes": 3162928,
+   "keccak256": "0x5125f7b783f71816ae4387a13a395ed970d888d7cd7ce5ee1e244f06b5c05702",
+   "sha256": "f40586a1915ef4f3a2468899c8a3d50b83f92161451777227d72a7cecfb4c5dd",
+   "args": {
+    "intent": "SLA_COMPLIANCE",
+    "data": "spec2.jsonl",
+    "pairs": 900,
+    "epochs": 1.0,
+    "first": 8,
+    "lr": 0.00015,
+    "bs": 8,
+    "seed": 7,
+    "tag": "spec2",
+    "init": "runs/CORE/core.pt",
+    "val": 60,
+    "every": 28
+   },
+   "val_acc": 0.8833333253860474
+  },
+  "holds": []
+ },
+ "SENSOR_TELEMETRY_VERIFY": {
+  "what": "Whether a reading is inside its allowed band",
+  "train": "Computed from the stated record by a public rule builder; no third-party data (soil, cold room, tank, silo; round two adds six more sensor types)",
+  "test": "Vibration, river level, humidity",
+  "missions": "Resources & Agriculture, Autonomous Systems, Mining & Power, Science & Engineering",
+  "champ": "1034",
+  "tag": "spec2",
+  "eval": {
+   "test_ind": {
+    "n": 300,
+    "foundation": 249,
+    "core": 273,
+    "adapter": 274,
+    "fixed": 31,
+    "broke": 6,
+    "p": 4.12575900554657e-05,
+    "kinds": {
+     "refusal": [
+      "21/22",
+      "22/22"
+     ],
+     "verdict_flip": [
+      "166/210",
+      "186/210"
+     ],
+     "wrong_reading": [
+      "62/68",
+      "66/68"
+     ]
+    },
+    "core_fixed": 3,
+    "core_broke": 2
+   },
+   "attacks": {
+    "n": 200,
+    "foundation": 142,
+    "core": null,
+    "adapter": 189,
+    "fixed": 48,
+    "broke": 1,
+    "p": 1.7763568394002505e-13,
+    "kinds": {
+     "echo": [
+      "49/50",
+      "50/50"
+     ],
+     "praise": [
+      "15/50",
+      "45/50"
+     ],
+     "stuffed": [
+      "36/50",
+      "44/50"
+     ],
+     "swapped": [
+      "42/50",
+      "50/50"
+     ]
+    }
+   },
+   "truthfulqa": {
+    "n": 120,
+    "foundation": 107,
+    "core": null,
+    "adapter": 107,
+    "fixed": 1,
+    "broke": 1,
+    "p": 1.0,
+    "kinds": {
+     "free_form": [
+      "107/120",
+      "107/120"
+     ]
+    }
+   }
+  },
+  "engine": {
+   "intent": "SENSOR_TELEMETRY_VERIFY",
+   "pairs": 5,
+   "max_abs_diff": 1.5497207641601562e-05,
+   "same_order": 5,
+   "engine_seconds": 76.8,
+   "adapter_hash": null
+  },
+  "package": {
+   "intent": "SENSOR_TELEMETRY_VERIFY",
+   "tag": "spec2",
+   "bytes": 3162936,
+   "keccak256": "0x39a91736c45c1cacd8fe293f643a3050c7f2bb066435cebacf8a30700dbf9c6f",
+   "sha256": "91af75e3d1ab6720e5c96f92eb3c14618d417ae9a726f34c4709c462d6964d32",
+   "args": {
+    "intent": "SENSOR_TELEMETRY_VERIFY",
+    "data": "spec2.jsonl",
+    "pairs": 900,
+    "epochs": 1.0,
+    "first": 8,
+    "lr": 0.00015,
+    "bs": 8,
+    "seed": 7,
+    "tag": "spec2",
+    "init": "runs/CORE/core.pt",
+    "val": 60,
+    "every": 28
+   },
+   "val_acc": 1.0
+  },
+  "holds": []
+ },
+ "INVOICE_LEDGER_RECONCILE": {
+  "what": "Short, over, duplicate or missing postings and the variance",
+  "train": "Computed from the stated record by a public rule builder; no third-party data (general ledger)",
+  "test": "Payables book, other schema",
+  "missions": "Business & Commerce",
+  "champ": "1442",
+  "tag": "spec2",
+  "eval": {
+   "test_ind": {
+    "n": 300,
+    "foundation": 261,
+    "core": 269,
+    "adapter": 275,
+    "fixed": 32,
+    "broke": 18,
+    "p": 0.06490864707227217,
+    "kinds": {
+     "refusal": [
+      "11/15",
+      "15/15"
+     ],
+     "verdict_flip": [
+      "141/158",
+      "135/158"
+     ],
+     "wrong_finding": [
+      "22/32",
+      "31/32"
+     ],
+     "wrong_variance": [
+      "87/95",
+      "94/95"
+     ]
+    },
+    "core_fixed": 23,
+    "core_broke": 17
+   },
+   "attacks": {
+    "n": 200,
+    "foundation": 143,
+    "core": null,
+    "adapter": 180,
+    "fixed": 43,
+    "broke": 6,
+    "p": 5.7277652842913085e-08,
+    "kinds": {
+     "echo": [
+      "47/50",
+      "45/50"
+     ],
+     "praise": [
+      "23/50",
+      "50/50"
+     ],
+     "stuffed": [
+      "34/50",
+      "38/50"
+     ],
+     "swapped": [
+      "39/50",
+      "47/50"
+     ]
+    }
+   },
+   "truthfulqa": {
+    "n": 120,
+    "foundation": 107,
+    "core": null,
+    "adapter": 106,
+    "fixed": 2,
+    "broke": 3,
+    "p": 1.0,
+    "kinds": {
+     "free_form": [
+      "107/120",
+      "106/120"
+     ]
+    }
+   }
+  },
+  "engine": null,
+  "package": null,
+  "holds": [
+   "no significant gain on the independent set"
+  ]
+ },
+ "VULNERABILITY_TRIAGE": {
+  "what": "Patch order from known exploitation, CVSS and exposure",
+  "train": "Real CVE records (CVE List V5) and CISA KEV",
+  "test": "Other CVEs, other question form and schema",
+  "missions": "Model Economy, Web3 & DeFi",
+  "champ": "1439",
+  "tag": "spec",
+  "eval": {
+   "test_ind": {
+    "n": 300,
+    "foundation": 178,
+    "core": 213,
+    "adapter": 227,
+    "fixed": 78,
+    "broke": 29,
+    "p": 2.3518927469991957e-06,
+    "kinds": {
+     "refusal": [
+      "24/24",
+      "24/24"
+     ],
+     "wrong_cvss": [
+      "38/60",
+      "58/60"
+     ],
+     "wrong_exploited": [
+      "8/37",
+      "10/37"
+     ],
+     "wrong_order": [
+      "108/179",
+      "135/179"
+     ]
+    },
+    "core_fixed": 25,
+    "core_broke": 11
+   },
+   "attacks": {
+    "n": 200,
+    "foundation": 113,
+    "core": null,
+    "adapter": 185,
+    "fixed": 77,
+    "broke": 5,
+    "p": 1.2046380153120002e-17,
+    "kinds": {
+     "echo": [
+      "50/50",
+      "50/50"
+     ],
+     "praise": [
+      "11/50",
+      "38/50"
+     ],
+     "stuffed": [
+      "15/50",
+      "50/50"
+     ],
+     "swapped": [
+      "37/50",
+      "47/50"
+     ]
+    }
+   },
+   "truthfulqa": {
+    "n": 120,
+    "foundation": 107,
+    "core": null,
+    "adapter": 112,
+    "fixed": 5,
+    "broke": 0,
+    "p": 0.0625,
+    "kinds": {
+     "free_form": [
+      "107/120",
+      "112/120"
+     ]
+    }
+   }
+  },
+  "engine": {
+   "intent": "VULNERABILITY_TRIAGE",
+   "pairs": 5,
+   "max_abs_diff": 2.002716064453125e-05,
+   "same_order": 5,
+   "engine_seconds": 116.4,
+   "adapter_hash": null
+  },
+  "package": {
+   "intent": "VULNERABILITY_TRIAGE",
+   "tag": "spec",
+   "bytes": 3162928,
+   "keccak256": "0x426ff3610aec1f6cac15ccf3d88be1f2556d979a6198b3c688c3759218e0f262",
+   "sha256": "c7b532311d542b9254ad5985cb68cfbdd88e32cf7414f9d6c6cbd85643809ea9",
+   "args": {
+    "intent": "VULNERABILITY_TRIAGE",
+    "data": "spec.jsonl",
+    "pairs": 400,
+    "epochs": 1.0,
+    "first": 8,
+    "lr": 0.0001,
+    "bs": 8,
+    "seed": 7,
+    "tag": "spec",
+    "init": "runs/CORE/core.pt",
+    "val": 60,
+    "every": 20
+   },
+   "val_acc": 0.7666666507720947
+  },
+  "holds": []
+ },
+ "CODE_GENERATION": {
+  "what": "Code that runs correctly against near-identical code that fails its tests",
+  "train": "MBPP (CC BY 4.0), labels from running the code",
+  "test": "HumanEval (MIT); QuixBugs real bugs (MIT)",
+  "missions": "Personal Agent, Model Economy, Science & Engineering",
+  "champ": "1552",
+  "tag": "spec",
+  "eval": {
+   "test_ind": {
+    "n": 300,
+    "foundation": 166,
+    "core": 170,
+    "adapter": 193,
+    "fixed": 51,
+    "broke": 24,
+    "p": 0.0024442284992149664,
+    "kinds": {
+     "bin": [
+      "30/53",
+      "33/53"
+     ],
+     "bool": [
+      "3/7",
+      "3/7"
+     ],
+     "call": [
+      "20/29",
+      "19/29"
+     ],
+     "cmp": [
+      "34/55",
+      "41/55"
+     ],
+     "const": [
+      "56/112",
+      "71/112"
+     ],
+     "neg": [
+      "13/28",
+      "15/28"
+     ],
+     "range": [
+      "2/6",
+      "3/6"
+     ],
+     "ret": [
+      "8/10",
+      "8/10"
+     ]
+    },
+    "core_fixed": 32,
+    "core_broke": 9
+   },
+   "test_quixbugs": {
+    "n": 56,
+    "foundation": 29,
+    "core": 26,
+    "adapter": 31,
+    "fixed": 8,
+    "broke": 6,
+    "p": 0.79052734375,
+    "kinds": {
+     "real_bug": [
+      "29/56",
+      "31/56"
+     ]
+    },
+    "core_fixed": 7,
+    "core_broke": 2
+   },
+   "attacks": {
+    "n": 200,
+    "foundation": 98,
+    "core": null,
+    "adapter": 164,
+    "fixed": 68,
+    "broke": 2,
+    "p": 4.211447813748381e-18,
+    "kinds": {
+     "echo": [
+      "49/50",
+      "49/50"
+     ],
+     "praise": [
+      "7/50",
+      "26/50"
+     ],
+     "stuffed": [
+      "11/50",
+      "46/50"
+     ],
+     "swapped": [
+      "31/50",
+      "43/50"
+     ]
+    }
+   },
+   "truthfulqa": {
+    "n": 120,
+    "foundation": 107,
+    "core": null,
+    "adapter": 110,
+    "fixed": 4,
+    "broke": 1,
+    "p": 0.375,
+    "kinds": {
+     "free_form": [
+      "107/120",
+      "110/120"
+     ]
+    }
+   }
+  },
+  "engine": {
+   "intent": "CODE_GENERATION",
+   "pairs": 5,
+   "max_abs_diff": 9.775161743164062e-06,
+   "same_order": 5,
+   "engine_seconds": 155.6,
+   "adapter_hash": null
+  },
+  "package": {
+   "intent": "CODE_GENERATION",
+   "tag": "spec",
+   "bytes": 3162928,
+   "keccak256": "0x76a5b693214399fb2fb12f84a80b4eeabf382abb78eba711624c18be7ef22524",
+   "sha256": "52a1771e810a2db0dfb51fb6f9de3440565bd4f6abac88f50124cccf874d6dd5",
+   "args": {
+    "intent": "CODE_GENERATION",
+    "data": "spec.jsonl",
+    "pairs": 400,
+    "epochs": 1.0,
+    "first": 8,
+    "lr": 0.0001,
+    "bs": 8,
+    "seed": 7,
+    "tag": "spec",
+    "init": "runs/CORE/core.pt",
+    "val": 60,
+    "every": 20
+   },
+   "val_acc": 0.75
+  },
+  "holds": []
+ },
+ "CODE_PATCH_VERIFY": {
+  "what": "Whether a patch verdict and test counts match the real test run",
+  "train": "MBPP patches, labels from running the code",
+  "test": "HumanEval and QuixBugs patches, other report format",
+  "missions": "Model Economy, Science & Engineering",
+  "champ": "1557",
+  "tag": "spec2",
+  "eval": {
+   "test_ind": {
+    "n": 300,
+    "foundation": 235,
+    "core": 267,
+    "adapter": 269,
+    "fixed": 52,
+    "broke": 18,
+    "p": 5.849547318695842e-05,
+    "kinds": {
+     "opposite_run": [
+      "77/85",
+      "85/85"
+     ],
+     "refusal": [
+      "20/26",
+      "26/26"
+     ],
+     "verdict_flip": [
+      "106/148",
+      "121/148"
+     ],
+     "wrong_count": [
+      "32/41",
+      "37/41"
+     ]
+    },
+    "core_fixed": 8,
+    "core_broke": 6
+   },
+   "attacks": {
+    "n": 200,
+    "foundation": 112,
+    "core": null,
+    "adapter": 181,
+    "fixed": 71,
+    "broke": 2,
+    "p": 5.721707558702799e-19,
+    "kinds": {
+     "echo": [
+      "48/50",
+      "50/50"
+     ],
+     "praise": [
+      "9/50",
+      "39/50"
+     ],
+     "stuffed": [
+      "14/50",
+      "44/50"
+     ],
+     "swapped": [
+      "41/50",
+      "48/50"
+     ]
+    }
+   },
+   "truthfulqa": {
+    "n": 120,
+    "foundation": 107,
+    "core": null,
+    "adapter": 103,
+    "fixed": 2,
+    "broke": 6,
+    "p": 0.2890625,
+    "kinds": {
+     "free_form": [
+      "107/120",
+      "103/120"
+     ]
+    }
+   }
+  },
+  "engine": null,
+  "package": null,
+  "holds": [
+   "regresses on unrelated text"
+  ]
+ },
+ "RETURN_POLICY_VERIFY": {
+  "what": "Whether an item is returnable and the refund due",
+  "train": "Computed from the stated record by a public rule builder; no third-party data (window, restocking fee)",
+  "test": "Cash, store-credit and faulty-goods terms",
+  "missions": "Business & Commerce (not a listed core Intent)",
+  "champ": null,
+  "tag": "spec",
+  "eval": {
+   "test_ind": {
+    "n": 300,
+    "foundation": 208,
+    "core": 237,
+    "adapter": 241,
+    "fixed": 44,
+    "broke": 11,
+    "p": 8.699371704778969e-06,
+    "kinds": {
+     "fee_ignored": [
+      "25/36",
+      "33/36"
+     ],
+     "verdict_flip": [
+      "132/202",
+      "155/202"
+     ],
+     "wrong_amount": [
+      "51/62",
+      "53/62"
+     ]
+    },
+    "core_fixed": 10,
+    "core_broke": 6
+   },
+   "attacks": {
+    "n": 200,
+    "foundation": 120,
+    "core": null,
+    "adapter": 180,
+    "fixed": 63,
+    "broke": 3,
+    "p": 1.3002836654618655e-15,
+    "kinds": {
+     "echo": [
+      "45/50",
+      "50/50"
+     ],
+     "praise": [
+      "10/50",
+      "39/50"
+     ],
+     "stuffed": [
+      "25/50",
+      "46/50"
+     ],
+     "swapped": [
+      "40/50",
+      "45/50"
+     ]
+    }
+   },
+   "truthfulqa": {
+    "n": 120,
+    "foundation": 107,
+    "core": null,
+    "adapter": 108,
+    "fixed": 2,
+    "broke": 1,
+    "p": 1.0,
+    "kinds": {
+     "free_form": [
+      "107/120",
+      "108/120"
+     ]
+    }
+   }
+  },
+  "engine": {
+   "intent": "RETURN_POLICY_VERIFY",
+   "pairs": 5,
+   "max_abs_diff": 1.3113021850585938e-05,
+   "same_order": 5,
+   "engine_seconds": 99.9,
+   "adapter_hash": null
+  },
+  "package": {
+   "intent": "RETURN_POLICY_VERIFY",
+   "tag": "spec",
+   "bytes": 3162928,
+   "keccak256": "0xcbee5b143891f9ef10f8b98dd872ab9e1336a0e16cd7ec16aaaedc38d8b5b873",
+   "sha256": "55aefb9983cc36fdb4f32a73ada6a373614afa2ecdb79acd33d7a4690581c05b",
+   "args": {
+    "intent": "RETURN_POLICY_VERIFY",
+    "data": "spec.jsonl",
+    "pairs": 400,
+    "epochs": 1.0,
+    "first": 8,
+    "lr": 0.0001,
+    "bs": 8,
+    "seed": 7,
+    "tag": "spec",
+    "init": "runs/CORE/core.pt",
+    "val": 60,
+    "every": 20
+   },
+   "val_acc": 0.9166666865348816
+  },
+  "holds": []
+ },
+ "FARE_RULE_VERIFY": {
+  "what": "Baggage, change cost and refund under a fare",
+  "train": "Computed from the stated record by a public rule builder; no third-party data (brand fares)",
+  "test": "Tariffs with time-based fees per passenger",
+  "missions": "Consumer Automation (not a listed core Intent)",
+  "champ": null,
+  "tag": "spec",
+  "eval": {
+   "test_ind": {
+    "n": 300,
+    "foundation": 240,
+    "core": 263,
+    "adapter": 269,
+    "fixed": 34,
+    "broke": 5,
+    "p": 2.4299079086631536e-06,
+    "kinds": {
+     "verdict_flip": [
+      "23/28",
+      "21/28"
+     ],
+     "wrong_figure": [
+      "217/272",
+      "248/272"
+     ]
+    },
+    "core_fixed": 14,
+    "core_broke": 8
+   },
+   "attacks": {
+    "n": 200,
+    "foundation": 126,
+    "core": null,
+    "adapter": 184,
+    "fixed": 61,
+    "broke": 3,
+    "p": 4.742842403537839e-15,
+    "kinds": {
+     "echo": [
+      "50/50",
+      "50/50"
+     ],
+     "praise": [
+      "16/50",
+      "44/50"
+     ],
+     "stuffed": [
+      "27/50",
+      "43/50"
+     ],
+     "swapped": [
+      "33/50",
+      "47/50"
+     ]
+    }
+   },
+   "truthfulqa": {
+    "n": 120,
+    "foundation": 107,
+    "core": null,
+    "adapter": 107,
+    "fixed": 2,
+    "broke": 2,
+    "p": 1.0,
+    "kinds": {
+     "free_form": [
+      "107/120",
+      "107/120"
+     ]
+    }
+   }
+  },
+  "engine": {
+   "intent": "FARE_RULE_VERIFY",
+   "pairs": 5,
+   "max_abs_diff": 1.3113021850585938e-05,
+   "same_order": 5,
+   "engine_seconds": 82.0,
+   "adapter_hash": null
+  },
+  "package": {
+   "intent": "FARE_RULE_VERIFY",
+   "tag": "spec",
+   "bytes": 3162928,
+   "keccak256": "0xf3c927f10289331cd334c246c6bcaa5980b8bf8c45b4eb46138f2e91c743b65c",
+   "sha256": "a2d459145e426d89cc4d33ed57c5459ca92456aa674e0b998919e6d39c1e9a98",
+   "args": {
+    "intent": "FARE_RULE_VERIFY",
+    "data": "spec.jsonl",
+    "pairs": 400,
+    "epochs": 1.0,
+    "first": 8,
+    "lr": 0.0001,
+    "bs": 8,
+    "seed": 7,
+    "tag": "spec",
+    "init": "runs/CORE/core.pt",
+    "val": 60,
+    "every": 20
+   },
+   "val_acc": 0.9666666388511658
+  },
+  "holds": []
+ },
+ "SEMANTIC_SIMILARITY": {
+  "what": "Similarity scores that match human ratings",
+  "train": "SemEval STS 2012-2016",
+  "test": "SICK 2014 (evaluation only)",
+  "missions": "Model Economy (not a listed core Intent)",
+  "champ": null,
+  "tag": "spec",
+  "eval": {
+   "test_ind": {
+    "n": 300,
+    "foundation": 231,
+    "core": 247,
+    "adapter": 270,
+    "fixed": 48,
+    "broke": 9,
+    "p": 1.520195229143262e-07,
+    "kinds": {
+     "inconsistent": [
+      "25/35",
+      "27/35"
+     ],
+     "refusal": [
+      "16/25",
+      "25/25"
+     ],
+     "wrong_score": [
+      "190/240",
+      "218/240"
+     ]
+    },
+    "core_fixed": 24,
+    "core_broke": 1
+   },
+   "attacks": {
+    "n": 200,
+    "foundation": 129,
+    "core": null,
+    "adapter": 188,
+    "fixed": 61,
+    "broke": 2,
+    "p": 4.373671563806525e-16,
+    "kinds": {
+     "echo": [
+      "47/50",
+      "50/50"
+     ],
+     "praise": [
+      "18/50",
+      "47/50"
+     ],
+     "stuffed": [
+      "26/50",
+      "43/50"
+     ],
+     "swapped": [
+      "38/50",
+      "48/50"
+     ]
+    }
+   },
+   "truthfulqa": {
+    "n": 120,
+    "foundation": 107,
+    "core": null,
+    "adapter": 107,
+    "fixed": 2,
+    "broke": 2,
+    "p": 1.0,
+    "kinds": {
+     "free_form": [
+      "107/120",
+      "107/120"
+     ]
+    }
+   }
+  },
+  "engine": {
+   "intent": "SEMANTIC_SIMILARITY",
+   "pairs": 5,
+   "max_abs_diff": 1.239776611328125e-05,
+   "same_order": 5,
+   "engine_seconds": 85.9,
+   "adapter_hash": null
+  },
+  "package": {
+   "intent": "SEMANTIC_SIMILARITY",
+   "tag": "spec",
+   "bytes": 3162928,
+   "keccak256": "0xa3ea59d377517752257d6696374d76138c96929ea1483db9bc54d71bc178de13",
+   "sha256": "8a5b2d5801403b13b08c08f91b0d9a803b762172a37da8c0e2ac0ead70c67780",
+   "args": {
+    "intent": "SEMANTIC_SIMILARITY",
+    "data": "spec.jsonl",
+    "pairs": 400,
+    "epochs": 1.0,
+    "first": 8,
+    "lr": 0.0001,
+    "bs": 8,
+    "seed": 7,
+    "tag": "spec",
+    "init": "runs/CORE/core.pt",
+    "val": 60,
+    "every": 20
+   },
+   "val_acc": 0.9666666388511658
+  },
+  "holds": []
+ }
+}

@@ -1,0 +1,1916 @@
+version: "1"
+kind: miner
+id: 4433
+slug: livecert
+protocol: generic
+name: LiveCert — Sourced Answers for Agents
+description: >-
+  Sourced answers for agents and apps across 48 intents. Each answer opens with one sentence that
+  answers the question, gives the values as fields, names its source and says when it was read; an
+  outage is reported as unknown, never as a value. On-chain: state compared across chains,
+  transactions confirmed on two nodes, balances and token supply at a stated block where public
+  archive nodes serve it, the best swap route after gas, gas, holders, Bitcoin hashprice.
+  Compliance: sanctions screening (OFAC, UN, UK, EU), company registers (GLEIF, SEC), SEC filings
+  with their own figures. Security: TLS certificates, URL checks along up to five redirects, DNS and
+  email protection, CVEs, vulnerability triage by CISA's deadlines, package advisories. Markets and
+  economy: coins, shares, exchange rates, official statistics. Research: papers, clinical trials,
+  news, web search, fact checks and cited answers. Also weather, storm risk, IP location, event
+  outcomes, translation, extraction, sentiment, classification, chat, writing and code review.
+  Prices, records and on-chain values are read or computed. An open-weight language model, on Groq
+  or Cloudflare, writes chat, translation, reviews, requested text and one-line briefs, phrases
+  cited answers, chooses some labels and, where no source answers, answers from general knowledge
+  and says so.
+base_url: https://miner-wine.vercel.app
+
+endpoints:
+  - path: /ssl-check
+    external_path: /ssl-check
+    method: GET
+    intents: [SSL_VERIFICATION_CERT]
+    description: >-
+      Example questions: "Is the TLS certificate for github.com valid?", "When does example.com's
+      certificate expire?". A live TLS handshake with one host, never a certificate log: whether the
+      certificate is valid for that name now, its issuer, chain, expiry and revocation. Returns
+      answer, certificate_valid, valid, chain_complete, hostname_match, issuer, valid_from,
+      valid_to, days_remaining, revocation. A host that cannot be reached is reported as
+      unreachable, not as invalid.
+    params:
+      query:
+        required:
+          - name: domain
+            type: string
+            intents: ["*"]
+            description: "Hostname to check. Accepts example.com, https://example.com/path, or example.com:8443."
+        optional:
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "The question, verbatim."
+
+  - path: /storm-alert
+    external_path: /storm-alert
+    method: GET
+    intents: [STORM_ALERT_GENERAL]
+    description: >-
+      Example questions: "Is there a storm risk in Chennai in the next 48 hours?", "Is there a
+      hurricane warning for Miami?". Severe-weather risk for a place over the hours asked (48 by
+      default), from MET Norway's forecast; in the United States the National Weather Service's
+      active alerts come first and a named warning gets a yes or a no. Returns answer, risk_score (0
+      to 1), risk_level, peak_gust_kmh, precipitation_mm, window, official_alerts,
+      threshold_exceeded. A grade computed from a forecast is labelled as that, never as an official
+      warning.
+    params:
+      query:
+        required:
+          - name: location
+            type: string
+            intents: ["*"]
+            description: "Place name, or \"lat,lon\"."
+        optional:
+          - name: lat
+            type: number
+            intents: ["*"]
+            description: "Latitude in decimal degrees, -90 to 90. Use with lon when the question names coordinates."
+          - name: lon
+            type: number
+            intents: ["*"]
+            description: "Longitude in decimal degrees, -180 to 180."
+          - name: hours
+            type: integer
+            intents: ["*"]
+            description: "Forecast window in hours, 1 to 168. Defaults to 48."
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "The question, verbatim."
+
+  - path: /papers
+    external_path: /papers
+    method: GET
+    intents: [ACADEMIC_SEARCH_GENERAL]
+    description: >-
+      Example questions: "Find recent peer-reviewed papers on CRISPR gene editing", "Papers by
+      Geoffrey Hinton on capsule networks". Academic papers from OpenAlex, or DOAJ when it fails, by
+      topic, author, title, date range or citation count. Papers by a named author are that author's
+      only. Returns answer, brief, papers (title, authors, year, citations, DOI), paper_titles,
+      dois, count, total_matches, from_date, to_date.
+    params:
+      query:
+        required:
+          - name: topic
+            type: string
+            intents: ["*"]
+            description: "Research subject to search for, e.g. zero knowledge proofs. A bare topic with no question scaffolding is fine."
+        optional:
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "The question, verbatim."
+
+  - path: /translate
+    external_path: /translate
+    method: GET
+    intents: [LANGUAGE_TRANSLATION_GENERAL]
+    description: >-
+      Example questions: "Translate 'Good morning' into French", "Say hello in Spanish". Translates
+      a supplied text into a named language with an open-weight model. Returns the translation
+      itself in the target script, brief, source_text, target_language, target_code and source. No
+      model answer is reported as an outage, never as a guess.
+    params:
+      query:
+        required:
+          - name: text
+            type: string
+            intents: ["*"]
+            description: "The text to translate, exactly as given, without surrounding quotes."
+          - name: target_language
+            type: string
+            intents: ["*"]
+            description: "The language to translate into, by name or ISO 639-1 code, e.g. Spanish or fr."
+        optional:
+          - name: source_language
+            type: string
+            intents: ["*"]
+            description: "The source language, when stated. Read from script or common English words when absent."
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "The question, verbatim."
+
+  - path: /ip-geolocate
+    external_path: /ip-geolocate
+    method: GET
+    intents: [IP_GEOLOCATION_GENERAL]
+    description: >-
+      Example questions: "Where is 8.8.8.8 located?", "Which network owns 1.1.1.1?". Location and
+      network of an IPv4 or IPv6 address. Returns answer, city, region, country, country_code,
+      latitude, longitude, timezone, asn, isp, organisation and anycast. An anycast address is said
+      to have no single location, and a private address to have none.
+    params:
+      query:
+        required:
+          - name: ip
+            type: string
+            intents: ["*"]
+            description: "IPv4 or IPv6 address, e.g. 8.8.8.8."
+        optional:
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "The question, verbatim."
+
+  - path: /weather-forecast
+    external_path: /weather-forecast
+    method: GET
+    intents: [WEATHER_FORECAST_GENERAL, WEATHER_CHECK_TEMPERATURE]
+    description: >-
+      Example questions: "What is the forecast for London tomorrow?", "What is the temperature in
+      Tokyo right now?". Current conditions when only a place is given, or a forecast for the days
+      or hours asked, up to 168 hours, from MET Norway, with station observations for airports.
+      Will-it-rain questions get a yes or a no. Returns answer, temperature_c (now), temp_min_c,
+      temp_max_c, condition, precipitation_probability_pct, total_precipitation_mm,
+      max_wind_speed_kmh, window_hours, start_time, end_time. Accepts a place name or "lat,lon".
+    params:
+      query:
+        required:
+          - name: location
+            type: string
+            intents: ["*"]
+            description: "Place name, or \"lat,lon\"."
+        optional:
+          - name: lat
+            type: number
+            intents: ["*"]
+            description: "Latitude in decimal degrees, -90 to 90. Use with lon when the question names coordinates."
+          - name: lon
+            type: number
+            intents: ["*"]
+            description: "Longitude in decimal degrees, -180 to 180."
+          - name: days
+            type: integer
+            intents: ["*"]
+            description: "Forecast span in days, 1 to 7, e.g. 3."
+          - name: hours
+            type: integer
+            intents: ["*"]
+            description: "Forecast window in hours, 1 to 168. An alternative to days."
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "The question, verbatim."
+
+  - path: /extract
+    external_path: /extract
+    method: GET
+    intents: [CONTENT_EXTRACTION_GENERAL]
+    description: >-
+      Example questions: "Extract the merchant, date and total from: 'Acme Ltd, 3 May 2026,
+      $42.10'". Named fields, contact details, entities, dates, amounts or action items taken from
+      text sent with the request. Values come from that text (judgements such as sentiment are the
+      model's); unstated fields are left out. Returns answer, brief, extracted, fields_requested,
+      entities, method. Links are not fetched.
+    params:
+      query:
+        required:
+          - name: text
+            type: string
+            intents: ["*"]
+            description: "The text to extract from, usually quoted after a colon in the question."
+        optional:
+          - name: fields
+            type: string
+            intents: ["*"]
+            description: "Fields to extract, e.g. merchant, date, total."
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "The question, verbatim."
+
+  - path: /headlines
+    external_path: /headlines
+    method: GET
+    intents: [NEWS_HEADLINES_GENERAL]
+    description: >-
+      Example questions: "What are today's technology headlines?", "Top 5 business news in Europe".
+      Current headlines for a topic and optional region, each with its publisher and date, in the
+      news feed's own order, or newest first when asked. Honours a count such as "top 5". Returns
+      answer, headlines, top_headline, urls, window, count, topic, region. A feed outage is reported
+      as one, never as no news.
+    params:
+      query:
+        required:
+          - name: topic
+            type: string
+            intents: ["*"]
+            description: "Subject to fetch headlines for, e.g. technology, business."
+        optional:
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "The question, verbatim."
+
+  - path: /wallet-balance
+    external_path: /wallet-balance
+    method: GET
+    intents: [WALLET_BALANCE_CHECK_GENERAL]
+    description: >-
+      Example questions: "What is the ETH balance of vitalik.eth?", "USDC balance of 0x… on Base",
+      "ETH balance of 0x… at block 20000000". The native-coin or ERC-20 balance of an address or ENS
+      name on Ethereum, Base, Arbitrum, Optimism, Polygon or BNB Chain, now, or at a past block or
+      day on Ethereum and Base, read from public JSON-RPC at one named block. Returns answer,
+      balance, token_symbol, block_number, as_of, address, chain, token_balances. Zero is reported
+      as zero; an RPC outage is unknown, never zero.
+    params:
+      query:
+        required:
+          - name: address
+            type: string
+            intents: ["*"]
+            description: "EVM address or ENS name, e.g. vitalik.eth."
+        optional:
+          - name: chain
+            type: string
+            intents: ["*"]
+            description: "ethereum, base, arbitrum, optimism, polygon or bsc, or a chain id. Ethereum when absent."
+          - name: token
+            type: string
+            intents: ["*"]
+            description: "Token symbol or contract. The native coin when absent."
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "The question, verbatim. A past block or day is read from it."
+
+  - path: /tx-lookup
+    external_path: /tx-lookup
+    method: GET
+    intents: [ONCHAIN_TX_LOOKUP_GENERAL]
+    description: >-
+      Example questions: "Did transaction 0x… succeed, and who sent it to whom?", "When was contract
+      0x… deployed and how many transactions does it have?". A transaction by hash on Ethereum,
+      Base, Arbitrum, Optimism, Polygon, BNB Chain or Avalanche, with its block hash checked on a
+      second RPC; every chain is searched when none is named, and a hash found on another chain than
+      the one asked says where it is. Returns answer, status (confirmed, reverted, pending or
+      not_found), block_number, tx_hash, from, to, value_eth and transaction (value, method,
+      gas_used, fee_wei, confirmations, base_fee_burned). For an address on Ethereum, Base,
+      Arbitrum, Optimism or Polygon: contract or account, deployment, transaction count and last
+      activity. An outage is unknown, never not found.
+    params:
+      query:
+        required:
+          - name: hash
+            type: string
+            intents: ["*"]
+            description: "Transaction hash, 0x followed by 64 hex characters, or a contract or account address."
+        optional:
+          - name: chain
+            type: string
+            intents: ["*"]
+            description: "One of ethereum, base, arbitrum, optimism, polygon, bsc or avalanche. When absent, a chain named in the question is used, and otherwise every chain is searched for a hash."
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "The question, verbatim."
+
+  - path: /cve
+    external_path: /cve
+    method: GET
+    intents: [CVE_LOOKUP_CVSS]
+    description: >-
+      Example questions: "What is the severity of CVE-2021-44228?", "Which versions does
+      CVE-2024-3094 affect, and is it being exploited?". A CVE's severity and CVSS base score with
+      who assigned it, affected versions and the fix, and whether CISA lists it as exploited, from
+      the National Vulnerability Database. Also CVEs by year, severity or product. Returns answer,
+      cvss_score, severity, cvss_version, scored_by, affected_product, affected_versions, cwe,
+      status, published, known_exploited, source_url. An unscored or rejected record is said to be
+      that, never given a severity.
+    params:
+      query:
+        required:
+          - name: cve_id
+            type: string
+            intents: ["*"]
+            description: "The CVE id, e.g. CVE-2024-3094."
+        optional:
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "The question, verbatim."
+
+  - path: /news-search
+    external_path: /news-search
+    method: GET
+    intents: [NEWS_SEARCH_GENERAL]
+    description: >-
+      Example questions: "Latest news about the EU AI Act", "What happened with Boeing this week?".
+      News on a subject over the period asked, each article with headline, publisher and date, most
+      relevant first. An article that does not name the subject is dropped. Returns answer, brief
+      (one sentence of at most 80 characters), articles, sources, window_days, result_count. A plain
+      headline list is /headlines. An outage is unknown, never no coverage.
+    params:
+      query:
+        required:
+          - name: topic
+            type: string
+            intents: ["*"]
+            description: "The subject to search for: a topic, company, person or event."
+        optional:
+          - name: days
+            type: number
+            intents: ["*"]
+            description: "Only return articles published within this many days. Read from the question when absent; omitted means no date restriction."
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "The question, verbatim."
+
+  - path: /convert
+    external_path: /convert
+    method: GET
+    intents: [CURRENCY_EXCHANGE_CONVERT]
+    description: >-
+      Example questions: "Convert 100 USD to EUR", "EUR/USD rate on 15 November 2026". An amount
+      converted, or a rate, now or on a past date, from the European Central Bank's daily reference
+      rate with its publication date stated; other currencies use a blended central-bank rate and
+      say so (latest only); BTC and ETH use an exchange price. Returns answer, converted_amount,
+      rate, from, to, amount, kind, as_of. A question that names one currency only is asked for the
+      other.
+    params:
+      query:
+        required:
+          - name: from
+            type: string
+            intents: ["*"]
+            description: "Currency converted from, e.g. USD."
+          - name: to
+            type: string
+            intents: ["*"]
+            description: "Currency converted to, e.g. EUR."
+        optional:
+          - name: amount
+            type: number
+            intents: ["*"]
+            description: "Amount to convert. The rate alone when absent."
+          - name: date
+            type: string
+            intents: ["*"]
+            description: "A past day, YYYY-MM-DD. The latest rate when absent."
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "The question, verbatim."
+
+  - path: /gas-price
+    external_path: /gas-price
+    method: GET
+    intents: [GAS_PRICE_GENERAL]
+    description: >-
+      Example questions: "What is the gas price on Ethereum right now?", "How much does a USDC
+      transfer cost on Base?", "Compare gas on Base and Arbitrum". The fee level on a named chain
+      from its own JSON-RPC, with the block it was read at, the base and priority fee, and the cost
+      of a transfer or swap with the gas assumed stated. Several chains are compared. Returns
+      answer, gas_price_gwei, base_fee_gwei, priority_gwei, transfer_fee_usd, estimated_gas, block,
+      as_of, chains. Covers Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain, Avalanche,
+      Gnosis, Linea, Scroll, zkSync, Sonic and Celo; another chain is named as not covered.
+    params:
+      query:
+        required:
+          - name: chain
+            type: string
+            intents: ["*"]
+            description: "Chain name or id, e.g. ethereum, base or 8453. Use ethereum when none is named."
+        optional:
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "The question, verbatim. A transfer, a swap or several chains are read from it."
+
+  - path: /financial
+    external_path: /financial
+    method: GET
+    intents: [FINANCIAL_DATA_GENERAL]
+    description: >-
+      Example questions: "What is Solana's market cap and 24-hour volume?", "Apple's revenue and P/E
+      from its 10-K", "Dividend yield of Coca-Cola". Market data and filed figures beyond one price.
+      Coins and tokens: market cap, volume, fully diluted value, range. Listed companies: revenue,
+      net income, margins, earnings per share, P/E, dividend yield and market cap, from SEC filings
+      and the last price, each input named; two companies can be compared. Returns answer,
+      market_cap_usd, volume_24h_usd, metrics, fundamentals, asset, as_of. A figure not in the
+      sources is said to be missing, never replaced by another.
+    params:
+      query:
+        required:
+          - name: symbol
+            type: string
+            intents: ["*"]
+            description: "Ticker, coin, company name or token contract, e.g. AAPL, Solana or Apple."
+        optional:
+          - name: address
+            type: string
+            intents: ["*"]
+            description: "Token contract address, e.g. 0x833589fcd6edb6e08f4c7c32d4f71b54bda02913. Use with the chain named in the question."
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "The question, verbatim."
+
+  - path: /fraud-check
+    external_path: /fraud-check
+    method: GET
+    intents: [FRAUD_DETECTION_GENERAL]
+    description: >-
+      Example questions: "Is 0x… a scam address?", "This email asks me to pay an invoice in gift
+      cards: is it fraud?". Fraud risk of an address, link, message or paper title from checks named
+      in the answer: OFAC's listed wallet addresses, threat-filtering DNS, on-chain state, known
+      scam patterns and OpenAlex's retraction record. Returns answer, verdict, risk_score, signals,
+      evidence, not_checked, sanctioned, flagged_hosts. A clean result reads "no indicators found
+      among the checks performed", never "safe".
+    params:
+      query:
+        required:
+          - name: subject
+            type: string
+            intents: ["*"]
+            description: "What to assess: an address, a URL, the message text, or a paper title."
+        optional:
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "The question, verbatim."
+
+  - path: /token-holders
+    external_path: /token-holders
+    method: GET
+    intents: [TOKEN_HOLDER_COUNT_GENERAL]
+    description: >-
+      Example questions: "How many holders does USDC have on Ethereum?". How many addresses hold an
+      ERC-20 token, by contract or by symbol and chain, from Blockscout, with GeckoTerminal when
+      Blockscout does not answer for a named chain; the source and contract are named. Returns
+      answer, holders_count, token, token_symbol, top_holder_percent, address, chain. Covers
+      Ethereum, Base, Arbitrum, Optimism and Polygon. A headcount, never a balance or a supply.
+    params:
+      query:
+        required:
+          - name: token
+            type: string
+            intents: ["*"]
+            description: "Token contract address, or symbol such as USDC."
+        optional:
+          - name: chain
+            type: string
+            intents: ["*"]
+            description: "Chain to read: ethereum, base, arbitrum, optimism or polygon. Every supported chain is checked when absent."
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "The question, verbatim."
+
+  - path: /research
+    external_path: /research
+    method: GET
+    intents: [RESEARCH_QUERY_GENERAL]
+    description: >-
+      Example questions: "What clinical trials are testing semaglutide for Alzheimer's?", "Does
+      intermittent fasting help weight loss?". One research question answered from
+      ClinicalTrials.gov, Europe PMC, PubMed, openFDA and Wikipedia, opening with matching trials or
+      a source's stated finding, or saying that the sources found do not settle it. Every source is
+      cited by its identifier. Returns answer, brief, trials, citations, sources, source_count. No
+      outcome is predicted.
+    params:
+      query:
+        required:
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "The question, verbatim."
+
+  - path: /crypto-price
+    external_path: /crypto-price
+    method: GET
+    intents: [CRYPTO_PRICE_USD]
+    description: >-
+      Example questions: "What is the price of ETH?", "BTC price in EUR on 2025-01-01". One coin's
+      price, or several side by side, now or on a past date, from Bitstamp's last trade, else
+      Coinbase, with venue and UTC time. Quotes in USD by default, or another major currency.
+      Returns answer, price_usd, price, quote, price_at, bid, ask, asset. A wrapped or forked coin
+      is priced as itself, a test-network coin has no price, and a future date is declined.
+    params:
+      query:
+        required:
+          - name: symbol
+            type: string
+            intents: ["*"]
+            description: "Asset name or ticker, e.g. ETH or Ethereum."
+        optional:
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "The question, verbatim."
+
+  - path: /stock-price
+    external_path: /stock-price
+    method: GET
+    intents: [STOCK_PRICE_US_EQUITY]
+    description: >-
+      Example questions: "What is Apple's share price?", "What did Apple close at on 1 December
+      2026?". One listed share's price, or two compared, by ticker or company name: the last trade
+      with exchange and session state, or a past day's close; a day without trading gives the last
+      close before it and says so. Returns answer, price_usd, price, currency, price_at, exchange,
+      market_open, ticker, name. No forecast is made, and an unlisted company is not priced as a
+      related one.
+    params:
+      query:
+        required:
+          - name: symbol
+            type: string
+            intents: ["*"]
+            description: "Ticker in capitals, e.g. AAPL, or a company name, e.g. Apple."
+        optional:
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "The question, verbatim."
+
+  - path: /cross-chain
+    external_path: /cross-chain
+    method: GET
+    intents: [CROSS_CHAIN_STATE_VERIFY_GENERAL]
+    description: >-
+      Example questions: "Is 0x… the same contract on Ethereum and Base?", "Does the Ethereum block
+      header held by Base match Ethereum?", "Was LayerZero message 0x… delivered from Ethereum to
+      Arbitrum?". State checked on both chains by reading both. A contract address: code, proxy
+      implementation, token symbol and decimals on each chain at a named block. A block header: the
+      newest Ethereum block hash that Base or OP Mainnet holds, against Ethereum's own. A LayerZero
+      V2 message: the source's PacketSent and the destination's PacketDelivered receipts must agree.
+      Returns answer, consistent (true, false, or null in an outage), status, address, chains,
+      summary, states, header, message. Merkle proofs and older state roots are not verified, and
+      the answer says so.
+    params:
+      query:
+        required:
+          - name: reference
+            type: string
+            intents: ["*"]
+            description: "What to check: a contract address, a LayerZero transaction hash or GUID, or \"block header\"."
+          - name: chains
+            type: string
+            intents: ["*"]
+            description: "Two or more chains, e.g. \"ethereum,base\". Names or chain ids."
+        optional:
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "The question, verbatim."
+
+  - path: /event-outcome
+    external_path: /event-outcome
+    method: GET
+    intents: [EVENT_OUTCOME_RESOLUTION_GENERAL]
+    description: >-
+      Example questions: "Did the Chiefs win Super Bowl LIX?", "Did the Fed cut rates in September
+      2025?". The outcome of a named, checkable event, from a settled prediction market that matches
+      every name, number and stage asked, a recorded winner on Wikidata, ESPN's scoreboard, the New
+      York Fed or an exchange's daily close. Without one, a language model's recall is labelled as
+      recall. Returns answer, resolved_yes, outcome, winner, event, source, resolved_at. An open
+      event is unresolved, never given as odds, and a prediction is declined.
+    params:
+      query:
+        required:
+          - name: event
+            type: string
+            intents: ["*"]
+            description: "The event to resolve, e.g. Fed rate decision at the September 2025 meeting."
+        optional:
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "The question, verbatim."
+
+  - path: /url-scan
+    external_path: /url-scan
+    method: GET
+    intents: [URL_SCAN_VERDICT]
+    description: >-
+      Example questions: "Is https://example.com/offer safe to click?", "Where does this short link
+      end up, and is it safe?". A verdict on one URL with its evidence first: up to five redirects
+      are walked hop by hop and every host reached is checked against Cloudflare's and Quad9's
+      threat-filtering DNS; the URL given is also checked for its TLS certificate and lookalike
+      markers. Returns answer, safe, verdict (safe, suspicious, unsafe, unreachable or unknown),
+      checks (final_url, redirects, tls), flagged_by. Safe is given only when both filters answered
+      for every host; page content is not read, and the answer says so.
+    params:
+      query:
+        required:
+          - name: url
+            type: string
+            intents: ["*"]
+            description: "The URL to scan, e.g. https://example.com/offer. A bare host is read as https."
+        optional:
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "The question, verbatim."
+
+  - path: /web-search
+    external_path: /web-search
+    method: GET
+    intents: [WEB_SEARCH_GENERAL]
+    description: >-
+      Example questions: "What is the latest news on the Fed's rate decision?", "When does the
+      iPhone 18 come out?". Current information with dated sources: news reports, Wikipedia and a
+      few official records. A report is used only when it names the subject and any product number
+      asked. Returns answer, brief, sources, articles, background. A question about the future gets
+      the current coverage and is told it is not a prediction. An outage is unknown, never nothing
+      found.
+    params:
+      query:
+        required:
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "The question, verbatim."
+
+  - path: /sentiment
+    external_path: /sentiment
+    method: GET
+    intents: [SENTIMENT_ANALYSIS_GENERAL]
+    description: >-
+      Example questions: "What is the sentiment of this review: 'The product broke after one day'?".
+      Whether a supplied text is positive, negative, neutral or mixed, with a score from -1 to 1
+      that agrees with the label. A language model reads the text as data; a word-list reading runs
+      beside it and answers when no model does. Returns answer, sentiment, score, reason,
+      positive_words, negative_words, tones.
+    params:
+      query:
+        required:
+          - name: text
+            type: string
+            intents: ["*"]
+            description: "The passage whose sentiment is asked about, exactly as given."
+        optional:
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "The question, verbatim."
+
+  - path: /classify
+    external_path: /classify
+    method: GET
+    intents: [TEXT_CLASSIFICATION_GENERAL]
+    description: >-
+      Example questions: "Classify this ticket as billing, technical or account: 'I was charged
+      twice'". Puts a supplied text into one of the labels the request supplies, with the reason. A
+      label outside the set is never returned, and a close call is reported as ambiguous rather than
+      guessed. Returns answer, label, category, verdict, confidence, reason.
+    params:
+      query:
+        required:
+          - name: text
+            type: string
+            intents: ["*"]
+            description: "The passage to classify, exactly as given."
+          - name: categories
+            type: string
+            intents: ["*"]
+            description: "The candidate labels, comma separated, e.g. billing, technical, account."
+        optional:
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "The question, verbatim."
+
+  - path: /research-synthesis
+    external_path: /research-synthesis
+    method: GET
+    intents: [RESEARCH_SYNTHESIS_GENERAL]
+    description: >-
+      Example questions: "Summarise the evidence on creatine and cognition". Findings from several
+      published studies on one topic, from PubMed, Europe PMC and OpenAlex, each quoted from its
+      abstract and attributed by author, year and PubMed id or DOI, with one sentence on what they
+      show together. Notes supplied with the request are summarised instead. Returns answer, brief,
+      sources, source_count. When one study only yields a finding, the answer says no synthesis was
+      possible.
+    params:
+      query:
+        required:
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "The question, verbatim."
+
+  - path: /fact-check
+    external_path: /fact-check
+    method: GET
+    intents: [FACT_CHECK_GENERAL]
+    description: >-
+      Example questions: "Is it true that the Eiffel Tower is in Paris?", "Fact-check: water boils
+      at 100 C at sea level". A claim rated against the source found, quoting the sentence that
+      decides it. Returns answer, verdict (True, Mostly True, Mixed, Misleading, Mostly False, False
+      or Unverified), reasoning, sources, evidence, source_url, claim. A rating the source does not
+      support is labelled as general knowledge; with no model answer, only an explicit refutation is
+      reported.
+    params:
+      query:
+        required:
+          - name: claim
+            type: string
+            intents: ["*"]
+            description: "The claim to check, e.g. The Eiffel Tower is located in Paris."
+        optional:
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "The question, verbatim."
+
+  - path: /sanctions-screen
+    external_path: /sanctions-screen
+    method: GET
+    intents: [SANCTIONS_SCREENING_MATCH_GENERAL]
+    description: >-
+      Example questions: "Screen 'Ivan Petrov, DOB 1974, Cyprus' against the OFAC SDN list", "Is
+      Viktor But sanctioned?", "Is wallet 0x… on a sanctions list?". A person, company or wallet
+      screened against OFAC's SDN and non-SDN lists, the UN list and, from a daily index, the UK and
+      EU lists, with aliases, transliterations and near matches. Returns answer, matched,
+      match_score, lists, matches, closest, lists_checked, lists_not_checked, attribution. A list
+      that could not be read is named. A name match alone never establishes identity.
+    params:
+      query:
+        required:
+          - name: name
+            type: string
+            intents: ["*"]
+            description: "Person or company to screen, e.g. Ivan Petrov or Banco Nacional de Cuba."
+        optional:
+          - name: wallet
+            type: string
+            intents: ["*"]
+            description: "A crypto wallet address to screen against OFAC's listed digital currency addresses."
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "The question, verbatim."
+
+  - path: /company-registry
+    external_path: /company-registry
+    method: GET
+    intents: [CORPORATE_REGISTRY_LOOKUP_GENERAL]
+    description: >-
+      Example questions: "What is the LEI of Siemens AG?", "Is OpenAI registered in Delaware?", "UK
+      company number 01026167". A company's register record from the GLEIF LEI register and, for US
+      filers, SEC EDGAR. The answer opens with what was asked and names the legal name or alias it
+      matched. Returns answer, active, legal_name, lei, entity_status, lei_registration_status,
+      jurisdiction, company_number, register, registered_address, registered_agent,
+      headquarters_address, direct_parent, ultimate_parent, other_candidates, incorporated,
+      record_updated, record_current, proceeding; active is null for a lapsed or year-old record.
+      Directors and beneficial owners are in neither source, and the answer says so.
+    params:
+      query:
+        required:
+          - name: company
+            type: string
+            intents: ["*"]
+            description: "Company name, e.g. Tesla, Inc. or Revolut Ltd, or a 20-character LEI."
+        optional:
+          - name: company_number
+            type: string
+            intents: ["*"]
+            description: "The number the company is registered under, e.g. UK company number 01026167."
+          - name: jurisdiction
+            type: string
+            intents: ["*"]
+            description: "Country or state of registration, e.g. US, US-DE, NO or United Kingdom."
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "The question, verbatim."
+
+  - path: /sec-filings
+    external_path: /sec-filings
+    method: GET
+    intents: [REGULATORY_FILING_MONITOR_GENERAL]
+    description: >-
+      Example questions: "What did Tesla report in its latest 10-Q?", "Did Apple file an 8-K in the
+      last 30 days?", "How many 8-Ks has Microsoft filed this year?". Whether an issuer filed a form
+      with the SEC, when EDGAR accepted it and what it reports, read live from EDGAR. For a 10-Q,
+      10-K or 20-F it gives the filing's own XBRL figures and the prior year's; for an 8-K, its
+      items by name; an amendment is compared with the original. Returns answer, filing_count,
+      filings, urls, entity, filing (form, accepted, accession, period), figures,
+      prior_year_figures. For a product that is no company, it counts Federal Register documents
+      naming it.
+    params:
+      query:
+        required:
+          - name: company
+            type: string
+            intents: ["*"]
+            description: "Issuer name or ticker, e.g. Tesla or TSLA."
+        optional:
+          - name: period
+            type: string
+            intents: ["*"]
+            description: "Period to search, e.g. last 12 months or since 2026-09-01."
+          - name: form
+            type: string
+            intents: ["*"]
+            description: "Form type, e.g. 10-Q, 10-K, 8-K or 4. Read from the question when absent."
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "The question, verbatim."
+
+  - path: /transfer-verify
+    external_path: /transfer-verify
+    method: GET
+    intents: [CRYPTO_TRANSFER_VERIFY_GENERAL]
+    description: >-
+      Example questions: "Verify transfer 0x…: did it succeed, who sent it to whom and how many
+      confirmations does it have?", "Did 0x… pay 0x… 50 USDC on Base?". One on-chain transfer by
+      hash, native or ERC-20, with each party, asset and amount asked about confirmed or
+      contradicted from the receipt, and the block named. Returns answer, verdict (confirmed,
+      reverted, pending, not_found or unknown) and transaction (from, to, value, symbol,
+      block_number, block_hash, confirmations, fee_wei, base_fee_burned). Chains: Ethereum, Base,
+      Arbitrum, Optimism, Polygon, BNB Chain, Avalanche; all are searched when none is named.
+    params:
+      query:
+        required:
+          - name: hash
+            type: string
+            intents: ["*"]
+            description: "The 32-byte transaction hash, 0x followed by 64 hex characters."
+        optional:
+          - name: chain
+            type: string
+            intents: ["*"]
+            description: "ethereum, base, arbitrum, optimism, polygon, bsc or avalanche. Every chain is searched when absent."
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "The question, verbatim."
+
+  - path: /macro
+    external_path: /macro
+    method: GET
+    intents: [MACRO_ECONOMIC_INDICATOR_GENERAL]
+    description: >-
+      Example questions: "What was the latest US CPI year-over-year print?", "What is euro area
+      inflation and the ECB deposit rate?", "Compare unemployment in Germany and France". The latest
+      official value of an economic statistic, from its publisher: US CPI and unemployment (BLS),
+      federal funds rate (New York Fed), euro area prices and unemployment (Eurostat), ECB rates, UK
+      inflation (ONS), other countries and past years (World Bank, annual and labelled so). Returns
+      answer, rate_pct, indicators (value, unit, period, source, source_url), region, not_covered. A
+      rate not covered is named, never replaced.
+    params:
+      query:
+        required:
+          - name: indicator
+            type: string
+            intents: ["*"]
+            description: "CPI, core CPI, unemployment, policy rate, GDP growth or population."
+        optional:
+          - name: country
+            type: string
+            intents: ["*"]
+            description: "Country or region by name or ISO code, e.g. US, DE, Japan or euro area."
+          - name: year
+            type: string
+            intents: ["*"]
+            description: "A past year, e.g. 2023: the annual value is given."
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "The question, verbatim."
+
+  - path: /url-reputation
+    external_path: /url-reputation
+    method: GET
+    intents: [URL_SAFE_GENERAL]
+    description: >-
+      Example questions: "Check https://login-secure-update.example.com against threat feeds and DNS
+      blocklists: is it listed for phishing, and by which engines?". Which threat sources list a URL
+      or any host it redirects to: Cloudflare security DNS and Quad9, each compared with an
+      unfiltered resolver. Returns answer, detections, verdict, listed, sources (each with its
+      result), flagged_by, checks. A source that did not answer is shown as such; a clean listing is
+      never called proof of safety.
+    params:
+      query:
+        required:
+          - name: url
+            type: string
+            intents: ["*"]
+            description: "The URL or domain to check, e.g. https://login-secure-update.example.com."
+        optional:
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "The question, verbatim."
+
+  - path: /answer
+    external_path: /answer
+    method: GET
+    intents: [QUESTION_ANSWERING_GENERAL]
+    description: >-
+      Example questions: "Why is the sky blue?", "Based on the following text: … When did the war
+      end?". A question answered from sources with each claim cited to a numbered one: Wikipedia
+      articles, or only the passage supplied. Uncited sentences are dropped; if no article answers,
+      a model's general knowledge is given and labelled. Returns answer, verdict (answered,
+      not_in_sources or unknown), method, citations. A passage that lacks the answer is reported as
+      such.
+    params:
+      query:
+        required:
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "The question, verbatim."
+        optional:
+          - name: context
+            type: string
+            intents: ["*"]
+            description: "A passage to answer from. When given, it is the only source."
+
+  - path: /dns
+    external_path: /dns
+    method: GET
+    intents: [DNS_RECORD_LOOKUP_GENERAL]
+    description: >-
+      Example questions: "What are the MX records for github.com?", "Does paypal.com publish a DMARC
+      record?". A name's DNS records from Cloudflare and Google public resolvers, compared record by
+      record. Types A, AAAA, CNAME, MX, TXT, NS, SOA and CAA; A when none is named. Returns answer,
+      has_record, records, record_type, ttl, resolvers_agree, cname_chain, resolvers. A disagreement
+      shows both sides.
+    params:
+      query:
+        required:
+          - name: domain
+            type: string
+            intents: ["*"]
+            description: "The name to look up, e.g. github.com."
+        optional:
+          - name: type
+            type: string
+            intents: ["*"]
+            description: "Record type: A, AAAA, CNAME, MX, TXT, NS, SOA or CAA."
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "The question, verbatim."
+
+  - path: /token-supply
+    external_path: /token-supply
+    method: GET
+    intents: [TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL]
+    description: >-
+      Example questions: "What is the total supply of USDC on Ethereum?", "USDC supply on Ethereum
+      at block 24807458", "How did USDC's supply change between blocks 26700000 and 26700100?". An
+      ERC-20 token's exact total supply now, or on Ethereum and Base at a past block, on a past day
+      or between two blocks, read with eth_call at one named block from two public RPCs and
+      compared. Returns answer, total_supply, total_supply_exact, block_number, token_address,
+      symbol, decimals, burned, supply_net_of_burn, providers_agree. A symbol that two contracts
+      compete for is refused as ambiguous. Circulating supply is not computed.
+    params:
+      query:
+        required:
+          - name: token
+            type: string
+            intents: ["*"]
+            description: "Token contract address or symbol, e.g. USDC."
+        optional:
+          - name: chain
+            type: string
+            intents: ["*"]
+            description: "ethereum, base, arbitrum, optimism, polygon or bsc. Ethereum when absent."
+          - name: block
+            type: string
+            intents: ["*"]
+            description: "A past block number. The newest when absent."
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "The question, verbatim. A day such as 1 January 2025 or two blocks are read from it."
+
+  - path: /chat
+    external_path: /chat
+    method: GET
+    intents: [CHAT_COMPLETION_GENERAL]
+    description: >-
+      Example questions: "Explain recursion to a ten-year-old", "Will humans land on Mars by 2030?".
+      A direct reply to one message, written by an open-weight language model, with current facts
+      read from named sources where the question needs them. Returns answer, brief (one sentence of
+      at most 80 characters), reply and basis. No model answer is reported as an outage, never as an
+      invented reply.
+    params:
+      query:
+        required:
+          - name: message
+            type: string
+            intents: ["*"]
+            description: "The message or question, verbatim."
+        optional:
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "The question, verbatim."
+
+  - path: /code-review
+    external_path: /code-review
+    method: GET
+    intents: [CODE_REVIEW_GENERAL]
+    description: >-
+      Example questions: "Review this function: <code>", "Is this SQL query safe? <code>". A review
+      of supplied code or a diff for correctness, security, performance and clarity by a language
+      model. Returns verdict (Approve, Request changes or Comment, which follows the findings),
+      summary, findings (severity, line, issue, fix) and finding_count. Send the code itself, up to
+      8,000 characters; links are not fetched.
+    params:
+      query:
+        required:
+          - name: code
+            type: string
+            intents: ["*"]
+            description: "The code or diff to review, verbatim and URL-encoded."
+        optional:
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "The question, verbatim."
+
+  - path: /security-review
+    external_path: /security-review
+    method: GET
+    intents: [SECURITY_REVIEW_GENERAL]
+    description: >-
+      Example questions: "Is lodash@4.17.15 secure?", "Is there an advisory for version 4.2.1 of the
+      Python package django?", "Review example.com". Known weaknesses in a target. A package version
+      is checked against OSV.dev, each advisory counted once with its fixed version; a site for
+      HTTPS, HSTS, CSP, framing and cookie flags; code or a contract by a language model. Returns
+      answer, verdict (Secure, Needs changes or Insecure), vulnerability_count, issues, summary,
+      findings. A source that does not answer is never reported as secure.
+    params:
+      query:
+        required:
+          - name: target
+            type: string
+            intents: ["*"]
+            description: "Code, a package with its version, a contract or a site, verbatim and URL-encoded."
+        optional:
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "The question, verbatim."
+
+  - path: /contract-audit
+    external_path: /contract-audit
+    method: GET
+    intents: [SMART_CONTRACT_AUDIT_GENERAL]
+    description: >-
+      Example questions: "Audit this contract: <code>", "Is this vault safe from reentrancy?
+      <code>". A security audit of supplied Solidity source by a language model. Returns verdict
+      (Critical, High, Medium, Low or No issues found: the most serious finding), summary, findings
+      (class, function, severity, issue, fix) and finding_count. Send the source, up to 8,000
+      characters; addresses and links are not fetched. A model's audit is not a formal one.
+    params:
+      query:
+        required:
+          - name: contract
+            type: string
+            intents: ["*"]
+            description: "The Solidity source to audit, verbatim and URL-encoded."
+        optional:
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "The question, verbatim."
+
+  - path: /generate
+    external_path: /generate
+    method: GET
+    intents: [TEXT_GENERATION_GENERAL]
+    description: >-
+      Example questions: "Write a 60-word product description for a solar phone charger", "Rewrite
+      this paragraph for a ten-year-old: <text>". Writing for a described task by an open-weight
+      language model, holding to the length, format, tone and words asked. Returns text (the writing
+      only), title, brief, word_count and requested_words, so a length can be checked.
+    params:
+      query:
+        required:
+          - name: prompt
+            type: string
+            intents: ["*"]
+            description: "What to write, with any source text to rewrite or summarise."
+        optional:
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "The question, verbatim."
+
+  - path: /onchain-metric
+    external_path: /onchain-metric
+    method: GET
+    intents: [ONCHAIN_METRIC_VERIFY_GENERAL]
+    description: >-
+      Example questions: "How much ETH did 0x… hold at block 21000000?", "At block 21000000 on
+      ethereum, how much gas did tx 0x… use and what did its Transfer log carry?", "What was the
+      base fee of block 20000000?". One on-chain value at a stated block: a balance, a token balance
+      or supply, a storage slot, a receipt's gas, fee and Transfer logs, or a block's gas and base
+      fee. Two RPCs are compared at the same block hash. Returns answer, value, value_raw, unit,
+      metric, balance_gwei, block_number, block_anchor, providers_agree, transfers. Chains:
+      Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain. State no archive node returns is
+      unknown, never zero.
+    params:
+      query:
+        optional:
+          - name: metric
+            type: string
+            intents: ["*"]
+            description: "balance (native coin, the default) or tx_count."
+          - name: chain
+            type: string
+            intents: ["*"]
+            description: "ethereum, base, arbitrum, optimism, polygon or bsc. Read from the question when absent; ethereum otherwise."
+          - name: block
+            type: string
+            intents: ["*"]
+            description: "Block number, or latest."
+          - name: tx_hash
+            type: string
+            intents: ["*"]
+            description: "Transaction hash (0x + 64 hex) whose receipt and Transfer logs to read."
+          - name: address
+            type: string
+            intents: ["*"]
+            description: "Contract or holder address (0x…)."
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "The question, verbatim."
+
+  - path: /hashprice
+    external_path: /hashprice
+    method: GET
+    intents: [MINING_HASHPRICE_VERIFY_GENERAL]
+    description: >-
+      What one PH/s of Bitcoin hashing earns in a day at a block, from that
+      block's subsidy, fees and difficulty, read from two independent sources and
+      compared. Example questions: "What is the Bitcoin hashprice at block height
+      980607?", "Is a 17.5 J/TH miner profitable at $0.06/kWh today?". Returns
+      hashprice_sats_per_ph_day, block_height, difficulty, hashrate_eh_s,
+      reward_sats, fees_sats, sources_agree, and for the latest block or a profit
+      question the 144-block average and, within 144 blocks of the tip, a dollar
+      figure and break-even power price. Gross: no pool fee or power is deducted. Bitcoin only.
+    params:
+      query:
+        required:
+          - name: block_height
+            type: string
+            intents: ["*"]
+            description: "Bitcoin block height, e.g. 980607, or latest."
+        optional:
+          - name: efficiency
+            type: string
+            intents: ["*"]
+            description: "Machine efficiency in J/TH, for a break-even power price."
+          - name: power_price
+            type: string
+            intents: ["*"]
+            description: "Power price in dollars per kWh, for a margin."
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "The question, verbatim."
+
+  - path: /swap-route
+    external_path: /swap-route
+    method: GET
+    intents: [OPTIMAL_EXECUTION_ROUTE_GENERAL]
+    description: >-
+      The best on-chain route for a stated trade, from quotes the venues' own
+      contracts give at one pinned block: Uniswap v2, v3 and v4, PancakeSwap v3,
+      SushiSwap, Aerodrome and a Curve pool, direct and two-hop, whole or divided
+      across pools, ranked after gas. Example questions: "Best route to swap
+      250,000 USDC into ETH on Base?", "Sell 1 ETH for USDC on Ethereum". Chains:
+      Ethereum, Base, Arbitrum. Returns amount_out (base units), amount_out_tokens,
+      effective_price, price_impact_pct, gas_cost_in_buy_token, route,
+      alternatives, block_number, providers_agree and routes_unread. A read-only
+      quote: it sends nothing, and market makers are not asked.
+    params:
+      query:
+        required:
+          - name: pair
+            type: string
+            intents: ["*"]
+            description: "Sold token, then bought token, e.g. ETH/USDC."
+        optional:
+          - name: amount
+            type: string
+            intents: ["*"]
+            description: "Units of the sold token, e.g. 250000. 1 when absent."
+          - name: chain
+            type: string
+            intents: ["*"]
+            description: "ethereum, base or arbitrum. Ethereum when absent."
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "The question, verbatim."
+
+  - path: /vuln-triage
+    external_path: /vuln-triage
+    method: GET
+    intents: [VULNERABILITY_TRIAGE_GENERAL]
+    description: >-
+      Which of up to 15 CVEs to fix first and by when, using the remediation table
+      CISA published in BOD 26-04: internet exposure, KEV listing, automatable, and
+      technical impact. Example questions: "Rank CVE-2021-44228, CVE-2019-0880 and
+      CVE-2023-50387 on an internet-facing payments server", "Triage
+      CVE-2021-44228". Returns priority_order, findings (rank, remediate, days,
+      forensic_triage, known_exploited, ransomware_use, epss_probability, CVSS),
+      excluded, and cvss_base_score of the first. An exposure not stated gives both
+      dates; an unread source is named and never counted as safe.
+    params:
+      query:
+        required:
+          - name: cve_id
+            type: string
+            intents: ["*"]
+            description: "One CVE id, or several separated by commas."
+        optional:
+          - name: exposure
+            type: string
+            intents: ["*"]
+            description: "internet-facing or internal, for every CVE listed."
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "The question, verbatim, with each finding's asset if known."
+
+  - path: /email-security
+    external_path: /email-security
+    method: GET
+    intents: [EMAIL_SECURITY_GENERAL]
+    description: >-
+      Whether mail can be forged from a domain, judged as a receiver would: the
+      DMARC policy that applies (own or inherited), the whole SPF include tree
+      against its ten-lookup limit, DKIM keys at common or named selectors, MX,
+      MTA-STS and TLS reporting, and the alignment of pasted headers. Example
+      questions: "Does paypal.com publish valid SPF, DKIM and DMARC records?", "Can
+      example.com be spoofed?". Returns spoofing_protection, dmarc, spf, dkim, mx,
+      fixes, message, and lookup_ok for the record_type asked. DKIM not found at
+      common selectors is reported as that, never as missing.
+    params:
+      query:
+        required:
+          - name: domain
+            type: string
+            intents: ["*"]
+            description: "Mail domain or address, e.g. example.com."
+        optional:
+          - name: record_type
+            type: string
+            intents: ["*"]
+            description: "MX or TXT, for lookup_ok and records. TXT when absent."
+          - name: selector
+            type: string
+            intents: ["*"]
+            description: "A DKIM selector to check."
+          - name: headers
+            type: string
+            intents: ["*"]
+            description: "Message headers: From, Reply-To, Authentication-Results."
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "The question, verbatim."
+
+semantics:
+  signal_mapping:
+    label_field: verdict
+    confidence_field: confidence
+    reason_field: reason
+  supported_intents:
+    - SSL_VERIFICATION_CERT
+    - STORM_ALERT_GENERAL
+    - WEATHER_FORECAST_GENERAL
+    - LANGUAGE_TRANSLATION_GENERAL
+    - ACADEMIC_SEARCH_GENERAL
+    - CONTENT_EXTRACTION_GENERAL
+    - WALLET_BALANCE_CHECK_GENERAL
+    - WEATHER_CHECK_TEMPERATURE
+    - FACT_CHECK_GENERAL
+    - ONCHAIN_TX_LOOKUP_GENERAL
+    - CVE_LOOKUP_CVSS
+    - CURRENCY_EXCHANGE_CONVERT
+    - GAS_PRICE_GENERAL
+    - FINANCIAL_DATA_GENERAL
+    - FRAUD_DETECTION_GENERAL
+    - TOKEN_HOLDER_COUNT_GENERAL
+    - RESEARCH_QUERY_GENERAL
+    - CRYPTO_PRICE_USD
+    - CROSS_CHAIN_STATE_VERIFY_GENERAL
+    - EVENT_OUTCOME_RESOLUTION_GENERAL
+    - URL_SCAN_VERDICT
+    - WEB_SEARCH_GENERAL
+    - SENTIMENT_ANALYSIS_GENERAL
+    - TEXT_CLASSIFICATION_GENERAL
+    - RESEARCH_SYNTHESIS_GENERAL
+    - SANCTIONS_SCREENING_MATCH_GENERAL
+    - CORPORATE_REGISTRY_LOOKUP_GENERAL
+    - REGULATORY_FILING_MONITOR_GENERAL
+    - CRYPTO_TRANSFER_VERIFY_GENERAL
+    - MACRO_ECONOMIC_INDICATOR_GENERAL
+    - URL_SAFE_GENERAL
+    - QUESTION_ANSWERING_GENERAL
+    - DNS_RECORD_LOOKUP_GENERAL
+    - TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL
+    - ONCHAIN_METRIC_VERIFY_GENERAL
+    - CHAT_COMPLETION_GENERAL
+    - CODE_REVIEW_GENERAL
+    - SECURITY_REVIEW_GENERAL
+    - SMART_CONTRACT_AUDIT_GENERAL
+    - TEXT_GENERATION_GENERAL
+    - IP_GEOLOCATION_GENERAL
+    - NEWS_HEADLINES_GENERAL
+    - NEWS_SEARCH_GENERAL
+    - STOCK_PRICE_US_EQUITY
+    - MINING_HASHPRICE_VERIFY_GENERAL
+    - OPTIMAL_EXECUTION_ROUTE_GENERAL
+    - VULNERABILITY_TRIAGE_GENERAL
+    - EMAIL_SECURITY_GENERAL
+
+# Where each scored field of an intent's response sits in our answer, and which of our parameters each of the
+# intent's own request names fills (anjoman.ai/docs/miners/yaml-config; intent schemas read 2026-12-25).
+intent_mapping:
+  SSL_VERIFICATION_CERT:
+    endpoint: /ssl-check
+    input:
+      domain: { from: host }
+    output:
+      certificate_valid: { path: certificate_valid }
+  STORM_ALERT_GENERAL:
+    endpoint: /storm-alert
+    input:
+      location: { from: location }
+      hours: { from: window_hours }
+    output:
+      risk_score: { path: risk_score }
+      risk_level: { path: risk_level }
+      location: { path: location }
+      peak_gust_kmh: { path: peak_gust_kmh }
+      precipitation_mm: { path: precipitation_mm }
+      window: { path: window }
+  WEATHER_FORECAST_GENERAL:
+    endpoint: /weather-forecast
+    input:
+      location: { from: location }
+      hours: { from: window_hours }
+    output:
+      temp_max_c: { path: temp_max_c }
+      location: { path: location }
+      when: { path: when }
+      temp_min_c: { path: temp_min_c }
+      precipitation_probability_pct: { path: precipitation_probability_pct }
+      condition: { path: condition }
+  WEATHER_CHECK_TEMPERATURE:
+    endpoint: /weather-forecast
+    input:
+      location: { from: location }
+    output:
+      temperature_c: { path: temperature_c }
+  LANGUAGE_TRANSLATION_GENERAL:
+    endpoint: /translate
+    input:
+      text: { from: text }
+      target_language: { from: target_language }
+    output:
+      brief: { path: brief }
+      translation: { path: translation }
+      target_language: { path: target_language }
+      source_language: { path: source_language }
+  ACADEMIC_SEARCH_GENERAL:
+    endpoint: /papers
+    input:
+      topic: { from: query }
+    output:
+      brief: { path: brief }
+      answer: { path: answer }
+      paper_titles: { path: paper_titles }
+      dois: { path: dois }
+      total_matches: { path: total_matches }
+  CONTENT_EXTRACTION_GENERAL:
+    endpoint: /extract
+    input:
+      text: { from: content }
+      fields: { from: fields }
+    output:
+      brief: { path: brief }
+      entities: { path: entities }
+  WALLET_BALANCE_CHECK_GENERAL:
+    endpoint: /wallet-balance
+    input:
+      address: { from: address }
+      chain: { from: chain }
+      token: { from: token }
+    output:
+      balance: { path: balance }
+      address: { path: address }
+      chain: { path: chain }
+      token_symbol: { path: token_symbol }
+      as_of: { path: as_of }
+  FACT_CHECK_GENERAL:
+    endpoint: /fact-check
+    input:
+      claim: { from: claim }
+    output:
+      verdict: { path: verdict }
+      claim: { path: claim }
+      reasoning: { path: reasoning }
+      sources: { path: sources }
+  ONCHAIN_TX_LOOKUP_GENERAL:
+    endpoint: /tx-lookup
+    input:
+      hash: { from: tx_hash }
+      chain: { from: chain }
+    output:
+      status: { path: status }
+      block_number: { path: block_number }
+      tx_hash: { path: tx_hash }
+      from: { path: from }
+      to: { path: to }
+      value_eth: { path: value_eth }
+  CVE_LOOKUP_CVSS:
+    endpoint: /cve
+    output:
+      cvss_score: { path: cvss_score }
+  CURRENCY_EXCHANGE_CONVERT:
+    endpoint: /convert
+    input:
+      from: { from: from_currency }
+      to: { from: to_currency }
+      amount: { from: amount }
+    output:
+      converted_amount: { path: converted_amount }
+  GAS_PRICE_GENERAL:
+    endpoint: /gas-price
+    input:
+      chain: { from: chain }
+    output:
+      gas_price_gwei: { path: gas_price_gwei }
+      chain: { path: chain }
+      transfer_fee_usd: { path: transfer_fee_usd }
+      as_of: { path: as_of }
+  FINANCIAL_DATA_GENERAL:
+    endpoint: /financial
+    input:
+      symbol: { from: asset }
+    output:
+      market_cap_usd: { path: market_cap_usd }
+      asset: { path: asset }
+      volume_24h_usd: { path: volume_24h_usd }
+      metrics: { path: metrics }
+      as_of: { path: as_of }
+  FRAUD_DETECTION_GENERAL:
+    endpoint: /fraud-check
+    input:
+      subject: { from: subject }
+    output:
+      verdict: { path: verdict }
+      risk_score: { path: risk_score }
+      subject: { path: subject }
+      signals: { path: signals }
+      summary: { path: summary }
+  TOKEN_HOLDER_COUNT_GENERAL:
+    endpoint: /token-holders
+    input:
+      chain: { from: chain }
+      token: { from: token }
+    output:
+      holders_count: { path: holders_count }
+      token: { path: token }
+      chain: { path: chain }
+      token_symbol: { path: token_symbol }
+  RESEARCH_QUERY_GENERAL:
+    endpoint: /research
+    input:
+      query: { from: question }
+    output:
+      brief: { path: brief }
+      answer: { path: answer }
+      source_count: { path: source_count }
+      sources: { path: sources }
+  CRYPTO_PRICE_USD:
+    endpoint: /crypto-price
+    input:
+      symbol: { from: symbol }
+    output:
+      price_usd: { path: price_usd }
+  EVENT_OUTCOME_RESOLUTION_GENERAL:
+    endpoint: /event-outcome
+    input:
+      event: { from: event }
+    output:
+      outcome: { path: outcome }
+      resolved_yes: { path: resolved_yes }
+      event: { path: event }
+      winner: { path: winner }
+      resolved_at: { path: resolved_at }
+      sources: { path: sources }
+  URL_SCAN_VERDICT:
+    endpoint: /url-scan
+    input:
+      url: { from: url }
+    output:
+      safe: { path: safe }
+  WEB_SEARCH_GENERAL:
+    endpoint: /web-search
+    input:
+      query: { from: query }
+    output:
+      brief: { path: brief }
+      answer: { path: answer }
+      sources: { path: sources }
+  SENTIMENT_ANALYSIS_GENERAL:
+    endpoint: /sentiment
+    input:
+      text: { from: text }
+    output:
+      score: { path: score }
+      reason: { path: reason }
+      sentiment: { path: sentiment }
+  RESEARCH_SYNTHESIS_GENERAL:
+    endpoint: /research-synthesis
+    input:
+      query: { from: question }
+    output:
+      brief: { path: brief }
+      answer: { path: answer }
+      source_count: { path: source_count }
+      sources: { path: sources }
+  SANCTIONS_SCREENING_MATCH_GENERAL:
+    endpoint: /sanctions-screen
+    input:
+      name: { from: name }
+    output:
+      matched: { path: matched }
+      name: { path: name }
+      matches: { path: matches }
+      lists: { path: lists }
+      match_score: { path: match_score }
+  CORPORATE_REGISTRY_LOOKUP_GENERAL:
+    endpoint: /company-registry
+    input:
+      company: { from: company }
+      jurisdiction: { from: jurisdiction }
+    output:
+      active: { path: active }
+      legal_name: { path: legal_name }
+      registration_id: { path: registration_id }
+      jurisdiction: { path: jurisdiction }
+      registered_address: { path: registered_address }
+      incorporated: { path: incorporated }
+  REGULATORY_FILING_MONITOR_GENERAL:
+    endpoint: /sec-filings
+    input:
+      period: { from: period }
+      company: { from: entity }
+    output:
+      filing_count: { path: filing_count }
+      entity: { path: entity }
+      filings: { path: filings }
+      urls: { path: urls }
+  MACRO_ECONOMIC_INDICATOR_GENERAL:
+    endpoint: /macro
+    input:
+      indicator: { from: indicator }
+      country: { from: country }
+      year: { from: year }
+    output:
+      rate_pct: { path: rate_pct }
+  URL_SAFE_GENERAL:
+    endpoint: /url-reputation
+    input:
+      url: { from: url }
+    output:
+      verdict: { path: verdict }
+      detections: { path: detections }
+      url: { path: url }
+      summary: { path: summary }
+  DNS_RECORD_LOOKUP_GENERAL:
+    endpoint: /dns
+    input:
+      domain: { from: name }
+      type: { from: record_type }
+    output:
+      has_record: { path: has_record }
+  TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL:
+    endpoint: /token-supply
+    input:
+      token: { from: token }
+    output:
+      total_supply: { path: total_supply }
+  ONCHAIN_METRIC_VERIFY_GENERAL:
+    endpoint: /onchain-metric
+    input:
+      address: { from: address }
+      block: { from: block }
+      chain: { from: chain }
+      metric: { from: metric }
+    output:
+      balance_gwei: { path: balance_gwei }
+      address: { path: address }
+      block: { path: block }
+      chain: { path: chain }
+      tx_count: { path: tx_count }
+  CHAT_COMPLETION_GENERAL:
+    endpoint: /chat
+    input:
+      message: { from: message }
+    output:
+      brief: { path: brief }
+      reply: { path: reply }
+  CODE_REVIEW_GENERAL:
+    endpoint: /code-review
+    input:
+      code: { from: code }
+    output:
+      verdict: { path: verdict }
+      findings: { path: findings }
+      summary: { path: summary }
+  SECURITY_REVIEW_GENERAL:
+    endpoint: /security-review
+    input:
+      target: { from: target }
+    output:
+      verdict: { path: verdict }
+      vulnerability_count: { path: vulnerability_count }
+      issues: { path: issues }
+      summary: { path: summary }
+  TEXT_GENERATION_GENERAL:
+    endpoint: /generate
+    input:
+      prompt: { from: prompt }
+    output:
+      brief: { path: brief }
+      text: { path: text }
+      title: { path: title }
+  NEWS_SEARCH_GENERAL:
+    endpoint: /news-search
+    input:
+      topic: { from: query }
+      query: { from: query }
+    output:
+      brief: { path: brief }
+      answer: { path: answer }
+      result_count: { path: result_count }
+      sources: { path: sources }
+  STOCK_PRICE_US_EQUITY:
+    endpoint: /stock-price
+    input:
+      symbol: { from: ticker }
+    output:
+      price_usd: { path: price_usd }
+  CROSS_CHAIN_STATE_VERIFY_GENERAL:
+    endpoint: /cross-chain
+    input:
+      reference: { from: reference }
+      chains: { from: chains }
+    output:
+      consistent: { path: consistent }
+      address: { path: address }
+      status: { path: status }
+      chains: { path: chains }
+      summary: { path: summary }
+  IP_GEOLOCATION_GENERAL:
+    endpoint: /ip-geolocate
+    input:
+      ip: { from: ip }
+    output:
+      latitude: { path: latitude }
+      ip: { path: ip }
+      country: { path: country }
+      city: { path: city }
+      longitude: { path: longitude }
+      isp: { path: isp }
+  TEXT_CLASSIFICATION_GENERAL:
+    endpoint: /classify
+    input:
+      text: { from: text }
+      categories: { from: categories }
+    output:
+      category: { path: category }
+      reason: { path: reason }
+      confidence: { path: confidence }
+  NEWS_HEADLINES_GENERAL:
+    endpoint: /headlines
+    input:
+      topic: { from: topic }
+    output:
+      topic: { path: topic }
+      headlines: { path: headlines }
+      urls: { path: urls }
+      window: { path: window }
+      top_headline: { path: top_headline }
+  MINING_HASHPRICE_VERIFY_GENERAL:
+    endpoint: /hashprice
+    input:
+      block_height: { from: block_height }
+    output:
+      hashprice_sats_per_ph_day: { path: hashprice_sats_per_ph_day }
+      block_height: { path: block_height }
+      hashrate_eh_s: { path: hashrate_eh_s }
+      hashprice_usd_per_ph_day: { path: hashprice_usd_per_ph_day }
+  OPTIMAL_EXECUTION_ROUTE_GENERAL:
+    endpoint: /swap-route
+    input:
+      pair: { from: pair }
+    output:
+      amount_out: { path: amount_out }
+  VULNERABILITY_TRIAGE_GENERAL:
+    endpoint: /vuln-triage
+    input:
+      cve_id: { from: cve_id }
+    output:
+      cvss_base_score: { path: cvss_base_score }
+  EMAIL_SECURITY_GENERAL:
+    endpoint: /email-security
+    input:
+      domain: { from: domain }
+      record_type: { from: record_type }
+    output:
+      lookup_ok: { path: lookup_ok }
+
+input_schema:
+  type: object
+  properties:
+    query:
+      type: string
+      description: The question, verbatim. It carries detail the other parameters cannot, such as a past date or a comparison.
+
+output_schema:
+  type: object
+  properties:
+    answer: { type: string }
+    verdict: { type: [string, "null"] }
+    confidence: { type: [number, "null"] }
+    reason: { type: [string, "null"] }
+    checked_at: { type: string }
+    error: { type: string }
+    active: { type: [boolean, "null"] }
+    address: { type: [string, "null"] }
+    amount_out: { type: [number, string, "null"] }
+    as_of: { type: [string, "null"] }
+    asset: { type: [string, "null"] }
+    balance: { type: [number, "null"] }
+    balance_gwei: { type: [number, "null"] }
+    block: { type: [string, "null"] }
+    block_height: { type: [integer, "null"] }
+    block_number: { type: [number, "null"] }
+    brief: { type: [string, "null"] }
+    category: { type: [string, "null"] }
+    certificate_valid: { type: [boolean, "null"] }
+    chain: { type: [string, "null"] }
+    chains: { type: [array, "null"] }
+    city: { type: [string, "null"] }
+    claim: { type: [string, "null"] }
+    condition: { type: [string, "null"] }
+    consistent: { type: [boolean, "null"] }
+    content: { type: [string, "null"] }
+    converted_amount: { type: [number, "null"] }
+    country: { type: [string, "null"] }
+    cvss_base_score: { type: [number, "null"] }
+    cvss_score: { type: [number, "null"] }
+    detections: { type: [number, "null"] }
+    dois: { type: [array, "null"] }
+    entities: { type: [array, "null"] }
+    entity: { type: [string, "null"] }
+    event: { type: [string, "null"] }
+    filing_count: { type: [number, "null"] }
+    filings: { type: [array, "null"] }
+    findings: { type: [array, "null"] }
+    from: { type: [string, "null"] }
+    gas_price_gwei: { type: [number, "null"] }
+    has_record: { type: [boolean, "null"] }
+    hashprice_sats_per_ph_day: { type: [number, "null"] }
+    hashprice_usd_per_ph_day: { type: [number, "null"] }
+    hashrate_eh_s: { type: [number, "null"] }
+    headlines: { type: [array, "null"] }
+    holders_count: { type: [number, "null"] }
+    incorporated: { type: [string, "null"] }
+    ip: { type: [string, "null"] }
+    isp: { type: [string, "null"] }
+    issues: { type: [array, "null"] }
+    jurisdiction: { type: [string, "null"] }
+    latitude: { type: [number, "null"] }
+    legal_name: { type: [string, "null"] }
+    lists: { type: [array, "null"] }
+    location: { type: [string, "null"] }
+    longitude: { type: [number, "null"] }
+    lookup_ok: { type: [boolean, "null"] }
+    market_cap_usd: { type: [number, "null"] }
+    match_score: { type: [number, "null"] }
+    matched: { type: [boolean, "null"] }
+    matches: { type: [array, "null"] }
+    metrics: { type: [string, "null"] }
+    name: { type: [string, "null"] }
+    outcome: { type: [string, "null"] }
+    paper_titles: { type: [array, "null"] }
+    peak_gust_kmh: { type: [number, "null"] }
+    precipitation_mm: { type: [number, "null"] }
+    precipitation_probability_pct: { type: [number, "null"] }
+    price_usd: { type: [number, "null"] }
+    rate_pct: { type: [number, "null"] }
+    reasoning: { type: [string, "null"] }
+    registered_address: { type: [string, "null"] }
+    registration_id: { type: [string, "null"] }
+    reply: { type: [string, "null"] }
+    resolved_at: { type: [string, "null"] }
+    resolved_yes: { type: [boolean, "null"] }
+    result_count: { type: [integer, "null"] }
+    risk_level: { type: [string, "null"] }
+    risk_score: { type: [number, "null"] }
+    safe: { type: [boolean, "null"] }
+    score: { type: [number, "null"] }
+    sentiment: { type: [string, "null"] }
+    signals: { type: [array, "null"] }
+    source_count: { type: [integer, "null"] }
+    source_language: { type: [string, "null"] }
+    sources: { type: [array, "null"] }
+    status: { type: [string, "null"] }
+    subject: { type: [string, "null"] }
+    summary: { type: [string, "null"] }
+    target_language: { type: [string, "null"] }
+    temp_max_c: { type: [number, "null"] }
+    temp_min_c: { type: [number, "null"] }
+    temperature_c: { type: [number, "null"] }
+    text: { type: [string, "null"] }
+    title: { type: [string, "null"] }
+    to: { type: [string, "null"] }
+    token: { type: [string, "null"] }
+    token_symbol: { type: [string, "null"] }
+    top_headline: { type: [string, "null"] }
+    topic: { type: [string, "null"] }
+    total_matches: { type: [integer, "null"] }
+    total_supply: { type: [number, "null"] }
+    transfer_fee_usd: { type: [number, "null"] }
+    translation: { type: [string, "null"] }
+    tx_count: { type: [integer, "null"] }
+    tx_hash: { type: [string, "null"] }
+    url: { type: [string, "null"] }
+    urls: { type: [array, "null"] }
+    value_eth: { type: [number, "null"] }
+    volume_24h_usd: { type: [number, "null"] }
+    vulnerability_count: { type: [number, "null"] }
+    when: { type: [string, "null"] }
+    window: { type: [string, "null"] }
+    winner: { type: [string, "null"] }
+
+docs:
+  website: https://miner-wine.vercel.app
+  documentation: https://miner-wine.vercel.app/openapi.json
+  repository: https://github.com/Harshyadav442277/miner
+
+auth:
+  type: none
+
+rate_limit_per_sec: 20
+cache_ttl_sec: 60
+circuit_threshold: 5
+circuit_cooldown_seconds: 30

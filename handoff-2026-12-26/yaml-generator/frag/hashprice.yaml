@@ -1,0 +1,47 @@
+# Fragment for miner.yaml. Three parts, each under the key named above it.
+
+# endpoints:
+  - path: /hashprice
+    external_path: /hashprice
+    method: GET
+    intents: [MINING_HASHPRICE_VERIFY_GENERAL]
+    description: >-
+      What one PH/s of Bitcoin hashing earns in a day at a block, from that
+      block's subsidy, fees and difficulty, read from two independent sources and
+      compared. Example questions: "What is the Bitcoin hashprice at block height
+      980607?", "Is a 17.5 J/TH miner profitable at $0.06/kWh today?". Returns
+      hashprice_sats_per_ph_day, block_height, difficulty, hashrate_eh_s,
+      reward_sats, fees_sats, sources_agree, and for the latest block or a profit
+      question the 144-block average and, within 144 blocks of the tip, a dollar
+      figure and break-even power price. Gross: no pool fee or power is deducted. Bitcoin only.
+    params:
+      query:
+        required:
+          - name: block_height
+            type: string
+            intents: ["*"]
+            description: "Bitcoin block height, e.g. 980607, or latest."
+        optional:
+          - name: efficiency
+            type: string
+            intents: ["*"]
+            description: "Machine efficiency in J/TH, for a break-even power price."
+          - name: power_price
+            type: string
+            intents: ["*"]
+            description: "Power price in dollars per kWh, for a margin."
+          - name: query
+            type: string
+            intents: ["*"]
+            description: "The question, verbatim."
+
+# semantics.supported_intents:
+    - MINING_HASHPRICE_VERIFY_GENERAL
+
+# intent_mapping:
+  MINING_HASHPRICE_VERIFY_GENERAL:
+    endpoint: /hashprice
+    input:
+      block_height: { from: block_height }
+    output:
+      hashprice_sats_per_ph_day: { path: hashprice_sats_per_ph_day }
