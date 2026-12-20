@@ -1,12 +1,8 @@
 # CLAUDE.md — Telegraph miner operating rules
 
-**Goal (Season II, 1 Nov – 1 Dec 2026):** a Telegraph miner whose answers are correct, sourced and
-licensed for paid use, so apps buying through Telegraph get the best answer for each intent we serve.
-Season II apps must route through Telegraph, which sends each request to the highest-ranked miner for
-its intent — measured quality is how demand arrives. Rules: [RULES_SEASON2.md](RULES_SEASON2.md), re-read
-2026-10-29. **Opens Nov 1 00:00 UTC; final submission for every track Dec 8 08:00 UTC (13:30 IST)**, checked
-2026-12-07 (docs/TELEGRAPH_FACTS.md; the Dec 1 date and the judging dates in RULES_SEASON2.md are the older ones). Prizes: $7,000 in the main competition, plus $3,000 for
-separate December challenges with their own rules. Resolve every deadline in UTC with `date -u`.
+**Season II Part 2 closes 1 January 2027 at 23:59 UTC (2 January at 05:29 IST).** See the [current rules, scoring and evidence plan](RULES_SEASON2_PART2.md). Part 1 dates and strategy below are historical.
+
+Prioritize distinct qualified contributions. Capture real MCP use for every main track entry.
 
 **Docs moved:** the V2 protocol docs are at https://anjoman.ai/docs (also served at
 docs.telegraphprotocol.com). Anjoman (anjoman.ai) is Telegraph's consumer front end; its dashboard needs the
@@ -18,14 +14,14 @@ Morse, is the separate repo `../telegraph-morse`. **Not this project:** the Midn
 ## Docs — read at session start, keep current
 
 - [MEMORY.md](MEMORY.md) — session continuity. **Read FIRST**, update at session end.
-- [WINNING.md](WINNING.md) — **the goal file**: how we win the Miner and Evaluator tracks, against the
-  published rubric. Every plan and review answers to it.
+- [WINNING.md](WINNING.md) — Part 1 goal file: how we win the Miner and Evaluator tracks, against the
+  published rubric. Use the Part 2 guide for current decisions.
 - [track1-miner/docs/SEASON2_PLAN.md](track1-miner/docs/SEASON2_PLAN.md) — Season II goal, portfolio, next actions.
 - [ARCHITECTURE.md](ARCHITECTURE.md) — decisions A1–A10. Conform, or update it before deviating.
 - [TASKS.md](TASKS.md) — execution board. One task = one change = one commit.
 - [GAPS.md](GAPS.md) — honesty ledger. Feeds the README's Assumptions & Limitations.
 - [docs/TELEGRAPH_FACTS.md](docs/TELEGRAPH_FACTS.md) — verified protocol facts, with sources+dates.
-- X posts: one useful progress update per active week, tagging Telegraph (WINNING.md §8). The Season II
+- Part 1 X posts: one useful progress update per active week, tagging Telegraph (WINNING.md §8). The Season II
   rules encourage it but do not score it.
 
 ## Required account and wallet

@@ -1,5 +1,16 @@
 # TASKS.md — execution board
 
+## Part 2 | 20 December 2026
+
+**Season II Part 2 closes 1 January 2027 at 23:59 UTC (2 January at 05:29 IST).** See the [current rules, scoring and evidence plan](RULES_SEASON2_PART2.md). Part 1 dates and strategy below are historical.
+
+- [x] Map the official scorecards, mission issues and evidence requirements.
+- [ ] Inventory dated changes against Part 1 and identify independently testable units before building.
+- [ ] Verify the entry flow and MCP setup, then capture a real mission request within the approved budget.
+- [ ] Complete per unit tests, review, demo and website submission. Retain separate receipts.
+
+## Part 1 archive
+
 Season II (H2): Nov 1 00:00 UTC – **Dec 8 08:00 UTC** 2026, every track (`docs/TELEGRAPH_FACTS.md`, checked
 2026-12-07). Goal: miners whose answers are correct, sourced and licensed for paid use. Done and superseded
 items were cut on 2026-10-17 and 2026-10-29; they are in `git log -p -- TASKS.md`. One task = one change = one

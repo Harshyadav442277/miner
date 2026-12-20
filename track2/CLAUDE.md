@@ -1,5 +1,7 @@
 # CLAUDE.md — track2 (WASM evaluators) operating rules
 
+**Season II Part 2 closes 1 January 2027 at 23:59 UTC (2 January at 05:29 IST).** See the [current rules, scoring and evidence plan](../RULES_SEASON2_PART2.md). Part 1 dates and strategy below are historical.
+
 **Goal (Season II Evaluators track):** scorers that measure an intent's answers better than the incumbent —
 by what an answer asserts, not by how it is worded — so stronger measurement replaces weaker. Rules:
 [../RULES_SEASON2.md](../RULES_SEASON2.md) (re-read 2026-10-31; deadline Dec 1 23:59 UTC). Protocol V2:

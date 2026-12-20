@@ -1,5 +1,9 @@
 # GAPS.md — honesty ledger
 
+## 2026-12-20 | Part 2 evidence still needed
+
+The public [Part 2 rules](RULES_SEASON2_PART2.md) establish the website requirement. The authenticated form, registration state, MCP receipts and accepted unit counts remain unverified. Do not infer any of them from Part 1 records.
+
 ## 2026-12-08 ~01:40 UTC: last evaluator round; G474 new
 
 - **G474 (closed: do not register). The invoice retrain does not beat the bare foundation. `FACT`.**

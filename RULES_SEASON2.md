@@ -1,5 +1,7 @@
 # Telegraph Hackathon Season II (H2) — rules as published
 
+**Season II Part 2 closes 1 January 2027 at 23:59 UTC (2 January at 05:29 IST).** See the [current rules, scoring and evidence plan](RULES_SEASON2_PART2.md). Part 1 dates and strategy below are historical.
+
 **Primary source:** https://hackathon.telegraphprotocol.com/rules ("Official Competition Rules"). Read
 **2026-10-29 ~16:45 UTC** in the browser pane, with each track tab selected in turn, because the Miner and
 Evaluator text only renders after a tab click. The text here is quoted or closely paraphrased, and nothing

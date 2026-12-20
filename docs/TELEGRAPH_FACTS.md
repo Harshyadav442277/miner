@@ -1,5 +1,9 @@
 # TELEGRAPH_FACTS.md — verified protocol facts
 
+## 2026-12-20 | Season II Part 2
+
+**Season II Part 2 closes 1 January 2027 at 23:59 UTC (2 January at 05:29 IST).** See the [current rules, scoring and evidence plan](../RULES_SEASON2_PART2.md). Part 1 dates and strategy below are historical. The [official rules](https://anjoman.ai/dashboard/hackathon/season-2/part-2/rules) require meaningful MCP use across all three main tracks. The unqualified Season II rules link redirects to Part 1.
+
 **Rule: verify against live docs, never memory.** Every fact below carries a source and a
 verification date. Re-verify anything older than a few days — the canonical intent set and
 contract parameters change on-chain.

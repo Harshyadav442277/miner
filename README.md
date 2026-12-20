@@ -3,9 +3,10 @@
 A Telegraph miner and its evaluators, from wallet `0xdAd201ef02f5C1FBB8f9e931AE9B7c1bF493A39e`.
 Required account: `hyadav42774@gmail.com`. Only this account and the LiveCert wallet above may
 be used for this repo; see [AGENTS.md](AGENTS.md).
-Season II (H2) runs 1 November to 8 December 2026 on the Ethereum Sepolia testnet (V2); entries close Dec 8 08:00 UTC
-([rules](https://anjoman.ai/dashboard/hackathon/season-2/rules), read 2026-12-07). Our copy of the rules, read
-2026-10-29: [RULES_SEASON2.md](RULES_SEASON2.md). Protocol docs: <https://anjoman.ai/docs>.
+
+**Season II Part 2 closes 1 January 2027 at 23:59 UTC (2 January at 05:29 IST).** See the [current rules, scoring and evidence plan](RULES_SEASON2_PART2.md). Part 1 dates and strategy below are historical.
+
+## Part 1 portfolio
 
 | Track | What | Start here |
 |---|---|---|

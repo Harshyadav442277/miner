@@ -1,5 +1,11 @@
 # MEMORY.md — session continuity
 
+## 2026-12-20 | Part 2 documentation
+
+**Season II Part 2 closes 1 January 2027 at 23:59 UTC (2 January at 05:29 IST).** See the [current rules, scoring and evidence plan](RULES_SEASON2_PART2.md). Part 1 dates and strategy below are historical.
+
+Documentation only. Next, inventory distinct additions since 17 December. Registration, MCP use and website submission remain unverified. Earlier signing and machine uptime reminders belong to Part 1.
+
 ## 2026-12-08 ~01:40 UTC (07:10 IST): sentiment 1130 pending and served from this PC; invoice retrain rejected (G474)
 
 - **Keep the PC on, awake and online until 1130 is decided** (likely ~06:30 UTC; entries close 08:00 UTC). Details,

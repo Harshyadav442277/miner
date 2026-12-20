@@ -1,5 +1,7 @@
 # track2 — Season II evaluators
 
+**Season II Part 2 closes 1 January 2027 at 23:59 UTC (2 January at 05:29 IST).** See the [current rules, scoring and evidence plan](../RULES_SEASON2_PART2.md). Part 1 dates and strategy below are historical.
+
 The Evaluators track: "build or improve how that intelligence is measured … per Intent". Rules and scoring
 are in [../RULES_SEASON2.md](../RULES_SEASON2.md); the goal is in [../WINNING.md](../WINNING.md).
 
