@@ -49,8 +49,8 @@ export function listing(r: UrlScanResult): UrlSafeResult {
       reason: `Unknown: no threat source answered for ${host}, so whether it is listed could not be checked. This is an outage, not a clean result.` };
   }
   return { ...r, listed: silent.length ? null : false, sources,
-    confidence: silent.length ? 0.5 : r.confidence,
-    reason: `Not listed: ${host} is on none of the ${clear.length} threat sources that answered: ${names(clear)}.${gap}${markers}` +
+    confidence: r.verdict === "unknown" ? 0 : silent.length ? 0.5 : r.confidence,
+    reason: (r.verdict === "unknown" ? r.reason + " " : "") + `Not listed: ${host} is on none of the ${clear.length} threat sources that answered: ${names(clear)}.${gap}${markers}` +
       " A clean listing cannot prove a site safe; a new phishing page is often not yet on any list." };
 }
 

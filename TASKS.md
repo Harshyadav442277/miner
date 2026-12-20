@@ -1,5 +1,10 @@
 # TASKS.md — execution board
 
+## Part 2 | Mission 10 URL evidence
+
+- [x] Stop unsupported safe verdicts across redirects, incomplete walks and missing DNS evidence. Replay both URL outputs and compare a real redirect with a direct control.
+- [ ] Reconcile the candidate with the current production source and collect routed MCP evidence before claiming any qualified unit.
+
 ## Part 2 | 20 December 2026
 
 **Season II Part 2 closes 1 January 2027 at 23:59 UTC (2 January at 05:29 IST).** See the [current rules, scoring and evidence plan](RULES_SEASON2_PART2.md). Part 1 dates and strategy below are historical.

@@ -1,5 +1,9 @@
 # GAPS.md — honesty ledger
 
+## 2026-12-20 | URL scan coverage
+
+Reputation checks apply only to the initial hostname. Cross host redirects now abstain locally, even for legitimate destinations. No page body inspection. Verify on the current release base before deployment. One full run timed out in onchain-request-shapes. Clean build and standard rerun passed 1362/1362.
+
 ## 2026-12-20 | Part 2 evidence still needed
 
 The public [Part 2 rules](RULES_SEASON2_PART2.md) establish the website requirement. The authenticated form, registration state, MCP receipts and accepted unit counts remain unverified. Do not infer any of them from Part 1 records.
