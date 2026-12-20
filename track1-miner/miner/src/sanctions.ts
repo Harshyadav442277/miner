@@ -526,7 +526,7 @@ export function withCoverage(result: SanctionsResult, requested: ListName[]): Sa
   const coverage = { requested_lists: requested, missing_requested_lists: missing };
   if (!missing.length || result.verdict !== "no_match") return { ...result, ...coverage };
   return { ...result, ...coverage, verdict: "unknown", confidence: 0, error: "incomplete_coverage",
-    reason: "Incomplete screening. Requested coverage missing for " + missing.join(", ") + ". No clearance can be given." };
+    reason: "Incomplete screening for " + missing.join(", ") + ". No clearance can be given." };
 }
 
 export async function screenSanctions(question: string, nameParam = ""): Promise<SanctionsResult> {

@@ -18,7 +18,7 @@
  */
 import { addressForSymbol, chainLabel, contractAddress, resolveChain, tokenSymbol } from "./holders";
 import { knownToken, nativeCoin, TABLE_NOTE, TOKEN_NAMES } from "./known-tokens";
-import { supplyWindow } from "./supply-window";
+import { supplyWindow, SupplyReadError } from "./supply-window";
 import { RPCS } from "./wallet";
 
 const TIMEOUT_MS = Number(process.env.TOKEN_SUPPLY_TIMEOUT_MS ?? 2_500);
@@ -35,7 +35,7 @@ const symbolCache = new Map<string, { at: number; address: string }>();
 
 const SEL = { totalSupply: "0x18160ddd", decimals: "0x313ce567", symbol: "0x95d89b41", balanceOf: "0x70a08231" };
 
-export interface ProviderRead { provider: string; total_supply_raw: string | null }
+export interface ProviderRead { provider: string; total_supply_raw: string | null; error?: string }
 
 export interface TokenSupplyResult {
   window?: NonNullable<Awaited<ReturnType<typeof supplyWindow>>>;
@@ -220,8 +220,13 @@ export async function verifyTokenSupply(question: string, tokenParam = "", chain
       return empty("insufficient_input", "Supply reconciliation needs a chain, contract and ascending interval of up to 100 blocks.",
         { error: "invalid_supply_window" });
     }
-    const results = await Promise.all(urls.map(url => supplyWindow(url, token, from, to).catch(() => null)));
-    const providers = urls.map((url, i) => ({ provider: new URL(url).hostname, total_supply_raw: results[i]?.end_raw ?? null }));
+    const reads = await Promise.allSettled(urls.map(url => supplyWindow(url, token, from, to)));
+    const results = reads.map(read => read.status === "fulfilled" ? read.value : null);
+    const providers = reads.map((read, i) => {
+      const error = read.status === "rejected" ? (read.reason instanceof SupplyReadError ? read.reason.message : "network_error")
+        : !read.value ? "incomplete_data" : undefined;
+      return { provider: new URL(urls[i]!).hostname, total_supply_raw: results[i]?.end_raw ?? null, ...(error ? { error } : {}) };
+    });
     const base = { chain, token_address: token, block_number: to, providers, source: "eth_call totalSupply and eth_getLogs Transfer events" };
     const [a, b] = results;
     if (!a || !b) return empty("unknown", "Two complete historical reads were unavailable. No supply change is confirmed.",

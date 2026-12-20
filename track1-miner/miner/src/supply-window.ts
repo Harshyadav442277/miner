@@ -26,10 +26,15 @@ export function reconcileSupply(start: unknown, end: unknown, events: unknown, t
     reconciled: delta === minted - burned };
 }
 
+export class SupplyReadError extends Error {}
+
 async function request(url: string, method: string, params: unknown[]) {
   const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" },
     body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }), signal: AbortSignal.timeout(5000) });
-  return r.ok ? (await r.json() as { result?: unknown }).result : null;
+  if (!r.ok) throw new SupplyReadError(r.status === 429 ? "rate_limited" : r.status === 403 ? "access_denied" : "http_error");
+  const body = await r.json() as { result?: unknown; error?: unknown };
+  if (body.error) throw new SupplyReadError("rpc_error");
+  return body.result;
 }
 
 export async function supplyWindow(url: string, token: string, from: number, to: number) {
