@@ -1,0 +1,282 @@
+[
+  {
+    "n": 21000407,
+    "field": "gas_limit",
+    "truth": 30000000,
+    "candidate": 30000000,
+    "hosted": 30000000,
+    "leader": 30000000,
+    "ms": [
+      1856,
+      518,
+      497
+    ],
+    "referenceHash": "0x284db08714206c1e38daabc7435bf6af4db1942ca387005ae91dbfd0d7788e81"
+  },
+  {
+    "n": 21151644,
+    "field": "gas_used",
+    "truth": 19561982,
+    "candidate": 19561982,
+    "hosted": 19561982,
+    "leader": 19561982,
+    "ms": [
+      1196,
+      329,
+      512
+    ],
+    "referenceHash": "0x3e07b0674c274360177e48dd06c1082eed41f6c3d30a46c40af4264c41733839"
+  },
+  {
+    "n": 21302881,
+    "field": "transaction_count",
+    "truth": 172,
+    "candidate": 172,
+    "hosted": 172,
+    "leader": 172,
+    "ms": [
+      1131,
+      348,
+      372
+    ],
+    "referenceHash": "0x97d72f1c2c7ddcec46c917ddce21ae17aee6c251b7c1f90d5eba78978523a4a7"
+  },
+  {
+    "n": 21454118,
+    "field": "base_fee_gwei",
+    "truth": 8.277976672,
+    "candidate": 8.277976672,
+    "hosted": 8.277976672,
+    "leader": 8.2779,
+    "ms": [
+      615,
+      313,
+      519
+    ],
+    "referenceHash": "0xb9a25211563539367ceb0b83e482ae6ebb2f16bd5b17cecfa24897b2c5074074"
+  },
+  {
+    "n": 21605355,
+    "field": "gas_limit",
+    "truth": 30087972,
+    "candidate": 30087972,
+    "hosted": 30087972,
+    "leader": 30087972,
+    "ms": [
+      823,
+      295,
+      330
+    ],
+    "referenceHash": "0xcabc06ee3ca869b30f0808c79eb5e3ed3f37442cd441253f1afad25338e4dc16"
+  },
+  {
+    "n": 21756592,
+    "field": "gas_used",
+    "truth": 14144460,
+    "candidate": 14144460,
+    "hosted": 14144460,
+    "leader": 14144460,
+    "ms": [
+      531,
+      313,
+      313
+    ],
+    "referenceHash": "0x797a90778bd2938e02d145ba6dadd23e7f702143acdab604cded34e0472debdc"
+  },
+  {
+    "n": 21907829,
+    "field": "transaction_count",
+    "truth": 59,
+    "candidate": 59,
+    "hosted": 59,
+    "leader": 59,
+    "ms": [
+      494,
+      310,
+      297
+    ],
+    "referenceHash": "0x620c6f3d2d90948fbdf1bbc591fb33087e50c2c175bb5a2f7c76426fbb74eb85"
+  },
+  {
+    "n": 22059066,
+    "field": "base_fee_gwei",
+    "truth": 0.426848085,
+    "candidate": 0.426848085,
+    "hosted": 0.426848085,
+    "leader": 0.4268,
+    "ms": [
+      565,
+      348,
+      347
+    ],
+    "referenceHash": "0xe3c9fba05f70c33556bd53e23e69437a996c79c3f7d3dd574e6f196806045164"
+  },
+  {
+    "n": 22210303,
+    "field": "gas_limit",
+    "truth": 35964845,
+    "candidate": 35964845,
+    "hosted": 35964845,
+    "leader": 35964845,
+    "ms": [
+      474,
+      322,
+      307
+    ],
+    "referenceHash": "0xe3f26288c120847c5f14252c8e4b8fe536d41d505535f37b2fda2af9259f396c"
+  },
+  {
+    "n": 22361540,
+    "field": "gas_used",
+    "truth": 4630816,
+    "candidate": 4630816,
+    "hosted": 4630816,
+    "leader": 4630816,
+    "ms": [
+      490,
+      316,
+      346
+    ],
+    "referenceHash": "0x6a17e5c1201a2bd348a123da241229afa24067114d5bbbfda7a27f84627dd70b"
+  },
+  {
+    "n": 22512777,
+    "field": "transaction_count",
+    "truth": 207,
+    "candidate": 207,
+    "hosted": 207,
+    "leader": 207,
+    "ms": [
+      530,
+      363,
+      349
+    ],
+    "referenceHash": "0x604ac57dc76fa7988a304a21b5b0edf7a0fb22c9afd31f94bdafd79097abbe29"
+  },
+  {
+    "n": 22664014,
+    "field": "base_fee_gwei",
+    "truth": 0.595652665,
+    "candidate": 0.595652665,
+    "hosted": 0.595652665,
+    "leader": 0.5956,
+    "ms": [
+      565,
+      353,
+      363
+    ],
+    "referenceHash": "0xf48b96b4ec8df33246b65dca9d0ff3464bcc6f2e535c325c5661e5c3bf2016d7"
+  },
+  {
+    "n": 22815251,
+    "field": "gas_limit",
+    "truth": 36000000,
+    "candidate": 36000000,
+    "hosted": 36000000,
+    "leader": 36000000,
+    "ms": [
+      487,
+      339,
+      324
+    ],
+    "referenceHash": "0x53e3310183543cf63f03b760b43b169e20c5b5d7ad4b6684ae358aecdf1ef2a9"
+  },
+  {
+    "n": 22966488,
+    "field": "gas_used",
+    "truth": 18814374,
+    "candidate": 18814374,
+    "hosted": 18814374,
+    "leader": 18814374,
+    "ms": [
+      516,
+      309,
+      324
+    ],
+    "referenceHash": "0xb1094b4a777c06cd25361ccf4e0f001de919c33f779b3afc6a7d5f79141ad8c3"
+  },
+  {
+    "n": 23117725,
+    "field": "transaction_count",
+    "truth": 170,
+    "candidate": 170,
+    "hosted": 170,
+    "leader": 170,
+    "ms": [
+      510,
+      332,
+      317
+    ],
+    "referenceHash": "0x1c73cf3a46cdd7363bdb1c7c3ad26602d8e34b47706654052325cadaff98561a"
+  },
+  {
+    "n": 23268962,
+    "field": "base_fee_gwei",
+    "truth": 10.902321436,
+    "candidate": 10.902321436,
+    "hosted": 10.902321436,
+    "leader": 10.9023,
+    "ms": [
+      564,
+      413,
+      393
+    ],
+    "referenceHash": "0x45c3f5ef82636dce7834f5d337f2ed93b37b6ce3d5491a323b2b4c55b1c31339"
+  },
+  {
+    "n": 23420199,
+    "field": "gas_limit",
+    "truth": 45000000,
+    "candidate": 45000000,
+    "hosted": 45000000,
+    "leader": 45000000,
+    "ms": [
+      565,
+      322,
+      307
+    ],
+    "referenceHash": "0xf02d2a99afb15eb9d946129795837ec1dc36fb9fa4aba12dc47fedb0f61fcf1f"
+  },
+  {
+    "n": 23571436,
+    "field": "gas_used",
+    "truth": 26225384,
+    "candidate": 26225384,
+    "hosted": 26225384,
+    "leader": 26225384,
+    "ms": [
+      581,
+      329,
+      386
+    ],
+    "referenceHash": "0xe8788c0da8dfe1209a4eacaddc6018e934fad4a6bff005b9e0313dfcd01ed369"
+  },
+  {
+    "n": 23722673,
+    "field": "transaction_count",
+    "truth": 302,
+    "candidate": 302,
+    "hosted": 302,
+    "leader": 302,
+    "ms": [
+      605,
+      326,
+      338
+    ],
+    "referenceHash": "0x79e4c8b54cf9ae02ca00740d67efee4aa734d30c51b0ce078c89693e27bde498"
+  },
+  {
+    "n": 23873910,
+    "field": "base_fee_gwei",
+    "truth": 0.090250929,
+    "candidate": 0.090250929,
+    "hosted": 0.090250929,
+    "leader": 0.0902,
+    "ms": [
+      566,
+      324,
+      318
+    ],
+    "referenceHash": "0x3a0c63c35267a56d650bdf59b4404732c19bf9214da7bc1bedc0b70879e2157d"
+  }
+]

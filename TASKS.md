@@ -1,5 +1,10 @@
 # TASKS.md — execution board
 
+## Part 2 | Implementation review
+
+- [x] Integrate local quality work, exercise live upstream reads and compare 20 block questions. See [results](docs/PART2_RESULTS.md).
+- [ ] Confirm production revision, review archive reliability, verify fresh failure cases and collect genuine MCP delivery evidence. Owner handles signing and final submission.
+
 ## Part 2 | Prize plan, 20 December
 
 - [x] Compare 44 Intents with demand and catalog competition. [Evidence](docs/PART2_WIN_PLAN.md).

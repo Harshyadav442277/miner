@@ -1,5 +1,9 @@
 # MEMORY.md — session continuity
 
+## 2026-12-20 | Integrated Part 2 candidate
+
+Main ff22d60 passed typecheck and 1372 tests. codex/livecert-p2-integrated 881767eb includes December 13 work and passed typecheck and 1494 tests. Weather pilot passed 3 tests. See [results](docs/PART2_RESULTS.md) and [prompt guide](docs/TELEGRAPH_PROMPTS.md). Public MCP discovery only. No release, submission or signing.
+
 ## 2026-12-20 | Prize plan and demand snapshot
 
 [Read the plan](docs/PART2_WIN_PLAN.md). Epoch 232, four first places. Focus on missing sanctions coverage and onchain metrics. No authenticated action, release or submission.

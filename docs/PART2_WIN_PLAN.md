@@ -1,5 +1,7 @@
 # LiveCert prize plan | 20 December 2026
 
+See the [implementation review](PART2_RESULTS.md) and [prompt guide](TELEGRAPH_PROMPTS.md). The eight ideas below are a planning backlog. The weather Intent measures recorded conditions. The current pilot checks the observed daily high.
+
 **Aim for one of six $250 provider awards.** Add a separate $200 pool entry if we have independently defensible material. A $250 adapter award is a stretch. These are possible awards, never expected income. See the [official rules](https://anjoman.ai/dashboard/hackathon/season-2/part-2/rules) and [scorecards](../RULES_SEASON2_PART2.md).
 
 ## What could cost us the prize, in order

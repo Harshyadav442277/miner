@@ -1,5 +1,9 @@
 # GAPS.md — honesty ledger
 
+## Part 2 | Provider limits and evidence
+
+Two historical supply reads can fail under archive restrictions or rate limits. Missing EU coverage now abstains locally. No measured accuracy lead across 20 ordinary block questions. [Limits](docs/PART2_RESULTS.md).
+
 ## Part 2 | Requested lists missing
 
 The hosted sanctions probe reported no_match with the requested EU list unavailable. [Reproduction](docs/PART2_WIN_PLAN.md). Routing estimates and registration counts do not establish consumption points or accepted units.
