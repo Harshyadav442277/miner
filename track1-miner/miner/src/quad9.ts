@@ -68,5 +68,6 @@ export async function quad9Verdict(host: string): Promise<"blocked" | "passed" |
   const [filtered, open] = await Promise.all([ask(QUAD9_FILTERED, query), ask(QUAD9_UNFILTERED, query)]);
   if (!filtered || !open) return "unavailable";
   if (filtered.rcode === 3 && open.rcode === 0 && open.answers > 0) return "blocked";
-  return "passed";
+  return filtered.rcode === 0 && filtered.answers > 0 && open.rcode === 0 && open.answers > 0
+    ? "passed" : "unavailable";
 }

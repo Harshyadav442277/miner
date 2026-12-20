@@ -123,6 +123,8 @@ const UNREAD: Array<[RegExp, string]> = [
 export type GasVerdict = "gas_price" | "unsupported_chain" | "unknown";
 
 export interface GasResult {
+  next_block_base_fee_wei?: string;
+  projected_block?: number;
   chain: string | null;
   gwei: number | null;
   base_fee_gwei: number | null;
@@ -244,7 +246,16 @@ export function roundedGwei(gwei: number): string {
   return gwei.toFixed(Math.min(20, 1 - Math.floor(Math.log10(gwei)))).replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");
 }
 
-interface Reading { gwei: number; baseFee: number | null; block: number }
+/** Ethereum EIP-1559 only. Integer division and minimum upward change matter. */
+export function nextBaseFee(fee: bigint, used: bigint, limit: bigint): bigint | null {
+  const target = limit / 2n;
+  if (fee < 0n || target === 0n || used < 0n || used > limit) return null;
+  if (used === target) return fee;
+  const delta = fee * (used > target ? used - target : target - used) / target / 8n;
+  return used > target ? fee + (delta || 1n) : fee - delta;
+}
+
+interface Reading { gwei: number; baseFee: number | null; block: number; next: bigint | null }
 
 async function readGas(chain: string): Promise<Reading | null> {
   for (const url of RPCS[chain] ?? []) {
@@ -253,7 +264,7 @@ async function readGas(chain: string): Promise<Reading | null> {
         rpc(url, "eth_gasPrice", []),
         rpc(url, "eth_getBlockByNumber", ["latest", false]),
       ]);
-      const block = blk as { number?: string; baseFeePerGas?: string } | null;
+      const block = blk as { number?: string; baseFeePerGas?: string; gasUsed?: string; gasLimit?: string } | null;
       if (typeof gp !== "string" || !block?.number) continue;
       const baseFee = block.baseFeePerGas ? Number(BigInt(block.baseFeePerGas)) / 1e9 : null;
       // A price below the block's own base fee cannot be paid in that block, and
@@ -262,7 +273,9 @@ async function readGas(chain: string): Promise<Reading | null> {
       // heads. The base fee is the floor of the quoted price.
       const gwei = Math.max(Number(BigInt(gp)) / 1e9, baseFee ?? 0);
       if (!Number.isFinite(gwei)) continue;
-      return { gwei, baseFee, block: Number(BigInt(block.number)) };
+      const next = chain === "ethereum" && block.baseFeePerGas && block.gasUsed && block.gasLimit
+        ? nextBaseFee(BigInt(block.baseFeePerGas), BigInt(block.gasUsed), BigInt(block.gasLimit)) : null;
+      return { gwei, baseFee, block: Number(BigInt(block.number)), next };
     } catch {
       // Try the next endpoint. One provider refusing is not a fee level.
     }
@@ -344,6 +357,7 @@ export async function getGasPrice(chain: string | null, unread: string | null = 
 
   return {
     chain: target, gwei, base_fee_gwei: baseFee, priority_gwei: priority, block,
+    ...(reading.next === null ? {} : { next_block_base_fee_wei: reading.next.toString(), projected_block: block + 1 }),
     verdict: "gas_price", confidence: 0.95,
     reason:
       `The current gas price on ${named} is ${exact} Gwei${both}, ` +

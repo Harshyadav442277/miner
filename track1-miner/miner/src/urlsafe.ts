@@ -32,6 +32,12 @@ export function listing(r: UrlScanResult): UrlSafeResult {
     { source: "Cloudflare security DNS", kind: "DNS blocklist", result: dns(c.cloudflare_filter) },
     { source: "Quad9 threat-blocking DNS", kind: "DNS blocklist", result: dns(c.quad9_filter) },
   ];
+  // Listing describes the initial host. Keep a destination warning visible
+  // even when neither resolver listed the starting host.
+  if (r.verdict === "unsafe" && c.route?.some(h => h.reputation?.cloudflare === "blocked" || h.reputation?.quad9 === "blocked")) {
+    return { ...r, sources, listed: sources.some(s => s.result === "listed") ? true :
+      sources.every(s => s.result === "not_listed") ? false : null };
+  }
   const listedBy = sources.filter((s) => s.result === "listed");
   const clear = sources.filter((s) => s.result === "not_listed");
   const silent = sources.filter((s) => s.result === "unavailable" || s.result === "unknown");

@@ -30,7 +30,7 @@ export function sanctionsIntentFields(r: SanctionsResult): SanctionsResult & San
     matched,
     lists: r.lists_checked.map((e) => e.list),
     // The schema's match_score is a number from 0 to 1: a screen that found nothing close is 0, not null.
-    match_score: r.matches[0]?.score ?? r.closest?.score ?? (r.verdict === "no_match" ? 0 : null),
+    match_score: r.verdict === "unknown" ? null : r.matches[0]?.score ?? r.closest?.score ?? (r.verdict === "no_match" ? 0 : null),
   };
 }
 

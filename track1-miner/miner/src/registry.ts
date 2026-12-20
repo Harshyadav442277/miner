@@ -292,6 +292,22 @@ export async function lookupRegistry(question: string, companyParam = "", number
     if (hit) ranked = [...hit.list, ...ranked.filter((r) => !hit!.list.includes(r))];
   }
   let best = (us?.lei && records.find((r) => r.id === us.lei)) || ranked[0];
+  // A company number is local to a register. Never choose the first hit
+  // when the same number maps to more than one eligible legal entity.
+  if (s.number) {
+    const normalize = (v: string) => v.trim().replace(/[\s-]/g, "").toUpperCase();
+    const scoped = ranked.filter(r => !s.country || inJurisdiction(r, s.country));
+    const matching = scoped.filter(r => normalize(r.attributes.entity.registeredAs ?? "") === normalize(s.number!));
+    const distinct = new Set(matching.map(r => r.id));
+    if (scoped.length && distinct.size !== 1) {
+      return { ...base, verdict: "unknown", confidence: 0, error: distinct.size ? "ambiguous_company_number" : "identifier_conflict",
+        reason: distinct.size ? "Multiple register records share this company number. Supply the jurisdiction or LEI."
+          : "The returned record does not confirm the requested company number. No company status was inferred.",
+        other_candidates: scoped.slice(0, 5).map(r => ({ name: r.attributes.entity.legalName.name, lei: r.id,
+          jurisdiction: r.attributes.entity.jurisdiction ?? null, status: r.attributes.entity.status })) };
+    }
+    if (matching.length) best = matching[0];
+  }
   // The jurisdiction asked is enforced on the record chosen: "Apple Inc." with jurisdiction US-DE (or "Delaware")
   // answered active for the California entity (Codex review, 2026-11-22). A country filters GLEIF's query too; a
   // subdivision (US-DE) only here. A record elsewhere is not the company asked about.

@@ -18,6 +18,7 @@
  */
 import { addressForSymbol, chainLabel, contractAddress, resolveChain, tokenSymbol } from "./holders";
 import { knownToken, nativeCoin, TABLE_NOTE, TOKEN_NAMES } from "./known-tokens";
+import { supplyWindow } from "./supply-window";
 import { RPCS } from "./wallet";
 
 const TIMEOUT_MS = Number(process.env.TOKEN_SUPPLY_TIMEOUT_MS ?? 2_500);
@@ -37,6 +38,7 @@ const SEL = { totalSupply: "0x18160ddd", decimals: "0x313ce567", symbol: "0x95d8
 export interface ProviderRead { provider: string; total_supply_raw: string | null }
 
 export interface TokenSupplyResult {
+  window?: NonNullable<Awaited<ReturnType<typeof supplyWindow>>>;
   chain: string | null;
   token_address: string | null;
   symbol: string | null;
@@ -211,6 +213,27 @@ export async function verifyTokenSupply(question: string, tokenParam = "", chain
   const chain = named ?? "ethereum";
   const urls = (RPCS[chain] ?? []).slice(0, 2);
   const token = contractAddress(text);
+  const interval = question.match(/\b(?:between|from)\s+blocks?\s+(\d+)\s+(?:and|to|through)\s+(?:block\s+)?(\d+)\b/i);
+  if (interval) {
+    const from = Number(interval[1]), to = Number(interval[2]);
+    if (!token || !named || !Number.isSafeInteger(to) || to <= from || to - from > 100) {
+      return empty("insufficient_input", "Supply reconciliation needs a chain, contract and ascending interval of up to 100 blocks.",
+        { error: "invalid_supply_window" });
+    }
+    const results = await Promise.all(urls.map(url => supplyWindow(url, token, from, to).catch(() => null)));
+    const providers = urls.map((url, i) => ({ provider: new URL(url).hostname, total_supply_raw: results[i]?.end_raw ?? null }));
+    const base = { chain, token_address: token, block_number: to, providers, source: "eth_call totalSupply and eth_getLogs Transfer events" };
+    const [a, b] = results;
+    if (!a || !b) return empty("unknown", "Two complete historical reads were unavailable. No supply change is confirmed.",
+      { ...base, error: "incomplete_history" });
+    if (JSON.stringify(a) !== JSON.stringify(b)) return empty("providers_disagree", "The RPCs disagree about supply or event totals.",
+      { ...base, providers_agree: false });
+    return empty(a.reconciled ? "verified" : "unknown",
+      "Supply change from block " + from + " to " + to + " was " + a.delta_raw + " raw units. " +
+      (a.reconciled ? "The net zero-address transfers reconcile." : "Zero-address transfers do not explain the change.") +
+      " Transfers to other burn addresses do not by themselves reduce total supply.",
+      { ...base, window: a, total_supply_raw: a.end_raw, confidence: a.reconciled ? 0.95 : 0, providers_agree: true });
+  }
   if (!token) {
     const supplyOf = question.match(/\bsupply\s+of\s+(?:the\s+)?([a-z][a-z0-9]{1,9})\b/i)?.[1];
     const asked = tokenParam.trim() && !/\s/.test(tokenParam.trim()) ? tokenParam.trim().toUpperCase()

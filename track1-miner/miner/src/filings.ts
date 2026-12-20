@@ -222,7 +222,28 @@ const article = (form: string): string => /^(?:8|11|18|S(?!CHEDULE)|F)/i.test(fo
 const money = (v: number | null): string =>
   v === null ? "not tagged" : `${v < 0 ? "-" : ""}$${(Math.abs(v) / 1e9 >= 1 ? `${(Math.abs(v) / 1e9).toFixed(2)} billion` : `${(Math.abs(v) / 1e6).toFixed(1)} million`)}`;
 
+/** Match only within one issuer's index. A missing fact is never a zero delta. */
+export function amendmentComparison(f: Filing, index: Filing[], facts: Record<string, Fact[]>) {
+  if (!f.period || !f.form.endsWith("/A")) return null;
+  const originals = index.filter(x => x.form === f.form.slice(0, -2) && x.period === f.period &&
+    x.filed <= f.filed && (!x.accepted || !f.accepted || x.accepted < f.accepted));
+  if (originals.length !== 1) return null;
+  const original = originals[0]!;
+  const before = figuresFor(facts, original.accession, f.period)?.current;
+  const after = figuresFor(facts, f.accession, f.period)?.current;
+  const fields = ["revenue", "gross_profit", "operating_income", "net_income"] as const;
+  const comparable = before && after && before.period_start === after.period_start;
+  const changes = fields.flatMap(field => {
+    const a = before?.[field], b = after?.[field];
+    if (!comparable || a == null || b == null || !Number.isFinite(a) || !Number.isFinite(b)) return [];
+    return [{ field, original_usd: a, amended_usd: b, delta_usd: b - a }];
+  });
+  return { original_accession: original.accession, original_url: original.url, amended_accession: f.accession,
+    period_end: f.period, changes };
+}
+
 export interface FilingResult {
+  amendment?: ReturnType<typeof amendmentComparison>;
   company: string | null;
   verdict: "filed" | "not_filed" | "not_found" | "unknown";
   confidence: number;
@@ -367,11 +388,18 @@ export async function monitorFilings(question: string, companyParam = "", formPa
         `${others}${last ? `; its last${ask.form ? "" : " material"} one was filed on ${last.filed}${last.period ? ` for the period ended ${last.period}` : ""}` : ""}.${notCovered ? ` ${notCovered}` : ""}` };
   }
   let figures: { current: Figures; prior: Figures | null } | null = null;
-  if (["10-Q", "10-K", "20-F", "10-KT"].includes(f.form) && f.period) {
+  const amended = f.form.endsWith("/A");
+  let amendment: FilingResult["amendment"];
+  if (["10-Q", "10-K", "20-F", "10-KT"].includes(f.form.replace(/\/A$/, "")) && f.period) {
     const tags = ["Revenues", "RevenueFromContractWithCustomerExcludingAssessedTax", "GrossProfit", "OperatingIncomeLoss", "NetIncomeLoss"];
     const facts = Object.fromEntries(await Promise.all(tags.map(async (t) => [t, await concept(co.cik, t).catch(() => [])] as const)));
     figures = figuresFor(facts, f.accession, f.period);
+    if (amended) amendment = amendmentComparison(f, co.filings, facts);
   }
+  const comparison = amendment === undefined ? "" : amendment === null ? " No unique original filing was identified."
+    : " Original accession " + amendment.original_accession + ". " + (amendment.changes.length
+      ? "Comparable changes in USD: " + amendment.changes.map(x => x.field + " " + x.delta_usd).join(", ") + "."
+      : "No comparable figures were tagged in both filings.");
   const accepted = f.accepted ? ` and accepted by EDGAR at ${f.accepted.slice(11, 16)} UTC` : "";
   const dated = f.period ? (f.form === "8-K" || f.form === "6-K" ? `, reporting an event dated ${f.period}` : `, for the period ended ${f.period}`) : "";
   const items = f.items.length ? ` It reports ${f.items.map((i) => `item ${i.item} (${i.name})`).join(", ")}.` : "";
@@ -400,7 +428,8 @@ export async function monitorFilings(question: string, companyParam = "", formPa
         `${inWindow.length} of them material (10-K, 10-Q, 8-K and the like); the latest material one, ${article(f.form)}, was filed`;
   return {
     ...base, ...ident, verdict: "filed", confidence: 0.95, filing: f, figures: c ?? null, prior_year_figures: p ?? null,
+    ...(amendment !== undefined ? { amendment } : {}),
     reason: `${figureLead}${yes}${lead} on ${f.filed}${accepted}${dated}, accession ${f.accession}.${items}${numbers}` +
-      ` Filing: ${f.url}${notCovered ? ` ${notCovered}` : ""}`,
+      comparison + ` Filing: ${f.url}${notCovered ? ` ${notCovered}` : ""}`,
   };
 }

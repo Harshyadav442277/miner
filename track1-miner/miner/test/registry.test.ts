@@ -25,6 +25,18 @@ const record = (id: string, name: string, extra: Record<string, unknown> = {}) =
   },
 });
 
+test("shared registration numbers require disambiguation and conflicting identifiers never establish status", async t => {
+  const orig = globalThis.fetch;
+  t.after(() => { globalThis.fetch = orig; });
+  globalThis.fetch = async () => Response.json({ data: [record("A", "First"), record("B", "Second")] });
+  const ambiguous = await lookupRegistry("", "", "0805587591");
+  assert.equal(ambiguous.error, "ambiguous_company_number");
+  assert.equal(ambiguous.entity_status, undefined);
+  assert.equal(ambiguous.other_candidates?.length, 2);
+  const wrong = await lookupRegistry("", "", "99999999");
+  assert.equal(wrong.error, "identifier_conflict");
+});
+
 test("a live general company outranks a fund or a lapsed record of the same name", () => {
   const ranked = rankRecords("Tesla Inc", [
     record("FUND", "TESLA", { category: "FUND" }),

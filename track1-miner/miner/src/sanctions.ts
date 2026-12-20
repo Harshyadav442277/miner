@@ -312,6 +312,8 @@ export interface Match {
 }
 
 export interface SanctionsResult {
+  requested_lists?: ListName[];
+  missing_requested_lists?: ListName[];
   subject: string | null;
   subject_type: string | null;
   dob_year: number | null;
@@ -500,7 +502,38 @@ const SERIOUS: Record<SanctionsResult["verdict"], number> = { match: 3, possible
  * name at a word no list has) and exactly as typed (so no word of a name is ever dropped unseen). The more serious verdict counts:
  * match, then possible match, then unknown, then no match.
  */
+/** A party's name (e.g. Kim Jong Un) must not select a list. */
+export function requestedLists(question: string): ListName[] {
+  const scope = question.replace(/\bKim\s+Jong[\s-]+Un\b/gi, "");
+  const wanted: ListName[] = [];
+  if (/\b(?:all|every)\s+(?:supported\s+)?(?:sanctions?\s+)?lists?\b/i.test(scope))
+    return [...CORE_LISTS, ...OPTIONAL_LISTS];
+  const non = /\b(?:non[- ]?SDN|OFAC\s+consolidated)\b/i;
+  const sdn = /\bSDN\b/i.test(scope.replace(/\bnon[- ]?SDN\b/gi, ""));
+  const both = /\bOFAC\b/i.test(scope) && !sdn && !non.test(scope);
+  if (both || sdn) wanted.push("OFAC SDN");
+  if (both || non.test(scope)) wanted.push("OFAC Consolidated (non-SDN)");
+  if (/\bUN\b/.test(scope) || /\b(?:United Nations|UNSC)\b|\bun\s+(?:sanctions|security council|list)\b/i.test(scope)) wanted.push("UN Security Council Consolidated");
+  if (/\b(?:EU|European Union)\b/i.test(scope)) wanted.push("EU Financial Sanctions Consolidated List");
+  if (/\b(?:UK|United Kingdom|OFSI)\b/i.test(scope)) wanted.push("UK Sanctions List");
+  return wanted;
+}
+
+export function withCoverage(result: SanctionsResult, requested: ListName[]): SanctionsResult {
+  if (!requested.length) return result;
+  const missing = requested.filter(list => !result.lists_checked.some(e => e.list === list && e.entries > 0)
+    || (result.subject_type === "wallet" && list !== "OFAC SDN"));
+  const coverage = { requested_lists: requested, missing_requested_lists: missing };
+  if (!missing.length || result.verdict !== "no_match") return { ...result, ...coverage };
+  return { ...result, ...coverage, verdict: "unknown", confidence: 0, error: "incomplete_coverage",
+    reason: "Incomplete screening. Requested coverage missing for " + missing.join(", ") + ". No clearance can be given." };
+}
+
 export async function screenSanctions(question: string, nameParam = ""): Promise<SanctionsResult> {
+  return withCoverage(await screenReadings(question, nameParam), requestedLists(question));
+}
+
+async function screenReadings(question: string, nameParam: string): Promise<SanctionsResult> {
   const subject = screeningSubject(question, nameParam);
   const first = await screenSubject(subject, question, nameParam);
   const whole = screeningSubject(question, nameParam, true);

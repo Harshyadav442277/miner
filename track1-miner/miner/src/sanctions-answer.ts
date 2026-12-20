@@ -77,5 +77,7 @@ export function sanctionsAnswer(b: Record<string, unknown>): Record<string, unkn
   const lists = Array.isArray(b.lists) ? (b.lists as unknown[]).map(str) : [];
   // A wallet screen reads the OFAC wallet list only, so the UK and EU notices do not apply to it.
   const licensed = b.subject_type !== "wallet" && lists.some((l) => /^(UK|EU) /.test(l));
-  return { ...b, answer: sentence, summary: sentence, ...(licensed ? { attribution: ATTRIBUTION } : {}) };
+  const incomplete = Array.isArray(b.missing_requested_lists) && b.missing_requested_lists.length
+    ? " Requested coverage missing for " + b.missing_requested_lists.join(", ") + "." : "";
+  return { ...b, answer: sentence + incomplete, summary: sentence + incomplete, ...(licensed ? { attribution: ATTRIBUTION } : {}) };
 }
