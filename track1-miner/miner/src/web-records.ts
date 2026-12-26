@@ -72,7 +72,48 @@ async function series(rate: string, freq: "B" | "D" = "B", on: string | null = n
   return out.every((x) => /^\d{4}-\d{2}-\d{2}$/.test(x.date) && Number.isFinite(x.value)) ? out : null;
 }
 
+const KEY_RATES = "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/key_ecb_interest_rates/html/index.en.html";
+
+export interface KeyRates { date: string; dfr: number; mro: number | null }
+
+/** The rows of the ECB's "Key ECB interest rates" table, newest first: the date each applies from, deposit and main refinancing rates. Pure. */
+export function keyRates(html: string): KeyRates[] | null {
+  const out: KeyRates[] = [];
+  let year = "";
+  for (const row of html.match(/<tbody[\s\S]*?<\/tbody>/)?.[0].match(/<tr[\s\S]*?<\/tr>/g) ?? []) {
+    const cells = (row.match(/<td[\s\S]*?<\/td>/g) ?? []).map((c) => c.replace(/<[^>]*>|&nbsp;/g, "").replace(/\u2212|&minus;/g, "-").trim());
+    year = cells[0]?.match(/^\d{4}/)?.[0] ?? year;
+    const d = cells[1]?.match(/^(\d{1,2})\s+([A-Za-z]{3})/);
+    const month = d ? MONTHS.findIndex((m) => m.startsWith(d[2]!.toLowerCase())) + 1 : 0;
+    const dfr = Number(cells[2] || NaN), mro = Number(cells[3] || NaN);
+    // A row that cannot be read would move the date of the last change: give up rather than skip it.
+    if (!year || !month || !Number.isFinite(dfr)) return out.length >= 2 ? out : null;
+    out.push({ date: `${year}-${String(month).padStart(2, "0")}-${d![1]!.padStart(2, "0")}`, dfr, mro: Number.isFinite(mro) ? mro : null });
+  }
+  return out.length >= 2 ? out : null;
+}
+
+/**
+ * The same rates from the publisher's web page. Its data API took 3 to 22 s on 2026-12-26 and every read from Vercel timed out,
+ * so "what is the deposit facility rate on 24 December" was answered with headlines; the page answered in 1.5 s.
+ */
+async function ecbPage(on: string | null): Promise<Sourced | null> {
+  const r = await read(KEY_RATES);
+  // Announced rates are listed before they apply.
+  const until = on ?? new Date().toISOString().slice(0, 10);
+  const rows = keyRates((await r?.text().catch(() => "")) ?? "")?.filter((x) => x.date <= until);
+  const now = rows?.[0];
+  if (!rows || !now) return null;
+  let i = 0;
+  while (rows[i + 1]?.dfr === now.dfr) i++;
+  const before = rows[i + 1];
+  if (!before) return null;
+  return { text: `${on ? `On ${day(on)} the` : "The"} ECB deposit facility rate ${on ? "was" : "is"} ${pct(now.dfr)}, ${before.dfr < now.dfr ? "raised" : "lowered"} from ${pct(before.dfr)} with effect from ${day(rows[i]!.date)}.${now.mro === null ? "" : ` The main refinancing rate ${on ? "was" : "is"} ${pct(now.mro)}.`} Source: European Central Bank.`, url: KEY_RATES };
+}
+
 async function ecbRates(on: string | null): Promise<Sourced | null> {
+  const page = await ecbPage(on).catch(() => null);
+  if (page) return page;
   const [dfr, mro, daily] = await Promise.all([series("DFR", "B", on), series("MRR_FR", "B", on), series("DFR", "D", on)]);
   const url = "https://data.ecb.europa.eu/main-figures/ecb-interest-rates-and-exchange-rates/key-ecb-interest-rates";
   const now = dfr?.[dfr.length - 1];
@@ -92,6 +133,17 @@ const CURRENCIES: Array<[RegExp, string, string]> = [[/\b(?:australian\s+dollar|
   [/\b(?:pound|sterling|GBP)\b/i, "GBP", "pound sterling"], [/\b(?:yen|JPY)\b/i, "JPY", "Japanese yen"], [/\b(?:swiss\s+franc|CHF)\b/i, "CHF", "Swiss franc"],
   [/\b(?:yuan|renminbi|CNY)\b/i, "CNY", "Chinese yuan"], [/\b(?:indian\s+rupee|INR)\b/i, "INR", "Indian rupee"], [/\b(?:US\s+dollar|U\.S\.\s+dollar|dollar|USD)\b/i, "USD", "US dollar"]];
 
+const REFERENCE_90D = "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist-90d.xml";
+
+/** The days of the ECB's 90-day reference rate file for one currency up to `end`, oldest first, as [date, rate]. */
+async function recentReference(code: string, end: string): Promise<Array<[string, number]>> {
+  const r = await read(REFERENCE_90D);
+  const xml = (await r?.text().catch(() => "")) ?? "";
+  return [...xml.matchAll(/<Cube time="(\d{4}-\d{2}-\d{2})">([\s\S]*?)<\/Cube>\s*(?=<Cube time=|<\/Cube>)/g)]
+    .map((m): [string, number] => [m[1]!, Number(m[2]!.match(new RegExp(`currency="${code}" rate="([\\d.]+)"`))?.[1])])
+    .filter(([d, v]) => d <= end && Number.isFinite(v)).sort();
+}
+
 /** The ECB's euro reference rate for a currency on the day asked, or the latest. Null when it is not asked or not read. */
 export async function referenceRate(question: string, now = new Date()): Promise<Sourced | null> {
   const q = String(question ?? "");
@@ -100,13 +152,19 @@ export async function referenceRate(question: string, now = new Date()): Promise
   const on = dayAsked(q, now);
   if (!c || (!on && /\b20\d\d\b/.test(q))) return null;
   const end = on ?? now.toISOString().slice(0, 10);
-  const r = await read(`https://data-api.ecb.europa.eu/service/data/EXR/D.${c[1]}.EUR.SP00.A?startPeriod=${new Date(Date.parse(end) - 10 * 86_400_000).toISOString().slice(0, 10)}&endPeriod=${end}&format=csvdata`);
-  const lines = (await r?.text().catch(() => ""))?.trim().split(/\r?\n/) ?? [];
-  const head = lines[0]?.split(",") ?? [];
-  const last = lines[lines.length - 1]?.split(",") ?? [];
-  const date = last[head.indexOf("TIME_PERIOD")] ?? "";
-  const value = last[head.indexOf("OBS_VALUE")] ?? "";
-  if (lines.length < 2 || !/^\d{4}-\d\d-\d\d$/.test(date) || !(Number(value) > 0)) return null;
+  // The publisher's 90-day file first: its data API timed out from Vercel (2026-12-26). Older days are the API's.
+  const from = new Date(Date.parse(end) - 10 * 86_400_000).toISOString().slice(0, 10);
+  const recent = (await recentReference(c[1], end)).filter(([d]) => d >= from);
+  let [date, value] = recent.length ? [recent[recent.length - 1]![0], String(recent[recent.length - 1]![1])] : ["", ""];
+  if (!date) {
+    const r = await read(`https://data-api.ecb.europa.eu/service/data/EXR/D.${c[1]}.EUR.SP00.A?startPeriod=${from}&endPeriod=${end}&format=csvdata`);
+    const lines = (await r?.text().catch(() => ""))?.trim().split(/\r?\n/) ?? [];
+    const head = lines[0]?.split(",") ?? [];
+    const last = lines[lines.length - 1]?.split(",") ?? [];
+    date = last[head.indexOf("TIME_PERIOD")] ?? "";
+    value = last[head.indexOf("OBS_VALUE")] ?? "";
+    if (lines.length < 2 || !/^\d{4}-\d\d-\d\d$/.test(date) || !(Number(value) > 0)) return null;
+  }
   const missing = on && date !== on ? ` No rate is published for ${day(on)}; this is the last one before it.` : "";
   return { text: `The ECB euro foreign exchange reference rate for the ${c[2]} on ${day(date)} was ${value}: 1 euro = ${value} ${c[1]}.${missing} Source: European Central Bank.`,
     url: "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html" };

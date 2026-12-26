@@ -369,6 +369,16 @@ export function describe(r: Reading): string {
   return `${LABEL[r.indicator][0]!.toUpperCase()}${LABEL[r.indicator].slice(1)} in ${where} was ${rate} in ${when} (${r.source}${r.frequency === "annual" ? ", annual figure" : ""}).`;
 }
 
+/** Every statistic asked for in one sentence: the served `answer` is the first, and "GDP growth or unemployment" got one of the two. */
+function oneSentence(readings: Reading[]): string {
+  return readings.map((r, i) => {
+    const s = describe(r);
+    if (!i) return s;
+    const label = LABEL[r.indicator];
+    return s.startsWith(label[0]!.toUpperCase() + label.slice(1)) ? label[0] + s.slice(1) : s.replace(/^The /, "the ");
+  }).reduce((a, s) => `${a.replace(/\.$/, "")}; ${s}`);
+}
+
 export interface MacroResult {
   region: string | null;
   verdict: "reported" | "not_covered" | "unknown";
@@ -457,5 +467,5 @@ export async function macroIndicators(question: string, indicatorParam = "", cou
         : `No figure is reported.${tail}` };
   }
   return { region, year, verdict: "reported", confidence: down.length ? 0.6 : 0.95, indicators: readings, not_covered: notCovered,
-    reason: `${readings.map(describe).join(" ")}${tail}` };
+    reason: `${oneSentence(readings)}${tail}` };
 }

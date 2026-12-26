@@ -680,6 +680,12 @@ export function toCoin(wei: bigint, symbol = ""): string {
 
 const short = (addr: string): string => addr;
 
+/** Sender, recipient or value asked for: they join the first sentence, which is the served `answer`. Pure. */
+export function withParties<T extends { reason: string }>(r: T, question: string): T {
+  if (!/\b(?:sender|recipient|receiver|who\s+(?:sent|received)|(?:ETH|BNB|POL|AVAX|native)\s+value|value\s+(?:transferred|sent|moved)|how\s+much)\b/i.test(question)) return r;
+  return { ...r, reason: r.reason.replace(/\. It (moved|attempted to move) /, "; it $1 ") };
+}
+
 export async function lookupTransaction(
   hash: string,
   chain: string,

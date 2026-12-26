@@ -21,7 +21,7 @@ import { sanctionsAnswer } from "./sanctions-answer";
  * Street abbreviations, also after a hyphen: the registry answered "…its registered address is Werner-von-Siemens-Str."
  * to routed buyers, the street number and city cut off (2026-12-09 feed).
  */
-const ABBREVIATION = /(?:^|[\s(])(?:e\.g|i\.e|etc|vs|approx|est|cf|al|Fig|No|Nos|St|Mt|Mr|Mrs|Ms|Dr|Prof|Jr|Sr|Inc|Ltd|Co|Corp|U\.S|U\.K|U\.N|E\.U|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec|Ave|Blvd|Rd|Bldg|Ste|[A-Z])$|[Ss]tr$|(?:^|[\s(-])Pl$/;
+const ABBREVIATION = /(?:^|[\s(])(?:e\.g|i\.e|etc|vs|approx|est|cf|al|Fig|No|Nos|St|Mt|Mr|Mrs|Ms|Dr|Prof|Jr|Sr|Inc|Ltd|Co|Corp|U\.S|U\.K|U\.N|E\.U|(?:[A-Z]\.(?:p\.)?)+[A-Z]|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec|Ave|Blvd|Rd|Bldg|Ste|[A-Z])$|[Ss]tr$|(?:^|[\s(-])Pl$/;
 
 /**
  * The first sentence of `text`, or the whole of it when it has only one.

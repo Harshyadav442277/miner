@@ -5,6 +5,8 @@
  * Read only by cryptoprice.ts: knownAsset also feeds financial and conversion questions, where these are ordinary words.
  */
 
+import { editDistance } from "./sanctions-names";
+
 /**
  * Coin names and the ticker Bitstamp or Coinbase files them under, each read from those venues' own currency lists on
  * 2026-12-08. A name that is also an English word counts only as a capitalised proper name.
@@ -14,7 +16,7 @@ const NAMES: Array<[RegExp, string]> = [
   [/\bpolygon\b/i, "POL"], [/\buniswap\b/i, "UNI"], [/\bdogwifhat\b/i, "WIF"], [/\bhedera\b/i, "HBAR"], [/\bAptos\b/, "APT"],
   [/\bNEAR\b/, "NEAR"], [/\bnear protocol\b/i, "NEAR"], [/\barbitrum\b/i, "ARB"], [/\bOptimism\b/, "OP"], [/\bCosmos\b/, "ATOM"],
   [/\bfilecoin\b/i, "FIL"], [/\binternet computer\b/i, "ICP"], [/\bAave\b/i, "AAVE"], [/\bhyperliquid\b/i, "HYPE"],
-  [/\bzcash\b/i, "ZEC"], [/\bcelestia\b/i, "TIA"], [/\bInjective\b/, "INJ"], [/\balgorand\b/i, "ALGO"], [/\bvechain\b/i, "VET"],
+  [/\bwrapped\s+bnb\b/i, "WBNB"], [/\bmonero\b/i, "XMR"], [/\bpancake\s?swap\b/i, "CAKE"], [/\bzcash\b/i, "ZEC"], [/\bcelestia\b/i, "TIA"], [/\bInjective\b/, "INJ"], [/\balgorand\b/i, "ALGO"], [/\bvechain\b/i, "VET"],
 ];
 
 /** The coin a name stands for, or null. "ETH on Polygon" names a chain, and "near" in "near the top" is no coin. */
@@ -27,6 +29,23 @@ export function namedCoin(text: string): { name: string; symbol: string } | null
     return { name: m[0].replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()), symbol };
   }
   return null;
+}
+
+/** Wrapped forms of a chain's own coin: the contract takes the coin and returns it one for one. */
+export const WRAPS: Record<string, string> = { WBNB: "BNB", WAVAX: "AVAX", WPOL: "POL", WMATIC: "POL" };
+
+const LONG_NAMES: Array<[string, string]> = [["bitcoin", "BTC"], ["ethereum", "ETH"], ["dogecoin", "DOGE"], ["cardano", "ADA"],
+  ["litecoin", "LTC"], ["polkadot", "DOT"], ["chainlink", "LINK"], ["avalanche", "AVAX"], ["solana", "SOL"]];
+
+/**
+ * The major coin a long word with one slip may mean ("etherium", "bitcion", "dogcoin"), or null. A suggestion only:
+ * many coins are one letter from a major, so no price is read for it. From seven letters: "Aether" is not "Tether".
+ */
+export function misspeltCoin(word: string): { name: string; symbol: string } | null {
+  const w = word.toLowerCase();
+  if (w.length < 7) return null;
+  const hit = LONG_NAMES.find(([n]) => n !== w && editDistance(w, n) === 1);
+  return hit ? { name: hit[0][0]!.toUpperCase() + hit[0].slice(1), symbol: hit[1] } : null;
 }
 
 const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];

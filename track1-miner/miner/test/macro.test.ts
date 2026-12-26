@@ -50,8 +50,8 @@ test("the CPI and fed funds question answers both, from BLS and the New York Fed
   t.after(() => { globalThis.fetch = original; });
   const r = await macroIndicators("What was the latest US CPI year-over-year print, and what is the current federal funds target range?");
   assert.equal(r.verdict, "reported");
-  assert.equal(r.reason, "Consumer price inflation in the US was 3.4% year on year in August 2026 (US Bureau of Labor Statistics). " +
-    "The federal funds target range is 3.75% to 4.00%; the effective rate was 3.88% on 2026-10-09 (Federal Reserve Bank of New York).");
+  assert.equal(r.reason, "Consumer price inflation in the US was 3.4% year on year in August 2026 (US Bureau of Labor Statistics); " +
+    "the federal funds target range is 3.75% to 4.00%; the effective rate was 3.88% on 2026-10-09 (Federal Reserve Bank of New York).");
   const india = await macroIndicators("What is India's policy rate?");
   assert.equal(india.verdict, "not_covered");
   assert.match(india.reason, /policy rate for India is not read here/);

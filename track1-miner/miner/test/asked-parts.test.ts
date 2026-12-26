@@ -10,6 +10,7 @@ import { fromGame, goalsCondition } from "../src/eventoutcome";
 import { askedSentence, namesRecord } from "../src/registry";
 import { rateText } from "../src/hashprice";
 import { eventContext } from "../src/event-context";
+import { searchTopic } from "../src/papers";
 import { monitorFilings } from "../src/filings";
 
 const game = (league: string, date: string, a: [string, string, number], b: [string, string, number]) => gamesFrom(league, { events: [{
@@ -83,6 +84,11 @@ test("a trial question that several registered studies fit says how many and whe
   const c = await eventContext("Will Aragon Pharmaceuticals' apalutamide trial conclude?", new Date("2026-12-26T00:00:00Z"));
   assert.equal(c?.yes, undefined, "two completed studies out of three do not settle the one asked");
   assert.match(c!.reason, /^Not settled here: ClinicalTrials\.gov lists 3 studies sponsored by or with Aragon Pharmaceuticals for "apalutamide": 2 completed, 1 active not recruiting, and the question does not say which one\./);
+});
+
+test("a question put after a paper's title is not part of the title", () => {
+  assert.equal(searchTopic("Deep Residual Learning for Image Recognition: who is the first author?"), searchTopic("Deep Residual Learning for Image Recognition"));
+  assert.match(searchTopic("Deep Residual Learning for Image Recognition: A Survey") ?? "", /Survey/);
 });
 
 test("a hashprice past a double's precision is not printed to the cent", () => {

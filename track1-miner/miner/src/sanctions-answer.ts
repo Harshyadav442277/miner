@@ -10,6 +10,8 @@ export const otherText = (o: { name: string; verdict: string; listed_name: strin
   ? `"${o.name}" was also screened and matched no listing.`
   : `"${o.name}" was also screened and is a ${o.verdict === "match" ? "match" : "possible match"} for ${o.listed_name} on the ${o.list} list.`;
 
+import { nameTokens } from "./sanctions-names";
+
 const str = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
 const series = (items: string[], word: string): string => items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} ${word} ${items[items.length - 1]}`;
 
@@ -70,6 +72,40 @@ export function sanctionsSentence(b: Record<string, unknown>): string | null {
   return `Possible match, needs review: "${subject}" is close to ${entry}${why}. This is neither a confirmed match nor a clearance.`;
 }
 
+/**
+ * Is this entry the party of the leading hit, and not a namesake? A person needs a birth year that agrees on both entries
+ * and one name's words inside the other's; an organisation or vessel, the same words. Pure.
+ */
+function sameParty(lead: Hit, other: Hit): boolean {
+  if (other === lead) return true;
+  if (str(lead.type) !== str(other.type)) return false;
+  const names = (h: Hit): string[][] => [str(h.name), str(h.matched_name)].filter(Boolean).map((n) => [...new Set(nameTokens(n))].sort());
+  if (str(lead.type) !== "individual") return names(lead).some((a) => names(other).some((b) => a.join(" ") === b.join(" ")));
+  const years = (h: Hit): number[] => (Array.isArray(h.dob_years) ? (h.dob_years as number[]) : []);
+  return years(lead).some((y) => years(other).includes(y))
+    && names(lead).some((a) => names(other).some((b) => { const [short, long] = a.length <= b.length ? [a, b] : [b, a]; return short.length >= 2 && short.every((w) => long.includes(w)); }));
+}
+
+/**
+ * The answer to a question about one named list starts with that list's own entry, when there is one of the party found.
+ * Nothing is ever said of a list without such an entry: an entry there can be missed (a shorter name, another alias, a cut
+ * list of hits), and "not on the list you asked about" would clear it. The sentence that follows names the list each entry
+ * is on. `on` is left out when the question named other parties too, since it speaks of this one only. Pure.
+ */
+function askedLists(b: Record<string, unknown>): { lead: string; on?: true } | null {
+  const verdict = str(b.verdict);
+  const asked = Array.isArray(b.requested_lists) ? b.requested_lists.map(str) : [];
+  const hits = (Array.isArray(b.matches) ? b.matches : []) as Hit[];
+  if (b.subject_type === "wallet" || (verdict !== "match" && verdict !== "possible_match") || !asked.length || !hits.length) return null;
+  const there = hits.find((m) => asked.includes(str(m.list)) && sameParty(hits[0]!, m));
+  if (!there) return null;
+  const sure = typeof there.score === "number" && there.score >= 0.95 && there.dob_check !== "differs" && verdict === "match";
+  const several = Array.isArray(b.also_screened) && b.also_screened.length > 0;
+  const entry = str(there.matched_name) || str(there.name);
+  return { ...(several ? {} : { on: true as const }),
+    lead: `${sure ? "Listed" : "Possibly listed"}: "${str(b.subject) || str(b.name)}" has the entry "${entry}" on the ${spoken(str(there.list))} list. ` };
+}
+
 /** A listing as served: a name repeated, an empty field and "no birth year was given" say nothing. Pure. */
 function compact(m: unknown): unknown {
   if (!m || typeof m !== "object") return m;
@@ -98,13 +134,15 @@ export function sanctionsAnswer(b: Record<string, unknown>): Record<string, unkn
   // The one-sentence answer named the first of two parties asked about; the others follow it.
   const others = Array.isArray(b.also_screened) ? (b.also_screened as Parameters<typeof otherText>[0][]).map((o) => ` ${otherText(o)}`).join("") : "";
   const { answer: _lead, matched, verdict, confidence, match_score, name, lists, matches, closest, reason, subject_type, dob_year, ...rest } = b;
+  const onAsked = askedLists(b);
   const near = closest as { name?: unknown; matched_name?: unknown; list?: unknown; score?: unknown } | null | undefined;
   return {
-    answer: sentence + others + incomplete, matched, verdict, confidence, match_score, name, lists,
+    answer: (onAsked?.lead ?? "") + sentence + others + incomplete + (str(b.future) ? ` ${str(b.future)}` : ""), matched, verdict, confidence, match_score, name, lists,
     matches: Array.isArray(matches) ? matches.map(compact) : matches,
     // The nearest name below the threshold, for a reviewer; on a hit it is the first of `matches`.
     ...(verdict === "no_match" && near ? { closest: { name: str(near.matched_name) || near.name, list: near.list, score: near.score } } : {}),
     reason: str(reason).replace(/ Screened against [\s\S]*? entries\), names and aliases\./, ""),
+    ...(onAsked?.on ? { on_requested_lists: true } : {}),
     ...(subject_type ? { subject_type } : {}), ...(dob_year ? { dob_year } : {}),
     ...rest, ...(licensed ? { attribution: ATTRIBUTION } : {}),
   };

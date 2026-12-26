@@ -40,7 +40,8 @@
 
 import { requestedDate } from "./requested-date";
 export { requestedDate };
-import { askedAmount, asksMove, asksNowToo, asksPeg, namedCoin, otherTime, relativeDate, sumToSpend } from "./crypto-ask";
+import { askedAmount, asksMove, asksNowToo, asksPeg, misspeltCoin, namedCoin, otherTime, relativeDate, sumToSpend, WRAPS } from "./crypto-ask";
+import { KNOWN_TOKENS } from "./known-tokens";
 import { fetchBlended, formatRate } from "./currency";
 import { permitted } from "./sources";
 
@@ -179,6 +180,20 @@ function firstAsset(s: string): Asset | null {
     }
   }
   return best?.asset ?? null;
+}
+
+/** The coin whose contract address the question quotes, from the table other routes read balances with; else null. */
+function tokenAt(text: string): Asset | null {
+  const address = text.match(/\b0x[0-9a-f]{40}\b/i)?.[0]?.toLowerCase();
+  if (!address) return null;
+  for (const tokens of Object.values(KNOWN_TOKENS)) {
+    const symbol = Object.keys(tokens).find((s) => tokens[s]!.toLowerCase() === address);
+    if (symbol) {
+      const code = symbol.toUpperCase();
+      return knownAsset(code) ?? { name: code, symbol: code, gecko: "" };
+    }
+  }
+  return null;
 }
 
 /** The quote currency, defaulting to USD, which is what an unqualified price means. */
@@ -405,7 +420,7 @@ export async function lookupCryptoPrice(question: string, symbolParam = "", now 
     if (both) return both;
   }
   const named = knownAsset(q) ? null : namedCoin(q);
-  let asset: Asset | null = knownAsset(q) ?? (named ? { ...named, gecko: "" } : null);
+  let asset: Asset | null = knownAsset(q) ?? (named ? { ...named, gecko: "" } : null) ?? tokenAt(q);
   if (!asset) {
     const cand = candidateName(q);
     if (!cand) {
@@ -452,17 +467,32 @@ export async function lookupCryptoPrice(question: string, symbolParam = "", now 
       got = base;
     }
   }
+  // The coin the quote is really of: its wrapped form, or the name read from a slip.
+  let priced = asset.symbol;
+  if (got === null && WRAPS[asset.symbol]) {
+    got = await quoteNow(WRAPS[asset.symbol]!, quote);
+    if (got) {
+      priced = WRAPS[asset.symbol]!;
+      // The first sentence is the answer served: it must not say an exchange quotes the wrapped coin itself.
+      label = `${asset.symbol} (${priced}, wrapped one for one)`;
+      pairNote = ` ${asset.symbol} is ${priced} wrapped one for one by its contract, so this is the ${priced} market price.`;
+    }
+  }
   if (got === undefined) {
     return { asset: asset.name, symbol: asset.symbol, verdict: "unknown", confidence: 0, error: "upstream_unavailable",
       reason: `The current price of ${label} could not be retrieved because Bitstamp${gateOff() ? " and Coinbase" : ""}${quote === "USD" || quote === "EUR" || quote === "GBP" ? "" : " or the exchange-rate source"} did not answer with a usable quote. This is an availability problem, not a statement about ${asset.symbol}.` };
   }
   if (got === null) {
+    // A likely slip is named, never priced: "BitcoinZ" and "Bitcorn" are one letter from Bitcoin and are other coins.
+    const meant = named ? null : misspeltCoin(asset.symbol);
     return { asset: asset.name, symbol: asset.symbol, verdict: "not_found", confidence: 0.5,
-      reason: gateOff()
+      reason: (meant ? `${asset.symbol} is not listed by the exchanges read here, so no price is given; if ${meant.name} (${meant.symbol}) was meant, ask with that name. ` : "") + (gateOff()
         ? `Neither Bitstamp nor Coinbase lists a ${asset.symbol} market, so no price is reported for ${label} rather than one for a coin guessed from the ticker.`
-        : `Bitstamp lists no ${asset.symbol} market, and it is the only price source here whose terms allow its data to be resold, so no price is reported for ${label} rather than one from an unlicensed source.` };
+        : `Bitstamp lists no ${asset.symbol} market, and it is the only price source here whose terms allow its data to be resold, so no price is reported for ${label} rather than one from an unlicensed source.`) };
   }
   const { t } = got;
+  // A quote in another currency still states the dollar price, which is what `price_usd` holds.
+  const usdPrice = quote === "USD" ? undefined : got.how === "direct" ? (await usdTicker(priced))?.price : got.t.price;
   // "the last Bitstamp trade at …" or "Coinbase's spot price read at …": what the instant is the instant of.
   const struck = (x: Ticker, pair: string): string => (x.venue !== "Bitstamp" ? `Coinbase's ${pair} spot price read at ${utc(x.at)}`
     : x.lastTrade ? `Bitstamp's ${pair} bid-ask midpoint at ${utc(x.at)}` : `Bitstamp's last ${pair} trade at ${utc(x.at)}`);
@@ -500,11 +530,12 @@ export async function lookupCryptoPrice(question: string, symbolParam = "", now 
   return { asset: asset.name, symbol: asset.symbol, verdict: "price", confidence: got.how === "direct" ? 0.9 : 0.8,
     price: got.price, quote, price_at: new Date(t.at).toISOString(),
     ...(amount ? { amount, value: Number((amount * got.price).toPrecision(12)) } : {}),
-    ...(got.how === "direct" ? { source_url: tickerUrl(t.venue, asset.symbol, quote) } : {}),
+    ...(got.how === "direct" ? { source_url: tickerUrl(t.venue, priced, quote) } : {}),
     source: [...new Set([t.venue, ...(got.how === "cross" ? [got.q.venue] : []), ...(got.how === "fiat" ? ["Frankfurter"] : [])])].join(", "),
     ...(got.how === "direct" && Number.isFinite(t.bid) && Number.isFinite(t.ask) ? { bid: t.bid, ask: t.ask } : {}),
     ...(got.how === "direct" && Number.isFinite(t.volume) ? { volume_24h: t.volume } : {}),
-    ...(got.how === "fiat" ? { usd_price: t.price, fx_rate: got.rate, fx_as_of: got.rateDate } : {}),
+    ...(usdPrice ? { usd_price: usdPrice } : {}),
+    ...(got.how === "fiat" ? { fx_rate: got.rate, fx_as_of: got.rateDate } : {}),
     ...(peg ? { peg_deviation_pct: Number((Math.abs(got.price - 1) * 100).toFixed(2)) } : {}),
     reason: `${lead}${total}${answered}${head}${peg}${pairNote} This is a live market quote from one exchange and moves between reads.${noForecast}` };
 }

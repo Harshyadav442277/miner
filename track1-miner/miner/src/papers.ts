@@ -169,7 +169,11 @@ function stripQuerySyntax(t: string): string {
 
 /** The subject, with the search scaffolding stripped off. */
 export function searchTopic(text: string): string | null {
-  const s = String(text ?? "").trim();
+  // "… EMNLP 2025. Give the title and DOI." is an instruction about the answer, and was searched as part of the subject.
+  const s = String(text ?? "").trim()
+    .replace(/(?<=[.?!])\s+(?:please\s+)?(?:give|provide|return|state|include|report|cite|name)\s+(?:me\s+)?(?:(?:the|its|their|each)\s+)?(?:titles?|dois?|authors?|sources?|citations?|links?|years?)\b[^]*$/i, "")
+    // "Deep Residual Learning for Image Recognition: who is the first author?" was searched with the question in it.
+    .replace(/:\s+(?:who\s+(?:is|are|was|were|wrote)|when\s+was|what\s+(?:is|are|was)\s+(?:the|its)\s+(?:doi|year|title|(?:first\s+|last\s+)?authors?|citation))\b[^:]*$/i, "");
 
   // Quoted terms are the question's own vocabulary — 'error correction',
   // 'topological qubits', 'transformer models'. They belong in the search, and
@@ -615,12 +619,15 @@ export async function findPapers(query: string, limit?: number, timeoutMs = DEFA
   const window = from && to ? ` published between ${from} and ${to}` : "";
   // The questions ask for title, authors and citation count, so each entry names
   // all three rather than listing titles alone.
+  // A DOI that was asked for was in the `papers` field only, never in the answer.
+  const doiOf = (p: (typeof papers)[number]): string => (/\bdois?\b/i.test(query) && p.doi ? `, DOI ${p.doi.replace(/^https?:\/\/(?:dx\.)?doi\.org\//, "")}` : "");
   const list = papers
     .map((p, i) =>
       `${i + 1}) ${p.title}` +
       (p.authors.length ? ` by ${p.authors.join(", ")}` : "") +
       (p.year ? ` (${p.year})` : "") +
       (p.citations !== null ? `, cited ${p.citations} times` : "") +
+      doiOf(p) +
       ".",
     )
     .join(" ");
@@ -652,7 +659,7 @@ export async function findPapers(query: string, limit?: number, timeoutMs = DEFA
       ...(exact.length && /\bwho\b|\bauthors?\b/i.test(query) && papers[0]!.authors.length
         ? { brief: papers[0]!.authors.length === 1 ? `${papers[0]!.authors[0]} wrote it.` : `${papers[0]!.authors[0]} and ${papers[0]!.authors.length - 1} co-authors wrote it.` } : {}),
       reason: exact.length && /\bwho\b|\bauthors?\b|\bwhen\b|\bwhat year\b/i.test(query) && papers[0]!.authors.length
-        ? `"${papers[0]!.title}" was written by ${papers[0]!.authors.join(", ")}${papers[0]!.year ? ` and published in ${papers[0]!.year}` : ""}, according to OpenAlex.`
+        ? `"${papers[0]!.title}" was written by ${papers[0]!.authors.join(", ")}${papers[0]!.year ? ` and published in ${papers[0]!.year}` : ""}${doiOf(papers[0]!)}, according to OpenAlex.`
         : exact.length
         ? `OpenAlex records the paper "${title}"${window}: ${list}`
         : `OpenAlex has no work titled exactly "${title}"${window}. The closest ${papers.length === 1 ? "match is" : `${papers.length} matches are`}: ${list}`,

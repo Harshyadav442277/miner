@@ -11,6 +11,7 @@
  * its edition, and the lists that were not.
  */
 import { otherText } from "./sanctions-answer";
+import { askedName, asksFuture } from "./sanctions-asked";
 import { CORE_LISTS, OPTIONAL_LISTS, sanctionsLists, type Edition, type ListedParty, type ListName, type SanctionsLists } from "./sanctions-lists";
 import { DESCRIPTORS, editDistance, hasInvisible, nameTokens, stripInvisible, TITLES } from "./sanctions-names";
 import { hasOtherScript, nativeHits } from "./sanctions-native";
@@ -354,6 +355,8 @@ export interface Match {
 
 export interface SanctionsResult {
   /** The other names a question joined to the one reported. */
+  /** Set when the question asked what will happen, which no list says. */
+  future?: string;
   also_screened?: Array<{ name: string; verdict: string; listed_name: string | null; list: string | null }>;
   requested_lists?: ListName[];
   missing_requested_lists?: ListName[];
@@ -476,7 +479,10 @@ export function wordHits(subject: Subject, lists: SanctionsLists): { matches: Ma
   const none = { matches: [], parties: 0 };
   const words = nameTokens(subject.name);
   const w = words[0];
-  if (words.length !== 1 || !w || w.length < WORD_LENGTH || DESCRIPTORS.has(w) || GENERIC.has(w) || subject.kind === "individual") return none;
+  const domain = domainHits(subject, lists, words);
+  // A domain beside a whole word of another party's name: both are shown.
+  const only = domain.length ? { matches: domain, parties: domain.length } : none;
+  if (words.length !== 1 || !w || w.length < WORD_LENGTH || DESCRIPTORS.has(w) || GENERIC.has(w) || subject.kind === "individual") return only;
   if (wordIndex?.lists !== lists) {
     const parties = new Map<string, number[]>();
     const personal = new Set<string>();
@@ -498,7 +504,7 @@ export function wordHits(subject: Subject, lists: SanctionsLists): { matches: Ma
     wordIndex = { lists, parties, personal, places };
   }
   const at = wordIndex.parties.get(w) ?? [];
-  if (!at.length || at.length > WORD_PARTIES || wordIndex.personal.has(w) || wordIndex.places.has(w)) return none;
+  if (!at.length || at.length > WORD_PARTIES || wordIndex.personal.has(w) || wordIndex.places.has(w)) return only;
   // The word must be what tells the name apart: a short name whose other words are common across the lists
   // (LEBANESE HEZBOLLAH, LAZARUS GROUP). "Platinum" in PLATINUM KNIGHTS LTD, or "Training" in IRISL MARITIME
   // TRAINING INSTITUTE, is one word of a name that another word identifies.
@@ -515,7 +521,31 @@ export function wordHits(subject: Subject, lists: SanctionsLists): { matches: Ma
       score: Number(score.toFixed(3)), dob_years: p.dob_years, dob_check: "not_given", nationalities: p.nationalities,
       listed_on: p.listed_on, url: p.url };
   });
-  return { matches, parties: at.length };
+  const more = domain.filter((d) => !matches.some((m) => m.list === d.list && m.id === d.id));
+  return { matches: [...matches, ...more], parties: at.length + more.length };
+}
+
+/** The endings of a domain name a list prints as another name of a party. */
+const DOMAINS = new Set(["io", "com", "net", "org", "ru", "xyz", "app", "cc"]);
+
+/**
+ * A one-word subject that a listed organisation also carries as a domain: "SUEX" is SUEX OTC, S.R.O., listed with the name
+ * "suex.io". One word against that name scores 0.85 and is too short for a whole-word hit, so the exchange was cleared
+ * (production, 2026-12-26). A possible match, for review, scored as the one word it is.
+ */
+function domainHits(subject: Subject, lists: SanctionsLists, words: string[]): Match[] {
+  const w = words[0];
+  if (words.length !== 1 || !w || w.length < PERSON_WORD_LENGTH || DESCRIPTORS.has(w) || GENERIC.has(w) || subject.kind === "individual") return [];
+  const ix = wordIndexOf(lists);
+  const out: Match[] = [];
+  lists.parties.forEach((p, i) => {
+    if (p.type === "individual") return;
+    const k = ix.names[i]!.findIndex((t) => t.length === 2 && t[0] === w && DOMAINS.has(t[1]!));
+    if (k < 0) return;
+    out.push({ list: p.list, id: p.id, name: p.name, matched_name: [p.name, ...p.aliases][k]!, type: p.type, programs: p.programs,
+      score: 0.85, dob_years: p.dob_years, dob_check: "not_given", nationalities: p.nationalities, listed_on: p.listed_on, url: p.url });
+  });
+  return out.slice(0, 5);
 }
 
 const describe = (m: Match): string =>
@@ -601,8 +631,12 @@ export function withCoverage(result: SanctionsResult, requested: ListName[]): Sa
     reason: "Incomplete screening for " + missing.join(", ") + ". No clearance can be given." };
 }
 
+const FUTURE = "Whether this will change in future is not known: this is the position on the lists now.";
+
 export async function screenSanctions(question: string, nameParam = ""): Promise<SanctionsResult> {
-  return withCoverage(await screenReadings(question, nameParam), requestedLists(question));
+  const result = withCoverage(await screenReadings(question, nameParam), requestedLists(question));
+  const future = result.verdict !== "unknown" && asksFuture(String(nameParam ?? "").trim() || question);
+  return future ? { ...result, future: FUTURE } : result;
 }
 
 async function screenReadings(question: string, nameParam: string): Promise<SanctionsResult> {
@@ -618,6 +652,13 @@ async function screenReadings(question: string, nameParam: string): Promise<Sanc
     const words = nameTokens(named);
     const stray = r.verdict === "possible_match" && words.length === 1 && !nameTokens(r.closest?.matched_name ?? "").includes(words[0]!);
     if (r.verdict !== "unknown" && !stray && SERIOUS[r.verdict] >= SERIOUS[read.verdict]) read = r;
+  }
+  // "Will ASML face new sanctions?": a whole question about one party names it (sanctions-asked.ts). It replaces the
+  // reading above only where that one cleared or read nothing, or was no more serious.
+  const asked = read.subject_type === "wallet" ? null : askedName(typed);
+  if (asked && asked.toLowerCase() !== (read.subject ?? "").toLowerCase()) {
+    const r = await screenSubject({ name: asked, dob_year: read.dob_year, kind: null, wallet: null }, typed, "");
+    if (r.verdict !== "unknown" && (SERIOUS[r.verdict] >= SERIOUS[read.verdict] || read.verdict === "no_match" || read.verdict === "unknown")) read = r;
   }
   const imo = vesselNumberOnly(typed);
   if (imo && read.verdict !== "match") {
@@ -682,13 +723,18 @@ async function screenList(result: SanctionsResult, typed: string): Promise<Sanct
     reason: `Not cleared: the request lists ${names.length} names and ${LISTED} are screened at a time, so not all of them were compared. Send fewer names.` };
 }
 
+const SANCTIONS_WORDS = /\b(?:sanction\w*|blacklist\w*|designat\w*|delist\w*|sdn|ofac|watchlists?)\b/i;
+/** Ships carry ordinary words as names (PYTHON, RUST): a lone word is read as one only beside such a word. */
+const SHIP_WORDS = /\b(?:vessels?|ships?|tankers?|cargo|imo|m\/?[tv]|flag(?:ged)?|charter\w*)\b/i;
+
 /** A loose part's hit is a possible match only at this score: the listed name, near-exactly. */
 const EXACT = 0.99;
 
 /**
  * A request is not cleared, or left unread, while part of it matches a listing (sanctions-prose.ts nameParts): a hit there is a
  * possible match, because which words are the name is read, not given. A part gets the verdict it gets when sent alone; one word
- * counts only after a title or a word describing it ("President Lukashenko", "the state bank Sberbank"), never as a stray word.
+ * counts after a title or a word describing it ("President Lukashenko", "the state bank Sberbank"); elsewhere only in a
+ * request that speaks of sanctions, and only as the full name of a listed organisation or vessel.
  * A loose part (a run read without its first words) is a guess at where the name starts: "AL SAUD" and "NATIONAL BANK" of
  * innocent names hit listings that way. It reports a possible match only on a near-exact listed name, and otherwise any hit
  * leaves the request unknown for review: never a clearance (security review, 2026-12-09).
@@ -698,9 +744,25 @@ async function screenParts(cleared: SanctionsResult, typed: string): Promise<San
   const { parts, dropped } = nameParts(typed);
   for (const part of parts) {
     if (part.name.toLowerCase() === (cleared.subject ?? "").toLowerCase()) continue;
-    if (!part.name.includes(" ") && !part.titled) continue;
+    // A word of its own, after no title, counts only as the full name of a listed organisation or vessel, the rule a list
+    // of names gets: "Gazprombank likely to face sanctions" was cleared as "Gazprombank likely".
+    const stray = !part.name.includes(" ") && !part.titled;
+    const word = part.name.toLowerCase();
+    if (stray && (cleared.dob_year !== null || DESCRIPTORS.has(word) || GENERIC.has(word))) continue;
     const r = await screenSubject({ name: part.name, dob_year: cleared.dob_year, kind: null, wallet: null }, typed, "");
     if (r.verdict !== "match" && r.verdict !== "possible_match") continue;
+    if (stray && (r.verdict !== "match" || r.closest?.type === "individual" || (r.closest?.score ?? 0) < EXACT)) continue;
+    if (stray && r.closest?.type === "vessel" && !SHIP_WORDS.test(typed)) continue;
+    // "Can we pay Gazprombank tomorrow?" sent as the name was cleared as "Gazprombank tomorrow". Without a word about sanctions
+    // the listed organisation may not be what is asked, so it is left for review: never a match, and never a clearance.
+    if (stray && !SANCTIONS_WORDS.test(typed)) {
+      // "Rust Foundation" is another company's own name, compared whole above.
+      if (isWholeName(typed, typed.trim().split(/\s+/).at(-1)!) && /^\p{Lu}/u.test(typed.trim().split(/\s+/).at(-1)!)) continue;
+      review ??= { ...r, verdict: "unknown", confidence: 0, error: "needs_review",
+        reason: `Not cleared: "${part.name}" in "${typed.slice(0, 120)}" is the full name of a listed party, and this text does not say whether that party is meant. ` +
+          `Review it, or send the name alone in the name parameter. ${r.reason}` };
+      continue;
+    }
     if (!part.loose || (r.verdict === "match" && (r.closest?.score ?? 0) >= EXACT)) {
       return { ...r, verdict: "possible_match", confidence: Math.min(r.confidence, 0.6),
         reason: `Possible match, not a clearance: "${part.name}", read from "${typed.slice(0, 120)}", was screened on its own. ${r.reason}` };
@@ -848,7 +910,10 @@ async function screenSubject(subject: Subject, question: string, nameParam: stri
   const conf = (c: number): number => Number((lists.unavailable.length ? c * 0.6 : c).toFixed(2));
   const byName = (): SanctionsResult => {
   const all = screenParties(subject, lists);
-  const matches = all.filter((m) => m.score >= POSSIBLE).slice(0, 5);
+  const hits = all.filter((m) => m.score >= POSSIBLE);
+  // The five best, and the best of each list they leave out: a question about one list needs that list's entry.
+  const matches = hits.slice(0, 5);
+  for (const m of hits.slice(5)) if (!matches.some((x) => x.list === m.list)) matches.push(m);
   const best = matches[0];
   // Several different people of one list matching equally, and nothing (a birth year) to tell them apart: naming one of them
   // as "the match" would be a guess. Copies of one person on other lists are other lists, not other people.
@@ -872,6 +937,10 @@ async function screenSubject(subject: Subject, question: string, nameParam: stri
   const word = wordHits(subject, lists);
   if (word.matches.length) {
     const w = word.matches[0]!;
+    if (words === 1 && /^[^\s]+\.[a-z]{2,3}$/i.test(w.matched_name)) {
+      return { ...checked, verdict: "possible_match", confidence: conf(0.6), matches: word.matches, closest: w,
+        reason: `Possible match: "${subject.name}" is the name in ${w.matched_name}, a listed name of ${describe(w)}. Review it before treating it as either a match or a clearance.${screened}` };
+    }
     const of = w.matched_name === w.name ? `the listed name ${describe(w)}` : `${w.matched_name}, a listed name of ${describe(w)}`;
     return { ...checked, verdict: "possible_match", confidence: conf(0.6), matches: word.matches, closest: w,
       reason: `Possible match: "${subject.name}" is a whole word of ${of}. ` +

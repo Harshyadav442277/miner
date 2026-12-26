@@ -243,6 +243,17 @@ export function acceptBackground(entity: string | null, title: string, source: s
 }
 
 /**
+ * "Ruby 4.1.0" is software, and the article titled "Ruby" is a gemstone: it answered "Will Ruby 4.1.0 adoption exceed 50%?"
+ * (2026-12-26). When the question writes a version after the name, the article has to read as one about software. Pure.
+ */
+export function rightSense(question: string, entity: string | null, background: string | null): string | null {
+  if (!background || !entity) return background;
+  const versioned = new RegExp(`\\b${entity.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s+v?\\d+\\.\\d+`, "i").test(question);
+  const software = /\b(?:software|programming|language|operating system|library|framework|application|app|browser|database|platform|distribution|kernel|compiler|runtime|protocol|tool|game|system|model|firmware|service)\b/i;
+  return versioned && !software.test(background) ? null : background;
+}
+
+/**
  * Product and trial codes — MK-2870, ABBV-706, SAR441566. A question that names
  * one is about that exact asset, and a headline about the same company's other
  * drug is not evidence about it: measured 2026-09-12, "Will AbbVie's ABBV-706
@@ -500,7 +511,7 @@ export async function webSearch(question: string, topic = ""): Promise<WebSearch
     const matches = retry?.verdict === "articles" ? retry.articles.filter(reports).slice(0, 2) : [];
     if (matches.length) { news = retry; articles = matches; }
   }
-  const background = !acquisition && wiki && wiki !== "unavailable" && namesCode(wiki.source, codes) ? acceptBackground(entity, wiki.title, wiki.source) : null;
+  const background = !acquisition && wiki && wiki !== "unavailable" && namesCode(wiki.source, codes) ? rightSense(q, entity, acceptBackground(entity, wiki.title, wiki.source)) : null;
   const approval = await register;
   if (approval) {
     const lead = approvalLead(approval, exact);

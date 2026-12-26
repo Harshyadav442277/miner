@@ -30,7 +30,7 @@ import { assessFraud, type FraudResult } from "./fraud";
 import { checkBalance, type WalletResult } from "./wallet";
 import { checkFact, type FactCheckResult } from "./factcheck";
 import {
-  lookupTransaction, malformedHash, readChainName, resolveChain, supportedChains, txHash,
+  lookupTransaction, malformedHash, readChainName, resolveChain, supportedChains, txHash, withParties,
   type TxResult,
 } from "./onchain";
 import { applyClaim, claimedTransfer, transferAnswer } from "./txclaim";
@@ -1075,7 +1075,7 @@ function route(req: IncomingMessage, res: ServerResponse): void {
     // The claim in the question (an amount, a sender, a recipient) is compared after the cache: the cached result is the
     // chain's, the same for every question about this hash.
     const claim = claimedTransfer(q);
-    const checked = (r: TxResult): unknown => (path === "/transfer-verify" ? transferAnswer(applyClaim(r, claim)) : applyClaim(r, claim));
+    const checked = (r: TxResult): unknown => (path === "/transfer-verify" ? transferAnswer(applyClaim(r, claim)) : withParties(applyClaim(r, claim), q));
     const hit = fromCache(key);
     if (hit) {
       sendAnswer(res, q, checked(hit as TxResult));
