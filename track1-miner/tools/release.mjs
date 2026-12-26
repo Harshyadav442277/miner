@@ -117,7 +117,7 @@ if (now !== live || probe((p) => answers.get(p))) {
   finish(1, back ? `Rolled back to ${before}: production did not pass its probes.` : `ROLL BACK BY HAND: npx vercel promote ${before} ${SCOPE}`);
 }
 
-say("6/6 Full gates (these spend a day's worth of some free quotas, so a model route can fail here; read them, do not re-run at once)");
-console.log(sh(`node "${join(tree, "track1-miner/tools/preflight.mjs")}" ${PROD}`, tree, false).out);
+// Not preflight.mjs: its model questions used up the day's free Groq calls on 26 December, and paid callers got outages. Run it by hand.
+say("6/6 Registration");
 console.log(sh(`node "${join(tree, "track1-miner/tools/watch.mjs")}" --registration-id ${process.env.REGISTRATION_ID ?? 7187} --base-url ${PROD} --once`, tree, false).out);
 finish(0, `LIVE: ${live} (${arg.slice(0, 8)}). To undo: npx vercel promote ${before} ${SCOPE}`);
