@@ -31,7 +31,7 @@
 import { sumReply } from "./chat-keyless";
 import { knownAsset, lookupCryptoPrice } from "./cryptoprice";
 import { currentFactSourced } from "./currentfacts";
-import { approvalParts, fdaApprovalFact, type Approval } from "./fda";
+import { approvalParts, fdaApprovalFact, fdaExpansion, fdaFactFor, type Approval } from "./fda";
 import { findEventWinner, andList } from "./eventwinner";
 import { nobelLaureates } from "./nobel";
 import { opening } from "./genai";
@@ -42,7 +42,8 @@ import { searchNews, type Article } from "./newssearch";
 import { findEncyclopedia, namedEntity } from "./research";
 import { asksReleaseDate, releasedProduct, statesDate } from "./release-date";
 import { isQuotePage, readings, trimUnanswered } from "./web-ask";
-import { predicts, rateAnswer, rateAsked, saysNothing, yearPriceAnswer } from "./web-records";
+import { dayAsked, predicts, rateAnswer, rateAsked, referenceRate, saysNothing, yearPriceAnswer } from "./web-records";
+import { hnStories, trialRecord } from "./web-registers";
 
 /**
  * 4.5 s, not newssearch's own 8 s: a "latest" question can take a second,
@@ -330,7 +331,7 @@ export function citedUrls(reason: string, citations: Array<{ n: number; url: str
 
 async function liveFigure(q: string): Promise<{ reason: string; sources: string[]; confidence: number } | null> {
   const bank = rateAsked(q);
-  const record = bank ? await rateAnswer(bank) : await yearPriceAnswer(q).catch(() => null);
+  const record = bank ? await rateAnswer(bank, dayAsked(q)) : await referenceRate(q).catch(() => null) ?? await yearPriceAnswer(q).catch(() => null);
   if (record) return { reason: record.text, sources: [record.url], confidence: 0.9 };
   if (asksPrice(q)) {
     if (knownAsset(q)) {
@@ -417,6 +418,8 @@ export async function webSearch(question: string, topic = ""): Promise<WebSearch
   // Read beside everything else: it answers from the register even when the news index refuses.
   const register = fdaApprovalFact(exact).then((f) => (f ? approvalParts(f) : null)).catch(() => null);
 
+  const records = Promise.all([fdaExpansion(exact).catch(() => null), trialRecord(exact).catch(() => null)]);
+
   const live = await liveFigure(exact);
   if (live) return { ...empty, sources: live.sources, verdict: "answered", confidence: live.confidence, reason: live.reason, direct_answer: opening(live.reason) };
 
@@ -424,6 +427,21 @@ export async function webSearch(question: string, topic = ""): Promise<WebSearch
     const reason = "I could not verify the requested cryptocurrency quote.";
     return { ...empty, verdict: "unknown", error: "upstream_unavailable", confidence: 0, reason, direct_answer: reason };
   }
+
+  // A drug's added uses and a clinical trial's status are on a register, and headlines seldom state them.
+  const [expansion, trial] = await records;
+  let listedApproval = expansion ? null : await register;
+  // "Will Aragon's prostate cancer drug be approved?" names no drug; the trial does (apalutamide), and it may be approved already.
+  if (!expansion && !listedApproval && trial?.about === "approval" && trial.drugs.length) {
+    const fact = await fdaFactFor([trial.drugs[0]!]).catch(() => null);
+    listedApproval = fact ? approvalParts(fact) : null;
+    if (listedApproval) {
+      const lead = approvalLead(listedApproval, exact);
+      return { ...empty, sources: [listedApproval.url, trial.url], verdict: "answered", confidence: 0.8, direct_answer: lead.brief, reason: `${lead.reason} ${trial.drugs[0]} is what trial ${trial.url.split("/").pop()} of that sponsor tests.` };
+    }
+  }
+  const recorded = expansion ?? (listedApproval ? null : trial);
+  if (recorded) return { ...empty, sources: [recorded.url], verdict: "answered", confidence: 0.9, reason: recorded.reason, direct_answer: recorded.brief };
 
   // Documentation questions are answered from a bounded allowlist before
   // current-fact and news providers. This covers canonical technical queries
@@ -490,6 +508,13 @@ export async function webSearch(question: string, topic = ""): Promise<WebSearch
     return { articles, sources: [approval.url, ...articles.map((a) => a.url).filter((u): u is string => !!u)], background: null, verdict: "answered", confidence: 0.9,
       direct_answer: lead.brief, reason: `${lead.reason}${seen}` };
   }
+  // Hacker News stands in when Google News refuses, finds nothing or has nothing from the last month.
+  const month = Date.now() - 30 * 86_400_000;
+  let via = "Google News search";
+  if (!acquisition && !articles.some((a) => a.published && Date.parse(a.published) > month)) {
+    const stories = ((await hnStories(q)) ?? []).filter(reports);
+    if (stories.length) { articles = stories; via = "Hacker News search"; }
+  }
   const newsDown = !news || news.error === "provider_unavailable";
   // Not searched at all: the only news index is barred (GAPS G230). Never reported as "not found".
   const newsBarred = news?.error === "not_licensed";
@@ -519,7 +544,7 @@ export async function webSearch(question: string, topic = ""): Promise<WebSearch
       direct_answer: lead, ...(lead ? basisOf({ basis: "found" }) : {}),
       // No encyclopedia clause beside current reports: it would spend the
       // ~32 scored words on static background the intent is defined against.
-      reason: `${dated && !(lead && statesDate(lead)) ? undated : ""}${lead ? `${lead} ` : ""}${digest}${caveat} Source: Google News search.`,
+      reason: `${dated && !(lead && statesDate(lead)) ? undated : ""}${lead ? `${lead} ` : ""}${digest}${caveat} Source: ${via}.`,
     };
   }
 

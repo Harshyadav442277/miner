@@ -10,6 +10,7 @@
  * or beneficial owners, and the answer says so rather than leaving it unsaid.
  */
 import { resolveCik, submissions, type EdgarCompany } from "./edgar";
+import { cleanQuestion, countryAsked, isRequest, jurisdictionCode, legalNameIn } from "./registry-ask";
 import { nameScore, nameTokens } from "./sanctions";
 
 const UA = "livecert-miner/1.0 (+https://miner-wine.vercel.app)";
@@ -29,16 +30,19 @@ const COUNTRY: Array<[RegExp, string]> = [
 export interface RegistrySubject { name: string; lei: string | null; number: string | null; country: string | null }
 
 export function registrySubject(question: string, companyParam = "", numberParam = "", jurisdictionParam = ""): RegistrySubject {
-  const q = String(question ?? "").slice(0, 600);
+  // The whole request can arrive as the company: "Is Equinor ASA of Norway still active, …?" was searched as a name (2026-12-26).
+  if (isRequest(companyParam)) { question = question.trim() || companyParam; companyParam = ""; }
+  const q = cleanQuestion(String(question ?? "").slice(0, 600));
   const lei = (companyParam.match(/\b[A-Z0-9]{18}\d{2}\b/) ?? q.match(/\b[A-Z0-9]{18}\d{2}\b/))?.[0] ?? null;
   const number = numberParam.trim() ||
     (q.match(/\b(?:company|registration|registered|corporate|firm|incorporation)\s+(?:number|no\.?|#)\s*:?\s*([A-Z]{0,2}\d{5,10})\b/i)?.[1] ?? null);
   // The intent sends the jurisdiction on its own: an ISO code (NO, US-DE) is used as given, a name is read like the question.
   const j = jurisdictionParam.trim();
-  const country = (/^[A-Za-z]{2}(?:-[A-Za-z]{2})?$/.test(j) ? j.toUpperCase() : COUNTRY.find(([re]) => re.test(j))?.[1])
-    ?? COUNTRY.find(([re]) => re.test(q))?.[1] ?? null;
+  const country = (/^[A-Za-z]{2}(?:-[A-Za-z]{2})?$/.test(j) ? j.toUpperCase() : (j ? jurisdictionCode(j) : null) ?? COUNTRY.find(([re]) => re.test(j))?.[1])
+    ?? COUNTRY.find(([re]) => re.test(q))?.[1] ?? countryAsked(q);
   const quoted = q.match(/['"‘“]([^'"’”]{2,100})['"’”]/)?.[1] ?? "";
-  let name = companyParam.trim() || quoted;
+  // A quoted passage is not a name; a name inside it still is.
+  let name = companyParam.trim() || (quoted.split(/\s+/).length <= 8 ? quoted : "") || (!lei && !number ? legalNameIn(q) ?? "" : "");
   if (!name && !lei && !number) {
     const m =
       q.match(/\b(?:register(?:ed)?\s+record|registry\s+(?:record|details|entry)|incorporation\s+(?:status|details|record)|registered\s+(?:agent|address|office)|directors|beneficial\s+owners?|company\s+number|legal\s+entity\s+identifier|LEI)\s+(?:for|of)\s+(.+?)(?:[?,]|\s+(?:in|on|and|with)\s+|$)/i) ??
@@ -128,6 +132,9 @@ export function proceeding(r: LeiRecord): Proceeding | null {
 export function recordCurrent(r: LeiRecord, now = new Date()): boolean {
   const { status, lastUpdateDate } = r.attributes.registration;
   const at = Date.parse(lastUpdateDate ?? "");
+  // An issued registration inside its own renewal date is kept up, however long ago a field last changed: TESCO PLC,
+  // updated 21 November 2025 and renewed since, was "not confirmed" (2026-12-26).
+  if (status === "ISSUED" && Date.parse(r.attributes.registration.nextRenewalDate ?? "") > now.getTime()) return true;
   return status !== "LAPSED" && !(Number.isFinite(at) && now.getTime() - at > 366 * 86_400_000);
 }
 
@@ -437,6 +444,9 @@ export async function lookupRegistry(question: string, companyParam = "", number
   // (audit replay 2026-11-04 row 149, Tesla).
   const asked = askedSentence(question, e.legalName.name, registered, agent, e.jurisdiction ?? null, usState,
     e.registeredAs ?? null, register, best.id, addressText(e.headquartersAddress));
+  // "Is it active, and what is its number?" is two questions; the number alone answered one.
+  const both = asked.startsWith(`For ${e.legalName.name}, `) && /\b(?:active|status|standing|exists?|dissolved|operating|registered)\b/i.test(question)
+    ? `${e.legalName.name} is ${status}, and ${asked.slice(`For ${e.legalName.name}, `.length)}` : asked;
   // Entity status alone is not the company's standing: a winding-up is in the events, and a record nobody renews goes
   // on saying ACTIVE ("Is Wirecard AG still active?" was a plain yes, 2026-12-25).
   const wound = proceeding(best);
@@ -451,7 +461,7 @@ export async function lookupRegistry(question: string, companyParam = "", number
   // A record chosen by name that does not carry the name asked is the closest, not the company: "Toyota Motor
   // Corporation" matched Toyota Motor Credit Corporation at 0.92 (audit 2026-12-05). It is still returned, with the
   // confidence of a near match and a sentence saying so, so a caller does not act on it as an exact record.
-  const inexact = !s.lei && !s.number && !namesRecord(s.name, best) && us?.lei !== best.id;
+  const inexact = !s.lei && !s.number && ![s.name, ...altNames(s.name)].some((n) => namesRecord(n, best!)) && us?.lei !== best.id;
   const nearNote = inexact ? `No register record carries the name "${s.name}" exactly; this is the closest name match and may not be the company asked about. ` : "";
   return {
     ...base, verdict: "found", confidence: inexact ? 0.5 : elsewhere || (!current && !wound) ? 0.6 : 0.92,
@@ -464,7 +474,7 @@ export async function lookupRegistry(question: string, companyParam = "", number
       name: r.attributes.entity.legalName.name, lei: r.id, jurisdiction: r.attributes.entity.jurisdiction ?? null, status: r.attributes.entity.status,
     })),
     sources: [`https://search.gleif.org/#/record/${best.id}`, ...(us ? [us.source_url] : [])],
-    reason: `${elsewhere}${nearNote}${standing}${asked}${lead} Registered address: ${registered ?? "not stated"}${form ? `; legal form ${form}` : ""}; LEI ${best.id} (${best.attributes.registration.status.toLowerCase()}).` +
+    reason: `${elsewhere}${nearNote}${standing}${both}${lead} Registered address: ${registered ?? "not stated"}${form ? `; legal form ${form}` : ""}; LEI ${best.id} (${best.attributes.registration.status.toLowerCase()}).` +
       `${parents}${usLine}${otherFiler} Directors and beneficial owners are not in these sources.`,
   };
 }

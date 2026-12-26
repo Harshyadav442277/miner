@@ -666,7 +666,10 @@ export async function getFinancialData(query: string, addressParam = "", symbolP
   const compared = await compareAnswer(query);
   if (compared) return compared;
 
-  const named = companyName(query);
+  // "Establish the depeg risk of USDC and USDT" named a company called Establish, so the coin was passed over for USDATA Corp.,
+  // an over-the-counter share whose ticker is also USDC (2026-12-26).
+  const read = companyName(query);
+  const named = read && /^(?:establish|assess|determine|report|state|provide|compare|analy[sz]e|check|confirm|verify|give|find|show|tell|evaluate|summari[sz]e)$/i.test(read) ? null : read;
   const declared = declaredSymbol(symbolParam);
   const declaredOk = /^[A-Z][A-Z.-]{0,5}$/.test(declared);
   // A margin or a dividend yield is computed from filed figures; the market statistics below answer neither.

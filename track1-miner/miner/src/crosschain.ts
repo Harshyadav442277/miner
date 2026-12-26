@@ -25,6 +25,7 @@
  * A "nonce 4412 from arbitrum" with no transaction hash, GUID or OApp address
  * does not identify a message — nonces are per pathway — so it is asked for.
  */
+import { pinnedAsk, pinnedBalances } from "./pinned-balances";
 import { checkSuppliedHash, verifyChainState, type StateResult } from "./chainstate";
 import { chainIdIn, chainIdsIn } from "./chains";
 import { leadSentence } from "./envelope";
@@ -181,6 +182,8 @@ export interface CrossChainIntentFields {
 }
 
 export async function verifyCrossChain(question: string): Promise<StateResult> {
+  const pinned = pinnedAsk(question);
+  if (pinned) return pinnedBalances(pinned);
   // No message named: an address or a block header held by both chains can still be compared (chainstate.ts).
   const supplied = references(question);
   if (supplied.length === 1) {

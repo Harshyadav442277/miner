@@ -27,7 +27,7 @@ function sh(cmd, cwd, show = true) {
   return { ok: r.status === 0, out, stdout: r.stdout ?? "" };
 }
 
-/** [path, what the answer must show, must it pass?]. Free upstreams can be out, so one of those missing is reported; five missing stop a release. "+" is a space. */
+/** [path, what the answer must show, must it pass?]. Free upstreams can be out, so one of those missing is reported; seven missing stop a release. "+" is a space. */
 const PROBES = [
   ["/health", /livecert/, true],
   ["/ssl-check?query=github.com", /valid/i, true],
@@ -47,6 +47,14 @@ const PROBES = [
   ["/swap-route?pair=ETH/USDC", /"amount_out":\d+/, false],
   ["/vuln-triage?cve_id=CVE-2021-44228", /"cvss_base_score":10\b/, false],
   ["/email-security?domain=paypal.com", /"lookup_ok":true/, false],
+  ["/crypto-price?query=price+of+JUP+in+USD", /"price":(?:0\.0?[1-9]|[1-9])/, false],
+  ["/hashprice?query=What+was+the+Bitcoin+hashprice+on+1+January+2025", /"block_height":877398/, false],
+  ["/vuln-triage?query=Is+log4shell+exploited", /CVE-2021-44228/, false],
+  ["/token-supply?query=total+supply+of+BONK+on+Solana", /"chain":"solana"/, false],
+  ["/company-registry?query=Is+Tesco+PLC+active+and+what+is+its+LEI", /2138002P5RNKC5W2JZ46/, false],
+  ["/web-search?query=Will+Alembic+Lurasidone+Hydrochloride+be+approved", /ANDA213248/, false],
+  ["/sanctions-screen?name=M/T+Long+Xing+627", /"matched":true/, true],
+  ["/sanctions-screen?name=Microsoft+Corporation", /"matched":false/, true],
   ["/sanctions-screen?query=Are+Toyota+and+Honda+and+Gazprombank+sanctioned", /^(?!.*"matched":false)/s, true],
   ["/storm-alert?query=Is+there+a+hurricane+warning+for+Miami", /(?:No|Yes): /, false],
 ];
@@ -61,8 +69,8 @@ function probe(read) {
     if (!ok && !must) soft++;
     say(`  ${ok ? "ok  " : must ? "FAIL" : "look"}  ${path}${ok ? "" : `\n        ${body.trim().slice(0, 260)}`}`);
   }
-  if (soft > 4) say(`  ${soft} optional questions missed; that is more than free upstreams explain.`);
-  return hard + (soft > 4 ? 1 : 0);
+  if (soft > 6) say(`  ${soft} optional questions missed; that is more than free upstreams explain.`);
+  return hard + (soft > 6 ? 1 : 0);
 }
 
 function finish(code, message) {

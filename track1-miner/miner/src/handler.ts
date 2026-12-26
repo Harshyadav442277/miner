@@ -17,6 +17,8 @@ import { temperatureThreshold, thresholdSentence, wetSentence } from "./threshol
 import { geolocate, type GeoResult } from "./geo";
 import { extractContent, fieldNames, namedFieldValues, quotedPayload } from "./content";
 import { modelFieldValues } from "./extract-model";
+import { embeddedRequest } from "./extract-lines";
+import { liftRequest } from "./lift-request";
 import { getHeadlines } from "./news";
 import { searchNews, type NewsSearchResult } from "./newssearch";
 import { convert, normalizeCurrency, notAnFxQuestion, parseDate as parseFxDate, parseQuery as parseCurrency, type CurrencyResult } from "./currency";
@@ -31,7 +33,7 @@ import {
   lookupTransaction, malformedHash, readChainName, resolveChain, supportedChains, txHash,
   type TxResult,
 } from "./onchain";
-import { applyClaim, claimedTransfer } from "./txclaim";
+import { applyClaim, claimedTransfer, transferAnswer } from "./txclaim";
 import { endsDangling, refersElsewhere } from "./dangling";
 import { forQuestion } from "./cve-question";
 import { askedCvssVersion, cveId, lookupCve, malformedCveId, type CveResult } from "./cve";
@@ -617,6 +619,7 @@ function route(req: IncomingMessage, res: ServerResponse): void {
   // once here rather than in ten places; a route that answers normally clears it
   // through `send`.
   if (ENDPOINTS.includes(path)) {
+    liftRequest(path, url.searchParams);
     pathOf.set(res, path);
     if (path === "/chat") chatOf.set(res, [...url.searchParams.values()].join(" "));
     if (captureEnabled()) {
@@ -1071,9 +1074,10 @@ function route(req: IncomingMessage, res: ServerResponse): void {
     // The claim in the question (an amount, a sender, a recipient) is compared after the cache: the cached result is the
     // chain's, the same for every question about this hash.
     const claim = claimedTransfer(q);
+    const checked = (r: TxResult): unknown => (path === "/transfer-verify" ? transferAnswer(applyClaim(r, claim)) : applyClaim(r, claim));
     const hit = fromCache(key);
     if (hit) {
-      sendAnswer(res, q, applyClaim(hit as TxResult, claim));
+      sendAnswer(res, q, checked(hit as TxResult));
       return;
     }
     lookupTransaction(hash, chain, conflict, explicit)
@@ -1082,7 +1086,7 @@ function route(req: IncomingMessage, res: ServerResponse): void {
         // unavailable answer is not, and caching either would keep serving a
         // stale "pending" after the transaction had been mined.
         if (r.verdict === "confirmed" || r.verdict === "reverted") toCache(key, r);
-        sendAnswer(res, q, applyClaim(r, claim));
+        sendAnswer(res, q, checked(r));
       })
       .catch(() => upstreamUnavailable(res, "A transaction lookup", hash.slice(0, 20), q));
     return;
@@ -1729,11 +1733,15 @@ function route(req: IncomingMessage, res: ServerResponse): void {
       });
       return;
     }
-    const suppliedText = firstValue(url, "text", "content");
-    const instruction = firstValue(url, "query", "q", "question", "input");
+    // One sentence can carry both the text and the instruction, and is then sent as each (extract-lines.ts).
+    const sent = firstValue(url, "text", "content");
+    const embedded = embeddedRequest(sent || firstValue(url, "query", "q", "question", "input"));
+    const suppliedText = embedded?.source ?? sent;
+    const instruction = embedded ? `Extract ${embedded.names.join(", ")}.` : firstValue(url, "query", "q", "question", "input");
     // CONTENT_EXTRACTION_GENERAL's `fields` ("merchant, date, total") names what to extract, and was ignored:
     // the invoice in the audit was answered with a sweep of its values (2026-11-08).
-    const fieldList = firstValue(url, "fields").replace(/\s+/g, " ").trim().slice(0, 200);
+    const listed = firstValue(url, "fields").replace(/\s+/g, " ").trim().slice(0, 200);
+    const fieldList = embedded && (!listed || embeddedRequest(firstValue(url, "fields")) || listed.length > 120) ? embedded.names.join(", ") : listed;
     const asked = fieldList ? `Extract ${fieldList}.` : "";
     const e = asked ? extractContent(asked, suppliedText || quotedPayload(q))
       : suppliedText ? extractContent(instruction, suppliedText) : extractContent(q);
@@ -1748,9 +1756,10 @@ function route(req: IncomingMessage, res: ServerResponse): void {
       const pairs = names.flatMap((n, i): Array<[string, string]> => {
         const key = n.toLowerCase().replace(/\s+/g, "_");
         const m = byModel?.[i] ?? null;
-        const v = m ?? e.fields[key]?.[0] ?? byPattern[i];
+        // The value beside the field's own label outranks the sweep's first value of that kind.
+        const v = m ?? byPattern[i] ?? e.fields[key]?.[0];
         if (m) modelled++;
-        if (v && (m || !e.fields[key]?.length)) e.fields[key] = [v];
+        if (v) e.fields[key] = [v];
         return v ? [[n, v]] : [];
       });
       // With a model value in it, the answer is the named fields themselves: the patterns' summary may say

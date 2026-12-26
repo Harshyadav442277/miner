@@ -3,14 +3,17 @@
  * message with `upstream_unavailable` (8 of the 24 epochs 251-276 scored exactly 0, ranks 15 to 17: no answer at all). Two
  * kinds of message need no model: a sum, which is computed exactly and never spends a call, and a short question an
  * encyclopedia article answers, which is quoted with its article named. Anything else (advice, forecasts, writing tasks,
- * what is true today) stays an honest outage.
+ * what is true today) stays an honest outage, except a "will X happen" question, nearly all this intent is asked (257 of 260
+ * distinct messages of 20-26 December 2026): what a register or a recent report says of it is given, and no forecast is made.
  */
 import { needsRecentLookup, shortBrief } from "./chat-claims";
 import { chatEndMark, enoughWords, futureMarked, isForecast } from "./chat-guard";
 import { officePhrase, releaseProduct } from "./currentfacts";
+import { approvalParts, fdaExpansion } from "./fda";
 import { citedAnswer, sentences } from "./qa";
+import { hnStories, trialRecord, type TrialRecord } from "./web-registers";
 
-export interface KeylessReply { reply: string; brief: string; reason: string; confidence: number; source: string; sources?: string[]; basis: "computed" | "reference"; [k: string]: unknown }
+export interface KeylessReply { reply: string; brief: string; reason: string; confidence: number; source: string; sources?: string[]; basis: "computed" | "reference" | "register"; [k: string]: unknown }
 
 /**
  * Whether the message asks for what holds today, so the register lookup runs: a word for now, or a release or an office
@@ -111,6 +114,39 @@ export async function referenceReply(message: string, now: Date, ms: number): Pr
   const quoted = r.reason.match(/^From Wikipedia's "(.+?)": "(.+)" \[(\d+)\]/);
   const cite = quoted && r.citations?.find((c) => c.n === Number(quoted[3]));
   return quoted && cite?.url ? built(quoted[2]!, quoted[1]!, cite.url, 0.5) : null;
+}
+
+/** A trial's record in one line of at most 240 characters, for the model: its status, date and results. Pure. */
+export const trialFact = (t: TrialRecord): string => `ClinicalTrials.gov: ${t.reason.replace(/^[^:]*: /, "").replace(/, "[^"]*",/, "").split(", per ClinicalTrials.gov")[0]}.`.slice(0, 240);
+
+/** What the FDA's register or ClinicalTrials.gov says of a drug a "will X happen" question names, as a fact line; null when nothing. */
+export async function willFact(message: string): Promise<string | null> {
+  const [more, trial] = await Promise.all([fdaExpansion(message).catch(() => null), trialRecord(message).catch(() => null)]);
+  return more ? `FDA Drugs@FDA (openFDA): ${more.brief}` : trial ? trialFact(trial) : null;
+}
+
+/**
+ * The reply to "will X happen?" when no model answered: the register's fact, or the newest reports of its subject, after a plain
+ * "Uncertain". Null when neither is found, so the outage is still reported as one.
+ */
+export async function willReply(message: string, fact: string | null, ms: number): Promise<KeylessReply | null> {
+  const note = "No language model was available, so no forecast is made.";
+  if (fact) {
+    const a = approvalParts(fact);
+    const said = fact.replace(/^[^:]{3,40}: /, "").replace(/;\s*marketing status [^.]+/, "");
+    const from = /^FDA/.test(fact) ? "FDA Drugs@FDA register" : "ClinicalTrials.gov";
+    const lead = a ? `Already approved: ${said}` : `Uncertain. ${said}`;
+    return { reply: `${lead} ${note} Source: ${from}.`, brief: briefOf(a ? `${a.brand} is already FDA-approved.` : said), reason: `${lead} ${note} Source: ${from}.`,
+      confidence: a ? 0.8 : 0.6, source: `${from}; no language model was available`, sources: a ? [a.url] : [], basis: "register" };
+  }
+  if (ms < 1_000) return null;
+  const stories = await hnStories(message);
+  const s = stories?.[0];
+  if (!s?.url) return null;
+  const on = new Date(s.published!).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  const reply = `Uncertain. The most recent report found on this is "${s.title}" (${s.source}, ${on}), which does not settle whether it will happen. ${note}`;
+  return { reply, brief: "Uncertain: recent reports do not settle whether it will happen.", reason: reply, confidence: 0.4,
+    source: "Hacker News search, headline only; no language model was available", sources: stories!.map((x) => x.url!).filter(Boolean), basis: "reference" };
 }
 
 const DATED = /\b(?:today|tonight|tomorrow|yesterday|now|date|day|time|year|month|week|recent(?:ly)?|still|yet|price|rate|weather|news|alive|age|old)\b/i;

@@ -13,8 +13,9 @@
  * nothing about the From address people see. A lookup that failed is `unknown`.
  */
 import { evaluateSpf, type SpfReport } from "./spf";
-import { lookup, type Lookup } from "./mail-dns";
+import { failedStatus, lookup, type Lookup } from "./mail-dns";
 import { within } from "./within";
+import { askedLookup, lookupSentence, mechanismsAsked } from "./mail-asked";
 import { readMessage, type MessageReport } from "./mail-headers";
 
 /** An include tree is walked a level at a time, so slow resolvers would add up. */
@@ -37,8 +38,10 @@ export interface DkimKey { selector: string; type: string; bits: number | null; 
 
 export interface EmailSecurityResult {
   domain: string | null;
-  record_type: "TXT" | "MX" | null;
-  /** The DNS answer for `domain` and `record_type`: true for NOERROR, false for NXDOMAIN, null when no resolver answered. */
+  /** The exact name looked up, which can be `_dmarc.` or a selector under `domain`. */
+  lookup_name?: string;
+  record_type: string | null;
+  /** The DNS answer for `lookup_name` and `record_type`: true for NOERROR, false for NXDOMAIN, null when no resolver answered. */
   lookup_ok: boolean | null;
   dns_status?: string | null;
   records?: string[] | null;
@@ -54,6 +57,7 @@ export interface EmailSecurityResult {
   fixes?: string[];
   verdict: "enforced" | "partly_enforced" | "not_enforced" | "nxdomain" | "insufficient_input" | "unknown";
   confidence: number;
+  answer?: string;
   reason: string;
   error?: string;
 }
@@ -62,7 +66,7 @@ export interface EmailSecurityResult {
 export function mailDomain(param: string, text: string): string | null {
   for (const s of [param, text]) {
     const m = /(?:^|[\s@/"'(<=])((?:[a-z0-9_](?:[a-z0-9_-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{1,62})\.?(?=$|[\s/:?#,;)>"'!.])/i.exec(s)?.[1];
-    if (m && m.length <= 253) return m.toLowerCase().replace(/^(?:_dmarc|[a-z0-9-]+\._domainkey|_mta-sts|_smtp\._tls)\./, "");
+    if (m && m.length <= 253) return m.toLowerCase().replace(/^(?:_dmarc|(?:[a-z0-9-]+\.)?_domainkey|_mta-sts|_smtp\._tls)\./, "").replace(/^www\.(?=[^.]+\.)/, "");
   }
   return null;
 }
@@ -116,15 +120,18 @@ export async function checkEmailSecurity(question: string, domainParam = "", typ
   const first = readMessage(pasted);
   const domain = mailDomain(domainParam, "") ?? first?.from_domain ?? mailDomain("", question);
   if (!domain) return refuse("insufficient_input", "no_domain", "No domain or email address was found. Send one such as example.com, or paste a message's From and Authentication-Results headers.");
-  const type = /\bMX\b/i.test(typeParam) || (!typeParam && /\bMX\b/.test(question) && !/\b(?:SPF|DKIM|DMARC)\b/i.test(question)) ? "MX" : "TXT";
-  const [txt, mx] = await Promise.all([lookup(domain, "TXT"), lookup(domain, "MX")]);
-  const asked: Lookup | null = type === "MX" ? mx : txt;
-  const base = { domain, record_type: type, lookup_ok: asked ? asked.status === "NOERROR" : null, dns_status: asked?.status ?? null, records: asked?.records ?? null } as const;
-  if (!txt && !mx) return { ...base, verdict: "unknown", confidence: 0, error: "upstream_unavailable", reason: `Unknown: neither DNS resolver answered for ${domain}. This is an outage, not a domain without protection.` };
-  if ((txt ?? mx)!.status === "NXDOMAIN") {
-    return { ...base, verdict: "nxdomain", confidence: 0.95, reason: `${domain} does not exist in DNS (NXDOMAIN), so it has no SPF, DKIM or DMARC records. Mail claiming to come from it cannot be genuine.` };
-  }
   const wanted = selectorParam.trim() || (/\bselector\s+["']?([a-z0-9][a-z0-9._-]{0,62})/i.exec(question)?.[1] ?? "");
+  const want = askedLookup(domain, domainParam, typeParam, question, wanted);
+  const own = want.name === domain && (want.type === "TXT" || want.type === "MX");
+  const [txt, mx, other] = await Promise.all([lookup(domain, "TXT"), lookup(domain, "MX"), own ? null : lookup(want.name, want.type)]);
+  const asked: Lookup | null = !own ? other : want.type === "MX" ? mx : txt;
+  const failed = asked ? null : await failedStatus(want.name, want.type);
+  const base = { domain, lookup_name: want.name, record_type: want.type, lookup_ok: asked ? asked.status === "NOERROR" : failed ? false : null, dns_status: asked?.status ?? failed, records: asked?.records ?? null } as const;
+  const said = want.named ? `${lookupSentence(want, asked, failed)} ` : "";
+  if (!txt && !mx) return { ...base, verdict: "unknown", confidence: 0, error: "upstream_unavailable", reason: `${said}Unknown: neither DNS resolver gave a usable answer for ${domain}, which does not show a domain without protection.` };
+  if ((txt ?? mx)!.status === "NXDOMAIN") {
+    return { ...base, verdict: "nxdomain", confidence: 0.95, reason: `${said}${domain} does not exist in DNS (NXDOMAIN), so it has no SPF, DKIM or DMARC records. Mail claiming to come from it cannot be genuine.` };
+  }
   const selectors = [...new Set([...(/^[a-z0-9][a-z0-9._-]{0,62}$/i.test(wanted) ? [wanted.toLowerCase()] : []), ...SELECTORS])];
   const [dmarc, spf, keyAnswers, keyZone, sts, tls] = await Promise.all([
     dmarcOf(domain), txt ? within(evaluateSpf(txt.records, (n) => lookup(n, "TXT")), SPF_MS, SPF_LATE) : null, Promise.all(selectors.map((s) => lookup(`${s}._domainkey.${domain}`, "TXT"))),
@@ -145,7 +152,7 @@ export async function checkEmailSecurity(question: string, domainParam = "", typ
   const found = { ...base, spf, dkim: { keys: signsNothing ? [] : keys, selectors_tried: selectors.length, note }, mx: mx?.records ?? null, accepts_mail: accepts,
     mta_sts: sts ? sts.records.some((r) => /^v=STSv1/i.test(r)) : null, tls_reporting: tls ? tls.records.some((r) => /^v=TLSRPTv1/i.test(r)) : null, ...(message ? { message } : {}) };
   if (dmarc === "unread") {
-    return { ...found, spoofing_protection: null, dmarc: null, verdict: "unknown", confidence: 0, error: "dmarc_unread", reason: `Unknown: the DMARC lookup for ${domain} failed, so whether receivers are told to stop forged mail was not established.` };
+    return { ...found, spoofing_protection: null, dmarc: null, verdict: "unknown", confidence: 0, error: "dmarc_unread", reason: `${said}Unknown: the DMARC lookup for ${domain} failed, so whether receivers are told to stop forged mail was not established.` };
   }
 
   const enforcing = dmarc?.policy === "quarantine" || dmarc?.policy === "reject";
@@ -172,7 +179,17 @@ export async function checkEmailSecurity(question: string, domainParam = "", typ
   const where = dmarc && dmarc.found_at !== `_dmarc.${domain}` ? ` The record is inherited from ${dmarc.found_at}.` : "";
   const letter = message ? ` The pasted message ${message.passes_dmarc ? `passed for its From domain ${message.from_domain}` : message.passes_dmarc === false ? `did not pass for its From domain ${message.from_domain}` : "does not carry enough results to judge"}${message.anomalies.length ? `: ${message.anomalies.join("; ")}` : ""}.` : "";
   const mail = accepts === false ? ` The domain accepts no mail${mx!.records.length ? " (null MX)" : " through MX records"}.` : "";
+  const about = mechanismsAsked(question);
+  const facts = [
+    ...(about.has("SPF") ? [!spf ? "its SPF record could not be read" : spf.record ? `it publishes the SPF record "${spf.record.length > 200 ? `${spf.record.slice(0, 200)}…` : spf.record}"${spf.status === "valid" ? ", which is valid" : spf.status === "permerror" ? ", which is broken" : ""}` : "it publishes no SPF record"] : []),
+    ...(about.has("DKIM") ? [active.length ? `it publishes DKIM keys at ${active.map((k) => k.selector).join(", ")}` : signsNothing ? "its DKIM keys are all revoked, which says it signs no mail"
+      : `no DKIM key was found at the ${selectors.length} selectors tried, which does not show that it has none`] : []),
+    ...(about.has("DMARC") ? [dmarc?.record ? `it publishes a DMARC record${dmarc.policy ? ` with p=${dmarc.policy}` : ""}` : "it publishes no DMARC record"] : []),
+    ...(about.has("MX") ? [!mx ? "its MX records could not be read" : accepts ? `it receives mail at ${mx.records.slice(0, 2).map((r) => r.replace(/^\d+\s+/, "")).join(" and ")}` : "it accepts no mail"] : []),
+  ];
+  // The node asks for one lookup; a person asks about a mechanism. Either comes before the overall judgment.
+  const opening = said || (facts.length ? `For ${domain}: ${facts.join("; ")}. ` : "");
   return { ...found, spoofing_protection: protection, dmarc, fixes, verdict: protection === "enforced" ? "enforced" : protection === "partial" ? "partly_enforced" : "not_enforced",
     confidence: spf && spf.status !== "unknown" ? 0.95 : 0.85,
-    reason: `${lead}${where} ${spfSays} DKIM: ${note}${mail}${letter}${fixes.length ? ` First fix: ${fixes[0]}` : ""} A similar-looking domain is a separate risk this does not check.` };
+    ...(opening ? { answer: `${opening}${lead}` } : {}), reason: `${opening}${lead}${where} ${spfSays} DKIM: ${note}${mail}${letter}${fixes.length ? ` First fix: ${fixes[0]}` : ""} A similar-looking domain is a separate risk this does not check.` };
 }

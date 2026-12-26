@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { answerQuestion, bestSentence, declinesToAnswer, citedEverywhere, clip, normaliseCitations, sentences, subjectPhrase, suppliedContext, titleFit, type Source } from "../src/qa";
+import { answerQuestion, bestSentence, citedAnswer, declinesToAnswer, citedEverywhere, clip, normaliseCitations, sentences, subjectPhrase, suppliedContext, titleFit, type Source } from "../src/qa";
 
 test("a supplied passage and its question are told apart", () => {
   const r = suppliedContext("Based on the following text: The Treaty of Westphalia was signed in 1648, ending the Thirty Years War. It established state sovereignty. When did the war end?");
@@ -136,4 +136,39 @@ test("a model that says it does not know is not an answer (audit 2026-12-05)", (
   assert.equal(declinesToAnswer("I cannot determine that from general knowledge."), true);
   assert.equal(declinesToAnswer("There is no known cure for the common cold."), false);
   assert.equal(declinesToAnswer("Canberra is the capital of Australia."), false);
+});
+
+test("a quoted sentence that lacks the number, the year or the superlative asked is not an answer", () => {
+  const octagon = [src(1, "Smoothed octagon", "It is constructed by replacing the corners of a regular octagon with a section of a hyperbola that is tangent to the two sides adjacent to the corner and asymptotic to the sides adjacent to these."),
+    src(2, "Octagon", "In geometry, an octagon is an eight-sided polygon or 8-gon.")];
+  assert.equal(bestSentence("How many sides does an octagon have?", octagon)?.n, 2);
+  const metals = [src(1, "Refractory metals", "They all share some properties, including a melting point above 2000 °C and high hardness at room temperature.")];
+  assert.equal(bestSentence("Which element has the highest melting point of all metals?", metals), null);
+  assert.equal(bestSentence("When did the Berlin Wall fall?", [src(1, "Berlin Wall", "The Berlin Wall was a guarded concrete barrier that divided Berlin before its fall.")]), null);
+  assert.equal(bestSentence("What is the largest planet in the Solar System?", [src(1, "Jupiter", "Jupiter is the fifth planet from the Sun and the largest in the Solar System.")])?.n, 1);
+});
+
+test("/answer lets a model write from the sources on a fresh instance; a caller that has an answer does not", async () => {
+  const real = globalThis.fetch;
+  const { GROQ_API_KEY: key, LLM_POLISH: polish } = process.env;
+  process.env.GROQ_API_KEY = "test-key";
+  delete process.env.LLM_POLISH;
+  let calls = 0;
+  globalThis.fetch = (async (input: string | URL | Request) => {
+    if (!String(input).includes("groq")) return new Response("{}", { status: 404 });
+    calls++;
+    return Response.json({ choices: [{ message: { content: "Rayleigh scattering makes it blue [1]." }, finish_reason: "stop" }] });
+  }) as typeof fetch;
+  const passage = "The daytime sky looks blue because air molecules scatter short wavelengths more than long ones, an effect named Rayleigh scattering.";
+  try {
+    await citedAnswer("Why is the sky blue in this passage?", passage);
+    assert.equal(calls, 0);
+    const r = await answerQuestion("Why is the sky blue in this passage?", passage);
+    assert.equal(calls, 1);
+    assert.match(r.reason, /Rayleigh scattering makes it blue/);
+  } finally {
+    globalThis.fetch = real;
+    if (key === undefined) delete process.env.GROQ_API_KEY; else process.env.GROQ_API_KEY = key;
+    if (polish !== undefined) process.env.LLM_POLISH = polish;
+  }
 });

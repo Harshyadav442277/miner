@@ -46,6 +46,10 @@ export interface PaperResult {
   verdict: string;
   papers: Paper[];
   count: number;
+  /** How many works the index holds for the search, when it said; `count` is how many are listed here. */
+  total_matches?: number;
+  /** The answer in one short sentence, where the question asks one thing of one paper. */
+  brief?: string;
   confidence: number;
   reason: string;
   checked_at: string;
@@ -273,6 +277,9 @@ function askedTitle(s: string): string | null {
   const m = s.match(/^\s*(?:who\s+(?:wrote|authored|published)|who\s+(?:are|were)\s+the\s+(?:(?:first|last|lead|senior)(?:\s+and\s+(?:first|last|senior))?\s+)?authors?\s+of|when\s+was)\s+(?:the\s+)?((?:(?:\d{4}\s+)?(?:research\s+)?(?:paper|article|study|preprint)\s+)?)(?:(?:titled|called|entitled)\s+)?(.+?)(?:\s+(?:paper|article))?(?:\s*,?\s+and\s+(?:when|in\s+what|what\s+year|where|who)\b.*|\s+(?:first\s+)?(?:published|released|written))?\s*\?*\s*$/i);
   const title = m?.[2]?.replace(/^["'‘“]|["'’”]$/g, "").trim();
   if (!title || title.length < 6) return null;
+  // In quotation marks it is a title however it is capitalised: "Highly accurate protein structure prediction with AlphaFold"
+  // was searched as a topic and answered with a 2000 paper (2026-12-26).
+  if (/^["“].*["”]$/.test(m![2]!.trim())) return title;
   const named = title.split(/\s+/).filter((w) => /^[A-Z0-9]/.test(w)).length >= 3;
   return m![1] || named ? title : null;
 }
@@ -618,9 +625,19 @@ export async function findPapers(query: string, limit?: number, timeoutMs = DEFA
     )
     .join(" ");
 
+  // The publisher's notice is a work of its own: "Retraction—Ileal-lymphoid-nodular hyperplasia…" answers whether Wakefield's paper
+  // was retracted, and was listed as the first of five papers on the subject.
+  const notice = /\bretract(?:ed|ion)\b/i.test(query) ? papers.find((p) => /^\W*retract(?:ed|ion)\b/i.test(p.title)) : undefined;
+  if (notice) {
+    const own = /^\W*retracted\b/i.test(notice.title);
+    return { ...base, verdict: "papers", papers: [notice, ...papers.filter((p) => p !== notice)], count: papers.length, confidence: 0.85,
+      brief: own ? "Yes, the paper is marked retracted by its publisher." : `Yes, retracted${notice.year ? `; the notice was published in ${notice.year}` : ""}.`,
+      reason: `Yes, it has been retracted: ${own ? `the publisher's record is titled "${notice.title}"` : `the notice "${notice.title}"${notice.venue ? ` appeared in ${notice.venue}` : ""}${notice.year ? ` in ${notice.year}` : ""}`}${notice.doi ? ` (${notice.doi})` : ""}, according to OpenAlex. Send the paper's DOI for the dated notices Crossref holds.` };
+  }
+
   const ends = exact.length && ENDS.test(query) ? papers[0]!.authors : [];
   if (ends.length > 1) {
-    return { ...base, verdict: "papers", papers, count: papers.length, confidence: 0.9,
+    return { ...base, verdict: "papers", papers, count: papers.length, confidence: 0.9, brief: `First author ${ends[0]}; last author ${ends[ends.length - 1]}.`,
       reason: `The first author of "${papers[0]!.title}" is ${ends[0]} and the last author is ${ends[ends.length - 1]}, of ${ends.length} listed by OpenAlex.` };
   }
 
@@ -632,6 +649,8 @@ export async function findPapers(query: string, limit?: number, timeoutMs = DEFA
       papers,
       count: papers.length,
       confidence: exact.length ? 1 : 0.4,
+      ...(exact.length && /\bwho\b|\bauthors?\b/i.test(query) && papers[0]!.authors.length
+        ? { brief: papers[0]!.authors.length === 1 ? `${papers[0]!.authors[0]} wrote it.` : `${papers[0]!.authors[0]} and ${papers[0]!.authors.length - 1} co-authors wrote it.` } : {}),
       reason: exact.length && /\bwho\b|\bauthors?\b|\bwhen\b|\bwhat year\b/i.test(query) && papers[0]!.authors.length
         ? `"${papers[0]!.title}" was written by ${papers[0]!.authors.join(", ")}${papers[0]!.year ? ` and published in ${papers[0]!.year}` : ""}, according to OpenAlex.`
         : exact.length
@@ -645,6 +664,7 @@ export async function findPapers(query: string, limit?: number, timeoutMs = DEFA
     verdict: "papers",
     papers,
     count: papers.length,
+    ...(typeof body.meta?.count === "number" && !author ? { total_matches: body.meta.count } : {}),
     // The papers are real records, but OpenAlex ranks relevance and nothing here verifies it: the audited
     // ACADEMIC_SEARCH fails were all relevance or reading errors at confidence 1 (calibration-2026-10-26).
     confidence: 0.8,

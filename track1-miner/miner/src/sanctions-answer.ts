@@ -8,90 +8,104 @@
  */
 export const otherText = (o: { name: string; verdict: string; listed_name: string | null; list: string | null }): string => o.verdict === "no_match"
   ? `"${o.name}" was also screened and matched no listing.`
-  : `"${o.name}" was also screened and is a ${o.verdict === "match" ? "potential" : "possible"} match for ${o.listed_name} on the ${o.list} list.`;
+  : `"${o.name}" was also screened and is a ${o.verdict === "match" ? "match" : "possible match"} for ${o.listed_name} on the ${o.list} list.`;
 
 const str = (v: unknown): string => (typeof v === "string" ? v.trim() : "");
-const CAVEAT_NO = "This does not rule out other sanctions or watch lists.";
-const CAVEAT_MATCH = "A name match alone does not establish identity.";
+const series = (items: string[], word: string): string => items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} ${word} ${items[items.length - 1]}`;
 
-/** The lists' own names, as the top miner's answers give them. */
-const LONG: Record<string, string> = {
-  "OFAC SDN": "US Treasury OFAC Specially Designated Nationals (SDN) list",
-  "OFAC Consolidated (non-SDN)": "US Treasury OFAC Consolidated (non-SDN) list",
-  "UN Security Council Consolidated": "UN Security Council Consolidated list",
-  "UK Sanctions List": "UK Sanctions List (FCDO)",
+/** The lists' names in a sentence that ends in "list" or "lists". */
+const SPOKEN: Record<string, string> = {
+  "OFAC SDN": "US Treasury OFAC SDN", "OFAC Consolidated (non-SDN)": "OFAC Consolidated (non-SDN)", "UN Security Council Consolidated": "UN Security Council",
+  "UK Sanctions List": "UK", "EU Financial Sanctions Consolidated List": "EU financial sanctions",
 };
+const spoken = (l: string): string => SPOKEN[l] ?? l;
 
-/** The same lists beside each other, where "lists" follows them. */
-const SHORT: Record<string, string> = { "UK Sanctions List": "UK", "EU Financial Sanctions Consolidated List": "EU Financial Sanctions Consolidated" };
+interface Hit { list?: unknown; id?: unknown; name?: unknown; matched_name?: unknown; type?: unknown; programs?: unknown; score?: unknown; dob_check?: unknown; dob_years?: unknown }
 
-function recordsScreened(b: Record<string, unknown>): number {
-  const checked = Array.isArray(b.lists_checked) ? (b.lists_checked as { entries?: unknown }[]) : [];
-  return checked.reduce((n, l) => n + (typeof l.entries === "number" ? l.entries : 0), 0);
+/** The UK and EU lists' licence notices. */
+const ATTRIBUTION = "UK Sanctions List: Open Government Licence v3.0. EU financial sanctions list: (c) European Union, CC BY 4.0, names normalized for matching.";
+
+/** "35,616 records, lists dated 2026-12-16 to 2026-12-25", or null when no list was counted. */
+function coverage(b: Record<string, unknown>): string | null {
+  const checked = Array.isArray(b.lists_checked) ? (b.lists_checked as { entries?: unknown; published?: unknown }[]) : [];
+  const records = checked.reduce((n, l) => n + (typeof l.entries === "number" ? l.entries : 0), 0);
+  if (!records) return null;
+  const dates = checked.map((l) => str(l.published)).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
+  const dated = !dates.length ? "" : dates[0] === dates[dates.length - 1] ? `, lists dated ${dates[0]}` : `, lists dated ${dates[0]} to ${dates[dates.length - 1]}`;
+  return `${records.toLocaleString("en-US")} records${dated}`;
 }
 
-interface Hit { list?: unknown; name?: unknown; matched_name?: unknown; type?: unknown; programs?: unknown; score?: unknown; dob_check?: unknown; dob_years?: unknown }
-
-/** The UK and EU lists' licence notices (the full text is in `licensing.notices` under `detail=full`). */
-const ATTRIBUTION = "UK Sanctions List: public sector information licensed under the Open Government Licence v3.0. EU financial sanctions list: (c) European Union, reused under CC BY 4.0. European Commission records normalized for name matching.";
-
-/** The sentence for a name screen: what matched what, or what was searched and not found. Pure. */
+/** The sentence for a name screen: the decision first, then what matched what, or what was searched and not found. Pure. */
 export function sanctionsSentence(b: Record<string, unknown>): string | null {
   const verdict = str(b.verdict);
   const subject = str(b.subject) || str(b.name);
   if (!subject) return null;
   const wallet = b.subject_type === "wallet";
   if (verdict === "no_match") {
-    if (wallet) return `No match for wallet ${subject} was found among the digital currency addresses on the OFAC SDN list. ${CAVEAT_NO}`;
-    const checked = Array.isArray(b.lists_checked) ? (b.lists_checked as { list?: unknown }[]) : [];
-    const names = checked.map((l) => str(l.list)).filter(Boolean);
-    const records = recordsScreened(b);
-    if (!names.length || !records) return null;
-    const short = names.map((n) => SHORT[n] ?? n);
-    return `No match for "${subject}" was found on the ${short.length > 1 ? `${short.slice(0, -1).join(", ")} and ${short[short.length - 1]} lists` : `${short[0]} list`}, screened against ${records} records. ${CAVEAT_NO}`;
+    if (wallet) return `No match: wallet ${subject} is not among the digital currency addresses on the OFAC SDN list. An unlisted wallet can still belong to a sanctioned party.`;
+    const names = (Array.isArray(b.lists_checked) ? (b.lists_checked as { list?: unknown }[]) : []).map((l) => str(l.list)).filter(Boolean);
+    const searched = coverage(b);
+    if (!names.length || !searched) return null;
+    return `No match: "${subject}" was not found on the ${series(names.map(spoken), "or")} list${names.length > 1 ? "s" : ""} (${searched}). No other list was screened.`;
   }
   if ((verdict !== "match" && verdict !== "possible_match") || wallet) return null;
-  const hit = (Array.isArray(b.matches) ? b.matches[0] : null) as Hit | null;
+  const hits = (Array.isArray(b.matches) ? b.matches : []) as Hit[];
+  const hit = hits[0];
   const list = str(hit?.list);
   const listed = str(hit?.matched_name) || str(hit?.name);
   if (!hit || !list || !listed) return null;
+  const programs = Array.isArray(hit.programs) ? hit.programs.map(str).filter(Boolean) : [];
   const score = typeof hit.score === "number" ? hit.score : null;
-  const list_ = Array.isArray(hit.programs) ? hit.programs.map(str).filter(Boolean) : [];
-  const programs = list_.join(", ");
-  const type = str(hit.type);
+  const about = [str(hit.type), programs.length ? `program${programs.length > 1 ? "s" : ""} ${programs.join(", ")}` : "", str(hit.id) && `reference ${str(hit.id)}`, score === null ? "" : `score ${score}`].filter(Boolean).join("; ");
+  const entry = `"${listed}" on the ${spoken(list)} list${about ? ` (${about})` : ""}`;
+  if (verdict === "match") {
+    // Every other list that carries as close an entry: a caller who screens for the UK or the EU needs more than the first.
+    const also = [...new Set(hits.filter((m) => typeof m.score === "number" && m.score >= 0.95 && m.dob_check !== "differs").map((m) => str(m.list)))].filter((l) => l && l !== list);
+    return `Match: "${subject}" matches ${entry}${also.length ? `, and the ${series(also.map(spoken), "and")} list${also.length > 1 ? "s" : ""}` : ""}. A name match alone does not establish identity.`;
+  }
   // Why a hit is only possible: the birth year given differs from the listed one, or only part of a listed name matched.
   const years = Array.isArray(hit.dob_years) ? hit.dob_years.join(" or ") : "";
   const why = hit.dob_check === "differs" && years ? `, but its listed birth year ${years} differs from ${String(b.dob_year)}`
     : score !== null && score < 0.9 ? ", on part of the listed name only" : "";
-  const records = recordsScreened(b);
-  // The sentence says what `verdict` and `matched` say: "Viktor Bout" was verdict "match" and "a possible match" in one answer.
-  const kind = verdict === "match" ? "a match" : "a possible match";
-  // Every other list that carries as close an entry: a caller who screens for the UK or the EU needs more than the first.
-  const also = verdict !== "match" ? [] : [...new Set((b.matches as Hit[]).filter((m) => typeof m.score === "number" && m.score >= 0.95 && m.dob_check !== "differs").map((m) => str(m.list)))]
-    .filter((l) => l && l !== list).map((l) => LONG[l] ?? l);
-  const alsoText = also.length ? ` Entries of that name are also on the ${also.length > 1 ? `${also.slice(0, -1).join(", ")} and the ${also[also.length - 1]}` : also[0]}.` : "";
-  return `"${subject}" is ${kind} for "${listed}"${type ? ` (${type})` : ""} on the ${LONG[list] ?? list}${programs ? ` under the program${list_.length > 1 ? "s" : ""} ${programs}` : ""}`
-    + `${records ? `, screened against ${records} records` : ""}${score === null ? "" : `, match score ${score}`}${why}.${alsoText} ${CAVEAT_MATCH} ${CAVEAT_NO}`;
+  return `Possible match, needs review: "${subject}" is close to ${entry}${why}. This is neither a confirmed match nor a clearance.`;
+}
+
+/** A listing as served: a name repeated, an empty field and "no birth year was given" say nothing. Pure. */
+function compact(m: unknown): unknown {
+  if (!m || typeof m !== "object") return m;
+  const o = m as Record<string, unknown>;
+  return Object.fromEntries(Object.entries(o).filter(([k, v]) => v !== null && v !== "" && !(Array.isArray(v) && !v.length)
+    && !(k === "matched_name" && v === o.name) && !(k === "dob_check" && v === "not_given")));
 }
 
 /**
- * The served answer: the whole body, with `answer` replaced by the one sentence that names the list, the programme, the
- * records screened and the identity caveat, repeated as `summary` (the signed manifest says so), and the UK and EU licence
- * notices as `attribution`. Nothing is removed: `verdict`, `confidence`, `match_score`, `matches`, `lists_checked` and
- * `lists_not_checked` are what a compliance caller acts on, and a screen that hides which lists were not read is unsafe.
- * The body itself when it has no screening result to restate. Pure.
+ * The served answer: the decision in one sentence as `answer`, then the scored fields, then the evidence. Each fact is said once.
+ * An answer of 2026-12-26 ran to 4,000 characters: `summary` repeated `answer`, `closest` repeated the first match, `reason`
+ * repeated every list's edition from `lists_checked`, and "Potential match" stood beside "is a match". `verdict`, `confidence`,
+ * `matches`, `lists_checked`, `lists_not_checked` and the reads stay: a compliance caller acts on them, and a screen that hides
+ * which lists were not read is unsafe. The body itself when it has no screening result to restate. Pure.
  */
 export function sanctionsAnswer(b: Record<string, unknown>): Record<string, unknown> {
   if (b.error || typeof b.matched !== "boolean" || typeof b.checked_at !== "string") return b;
   // A wallet match keeps its own sentence, which already names the listed owner.
   const sentence = sanctionsSentence(b) ?? (b.subject_type === "wallet" && b.matched ? str(b.answer) : null);
   if (!sentence) return b;
-  const lists = Array.isArray(b.lists) ? (b.lists as unknown[]).map(str) : [];
   // A wallet screen reads the OFAC wallet list only, so the UK and EU notices do not apply to it.
-  const licensed = b.subject_type !== "wallet" && lists.some((l) => /^(UK|EU) /.test(l));
+  const read = Array.isArray(b.lists_checked) ? (b.lists_checked as { list?: unknown }[]).map((l) => str(l.list)) : [];
+  const licensed = b.subject_type !== "wallet" && read.some((l) => /^(UK|EU) /.test(l));
   const incomplete = Array.isArray(b.missing_requested_lists) && b.missing_requested_lists.length
     ? " Requested coverage missing for " + b.missing_requested_lists.join(", ") + "." : "";
   // The one-sentence answer named the first of two parties asked about; the others follow it.
   const others = Array.isArray(b.also_screened) ? (b.also_screened as Parameters<typeof otherText>[0][]).map((o) => ` ${otherText(o)}`).join("") : "";
-  return { ...b, answer: sentence + others + incomplete, summary: sentence + others + incomplete, ...(licensed ? { attribution: ATTRIBUTION } : {}) };
+  const { answer: _lead, matched, verdict, confidence, match_score, name, lists, matches, closest, reason, subject_type, dob_year, ...rest } = b;
+  const near = closest as { name?: unknown; matched_name?: unknown; list?: unknown; score?: unknown } | null | undefined;
+  return {
+    answer: sentence + others + incomplete, matched, verdict, confidence, match_score, name, lists,
+    matches: Array.isArray(matches) ? matches.map(compact) : matches,
+    // The nearest name below the threshold, for a reviewer; on a hit it is the first of `matches`.
+    ...(verdict === "no_match" && near ? { closest: { name: str(near.matched_name) || near.name, list: near.list, score: near.score } } : {}),
+    reason: str(reason).replace(/ Screened against [\s\S]*? entries\), names and aliases\./, ""),
+    ...(subject_type ? { subject_type } : {}), ...(dob_year ? { dob_year } : {}),
+    ...rest, ...(licensed ? { attribution: ATTRIBUTION } : {}),
+  };
 }

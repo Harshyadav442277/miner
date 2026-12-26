@@ -22,6 +22,15 @@ export interface UrlSafeResult extends UrlScanResult {
   sources?: SourceResult[];
 }
 
+/** Pages their owners publish so that filters can be tested; Google's lists its own as malware or phishing on purpose. */
+const TEST_PAGES: Array<[RegExp, string]> = [
+  [/^(?:testsafebrowsing\.appspot\.com|malware\.testing\.google\.test)$/i, "Google's own Safe Browsing test site, whose pages are made to be flagged as malware, phishing or unwanted software"],
+  [/^(?:www\.)?wicar\.org$|^malware\.wicar\.org$/i, "the WICAR test site, whose pages are made to set off malware filters"],
+];
+export function testPage(host: string): string | null {
+  return TEST_PAGES.find(([re]) => re.test(host))?.[1] ?? null;
+}
+
 /** The scan, restated as which sources list it. Pure. */
 export function listing(r: UrlScanResult): UrlSafeResult {
   if (!r.checks || !r.url) return r;
@@ -38,6 +47,11 @@ export function listing(r: UrlScanResult): UrlSafeResult {
     return { ...r, sources, listed: sources.some(s => s.result === "listed") ? true :
       sources.every(s => s.result === "not_listed") ? false : null };
   }
+  const test = testPage(new URL(r.url).hostname);
+  if (test && r.verdict !== "unsafe") {
+    return { ...r, verdict: "suspicious", confidence: 0.8, listed: false, sources,
+      reason: `Treat it as unsafe: ${new URL(r.url).hostname} is ${test}. A browser that uses such a list warns on it, although the page itself is a harmless test and neither DNS blocklist read here blocks the host.` };
+  }
   const listedBy = sources.filter((s) => s.result === "listed");
   const clear = sources.filter((s) => s.result === "not_listed");
   const silent = sources.filter((s) => s.result === "unavailable" || s.result === "unknown");
@@ -51,6 +65,12 @@ export function listing(r: UrlScanResult): UrlSafeResult {
       reason: `Listed: ${host} is flagged as malicious by ${listedBy.length} of ${sources.length} threat sources checked: ${names(listedBy)}.` +
         `${clear.length ? ` ${names(clear)} did not flag it.` : ""}${gap}${moved}${markers}` };
   }
+  // The scan's own warning stands beside a clean or an empty listing: metamask-wallet-verify.xyz, which no longer resolves,
+  // was "Unknown: this is an outage" here while /url-scan called it suspicious (2026-12-26).
+  if (r.verdict === "suspicious") {
+    return { ...r, listed: silent.length || !clear.length ? null : false, sources, reason: `${r.reason}${moved}` };
+  }
+  if (r.verdict === "unreachable") return { ...r, listed: null, sources };
   if (!clear.length) {
     return { ...r, verdict: "unknown", confidence: 0, listed: null, sources, error: r.error ?? "upstream_unavailable",
       reason: `Unknown: no threat source answered for ${host}, so whether it is listed could not be checked. This is an outage, not a clean result.` };

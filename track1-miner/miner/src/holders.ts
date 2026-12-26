@@ -235,7 +235,7 @@ export async function tokenByAddress(chain: string, address: string, fallback = 
  * holds no count.
  */
 export async function geckoToken(chain: string, address: string): Promise<Token | null> {
-  const net = CHAINS[chain]?.gecko;
+  const net = CHAINS[chain]?.gecko ?? (chain === "bsc" ? "bsc" : undefined);
   if (!net || !permitted(GECKO)) return null;
   try {
     const j = (await getJson(`${GECKO}/networks/${net}/tokens/${address.toLowerCase()}/info`)) as
@@ -460,6 +460,18 @@ export async function lookupHolders(question: string, requested?: HolderRequest)
 
   // A chain with no index read here is said so: "on bsc" probed Ethereum and the others, then blamed an outage.
   const unread = named ? null : `${requested?.chain ?? ""} ${text}`.match(/\b(?:on\s+)?(bsc|bnb(?:\s+(?:smart\s+)?chain)?|binance\s+smart\s+chain|avalanche|solana|tron)\b/i)?.[1];
+  // BNB Chain has no Blockscout index, and GeckoTerminal's token index holds its counts: five of ten routed questions asked
+  // for one and were refused (2026-12-26).
+  if (unread && address && /^(?:bsc|bnb|binance)/i.test(unread)) {
+    const t = await geckoToken("bsc", address);
+    if (t) {
+      const name = `${t.name ?? t.symbol ?? "The token"}${t.symbol && t.name ? ` (${t.symbol})` : ""}`;
+      return { ...empty, symbol: t.symbol, name: t.name, address, chain: "bsc", holders: t.holders, verdict: "holder_count", confidence: 0.8,
+        reason: `${name} on BNB Chain has ${t.holders!.toLocaleString("en-US")} distinct holder addresses, read from GeckoTerminal's token index at contract ${address}. That index is refreshed through the day, so the count can trail the chain.` };
+    }
+    return { ...empty, address, chain: "bsc", verdict: "unknown", confidence: 0, error: "count_unavailable",
+      reason: `No holder count for ${address} on BNB Chain could be read: GeckoTerminal's token index holds none or did not answer, and no other index of that chain is read here. No count is guessed.` };
+  }
   if (unread) {
     return { ...empty, address, chain: null, verdict: "unknown", confidence: 0, error: "unsupported_chain",
       reason: `Holder counts are not read for ${/^(?:bsc|bnb|binance)/i.test(unread) ? "BNB Chain" : unread}: the holder index used here covers ${Object.values(CHAINS).map((c) => c.label).join(", ")}. No count is given, and another chain's count is not substituted.` };

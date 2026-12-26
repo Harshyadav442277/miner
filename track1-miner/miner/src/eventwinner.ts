@@ -64,6 +64,12 @@ export function labelFit(asked: string, label: string): number | null {
   return extra <= 2 ? extra : null;
 }
 
+/** "2024 Copa América final" is settled by the tournament's own winner when the final's item names none. */
+const finalOf = (asked: string, label: string): number | null => {
+  const f = /\s+finals?$/i.test(asked) ? labelFit(asked.replace(/\s+finals?$/i, ""), label) : null;
+  return f === null ? null : f + 3;
+};
+
 function when(e: Entity): string | null {
   const t = e.claims?.["P582"]?.[0]?.mainsnak.datavalue?.value?.time ?? e.claims?.["P585"]?.[0]?.mainsnak.datavalue?.value?.time;
   if (!t) return null;
@@ -114,11 +120,22 @@ export async function findEventWinner(question: string, now = new Date()): Promi
   const folded = fold(asked) !== asked.toLowerCase() ? fold(asked) : null;
   const searches = await Promise.all([asked, ...(yearFirst ? [yearFirst] : []), ...(folded ? [folded] : [])].map((s) =>
     api({ action: "wbsearchentities", language: "en", type: "item", limit: "7", search: s }) as Promise<{ search?: Array<{ id: string; label?: string }> }>));
+  // The label search matches prefixes, and "Wimbledon 2024 men's singles final" is no prefix of "2024 Wimbledon
+  // Championships – Men's singles final": the full-text index finds it, and labelFit still decides (2026-12-26).
+  if (!searches.some((r) => (r.search ?? []).some((x) => x.label && labelFit(asked, x.label) !== null))) {
+    const whole = asked.replace(/\s+finals?$/i, "");
+    const full = (await api({ action: "query", list: "search", srsearch: whole, srlimit: "8" })) as { query?: { search?: Array<{ title: string }> } };
+    const ids = (full.query?.search ?? []).map((x) => x.title).filter((x) => /^Q\d+$/.test(x));
+    if (ids.length) {
+      const named = (await api({ action: "wbgetentities", props: "labels", languages: "en|mul", ids: ids.join("|") })) as { entities?: Record<string, Entity> };
+      searches.push({ search: ids.map((id) => ({ id, label: label(named.entities?.[id]) ?? undefined })) });
+    }
+  }
   const seen = new Set<string>();
   const found = { search: searches.flatMap((r) => r.search ?? []).filter((s) => !seen.has(s.id) && seen.add(s.id)) };
   // Closest label first; the search's own order breaks a tie.
   const ids = (found.search ?? [])
-    .map((s, i) => ({ id: s.id, fit: s.label ? labelFit(asked, s.label) : null, i }))
+    .map((s, i) => ({ id: s.id, fit: s.label ? labelFit(asked, s.label) ?? finalOf(asked, s.label) : null, i }))
     .filter((s): s is { id: string; fit: number; i: number } => s.fit !== null)
     .sort((x, y) => x.fit - y.fit || x.i - y.i)
     .map((s) => s.id);

@@ -250,8 +250,9 @@ export function toLists(reads: ListRead[], failed: ListName[], notScreened: List
 
 async function download(): Promise<SanctionsLists> {
   if (process.env.SANCTIONS_INDEX_URL) return primaryLists();
-  const [lists, eu] = await Promise.all([primaryLists(), loadTracker()]);
-  return addTracker(lists, eu);
+  const lists = await primaryLists();
+  // The tracker stands in for the EU list, so it is read only when the index does not carry that list.
+  return lists.not_screened.includes("EU Financial Sanctions Consolidated List") ? addTracker(lists, await loadTracker()) : lists;
 }
 
 async function primaryLists(): Promise<SanctionsLists> {

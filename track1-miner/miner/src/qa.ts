@@ -73,7 +73,7 @@ export function suppliedContext(text: string): { context: string; question: stri
 
 const STOP = new Set("a an the of in on at to for and or is are was were be been what who whom whose when where why how which does do did can could should would will with by from about as that this these those it its into than then there their they have has had many much get got".split(" "));
 const words = (s: string): string[] => String(s).toLowerCase().match(/[a-z0-9]+/g)?.filter((w) => !STOP.has(w)) ?? [];
-const IRREGULAR: Record<string, string> = { wrote: "writ", written: "writ", writer: "writ", writes: "writ", write: "writ", writing: "writ", author: "writ", authored: "writ" };
+const IRREGULAR: Record<string, string> = { wrote: "writ", written: "writ", writer: "writ", writes: "writ", write: "writ", writing: "writ", author: "writ", authored: "writ", side: "side", sides: "side", sided: "side" };
 /**
  * Words reduced to a rough stem for matching only, so "Who painted the Mona
  * Lisa?" meets "a portrait painting by Leonardo" and "invented" meets
@@ -121,6 +121,23 @@ function cueBonus(question: string, sentence: string): number {
   return 0;
 }
 
+const SUPERLATIVE: Array<[RegExp, RegExp]> = [
+  [/\b(?:largest|biggest|greatest)\b/i, /\b(?:largest|biggest|greatest)\b/i], [/\bhighest\b/i, /\bhighest\b/i], [/\btallest\b/i, /\b(?:tallest|highest)\b/i],
+  [/\blowest\b/i, /\blowest\b/i], [/\bsmallest\b/i, /\bsmallest\b/i], [/\blongest\b/i, /\blongest\b/i], [/\bdeepest\b/i, /\bdeepest\b/i],
+  [/\bfastest\b/i, /\bfastest\b/i], [/\boldest\b/i, /\b(?:oldest|earliest)\b/i], [/\bmost\s+(?:populous|abundant|common)\b/i, /\bmost\s+(?:populous|abundant|common|populated)\b/i],
+];
+/**
+ * Whether a sentence lacks the very thing asked, whatever words it shares: a number for "how many", a year for "when", the
+ * superlative for "which has the highest". Without a model, "How many sides does an octagon have?" was answered with the
+ * construction of a smoothed octagon, and the metal with the highest melting point with "all share a melting point above
+ * 2000 °C", each as `answered` (production, 2026-12-26). Pure.
+ */
+export function lacksTheAsked(question: string, sentence: string): boolean {
+  if (/\bhow\s+many\b/i.test(question) && !/\d|\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|dozens?|hundreds?|thousands?|millions?|billions?|no|single|pair|both)\b/i.test(sentence)) return true;
+  if (/^\s*when\b|\b(?:what|which)\s+(?:year|date)\b/i.test(question) && !/\b\d{3,4}\b|\bcentury\b|\bevery\b|\bannual/i.test(sentence)) return true;
+  return SUPERLATIVE.some(([asked, said]) => asked.test(question) && !said.test(sentence));
+}
+
 /**
  * How well an article's title fits the question, to break ties between
  * quoted sentences that share as many words with it. Pure.
@@ -162,19 +179,25 @@ export function bestSentence(question: string, sources: Source[]): { sentence: s
   const needed = Math.max(1, Math.ceil(want.size / 2));
   const work = ASKS_WORK.test(question);
   let best = null as { sentence: string; n: number; rank: number } | null;
+  // "Smoothed octagon" beside "Octagon": where an article's whole title is what the question names, one that only contains
+  // that title is about something narrower.
+  const asked = new Set(stems(question));
+  const exact = sources.map((x) => stems(x.title)).filter((t) => t.length && t.every((w) => asked.has(w)));
   for (const s of sources) {
     // A quarter point: the title breaks ties between sentences, it never
     // outweighs a word: "Canada is a country in North America" must not beat
     // "Ottawa is the capital city of Canada".
     const fit = s.kind === "Wikipedia" ? titleFit(question, s.title) / 4 : 0;
+    const own = stems(s.title);
+    const narrower = s.kind === "Wikipedia" && own.some((w) => !asked.has(w)) && exact.some((t) => t.every((w) => own.includes(w)));
     for (const sentence of sentences(s.text)) {
       const has = new Set(stems(sentence));
-      if (!numbers.every((n) => has.has(n))) continue;
+      if (!numbers.every((n) => has.has(n)) || lacksTheAsked(question, sentence)) continue;
       const score = [...want].filter((w) => has.has(w)).length + cueBonus(question, sentence);
       if (score < needed) continue;
       // A sentence defining a film or a band, for a question about neither,
       // is a title collision: "A Walk on the Moon is a 1999 American drama film".
-      const rank = score + fit - (!work && WORK.test(sentence) ? 1.5 : 0);
+      const rank = score + fit - (!work && WORK.test(sentence) ? 1.5 : 0) - (narrower ? 1.5 : 0);
       const text = sentence.trim();
       // On a tie the shorter sentence, which says the same in fewer words:
       // "Canberra is the capital city of Australia." over the ACT's definition.
@@ -283,7 +306,11 @@ const SYSTEM =
   "'The sources do not' naming what is missing. If they contain none of the answer, reply exactly: The sources do not say. " +
   "At most 70 words, plain text, no preamble, no lists.";
 
-export async function citedAnswer(text: string, contextParam = ""): Promise<QaResult> {
+/**
+ * `primary`: the answer itself is asked for (/answer), so a model may write it from the sources on any instance. Marked as a mere
+ * improvement it hardly ever ran, and what was quoted instead often missed the point: QUESTION_ANSWERING went from 0.23 to 0.
+ */
+export async function citedAnswer(text: string, contextParam = "", primary = false): Promise<QaResult> {
   const raw = String(text ?? "").trim().slice(0, 6_000);
   const supplied = contextParam.trim()
     ? { context: contextParam.trim().slice(0, 6_000), question: raw }
@@ -329,7 +356,7 @@ export async function citedAnswer(text: string, contextParam = ""): Promise<QaRe
       reason: `According to Wikipedia's "${release.title}" article, ${said.replace(/\.$/, "")} [${release.n}].` };
   }
   const user = `${sources.map((s) => `[${s.n}] ${s.title}: ${s.text}`).join("\n\n")}\n\nQuestion: ${question}`;
-  const reply = await phrase({ system: SYSTEM, user, maxTokens: 220, polish: true });
+  const reply = await phrase({ system: SYSTEM, user, maxTokens: 220, polish: !primary });
   const tidy = reply === null ? null : normaliseCitations(reply);
   const phrased = tidy && !/[.!?]$/.test(tidy) ? `${tidy}.` : tidy;
   const where = (n: number): string => sources[n - 1]!.kind === "Wikipedia" ? `Wikipedia's "${sources[n - 1]!.title}"` : "the supplied text";
@@ -369,10 +396,10 @@ export async function answerQuestion(text: string, contextParam = ""): Promise<Q
   // A sum or a unit conversion is computed, not looked up.
   const computed = contextParam.trim() ? null : unitAnswer(String(text ?? "")) ?? sumReply(String(text ?? ""))?.reply ?? null;
   if (computed) return { question: text.trim(), verdict: "answered", confidence: 0.99, method: "computed", citations: [], reason: computed };
-  const r = await citedAnswer(text, contextParam);
+  const r = await citedAnswer(text, contextParam, true);
   const supplied = Boolean(contextParam.trim()) || Boolean(suppliedContext(String(text ?? "").trim().slice(0, 6_000)));
   if (r.verdict !== "not_in_sources" || supplied || !r.question) return r;
-  const said = await phrase({ system: KNOWLEDGE_SYSTEM, user: r.question, maxTokens: 220, polish: true }).catch(() => null);
+  const said = await phrase({ system: KNOWLEDGE_SYSTEM, user: r.question, maxTokens: 220 }).catch(() => null);
   const answer = said?.replace(/\s+/g, " ").trim();
   if (!answer || /^the sources do not/i.test(answer) || answer.length < 12) return r;
   // A model that says it does not know, or sees no question, has not answered: "What is the capital of the made-up

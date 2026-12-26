@@ -53,7 +53,18 @@ const NOISE = new Set(["mr", "mrs", "ms", "dr", "the", "ltd", "llc", "inc", "co"
   "of", "and", "dot"]);
 const LONG_NOISE = [...NOISE].filter((w) => w.length >= 6);
 /** A legal-form word with a slip in it ("LIIMTED", "CMOPANY", "COMPNAY") is as much noise as the word: one edit, 6+ letters. */
-const typoOfNoise = (t: string): boolean => t.length >= 6 && LONG_NOISE.some((n) => Math.abs(n.length - t.length) <= 1 && editDistance(t, n) <= 1);
+const typoOfNoise = (t: string): boolean => {
+  if (t.length < 6) return false;
+  // Asked once a word: a cold instance reads 200,000 list words, 50,000 of them distinct.
+  let typo = noiseTypos.get(t);
+  if (typo === undefined) {
+    // One slip leaves the first two letters alike, shifted by one or swapped, so the distance is worked out for few words.
+    typo = LONG_NOISE.some((n) => Math.abs(n.length - t.length) <= 1 && (t[0] === n[0] || t[1] === n[1] || t[1] === n[0] || t[0] === n[1]) && editDistance(t, n) <= 1);
+    if (noiseTypos.size < 100_000) noiseTypos.set(t, typo);
+  }
+  return typo;
+};
+const noiseTypos = new Map<string, boolean>();
 const ABBREVIATIONS: Record<string, string> = {
   grp: "group", mkt: "market", intl: "international", hldg: "holding", hldgs: "holdings", svc: "service",
   svcs: "services", mgmt: "management", assn: "association", natl: "national", mfg: "manufacturing", bros: "brothers",
@@ -93,11 +104,15 @@ export const hasInvisible = (s: string): boolean => new RegExp(INVISIBLE.source,
  * the other a separator between two ("Viktor<U+2800>Vekselberg"), and a character cannot say which, so screenParties scores both.
  */
 export function nameTokens(s: string, fold: Fold = "auto", gap = false): string[] {
-  const folded = latinise(String(s ?? "").slice(0, 2_000).replace(/\p{So}/gu, (c) => foldCompat(c)).replace(INVISIBLE, gap ? " " : ""), fold).normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase()
-    // "Limited liability company" in Russian: one legal form of four words.
-    .replace(/\bs\s+ogranichenn\w*\s+otvetstvennost\w*/g, " ")
-    .replace(/(?<=[a-z])[013457](?=[a-z])/g, (d) => LEET[d]!);
-  const words = folded.replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter(Boolean)
+  const raw = String(s ?? "").slice(0, 2_000);
+  // Printable ASCII holds no look-alike, invisible or accented character and no symbol to fold, except "^" and "`", which are
+  // deleted as symbols: the other steps would leave it as it is.
+  const folded = (/^[ -\]_a-~]*$/.test(raw) ? raw
+    : latinise(raw.replace(/\p{So}/gu, (c) => foldCompat(c)).replace(INVISIBLE, gap ? " " : ""), fold).normalize("NFKD").replace(/\p{M}/gu, "")).toLowerCase();
+  // "Limited liability company" in Russian: one legal form of four words. Each step only where it can change something.
+  const plain = folded.includes("ogranichenn") ? folded.replace(/\bs\s+ogranichenn\w*\s+otvetstvennost\w*/g, " ") : folded;
+  const spelled = /[013457]/.test(plain) ? plain.replace(/(?<=[a-z])[013457](?=[a-z])/g, (d) => LEET[d]!) : plain;
+  const words = spelled.replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter(Boolean)
     // Own keys only: the token "constructor" (OFAC SDN 51153) read Object.prototype.constructor and crashed the matcher
     // for every name with a one-letter word ("A.P. Moller-Maersk", "J.P. Morgan"), production 2026-12-04.
     .map((t) => (Object.hasOwn(ABBREVIATIONS, t) ? ABBREVIATIONS[t]! : t.slice(0, 40)));
@@ -129,7 +144,7 @@ export const TITLES = new Set(["president", "vice", "prime", "minister", "chairm
   "captain", "capt", "commander", "cdr", "admiral", "adm", "lieutenant", "lt", "sergeant", "sgt", "marshal", "ayatollah", "sheikh",
   "shaykh", "sheik", "imam", "mullah", "sayyid", "hajji", "prince", "princess", "king", "queen", "emir", "sultan", "sir", "dame",
   "lord", "lady", "senator", "governor", "mayor", "ambassador", "judge", "professor", "prof", "excellency", "honorable", "hon",
-  "mister", "madam", "miss", "mx", "reverend", "rev", "father", "chief", "comrade"]);
+  "mister", "madam", "director", "secretary", "deputy", "miss", "mx", "reverend", "rev", "father", "chief", "comrade"]);
 
 /** Edit distance with adjacent swaps, for deciding whether a one-word name is a near-exact spelling. */
 export function editDistance(a: string, b: string): number {

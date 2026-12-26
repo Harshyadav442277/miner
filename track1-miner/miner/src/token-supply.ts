@@ -14,12 +14,12 @@
  * (0x…dEaD and the zero address). A token that burns by reducing totalSupply has
  * already removed it from the total. Circulating supply needs a list of treasury
  * and locked wallets that is not on-chain, so it is not computed, and the answer
- * says so. EVM chains only: no Solana SPL.
+ * says so. An SPL token on Solana is read by its mint (solana-supply.ts).
  */
 import { chainIdIn as resolvedId } from "./chains";
 import { dayBlock } from "./date-block";
 import { addressForSymbol, chainLabel, contractAddress, resolveChain, tokenSymbol } from "./holders";
-import { knownToken, nativeCoin, TABLE_NOTE, TOKEN_NAMES } from "./known-tokens";
+import { knownToken, nativeCoin, SOLANA_TOKENS, TABLE_NOTE, TOKEN_NAMES } from "./known-tokens";
 import { pastRpcs } from "./archive-rpcs";
 import { supplyWindow, SupplyReadError } from "./supply-window";
 import { RPCS } from "./wallet";
@@ -257,6 +257,19 @@ async function readAsked(question: string, tokenParam: string, chainParam: strin
   // chain was named (audit 2026-12-05).
   const networkText = [chainParam, question, /\s/.test(tokenParam.trim()) ? tokenParam : ""].join(" ");
   const foreign = networkText.match(/\b(solana|tron|bitcoin|cardano|aptos|algorand|stellar|xrp|polkadot|dogecoin|litecoin|sui|ton)\b/i)?.[1];
+  if (foreign && /^solana$/i.test(foreign)) {
+    const written = phrase.symbol ?? (tokenParam.trim() && !/\s/.test(tokenParam.trim()) ? tokenParam.trim().toUpperCase() : tokenSymbol(question));
+    const symbol = written ? TOKEN_NAMES[written] ?? written : null;
+    const mint = symbol ? SOLANA_TOKENS[symbol] : undefined;
+    const past = blockParam.trim() || /\b(?:block|slot|yesterday|last\s+(?:week|month|year)|\d{4}-\d{2}-\d{2}|(?:19|20)\d\d)\b/i.test(question);
+    if (mint && !past) return solanaSupply(mint, empty("unknown", ""), symbol);
+    if (!past) {
+      return empty(nativeCoin(symbol ?? "") ? "not_a_token" : "insufficient_input", nativeCoin(symbol ?? "")
+        ? `${symbol} is the native coin of ${nativeCoin(symbol!)!.of}, not an SPL token, so it has no mint supply to read.`
+        : `${symbol ? `The mint of ${symbol} on Solana is not known here` : "No Solana token was named"}, so no supply is given. Send the token's mint address.`,
+        { chain: "solana", symbol, error: nativeCoin(symbol ?? "") ? "native_coin" : "mint_needed" });
+    }
+  }
   if (foreign) {
     return empty("unknown", `${foreign[0]!.toUpperCase()}${foreign.slice(1).toLowerCase()} is not an EVM chain. Only EVM chains (Ethereum, Base, Arbitrum, Optimism, Polygon and the like) are read here, so no supply is given for it and Ethereum was not read instead.`, { error: "unsupported_chain" });
   }

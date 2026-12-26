@@ -25,14 +25,15 @@ test("sanctions: matched follows the verdict, and an unscreened subject is not c
   const m = sanctionsIntentFields(screened("match", [hit(0.97)], hit(0.97)));
   assert.equal(m.matched, true);
   assert.equal(m.name, "Rosneft");
-  assert.deepEqual(m.lists, ["OFAC SDN", "UN Security Council Consolidated"]);
+  assert.deepEqual(m.lists, ["OFAC SDN"], "the lists it was matched on; lists_checked names the others");
   assert.equal(m.match_score, 0.97);
   assert.equal(m.verdict, "match", "the existing fields stay");
   // The intent counts near-matches on spelling or transliteration.
   assert.equal(sanctionsIntentFields(screened("possible_match", [hit(0.91)])).matched, true);
   const clear = sanctionsIntentFields(screened("no_match", [], hit(0.84)));
   assert.equal(clear.matched, false);
-  assert.equal(clear.match_score, 0.84);
+  assert.deepEqual(clear.lists, ["OFAC SDN", "UN Security Council Consolidated"]);
+  assert.equal(clear.match_score, 0, "no match has no match score; the nearest name keeps its own in closest");
   const outage = sanctionsIntentFields(screened("unknown"));
   assert.equal(outage.matched, null);
   assert.equal(outage.match_score, null);

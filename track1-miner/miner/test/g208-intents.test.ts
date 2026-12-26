@@ -80,9 +80,9 @@ test("token supply: agreeing providers verify; a disagreement and a non-token ar
 
 test("token supply: every listed contract is a well-formed address on a supported chain", () => {
   for (const [chain, tokens] of Object.entries(KNOWN_TOKENS)) {
-    assert.ok(["ethereum", "base", "arbitrum", "optimism", "polygon"].includes(chain), chain);
+    assert.ok(["ethereum", "base", "arbitrum", "optimism", "polygon", "bsc"].includes(chain), chain);
     for (const [symbol, address] of Object.entries(tokens)) {
-      assert.match(symbol, /^[A-Z]{2,5}$/);
+      assert.match(symbol, /^[A-Z0-9]{2,6}$/);
       assert.match(address, /^0x[0-9a-fA-F]{40}$/, `${chain} ${symbol}`);
     }
   }

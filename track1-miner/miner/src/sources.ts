@@ -91,7 +91,7 @@ export const SOURCES: Source[] = [
   { id: "uk-sanctions", name: "UK Sanctions List (FCDO)", hosts: ["sanctionslist.fcdo.gov.uk"], status: "conditional", licence: "Open Government Licence v3.0", terms: "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/", read: "2026-11-08", basis: "The GOV.UK page publishing the list (gov.uk/government/publications/the-uk-sanctions-list) puts its content under OGL v3.0, which allows commercial reuse if the source is acknowledged. Read through the prebuilt index.", condition: { text: "Acknowledge the source with the OGL attribution statement", met: "yes", notice: "UK Sanctions List (FCDO): contains public sector information licensed under the Open Government Licence v3.0." } },
   { id: "eu-sanctions", name: "EU financial sanctions consolidated list (European Commission)", hosts: ["webgate.ec.europa.eu", "data.europa.eu"], status: "conditional", licence: "Commission reuse policy (Decision 2011/833/EU), CC BY 4.0", terms: "https://commission.europa.eu/legal-notice_en", read: "2026-11-08", basis: "data.europa.eu lists the file under the European Commission reuse notice; the Commission's legal notice licenses its content under CC BY 4.0: reuse allowed if credit is given and changes are indicated. Read through the prebuilt index or the Commission tracker financial records.", condition: { text: "Credit the European Commission and say the data was changed", met: "yes", notice: "EU financial sanctions list: © European Union, reused under CC BY 4.0; names re-encoded into a search index." } },
   { id: "gleif", name: "GLEIF", hosts: ["api.gleif.org", "search.gleif.org"], status: "licensed", licence: "CC0 1.0", terms: "https://www.gleif.org/en/meta/lei-data-terms-of-use", read: R, basis: "LEI data are provided under CC0." },
-  { id: "sec", name: "US SEC EDGAR", hosts: ["www.sec.gov", "data.sec.gov"], status: "conditional", licence: "Public domain (US Government); fair-access policy", terms: "https://www.sec.gov/about/developer-resources", read: R, basis: "Fair access: at most 10 requests per second; unclassified bots are blocked.", condition: { text: "At most 10 requests per second, from a declared user agent", met: "unchecked" } },
+  { id: "sec", name: "US SEC EDGAR", hosts: ["www.sec.gov", "data.sec.gov", "efts.sec.gov"], status: "conditional", licence: "Public domain (US Government); fair-access policy", terms: "https://www.sec.gov/about/developer-resources", read: R, basis: "Fair access: at most 10 requests per second; unclassified bots are blocked.", condition: { text: "At most 10 requests per second, from a declared user agent", met: "unchecked" } },
   { id: "federal-register", name: "US Federal Register (Office of the Federal Register)", hosts: ["www.federalregister.gov"], status: "conditional", licence: "US Government work (17 U.S.C. 105), not confirmed on the site", terms: "https://www.federalregister.gov/reader-aids/developer-resources/rest-api", read: "2026-11-16", basis: "The developer page says no API keys are needed. The legal-status page renders client-side and was not read. Read only for an entity that matches no SEC registrant by name.", condition: { text: "Confirm the reuse terms on federalregister.gov", met: "unchecked" } },
   // Research and reference
   { id: "openalex", name: "OpenAlex", hosts: ["api.openalex.org"], status: "licensed", licence: "CC0", terms: "https://help.openalex.org/access/pricing/", read: R, basis: "Data released under CC0. Keyless calls share $0.10 a day per IP." },
@@ -105,6 +105,7 @@ export const SOURCES: Source[] = [
   { id: "endoflife", name: "endoflife.date", hosts: ["endoflife.date"], status: "licensed", licence: "MIT", terms: "https://github.com/endoflife-date/endoflife.date/blob/master/LICENSE", read: R, basis: "MIT licence on the project's data repository." },
   { id: "datamuse", name: "Datamuse", hosts: ["api.datamuse.com"], status: "licensed", licence: "Free use to 100,000 requests a day", terms: "https://www.datamuse.com/api/", read: R, basis: "Usable without restriction and without a key up to 100,000 requests a day, until 1 January 2027." },
   // Search, news and models
+  { id: "hn-algolia", name: "Hacker News search (Algolia)", hosts: ["hn.algolia.com"], status: "unread", licence: "Unknown", terms: "https://hn.algolia.com/api", read: null, basis: "The keyless public search API of Hacker News; only a story's title, date and link are read. Its terms were not read." },
   { id: "google-news", name: "Google News RSS", hosts: ["news.google.com"], status: "barred", licence: "Google Terms", terms: "https://policies.google.com/terms", read: "2026-10-14", basis: "Non-commercial feed (GAPS G189)." },
   { id: "ons", name: "UK Office for National Statistics", hosts: ["www.ons.gov.uk"], status: "conditional", licence: "Open Government Licence v3.0", terms: "https://www.ons.gov.uk/help/termsandconditions", read: "2026-12-05", basis: "The terms page says most ONS content is published under the Open Government Licence and some content is exempt; the CPI series page states no exemption. Attribution is required.", condition: { text: "Name the Office for National Statistics in each answer", met: "yes" } },
   { id: "npm-registry", name: "npm registry", hosts: ["registry.npmjs.org"], status: "unread", licence: "Unknown", terms: "https://docs.npmjs.com/policies/terms", read: null, basis: "Read only for a package's latest version number and whether a named release exists; terms not read." },
@@ -120,7 +121,8 @@ export const SOURCES: Source[] = [
 ];
 
 /** Hosts that appear in src/ as examples, fixtures or links, never fetched. */
-export const NOT_UPSTREAM = ["miner-wine.vercel.app", "example.com", "x.example", "2fexample.com"];
+// The last two are pages an answer links to; the records come from the EBI and NCBI hosts above.
+export const NOT_UPSTREAM = ["miner-wine.vercel.app", "example.com", "x.example", "2fexample.com", "europepmc.org", "pubmed.ncbi.nlm.nih.gov"];
 
 const ORDER: LicenceStatus[] = ["licensed", "conditional", "unclear", "unread", "barred"];
 
@@ -164,7 +166,7 @@ export const ENDPOINT_SOURCES: Record<string, string[]> = {
   // cve.ts reads the fkie-cad mirror of NVD records from raw.githubusercontent.com, the host registered for
   // "ofac-list", so that id is listed too; the data is the NVD's.
   "/cve": ["cve", "nvd", "ofac-list"],
-  "/news-search": ["endoflife", "google-news", "groq", "openfda", "wikidata", "wikipedia", "workers-ai"],
+  "/news-search": ["clinicaltrials", "endoflife", "google-news", "groq", "hn-algolia", "openfda", "wikidata", "wikipedia", "workers-ai"],
   "/convert": ["bitstamp", "coinbase", "ecb", "frankfurter"],
   "/gas-price": ["chain-rpcs", "drpc", "merkle", "publicnode"],
   "/financial": ["bitstamp", "coinbase", "coingecko", "coinpaprika", "ecb", "frankfurter", "nasdaq", "sec", "yahoo"],
@@ -173,12 +175,12 @@ export const ENDPOINT_SOURCES: Record<string, string[]> = {
   "/research": ["clinicaltrials", "ebi", "groq", "ncbi", "openfda", "wikipedia", "workers-ai"],
   "/crypto-price": ["bitstamp", "coinbase", "ecb", "frankfurter"],
   "/stock-price": ["bitstamp", "coinbase", "coingecko", "coinpaprika", "ecb", "frankfurter", "nasdaq", "sec", "yahoo"],
-  "/cross-chain": ["1rpc", "4byte", "blockscout", "chain-rpcs", "drpc", "ensideas", "flashbots", "layerzero", "merkle", "openchain", "publicnode"],
-  "/event-outcome": ["bitstamp", "coinbase", "ecb", "espn", "frankfurter", "groq", "manifold", "nominatim", "nyfed", "polymarket", "usgs", "wikidata", "workers-ai"],
+  "/cross-chain": ["1rpc", "4byte", "blockscout", "chain-rpcs", "coingecko", "drpc", "ensideas", "flashbots", "layerzero", "merkle", "openchain", "publicnode", "solana-rpc"],
+  "/event-outcome": ["bitstamp", "clinicaltrials", "coinbase", "ecb", "espn", "frankfurter", "groq", "manifold", "nominatim", "nyfed", "openfda", "polymarket", "usgs", "wikidata", "workers-ai"],
   "/url-scan": ["dns-resolvers"],
-  "/web-search": ["bitstamp", "clinicaltrials", "coinbase", "ebi", "ecb", "endoflife", "frankfurter", "google-news", "groq", "ncbi", "nyfed", "openfda", "tech-docs", "wikidata", "wikipedia", "workers-ai"],
+  "/web-search": ["bitstamp", "clinicaltrials", "coinbase", "ebi", "ecb", "endoflife", "frankfurter", "google-news", "groq", "hn-algolia", "ncbi", "nyfed", "openfda", "tech-docs", "wikidata", "wikipedia", "workers-ai"],
   "/sentiment": ["groq", "workers-ai"],
-  "/security-review": ["dns-resolvers", "groq", "npm-registry", "osv", "pypi", "workers-ai"],
+  "/security-review": ["dns-resolvers", "groq", "npm-registry", "nvd", "osv", "pypi", "workers-ai"],
   "/classify": ["datamuse", "groq", "workers-ai"],
   "/research-synthesis": ["clinicaltrials", "crossref", "doaj", "ebi", "groq", "ncbi", "openalex", "openfda", "wikipedia", "workers-ai"],
   // The sanctions index (sanctions-index.ts) is served from raw.githubusercontent.com, the host registered for
@@ -188,13 +190,13 @@ export const ENDPOINT_SOURCES: Record<string, string[]> = {
   "/sec-filings": ["eu-sanctions", "federal-register", "gleif", "ofac", "ofac-list", "sec", "uk-sanctions", "un-sanctions"],
   "/macro": ["bls", "ecb", "eurostat", "nyfed", "ons", "worldbank"],
   "/url-reputation": ["dns-resolvers"],
-  "/answer": ["endoflife", "groq", "wikidata", "wikipedia", "workers-ai"],
+  "/answer": ["clinicaltrials", "endoflife", "groq", "hn-algolia", "openfda", "wikidata", "wikipedia", "workers-ai"],
   "/dns": ["dns-resolvers"],
   "/token-supply": ["1rpc", "blockscout", "chain-rpcs", "coingecko", "drpc", "ensideas", "flashbots", "merkle", "publicnode", "solana-rpc"],
-  "/chat": ["endoflife", "groq", "openfda", "wikidata", "wikipedia", "workers-ai"],
-  "/code-review": ["endoflife", "groq", "openfda", "wikidata", "wikipedia", "workers-ai"],
-  "/contract-audit": ["endoflife", "groq", "openfda", "wikidata", "wikipedia", "workers-ai"],
-  "/generate": ["endoflife", "groq", "openfda", "wikidata", "wikipedia", "workers-ai"],
+  "/chat": ["clinicaltrials", "endoflife", "groq", "hn-algolia", "openfda", "wikidata", "wikipedia", "workers-ai"],
+  "/code-review": ["clinicaltrials", "endoflife", "groq", "hn-algolia", "openfda", "wikidata", "wikipedia", "workers-ai"],
+  "/contract-audit": ["clinicaltrials", "endoflife", "groq", "hn-algolia", "openfda", "wikidata", "wikipedia", "workers-ai"],
+  "/generate": ["clinicaltrials", "endoflife", "groq", "hn-algolia", "openfda", "wikidata", "wikipedia", "workers-ai"],
   "/onchain-metric": ["1rpc", "blockscout", "chain-rpcs", "coingecko", "drpc", "ensideas", "flashbots", "merkle", "publicnode", "solana-rpc"],
   "/hashprice": ["blockstream", "drpc", "publicnode"],
   "/swap-route": ["chain-rpcs", "drpc", "publicnode"],

@@ -15,6 +15,7 @@
 import { DIRECTIVE_URL, timelines, type Facts, type Timeline } from "./bod-timeline";
 import { lookupCve, nvdMirror, pickSeverity } from "./cve";
 import { epssScores, kevCatalogue, type Epss, type Kev, type KevEntry } from "./exploit-feeds";
+import { byCallerRule, callerRule, nameToCve } from "./triage-rule";
 import { findings, type Finding } from "./vuln-findings";
 import { within } from "./within";
 
@@ -135,10 +136,11 @@ const say = (r: Omit<Triaged, "rank">): string => {
 };
 
 /** The ranked answer from what was read. Pure. */
-export function rankFindings(evidence: Evidence[], kev: Kev | null, dropped: number): TriageResult {
-  const excluded = evidence.filter((e) => e.score.state === "rejected" || e.score.state === "not_found")
+export function rankFindings(evidence: Evidence[], kev: Kev | null, dropped: string[]): TriageResult {
+  const invalid = evidence.filter((e) => e.score.state === "rejected" || e.score.state === "not_found")
     .map((e) => ({ cve_id: e.finding.cve_id, why: e.score.state === "rejected" ? "the CVE was rejected (withdrawn)" : "no published record in the NVD or the CVE Program" }));
-  const live = evidence.filter((e) => !excluded.some((x) => x.cve_id === e.finding.cve_id)).map(triageOne);
+  const excluded = [...invalid, ...dropped.map((cve_id) => ({ cve_id, why: `not triaged: only the first ${MAX} CVEs are` }))];
+  const live = evidence.filter((e) => !invalid.some((x) => x.cve_id === e.finding.cve_id)).map(triageOne);
   const dates = { kev_catalogue_date: kev?.released.slice(0, 10) ?? null, epss_date: evidence.map((e) => e.epss?.date).find(Boolean) ?? null };
   if (!live.length) {
     return { cve_id: null, cvss_base_score: null, priority_order: [], findings: [], excluded, ...dates, verdict: "no_valid_cve", confidence: 0.9,
@@ -163,14 +165,14 @@ export function rankFindings(evidence: Evidence[], kev: Kev | null, dropped: num
     ...(excluded.length ? [`Left out: ${excluded.map((x) => `${x.cve_id}, ${x.why}`).join("; ")}.`] : []),
     ...(unstated ? ["Whether the asset faces the internet was not stated, so the order assumes it does."] : []),
     ...(gaps.length ? [`Not read this time: ${gaps.join(", ")}; the order may change once it is.`] : []),
-    ...(dropped ? [`Only the first ${MAX} CVEs were triaged; ${dropped} more were not.`] : []),
     "The timelines bind US federal agencies and are a yardstick for others; confirm that the affected version is installed."];
   return { cve_id: top.cve_id, cvss_base_score: top.cvss_base_score, priority_order: rows.map((r) => r.cve_id), findings: rows, ...(excluded.length ? { excluded } : {}), ...dates,
-    method: METHOD, method_url: DIRECTIVE_URL, verdict: gaps.length || dropped ? "partial" : "ranked", confidence: gaps.length ? 0.6 : unstated ? 0.85 : 0.95, reason: parts.join(" ") };
+    method: METHOD, method_url: DIRECTIVE_URL, verdict: gaps.length || dropped.length ? "partial" : "ranked", confidence: gaps.length ? 0.6 : unstated ? 0.85 : 0.95, reason: parts.join(" ") };
 }
 
 export async function triageVulnerabilities(question: string, cveParam = "", exposedParam = ""): Promise<TriageResult> {
-  const text = cveParam && !question.toUpperCase().includes(cveParam.trim().toUpperCase()) ? `${cveParam}\n${question}` : question || cveParam;
+  const asked = cveParam && !question.toUpperCase().includes(cveParam.trim().toUpperCase()) ? `${cveParam}\n${question}` : question || cveParam;
+  const text = nameToCve(asked);
   const all = findings(text, exposedParam);
   if (!all.length) {
     return { cve_id: null, cvss_base_score: null, priority_order: [], findings: [], verdict: "insufficient_input", confidence: 0, error: "no_cve",
@@ -180,9 +182,11 @@ export async function triageVulnerabilities(question: string, cveParam = "", exp
   const [kev, epss, scores, ssvc] = await Promise.all([
     kevCatalogue(), epssScores(list.map((f) => f.cve_id)), Promise.all(list.map((f) => within(scoreOf(f.cve_id, list.length <= ASK_NVD), SCORE_MS, UNREAD))), Promise.all(list.map((f) => ssvcOf(f.cve_id))),
   ]);
-  return rankFindings(list.map((finding, i) => ({ finding,
+  const ranked = rankFindings(list.map((finding, i) => ({ finding,
     // No NVD answer and no CVE Program record: the identifier is not published, so it must not be ranked as a real flaw.
     score: ssvc[i] === "absent" && scores[i]!.state === "unread" ? { ...scores[i]!, state: "not_found" } : scores[i]!,
     ssvc: ssvc[i] === "absent" ? { exploitation: null, automatable: null, total_impact: null } : ssvc[i] as Ssvc | null,
-    kev: kev ? kev.entries.get(finding.cve_id) ?? null : undefined, epss: epss ? epss.get(finding.cve_id) ?? null : undefined })), kev, all.length - list.length);
+    kev: kev ? kev.entries.get(finding.cve_id) ?? null : undefined, epss: epss ? epss.get(finding.cve_id) ?? null : undefined })), kev, all.slice(MAX).map((f) => f.cve_id));
+  const rule = callerRule(text);
+  return rule ? byCallerRule(ranked, rule) : ranked;
 }

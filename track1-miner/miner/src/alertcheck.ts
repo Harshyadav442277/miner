@@ -63,6 +63,8 @@ const isAdvisory = (a: OfficialAlert): boolean => /advisory|statement|special we
 
 /** The risk grade an alert implies, from the NWS severity (Extreme, Severe, Moderate, Minor) and the product type. */
 export function alertGrade(a: OfficialAlert): StormVerdict {
+  // Hazards of the sea's edge and the air, not of a storm over the place: a Rip Current Statement graded Miami "moderate".
+  if (/\b(?:rip\s+current|beach\s+hazards?|air\s+quality|low\s+water)\b/i.test(a.event)) return "low";
   if (/extreme/i.test(a.severity ?? "")) return "severe";
   if (isAdvisory(a)) return /minor/i.test(a.severity ?? "") || !a.severity ? "low" : "moderate";
   if (/warning/i.test(a.event) && !a.severity) return "severe";
@@ -125,7 +127,11 @@ export async function officialAlertAnswer(r: StormResult, question = ""): Promis
 
 /** Does the question ask whether an alert or warning is in effect? */
 export function asksAlert(text: string): boolean {
-  return /\b(?:alerts?|warnings?|advisor(?:y|ies))\b/i.test(String(text ?? ""));
+  const s = String(text ?? "");
+  // "Establish the weather forecast for Multan … note any warnings" asks for the forecast: it got "no active storm alert" and no
+  // temperature (2026-12-26). A question that asks whether an alert is in force still reads as one.
+  if (/\b(?:weather\s+)?forecast\s+(?:for|in|of|over)\b/i.test(s) && !/\b(?:is|are)\s+there\b|\b(?:in\s+(?:force|effect)|active|issued)\b[^.?]{0,40}\?/i.test(s)) return false;
+  return /\b(?:alerts?|warnings?|advisor(?:y|ies))\b/i.test(s);
 }
 
 const n = (v: number | null, unit: string): string | null =>

@@ -77,7 +77,7 @@ test("a stated year is that year's World Bank annual value, from the parameter o
   assert.equal(us.verdict, "reported");
   assert.equal(us.year, 2023);
   assert.deepEqual([us.indicators[0]!.value, us.indicators[0]!.period, us.indicators[0]!.frequency], [4.1163, "2023", "annual"]);
-  assert.match(us.reason, /^Consumer price inflation in the US was 4\.1% in 2023 \(World Bank/);
+  assert.match(us.reason, /^Consumer price inflation in the US was 4\.116% in 2023 \(World Bank/);
   const de = await macroIndicators("What was the unemployment of Germany in 2022?");
   assert.equal(de.indicators[0]!.value, 3.137);
   const india = await macroIndicators("What was the GDP growth of India in 2021?");
@@ -135,7 +135,7 @@ test("a World Bank read that fails once is retried, and a 404 is not (epochs 47 
   assert.equal(calls.filter((p) => p.includes("/BT/")).length, 1, "a 404 is an answer, not an outage");
 });
 
-test("the latest World Bank value keeps four decimal places, as the year path does; the sentence rounds to one", async (t) => {
+test("the latest World Bank value keeps four decimal places, as the year path does; the sentence keeps three", async (t) => {
   const original = globalThis.fetch;
   // South Africa's 2025 CPI as api.worldbank.org returned it on 2026-11-25 (production answered 3.2).
   globalThis.fetch = (async (url: string) =>
@@ -145,7 +145,7 @@ test("the latest World Bank value keeps four decimal places, as the year path do
   t.after(() => { globalThis.fetch = original; });
   const za = await macroIndicators("", "CPI inflation", "South Africa");
   assert.equal(za.indicators[0]!.value, 3.2055);
-  assert.match(za.reason, /^Consumer price inflation in South Africa was 3\.2% in 2025 \(World Bank/);
+  assert.match(za.reason, /^Consumer price inflation in South Africa was 3\.205% in 2025 \(World Bank/);
 });
 
 test("the ONS monthly CPI rate is read: the latest month, or the month asked, never another (audit 2026-12-05)", async () => {

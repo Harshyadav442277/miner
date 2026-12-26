@@ -7,6 +7,7 @@
  * is no URL to fetch. These are deterministic pattern extractions — no model
  * needed, and a wrong answer is checkable.
  */
+import { documentValue } from "./extract-lines";
 import { leadSentence } from "./envelope";
 import { clauseValue, namedByKind } from "./content-clause";
 
@@ -383,7 +384,8 @@ const MONEY_FIELD = /\btotal\b|\bamount\b|\bprice\b|\bcost\b|\bbalance\b|\brent\
 export function namedFieldValues(names: string[], source: string): Array<string | null> {
   const s = String(source ?? "").trim().replace(/\s+/g, " ");
   const { lead, pairs } = labeledPairs(s);
-  return names.map((name) => fieldValue(name, s, pairs, lead)?.value ?? null);
+  // The label the document prints beside the value, read with its line breaks, comes before any guess by kind.
+  return names.map((name) => documentValue(name, String(source ?? "")) ?? fieldValue(name, s, pairs, lead)?.value ?? null);
 }
 
 /** "merchant, date and total" as field names, at most eight, each at most 40 characters. Pure. */

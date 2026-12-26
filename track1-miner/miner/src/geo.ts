@@ -63,6 +63,9 @@ export function extractIp(text: string): string | null {
   for (const token of s.match(/[A-Za-z0-9_:.%]+/g) ?? []) {
     const candidate = token.replace(/\.+$/, ""); // sentence punctuation
     if (isIP(candidate)) return candidate;
+    // "Mail server at 103.68.132.146: which country…", and an address with its port: the colon is not part of an IPv4 address.
+    const four = /^(\d{1,3}(?:\.\d{1,3}){3}):\d{0,5}$/.exec(candidate)?.[1];
+    if (four && isIP(four)) return four;
   }
   return null;
 }
@@ -489,6 +492,7 @@ export async function geolocate(rawIp: string, timeoutMs = DEFAULT_TIMEOUT_MS): 
   }
 
   if (!country) return unknown(ip, "the provider returned no country");
+  country = country.replace(/^The\s+(?=Netherlands$|Bahamas$|Gambia$)/, "");
 
   const [tor, anycast] = await Promise.all([torPromise, anycastPromise]);
 

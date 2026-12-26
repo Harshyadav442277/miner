@@ -195,6 +195,18 @@ export async function resolveCiks(subject: string, search = false): Promise<Arra
   return hit.length ? hit : null;
 }
 
+/**
+ * The one listed filer whose name begins with the subject's first two words, for a subsidiary that files nothing itself: "Circle
+ * Internet Financial, LLC" and Circle Internet Group, Inc. Null when none or several do. The caller says which filer it read.
+ */
+export async function relatedFiler(subject: string): Promise<{ cik: number; title: string } | null> {
+  const want = filerTokens(subject);
+  const rows = await (tickers ?? Promise.resolve([])).catch(() => [] as TickerRow[]);
+  if (want.length < 2 || want.slice(0, 2).some((w) => w.length < 4 || BRAND_FILLER.has(w) || WIDER_FILLER.has(w))) return null;
+  const found = new Map(rows.filter((r) => r.tokens[0] === want[0] && r.tokens[1] === want[1]).map((r) => [r.cik, r.title]));
+  return found.size === 1 ? { cik: [...found.keys()][0]!, title: [...found.values()][0]! } : null;
+}
+
 const address = (a: Record<string, string | null> | undefined): string | null =>
   a ? [a.street1, a.street2, a.city, a.stateOrCountryDescription, a.zipCode].filter(Boolean).join(", ") || null : null;
 

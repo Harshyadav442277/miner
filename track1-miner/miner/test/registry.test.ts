@@ -63,7 +63,7 @@ test("a register record answers status, number, register, agent and states what 
   assert.equal(r.register, "Texas Secretary of State");
   assert.equal(r.registered_agent, "C/O C T Corporation System");
   // The agent was asked for, so it comes first; the status sentence follows.
-  assert.match(r.reason, /^For TESLA, INC\., its registered agent is C T Corporation System\. TESLA, INC\. is active, registered with Texas Secretary of State under company number 0805587591 in US-TX, incorporated 2024-06-14\./);
+  assert.match(r.reason, /^TESLA, INC\. is active, and its registered agent is C T Corporation System\. TESLA, INC\. is active, registered with Texas Secretary of State under company number 0805587591 in US-TX, incorporated 2024-06-14\./);
   assert.match(r.reason, /Directors and beneficial owners are not in these sources\.$/);
 });
 

@@ -14,8 +14,8 @@ test("the text after the colon is what gets translated", () => {
   assert.equal(sourceText("Translate this sentence into English"), null);
 });
 
-test("a holder count asked on BNB Chain is not read from another chain", async () => {
-  const r = await lookupHolders("How many holders does token 0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82 have on bsc?");
+test("a holder count asked on a chain with no index is not read from another chain", async () => {
+  const r = await lookupHolders("How many holders does token 0x0E09FaBB73Bd3Ade0a17ECC321fD13a19e81cE82 have on solana?");
   assert.equal(r.error, "unsupported_chain");
-  assert.match(r.reason, /BNB Chain/);
+  assert.match(r.reason, /solana/i);
 });

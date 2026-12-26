@@ -20,14 +20,20 @@ export interface TransferClaim {
   to?: string;
 }
 
+/** Bridged USDC, a different contract from Circle's native one on the same chain (Circle's "bridged USDC" list). */
+const BRIDGED: Record<string, { name: string; token: string }> = {
+  polygon: { name: "USDC.e", token: "0x2791bca1f2de4661ed88a30c99a7a9449aa84174" }, arbitrum: { name: "USDC.e", token: "0xff970a61a04b1ca14834a43f5de4533ebddb5cc8" },
+  optimism: { name: "USDC.e", token: "0x7f5c764cbc14f9669b88837ca1490cca17c31607" }, base: { name: "USDbC", token: "0xd9aaec86b65d86f6a7b5b1b0c42ffa531710b6ca" },
+};
+
 const NATIVE = new Set(["ETH", "ETHER", "POL", "MATIC", "BNB", "AVAX"]);
-const SYMBOLS = new Set([...NATIVE, ...Object.values(KNOWN_TOKENS).flatMap((t) => Object.keys(t)), "WBTC", "LINK"]);
+const SYMBOLS = new Set([...NATIVE, ...Object.values(KNOWN_TOKENS).flatMap((t) => Object.keys(t)), "WBTC", "LINK", "USDC.E", "USDBC"]);
 
 /** The amount, symbol and parties a question claims for a transfer, or null when it claims none. Pure. */
 export function claimedTransfer(text: string): TransferClaim | null {
   const s = String(text ?? "");
   const claim: TransferClaim = {};
-  for (const m of s.matchAll(/(?<![\w.])(\d[\d,]*(?:\.\d+)?)\s*(k|m|million|thousand)?\s*([A-Za-z]{2,6})\b/g)) {
+  for (const m of s.matchAll(/(?<![\w.])(\d[\d,]*(?:\.\d+)?)\s*(k|m|million|thousand)?\s*([A-Za-z]{2,6}(?:\.e)?)\b/g)) {
     const symbol = m[3]!.toUpperCase();
     if (!SYMBOLS.has(symbol)) continue;
     const raw = m[1]!.replace(/,/g, "");
@@ -38,7 +44,8 @@ export function claimedTransfer(text: string): TransferClaim | null {
     break;
   }
   const from = s.match(/\bfrom\s+(0x[0-9a-fA-F]{40})\b/)?.[1];
-  const to = s.match(/\b(?:to|recipient|received\s+by)\s+(0x[0-9a-fA-F]{40})\b/i)?.[1];
+  const to = s.match(/\b(?:to|recipient|received\s+by)\s+(0x[0-9a-fA-F]{40})\b/i)?.[1]
+    ?? s.match(/\b(?:paid|sent)\s+(?:us|me)\b[^?]{0,60}?\b(?:at|on)\s+(0x[0-9a-fA-F]{40})\b/i)?.[1];
   if (from) claim.from = from.toLowerCase();
   if (to) claim.to = to.toLowerCase();
   return claim.amount || claim.from || claim.to ? claim : null;
@@ -59,7 +66,7 @@ export interface ClaimCheck { claimed: string; matches: boolean | null; actual: 
 type Checked = TxResult & { claim_check?: ClaimCheck; claim_holds?: boolean | null };
 
 /** The canonical contract of a listed token on this chain, lowercased, or null. */
-const canonical = (chain: string | null, symbol: string): string | null => KNOWN_TOKENS[chain ?? ""]?.[symbol]?.toLowerCase() ?? null;
+const canonical = (chain: string | null, symbol: string): string | null => symbol === "USDC.E" || symbol === "USDBC" ? BRIDGED[chain ?? ""]?.token ?? null : KNOWN_TOKENS[chain ?? ""]?.[symbol]?.toLowerCase() ?? null;
 
 /**
  * The result with the claim compared and stated first; `claim_holds` is true, false, or null when it cannot be
@@ -77,7 +84,7 @@ export function applyClaim(r: TxResult, claim: TransferClaim | null): Checked {
   const all = t.token_transfer_details ?? [];
   // Whether every Transfer event was read, with a symbol and an exact amount: only then can "no such transfer" be said.
   const complete = (t.token_transfers ?? 0) <= all.length && all.every((d) => d.symbol !== null && d.amount !== null);
-  const trusted = all.filter((d) => Object.values(KNOWN_TOKENS[r.chain ?? ""] ?? {}).some((a) => a.toLowerCase() === d.token));
+  const trusted = all.filter((d) => d.token === BRIDGED[r.chain ?? ""]?.token || Object.values(KNOWN_TOKENS[r.chain ?? ""] ?? {}).some((a) => a.toLowerCase() === d.token));
   const problems: string[] = [];
   const unestablished: string[] = [];
   let actual = `${t.value} ${t.symbol}`;
@@ -109,7 +116,12 @@ export function applyClaim(r: TxResult, claim: TransferClaim | null): Checked {
         else if (complete) {
           actual = all.length ? all.map((d) => `${d.amount} ${d.symbol} (contract ${d.token})`).join(", ") : `${t.value} ${t.symbol} and no token`;
           const fake = named.filter((d) => d.token !== canon);
-          problems.push(fake.length ? `the ${c.symbol} in it is a token named ${c.symbol} at contract ${fake[0]!.token}, not the real ${c.symbol} (${canon})` : `it transferred no ${c.symbol} (${actual})`);
+          const bridged = c.symbol === "USDC" ? all.find((d) => d.token === BRIDGED[r.chain ?? ""]?.token) : undefined;
+          if (bridged) {
+            // Real money in another contract: "not the real USDC" was said of it.
+            actual = `${bridged.amount} ${BRIDGED[r.chain!]!.name}`; from = bridged.from; to = bridged.to;
+            problems.push(`it moved ${actual}, the bridged token (contract ${bridged.token}), not Circle's native USDC (${canon})`);
+          } else problems.push(fake.length ? `the ${c.symbol} in it is a token named ${c.symbol} at contract ${fake[0]!.token}, not the real ${c.symbol} (${canon})` : `it transferred no ${c.symbol} (${actual})`);
         } else unestablished.push(`not every transfer in the receipt could be read, so a transfer of ${c.symbol} cannot be ruled out`);
       } else {
         // An unlisted token: its symbol is only what its contract declares.
@@ -137,4 +149,21 @@ export function applyClaim(r: TxResult, claim: TransferClaim | null): Checked {
   if (problems.length) return done(false, actual, `No: the claim does not hold (${claimedText}): ${problems.join("; ")}${where}.`);
   if (unestablished.length) return done(null, actual, `Not established (${claimedText}): ${unestablished.join("; ")}.`);
   return done(true, actual, `Yes: the claim holds (${claimedText}): the chain shows ${actual} from ${from} to ${to ?? "a new contract"}${where}.`);
+}
+
+/**
+ * A verification with no claim to compare: what moved, from whom to whom, before the block's provenance. The first
+ * sentence used to give the block hash and the nodes that agreed on it, and no amount (2026-12-26). Pure.
+ */
+export function transferAnswer(r: Checked): Checked & { answer?: string } {
+  const t = r.transaction;
+  if (!t || r.claim_check || (r.verdict !== "confirmed" && r.verdict !== "reverted")) return r;
+  const at = `${t.block_number === null ? "" : ` in block ${t.block_number}`} on ${r.chain}`;
+  if (r.verdict === "reverted") return { ...r, answer: `Not transferred: transaction ${r.hash} reverted${at}, so nothing moved.` };
+  const tokens = (t.token_transfer_details ?? []).filter((d) => d.amount !== null && d.symbol);
+  const shown = tokens.slice(0, 2).map((d) => `${d.amount} ${d.symbol} from ${d.from} to ${d.to}`);
+  const more = (t.token_transfers ?? 0) - shown.length;
+  const coin = `${t.value} ${t.symbol} from ${t.from} to ${t.to ?? "a new contract"}`;
+  const moved = !shown.length ? coin : Number(t.value) > 0 ? `${coin}; and in tokens ${shown.join("; ")}` : shown.join("; ");
+  return { ...r, answer: `Confirmed: transaction ${r.hash} succeeded${at}. It moved ${moved}${shown.length && more > 0 ? `, and ${more} other token transfer${more === 1 ? "" : "s"}` : ""}.` };
 }

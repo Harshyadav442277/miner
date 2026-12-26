@@ -33,6 +33,6 @@ test("a registrant known by its everyday name is read from EDGAR, and a company 
   assert.match(jpm.reason, /^No: JPMORGAN CHASE & CO has filed no Form 4 since 2026-12-18/);
   const ai = await monitorFilings("", "OpenAI", "", now, "2026");
   assert.equal(ai.verdict, "not_found");
-  assert.equal(ai.filing_count, null);
+  assert.equal(ai.filing_count, 0, "EDGAR was read and holds none of its filings");
   assert.match(ai.reason, /not its filings/);
 });

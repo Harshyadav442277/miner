@@ -14,7 +14,8 @@ import { otherText } from "./sanctions-answer";
 import { CORE_LISTS, OPTIONAL_LISTS, sanctionsLists, type Edition, type ListedParty, type ListName, type SanctionsLists } from "./sanctions-lists";
 import { DESCRIPTORS, editDistance, hasInvisible, nameTokens, stripInvisible, TITLES } from "./sanctions-names";
 import { hasOtherScript, nativeHits } from "./sanctions-native";
-import { asksInSentence, carriesSentence, describedName, nameParts, proseNames, vesselNumberOnly, LISTED, listedNames } from "./sanctions-prose";
+import { closeWords, cutShort, numbersDiffer, soundsAlike, spelledAlike, telling, withoutShipPrefix, wordIndexOf } from "./sanctions-words";
+import { asksInSentence, carriesSentence, describedName, isWholeName, nameParts, proseNames, vesselNumberOnly, LISTED, listedNames } from "./sanctions-prose";
 
 export { nameTokens };
 
@@ -94,7 +95,8 @@ function winklerScore(a: string, b: string, matches: number, t: number): number 
  * EDGAR lookups:
  * - a descriptor the caller added ("Grinex Exchange" for GRINEX) may match
  *   nothing, and the score then stays below a match;
- * - a name that decides on one word is a match only if it spells that word
+ * - a name that decides on two words needs both spelled nearly the same, not only alike at the start (sanctions-words.ts);
+ * - a name that decides on one word, beside descriptors or alone, is a match only if it spells that word
  *   near-exactly. One letter off in a word of 5–6 letters ("Hamaz") stays a
  *   possible match for review; anything looser, or a word of 4 letters or
  *   fewer, is not a hit, so Tesla is not TELA and Atlassian is not ATLAS.
@@ -113,6 +115,13 @@ let stepsSpent = 0;
 export const resetScoreBudget = (): void => { stepsSpent = 0; };
 const STEP_LIMIT = 400_000;
 
+/** How well a listed word answers a subject word, 0 when it does not. */
+function wordValue(s: string, l: string): number {
+  const v = s.length === 1 ? (l.startsWith(s) ? 0.9 : 0) : numbersDiffer(s, l) ? 0 : jaroWinkler(s, l);
+  return v >= 0.85 ? v : 0;
+}
+const closeOnScreen = (s: string, l: string): boolean => wordValue(s, l) > 0;
+
 export function nameScore(subject: string[], listed: string[], screening = false): number {
   if (!subject.length || !listed.length) return 0;
   // Each subject word may match a listed word of 0.85 or better, and each listed word answers one subject word:
@@ -124,8 +133,8 @@ export function nameScore(subject: string[], listed: string[], screening = false
   for (const s of subject) {
     const c: [number, number][] = [];
     listed.forEach((l, at) => {
-      const v = s.length === 1 ? (l.startsWith(s) ? 0.9 : 0) : jaroWinkler(s, l);
-      if (v >= 0.85) c.push([at, v]);
+      const v = wordValue(s, l);
+      if (v) c.push([at, v]);
     });
     if (!c.length && !(screening && DESCRIPTORS.has(s))) return 0;
     cand.push(c.sort((x, y) => y[1] - x[1]));
@@ -135,32 +144,39 @@ export function nameScore(subject: string[], listed: string[], screening = false
   // a fixed amount; past the bound the loose score, held below a match, answers.
   const start = Math.min(2_000, Math.max(0, STEP_LIMIT - stepsSpent));
   let budget = start;
-  const finish = (sum: number, used: number, skipped: number, single: [string, string] | null): void => {
+  const pairs: [string, string][] = [];
+  const finish = (sum: number, used: number, skipped: number): void => {
     if (!used) return;
     let score = (sum / used) * (0.85 + 0.15 * Math.min(1, used / listed.length));
     if (used === 1 && listed.length > 1) score = Math.min(score, 0.85);
     if (screening) {
-      if (used === 1 && single) score = Math.min(score, oneWordCap(...single));
+      // "Alibaba Group" shares "Group" with ALIADA GROUP, and one word decides it as it does for a one-word name.
+      const deciding = pairs.filter(([s]) => telling(s));
+      if (used === 1) score = Math.min(score, oneWordCap(...pairs[0]!));
+      else if (deciding.length === 1) score = Math.min(score, Math.max(oneWordCap(...deciding[0]!), soundsAlike(...deciding[0]!) ? 0.94 : 0.85));
+      if (used <= 2 && !pairs.every(([s, l]) => s.length === 1 || spelledAlike(s, l) || cutShort(s, l))) score = Math.min(score, 0.85);
       if (skipped) score = Math.min(score, 0.94);
     }
     best = Math.max(best, score);
   };
   const taken = new Set<number>();
-  const go = (i: number, sum: number, used: number, skipped: number, single: [string, string] | null): void => {
+  const go = (i: number, sum: number, used: number, skipped: number): void => {
     if (budget-- <= 0) return;
-    if (i === subject.length) { finish(sum, used, skipped, single); return; }
+    if (i === subject.length) { finish(sum, used, skipped); return; }
     const s = subject[i]!;
     let free = false;
     for (const [at, v] of cand[i]!) {
       if (taken.has(at)) continue;
       free = true;
       taken.add(at);
-      go(i + 1, sum + v, used + 1, skipped, [s, listed[at]!]);
+      pairs.push([s, listed[at]!]);
+      go(i + 1, sum + v, used + 1, skipped);
+      pairs.pop();
       taken.delete(at);
     }
-    if (!free && screening && DESCRIPTORS.has(s) && subject.length - skipped > 1) go(i + 1, sum, used, skipped + 1, single);
+    if (!free && screening && DESCRIPTORS.has(s) && subject.length - skipped > 1) go(i + 1, sum, used, skipped + 1);
   };
-  go(0, 0, 0, 0, null);
+  go(0, 0, 0, 0);
   stepsSpent += start - Math.max(0, budget);
   // A name too tangled to search is never cleared by running out of budget. Every word has a candidate here (a word without
   // one returned 0 above), so the party is held at the top of the possible-match range for review: fail closed.
@@ -183,14 +199,16 @@ export function personWord(subject: Subject, lists: SanctionsLists): { word: str
   if (words.length !== 1 || !w || w.length < PERSON_WORD_LENGTH || DESCRIPTORS.has(w) || subject.kind === "entity") return null;
   if (personIndex?.lists !== lists) {
     const byWord = new Map<string, Map<string, ListedParty[]>>();
-    for (const p of lists.parties) {
-      if (p.type !== "individual") continue;
-      for (const t of new Set([p.name, ...p.aliases].flatMap((n) => nameTokens(n)))) {
+    const ix = wordIndexOf(lists);
+    lists.parties.forEach((p, i) => {
+      if (p.type !== "individual") return;
+      for (const t of new Set(ix.names[i]!.flat())) {
         const perList = byWord.get(t) ?? new Map<string, ListedParty[]>();
-        perList.set(p.list, [...(perList.get(p.list) ?? []), p]);
+        const same = perList.get(p.list);
+        if (same) same.push(p); else perList.set(p.list, [p]);
         byWord.set(t, perList);
       }
-    }
+    });
     personIndex = { lists, byWord };
   }
   const perList = personIndex.byWord.get(w);
@@ -352,8 +370,6 @@ export interface SanctionsResult {
   lists_not_checked: string[];
 }
 
-let index: { lists: SanctionsLists; tokens: string[][][] } | null = null;
-
 /** One spelling for a given name's usual transliterations. Pure. */
 export function givenName(token: string): string {
   return GIVEN_FORMS.find(([re]) => re.test(token))?.[1] ?? token;
@@ -370,16 +386,21 @@ const GIVEN_FORMS: Array<[RegExp, string]> = [
 /** The scored candidates, best first. Pure given the lists. */
 export function screenParties(subject: Subject, lists: SanctionsLists): Match[] {
   stepsSpent = 0;
-  if (index?.lists !== lists) index = { lists, tokens: lists.parties.map((p) => [p.name, ...p.aliases].map((n) => nameTokens(n))) };
+  const ix = wordIndexOf(lists);
   // A word mixing scripts is read by sound and by shape, and the better
   // reading counts, so a balanced mix of look-alike letters cannot pick the
   // reading that misses. screenSanctions refuses a subject over MAX_WORDS;
   // the cap here only bounds direct callers.
   const readings = hasInvisible(subject.name) ? [false, true] : [false];
-  const wants = [...new Map((["auto", "phonetic", "lookalike"] as const).flatMap((f) => readings.map((gap) => {
-    const t = nameTokens(subject.name, f, gap).slice(0, MAX_WORDS);
+  const bareShip = withoutShipPrefix(subject.name);
+  const texts = bareShip ? [subject.name, bareShip] : [subject.name];
+  const wants = [...new Map((["auto", "phonetic", "lookalike"] as const).flatMap((f) => readings.flatMap((gap) => texts.map((text) => {
+    const t = nameTokens(text, f, gap).slice(0, MAX_WORDS);
     return [t.join(" "), t] as const;
-  })).flatMap(([k, t]) => { const bare = stripTitles(t); return bare ? [[k, t] as const, [bare.join(" "), bare] as const] : [[k, t] as const]; })).values()];
+  }))).flatMap(([k, t]) => { const bare = stripTitles(t); return bare ? [[k, t] as const, [bare.join(" "), bare] as const] : [[k, t] as const]; })).values()];
+  // Which listed words can answer each word of a reading; a name without one for every word but a descriptor scores 0 below, so
+  // only the names left are scored.
+  const needed = wants.map((want) => want.filter((w) => !DESCRIPTORS.has(w)).map((w) => closeWords(ix, w, closeOnScreen)));
   const out: Match[] = [];
   lists.parties.forEach((p: ListedParty, i) => {
     if (subject.kind === "individual" && p.type !== "individual") return;
@@ -387,11 +408,12 @@ export function screenParties(subject: Subject, lists: SanctionsLists): Match[] 
     const crossType = subject.softKind != null && p.type !== subject.softKind && (subject.softKind === "individual" || p.type === "individual");
     let score = 0;
     let matched = p.name;
-    index!.tokens[i]!.forEach((t, k) => {
-      for (const want of wants) {
-        const v = nameScore(want, t, true);
+    ix.ids[i]!.forEach((ids, k) => {
+      wants.forEach((want, w) => {
+        if (!needed[w]!.every((close) => ids.some((id) => close[id] === 1))) return;
+        const v = nameScore(want, ix.names[i]![k]!, true);
         if (v > score) { score = v; matched = k === 0 ? p.name : p.aliases[k - 1]!; }
-      }
+      });
     });
     // A title or legal form is typed by the caller, so it must not hide a listing (security review, 2026-12-05): a hit of the
     // other type stays, capped below MATCH, and is reported as a possible match.
@@ -459,12 +481,13 @@ export function wordHits(subject: Subject, lists: SanctionsLists): { matches: Ma
     const parties = new Map<string, number[]>();
     const personal = new Set<string>();
     const places = new Set<string>();
+    const ix = wordIndexOf(lists);
     lists.parties.forEach((p, i) => {
       // WORD_PARTIES and GENERIC were measured on the OFAC and UN lists; the UK and EU lists repeat many of the
       // same parties, so counting them would push distinctive words over the cap. Their names still score
       // through screenParties, where an exact alias ("Hezbollah" on the UK list) is a match on its own.
       if (!CORE_LISTS.includes(p.list)) return;
-      for (const t of new Set([p.name, ...p.aliases].flatMap((n) => nameTokens(n)))) {
+      for (const t of new Set(ix.names[i]!.flat())) {
         if (p.type === "individual") personal.add(t);
         const at = parties.get(t);
         if (!at) parties.set(t, [i]);
@@ -682,6 +705,9 @@ async function screenParts(cleared: SanctionsResult, typed: string): Promise<San
       return { ...r, verdict: "possible_match", confidence: Math.min(r.confidence, 0.6),
         reason: `Possible match, not a clearance: "${part.name}", read from "${typed.slice(0, 120)}", was screened on its own. ${r.reason}` };
     }
+    // "Blue Ocean Shipping LLC" is one company's name, compared whole: that its last words are close to another company's name
+    // (PACIFIC OCEAN SHIPPING LIMITED) says nothing about it, and left ordinary companies uncleared (2026-12-26).
+    if (part.loose && r.closest?.type !== "individual" && isWholeName(typed, part.name)) continue;
     review ??= { ...r, verdict: "unknown", confidence: 0, error: "needs_review",
       reason: `Not cleared: "${part.name}", the end of "${typed.slice(0, 120)}", is close to a listed party, and where the name starts ` +
         `cannot be told from this text. Review it, or send the name alone in the name parameter. ${r.reason}` };
@@ -836,7 +862,7 @@ async function screenSubject(subject: Subject, question: string, nameParam: stri
   if (best && best.score >= MATCH && best.dob_check !== "differs") {
     const dob = best.dob_check === "agrees" ? ` The birth year ${subject.dob_year} agrees with the listing.` : "";
     return { ...checked, verdict: "match", confidence: conf(Math.min(0.97, best.score)), matches, closest: best,
-      reason: `Potential match: "${subject.name}" matches ${describe(best)}, score ${best.score}.${dob} A name match alone does not establish identity, so confirm it on further identifiers before acting.${screened}` };
+      reason: `Match: "${subject.name}" matches ${describe(best)}, score ${best.score}.${dob} A name match alone does not establish identity, so confirm it on further identifiers before acting.${screened}` };
   }
   if (best) {
     const why = best.dob_check === "differs" ? `, but its listed birth year ${best.dob_years.join(" or ")} differs from ${subject.dob_year}` : "";
@@ -886,7 +912,7 @@ async function screenSubject(subject: Subject, question: string, nameParam: stri
       const ambiguous = native.filter((h) => h.score >= MATCH && h.party.list === best.party.list).length >= 2 && subject.dob_year === null;
       result = m.score >= MATCH && m.dob_check !== "differs" && !ambiguous
         ? { ...checked, verdict: "match", confidence: conf(0.95), matches: ms, closest: m,
-          reason: `Potential match: "${subject.name}" is the original-script name ${m.matched_name} of ${describe(m)}. A name match alone does not establish identity, so confirm it on further identifiers before acting.${screened}` }
+          reason: `Match: "${subject.name}" is the original-script name ${m.matched_name} of ${describe(m)}. A name match alone does not establish identity, so confirm it on further identifiers before acting.${screened}` }
         : { ...checked, verdict: "possible_match", confidence: conf(0.6), matches: ms, closest: m,
           reason: `Possible match: "${subject.name}" ${m.score >= MATCH ? "equals" : "is part of"} the original-script name ${m.matched_name} of ${describe(m)}. Review it before treating it as either a match or a clearance.${screened}` };
     } else if (!best && (!result || result.verdict === "no_match")) {

@@ -47,6 +47,9 @@ const NOT_A_COUNTRY = new Set(["DD", "FX", "YU", "CS", "SU", "ZR", "TP", "BU", "
 const NAMES: Array<[string, string]> = [];
 for (let a = 65; a <= 90; a++) for (let b = 65; b <= 90; b++) {
   const code = String.fromCharCode(a, b);
+  // Every other withdrawn code: VD was "Vietnam" and sorted before VN, so Vietnam had no figures (2026-12-26). The runtime
+  // writes a withdrawn code as the one that replaced it.
+  if (new Intl.Locale(`und-${code}`).region !== code) continue;
   if (NOT_A_COUNTRY.has(code) || code[0] === "X" || (code[0] === "Q" && code[1]! >= "M")) continue;
   const name = regionNames.of(code);
   if (name && name !== code && !/^Unknown/.test(name)) NAMES.push([name.toLowerCase(), code]);
@@ -104,17 +107,28 @@ async function fetchJson(url: string): Promise<unknown> {
  * South Africa CPI 11:06, Armenia CPI 11-25 15:00 UTC) answered upstream_unavailable and each answered on re-ask;
  * the two that preceded a MACRO score (epochs 47 and 49) scored 0. A 4xx other than 429 is an answer, not an outage.
  */
+const HEDGE_MS = Number(process.env.MACRO_HEDGE_MS ?? 1_500);
+/**
+ * The first answer of two. The World Bank left three of four simultaneous requests unanswered for two full timeouts, 9.3 s in
+ * all, and answered the same URLs in 25 ms afterwards (production, 2026-12-26): a read not back in 1.5 s is asked again beside it.
+ */
+async function hedged(url: string): Promise<unknown> {
+  const final = (e: unknown): boolean => { const st = (e as { status?: number }).status; return st !== undefined && st < 500 && st !== 429; };
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const first = fetchJson(url);
+  const second = new Promise<void>((go, stop) => {
+    timer = setTimeout(go, HEDGE_MS);
+    first.then(() => stop(new Error("answered")), (e) => (final(e) ? stop(e) : go()));
+  }).then(() => fetchJson(url));
+  try { return await Promise.any([first, second]); }
+  catch (e) { throw (e as AggregateError).errors?.find(final) ?? (e as AggregateError).errors?.[0] ?? e; }
+  finally { clearTimeout(timer); }
+}
+
 async function getJson(url: string): Promise<unknown> {
   const hit = cache.get(url);
   if (hit && Date.now() - hit.at < TTL_MS) return hit.value;
-  let value: unknown;
-  try {
-    value = await fetchJson(url);
-  } catch (e) {
-    const status = (e as { status?: number }).status;
-    if (status !== undefined && status < 500 && status !== 429) throw e;
-    value = await fetchJson(url);
-  }
+  const value = await hedged(url);
   cache.set(url, { at: Date.now(), value });
   return value;
 }
@@ -336,6 +350,9 @@ const LABEL: Record<Indicator, string> = {
   policy_rate: "policy rate", gdp_growth: "real GDP growth", gdp: "GDP", population: "population",
 };
 
+/** An annual World Bank rate as published, to three places ("5.014"); a monthly print has one. Kenya's 5.014 was said as 5.0. */
+const figure = (r: Reading): string => (r.frequency === "annual" && /^World Bank/.test(r.source) ? String(Number(r.value!.toFixed(3))) : r.value!.toFixed(1));
+
 export function describe(r: Reading): string {
   const where = r.region === "EA" ? "the euro area" : r.region === "US" ? "the US" : regionNames.of(r.region) ?? r.region;
   const when = r.period_label ?? (r.frequency === "monthly" && r.period ? monthName(r.period) : r.period);
@@ -347,7 +364,7 @@ export function describe(r: Reading): string {
   }
   if (r.indicator === "population") return `The population of ${where} was ${(r.value! / 1e6).toFixed(1)} million in ${when} (${r.source}, annual).`;
   if (r.indicator === "gdp") return `${where[0]!.toUpperCase()}${where.slice(1)}'s GDP was $${(r.value! / 1e12).toFixed(2)} trillion in ${when} (current US dollars; ${r.source}, annual).`;
-  const v = r.value!.toFixed(1);
+  const v = figure(r);
   const rate = r.indicator === "unemployment" || r.frequency === "annual" ? `${v}%` : `${v}% year on year`;
   return `${LABEL[r.indicator][0]!.toUpperCase()}${LABEL[r.indicator].slice(1)} in ${where} was ${rate} in ${when} (${r.source}${r.frequency === "annual" ? ", annual figure" : ""}).`;
 }
@@ -372,7 +389,7 @@ export function comparedRegions(question: string): string[] {
   return [...new Set(parts.map((x) => macroRegion(` ${x.replace(/[?!.]+\s*$/, "").trim()} `)).filter((x): x is string => !!x))].slice(0, 3);
 }
 
-const shown = (r: Reading): string => r.unit === "people" ? `${(r.value! / 1e6).toFixed(1)} million` : r.unit === "USD" ? `$${(r.value! / 1e12).toFixed(2)} trillion` : `${r.value!.toFixed(1)}%`;
+const shown = (r: Reading): string => r.unit === "people" ? `${(r.value! / 1e6).toFixed(1)} million` : r.unit === "USD" ? `$${(r.value! / 1e12).toFixed(2)} trillion` : `${figure(r)}%`;
 const placed = (region: string): string => region === "EA" ? "the euro area" : region === "US" ? "the US" : region === "GB" ? "the United Kingdom" : regionNames.of(region) ?? region;
 
 /** "Which has higher unemployment, Germany or France?" got Germany's figure alone (production, 2026-12-25). Pure. */

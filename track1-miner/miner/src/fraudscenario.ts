@@ -172,6 +172,25 @@ function unrecognised(): ScenarioResult {
   };
 }
 
+const ORDINARY: Array<[RegExp, string]> = [
+  [/\b(?:long[- ]standing|existing|regular|established|returning)\s+(?:customer|client|cardholder|account)\b/i, "the customer is an established one"],
+  [/\b(?:PIN|3-?D\s*Secure|biometric\w*|two-factor|2FA)\s+(?:was\s+)?(?:verified|passed|entered\s+correctly|confirmed|authenticated)\b|\bchip\s+and\s+PIN\b/i, "the payer was authenticated"],
+  [/\b(?:same|home|usual|own)\s+(?:city|town|address|location|country|device)\b/i, "the place or device is the customer's own"],
+  [/\b(?:typical|usual|normal|ordinary)\s+(?:basket|amount|spend(?:ing)?|purchase|pattern|hours?)\b/i, "the purchase matches past behaviour"],
+];
+const ODD = /\b(?:new\s+(?:device|account|payee|card)|unusual|first[- ]time|overseas|foreign|declined|multiple|several|repeated|urgent|gift\s+cards?|mismatch|different\s+(?:city|country|address)|never|not\s+(?:verified|match\w*|typical|usual)|failed|unverified|stolen|dispute\w*|chargebacks?)\b/i;
+
+/**
+ * A payment described only by what makes it ordinary: "A long-standing customer pays GBP 32 by card in-store, same city, PIN
+ * verified, typical basket" was "insufficient information" (2026-12-26). Three such facts and nothing odd are a low risk. Pure.
+ */
+function ordinaryPayment(text: string): ScenarioResult | null {
+  const clears = ORDINARY.filter(([re]) => re.test(text)).map(([, said]) => said);
+  if (clears.length < 3 || ODD.test(text) || !/\b(?:pay|pays|paid|payment|purchase\w*|card|transaction)\b/i.test(text)) return null;
+  return { typology: "ordinary card payment", flags: [], clears, verdict: "low_risk", confidence: 0.75,
+    reason: `Low fraud risk: nothing described is a red flag, and ${list(clears)}. ${LIMIT}` };
+}
+
 /** Whether the text describes a scenario to assess, as opposed to naming an address, hash or message. */
 export function assessScenario(text: string): ScenarioResult | null {
   const raw = String(text ?? "");
@@ -188,6 +207,8 @@ export function assessScenario(text: string): ScenarioResult | null {
       best = { t, flags, clears };
     }
   }
+  const usual = best && (best.flags.length || best.clears.length >= 2) ? null : ordinaryPayment(raw);
+  if (usual) return usual;
   if (!best) return asksFraudAssessment(raw) ? unrecognised() : null;
 
   const { t, flags, clears } = best;

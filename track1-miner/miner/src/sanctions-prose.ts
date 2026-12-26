@@ -204,6 +204,17 @@ export function describedName(text: string): string | null {
   return n && n !== t && /\p{L}{2}/u.test(n) ? n : null;
 }
 
+/**
+ * Is `text` one name written in capitals and lower case ("Northstar Capital Holdings Ltd"), with none of a question's words, no
+ * title and no role before its last words `part`? Then those words are not a name of their own. Pure.
+ */
+export function isWholeName(text: string, part: string): boolean {
+  const t = text.trim();
+  if (!t.endsWith(part) || /[:;,()"“”?!\n]/.test(t) || !/\p{Ll}/u.test(t)) return false;
+  const before = t.slice(0, -part.length).trim().split(/\s+/);
+  return before.every((w) => /^\p{Lu}[\p{L}\p{N}&.'’-]*$/u.test(w) && !AROUND.has(bare(w)) && !ROLES.has(w.toLowerCase()) && !TITLES.has(w.toLowerCase()));
+}
+
 /** The IMO number of a request that names a vessel by number alone. The lists are screened by name, and no IMO number is read. */
 export function vesselNumberOnly(text: string): string | null {
   const found = text.match(/\bIMO\b\W{0,3}(?:(?:number|no\.?)\W{0,3})?(\d{7})\b/i);

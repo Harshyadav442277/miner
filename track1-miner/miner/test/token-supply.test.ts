@@ -101,18 +101,18 @@ test("a token parameter written as a phrase is read for its token and chain (Dae
   });
 });
 
-test("a named non-EVM chain is refused, not read as Ethereum", async () => {
-  const r = await verifyTokenSupply("What is the total supply of USDC on Solana?", "USDC", "");
+test("a named non-EVM chain is not read as Ethereum", async () => {
+  const r = await verifyTokenSupply("What is the total supply of USDC on Cardano?", "USDC", "");
   assert.equal(r.error, "unsupported_chain");
-  assert.match(r.reason, /Solana is not an EVM chain/);
+  assert.match(r.reason, /Cardano is not an EVM chain/);
   assert.doesNotMatch(r.reason, /Ethereum was read/);
-  const viaParam = await verifyTokenSupply("What is the total supply of USDC?", "USDC", "solana");
+  const viaParam = await verifyTokenSupply("What is the total supply of USDC?", "USDC", "tron");
   assert.equal(viaParam.error, "unsupported_chain");
 });
 
 test("supply: unsupported, conflicting and aggregate requests do not read a default contract", async () => {
   await withChain("USDC", {}, async (_, hosts) => {
-    for (const t of ["USDC on Solana", "USDT (Tron)", "USDC on Ethereum Sepolia", "USDC on UnlistedNet"]) {
+    for (const t of ["USDC on Cardano", "USDT (Tron)", "USDC on Ethereum Sepolia", "USDC on UnlistedNet"]) {
       const r = await verifyTokenSupply("", t);
       assert.equal(r.error, "unsupported_chain", t);
       assert.equal(r.total_supply, null);

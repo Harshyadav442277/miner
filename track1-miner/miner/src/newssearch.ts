@@ -271,7 +271,7 @@ export function extractSubject(question: string, declared = ""): string {
  * stock-quote pages, and the unquoted form searched "Helio Fintech Ltd United Kingdom dissolved OR liquidation…"
  * as a subject no headline could match (production, 2026-11-26). Pure.
  */
-export function booleanQuery(question: string): { entity: string; query: string; terms: string[] } | null {
+export function booleanQuery(question: string): { entity: string; query: string; terms: string[]; key?: string } | null {
   const q = String(question ?? "").replace(/\s+/g, " ").trim();
   if (!/\sOR\s/.test(q) || q.length > 256) return null;
   const named = quoted(q)[0];
@@ -279,9 +279,26 @@ export function booleanQuery(question: string): { entity: string; query: string;
     ?? q.match(/^((?:[A-Z][\w&.'-]*\s+)*[A-Z][\w&.'-]*)/)?.[1];
   const entity = (named ?? lead ?? "").replace(/[,\s]+$/, "").trim();
   if (!entity || keyTerms(entity).length === 0) return null;
-  const rest = q.replace(named ? `"${named}"` : entity, " ");
+  let rest = q.replace(named ? `"${named}"` : entity, " ").trim();
+  // "Kraken (Payward, Inc.) lawsuit OR …": the bracketed name is another name for the entity, not the first event word.
+  const alias = named ? null : /^\(([A-Z][^()]{1,60})\)/.exec(rest)?.[1] ?? null;
+  if (alias) rest = rest.slice(alias.length + 2);
   const terms = rest.split(/\s+OR\s+/).map((t) => t.replace(/["()]/g, "").trim()).filter(Boolean);
-  return { entity, query: q, terms };
+  if (named) return { entity, query: q, terms };
+  // A legal form is in few headlines and in many unrelated ones: "Circle Internet Financial, LLC" led with "Think Finance,
+  // LLC" and "Archblock LLC" (2026-12-26). The search and the relevance test use the name without it.
+  const bare = [entity, alias ?? ""].join(" ").replace(/[,.]/g, " ").replace(/\b(?:Ltd|Limited|Inc|LLC|PLC|plc|AG|SA|GmbH|Co|Corp|Corporation|NV|SE|BV|OU|OÜ)\b/g, " ").replace(/\s+/g, " ").trim();
+  if (!keyTerms(bare).length) return { entity, query: q, terms };
+  return { entity: alias ? `${entity} (${alias})` : entity, query: `${bare} ${terms.join(" OR ")}`, terms, key: bare.split(" ").slice(0, 2).join(" ") };
+}
+
+/** Whether a declared topic is a subject, not the whole request sent again as the topic. Pure. */
+function isPhrase(topic: string, question: string): boolean {
+  const t = String(topic ?? "").trim();
+  if (!t || /\sOR\s/.test(t) || /\?\s*$/.test(t)) return false;
+  const same = t.toLowerCase() === String(question ?? "").trim().toLowerCase();
+  // "Find recent news articles covering AI chips." and "Recent news about X" ask; "Woolworths cyber Australia" names.
+  return !(same && /^(?:find|search|show|list|get|give|fetch|look|what|which|who|when|where|how|why|will|is|are|was|did|does|has|have|recent|latest)\b|\b(?:news|articles?|headlines|coverage)\s+(?:on|about|for|covering)\b/i.test(t));
 }
 
 /** Content words of the subject, for the relevance test. */
@@ -453,6 +470,7 @@ async function searchPass(
   limit: number,
   timeoutMs: number,
   search = subject,
+  events: string[] = [],
 ): Promise<{ articles: Article[]; seen: number } | null> {
   // `when:` is Google News's own recency operator, so the window is applied at
   // the source as well as filtered below. Both, because the operator is
@@ -521,10 +539,12 @@ async function searchPass(
    * consume the whole ~32-word scored window on its own.
    */
   const concise = (a: Article): number => (a.title.split(/\s+/).length <= MAX_TITLE_WORDS ? 0 : 1);
+  // A screen for "X lawsuit OR fine OR …" wants the newest report that names one of those events: a 2020 case led it.
+  const eventHit = (a: Article): number => (events.some((e) => a.title.toLowerCase().includes(e.toLowerCase().slice(0, 7))) ? 1 : 0);
   const articles = all
     .filter((a) => isRelevant(a, key, acros, names))
     .sort((a, b) =>
-      overlap(b) - overlap(a)
+      eventHit(b) - eventHit(a) || (events.length ? (b.published ?? "").localeCompare(a.published ?? "") : 0) || overlap(b) - overlap(a)
       || concise(a) - concise(b)
       || (b.published ?? "").localeCompare(a.published ?? ""))
     .slice(0, limit);
@@ -544,8 +564,12 @@ export async function searchNews(
   // the brief 2.5 s more, so a slow news index could run to 18.5 s and be cut off by the watchdog.
   const started = Date.now();
   const left = (): number => TOTAL_BUDGET_MS - (Date.now() - started);
-  const bool = String(declaredSubject ?? "").trim() ? null : booleanQuery(question);
-  const subject = bool ? bool.entity : extractSubject(question, declaredSubject);
+  // The node sends the request itself as the topic. Read as a declared subject, "Will Meta appeal Netherlands ban?" and
+  // "Kraken lawsuit OR fine OR …" were searched whole, and a 2020 case led the second (2026-12-26).
+  const topic = isPhrase(declaredSubject, question) ? declaredSubject : "";
+  const text = topic || question.trim() ? question : declaredSubject;
+  const bool = topic.trim() ? null : booleanQuery(text);
+  const subject = bool ? bool.entity : extractSubject(text, topic);
   const search = bool ? bool.query : subject;
   const asked = bool && bool.terms.length ? `${subject} (${bool.terms.join(", ")})` : subject;
   const stated = declaredDays ?? extractWindowDays(question);
@@ -571,7 +595,9 @@ export async function searchNews(
     };
   }
 
-  const first = await searchPass(subject, stated ?? (soft ? SOFT_WINDOW_DAYS : null), limit, Math.min(timeoutMs, left() - 1_500), search);
+  const key = bool?.key ?? subject;
+  const events = bool?.terms ?? [];
+  const first = await searchPass(key, stated ?? (soft ? SOFT_WINDOW_DAYS : null), limit, Math.min(timeoutMs, left() - 1_500), search, events);
   if (!first) {
     return {
       subject, window_days: stated, verdict: "unknown", articles: [], count: 0, confidence: 0,
@@ -588,7 +614,7 @@ export async function searchNews(
   let { articles, seen } = first;
   let widened = false;
   if (articles.length === 0 && soft) {
-    const second = left() > 3_000 ? await searchPass(subject, null, limit, Math.min(timeoutMs, left() - 1_500), search) : null;
+    const second = left() > 3_000 ? await searchPass(key, null, limit, Math.min(timeoutMs, left() - 1_500), search, events) : null;
     if (second && second.articles.length) { articles = second.articles; seen = second.seen; widened = true; }
   }
 

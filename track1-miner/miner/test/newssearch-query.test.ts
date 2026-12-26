@@ -46,3 +46,29 @@ test("an OR query is searched whole, and every article must name the entity", as
     globalThis.fetch = real;
   }
 });
+
+test("the request sent again as the topic is read as the request", async () => {
+  const real = globalThis.fetch;
+  let searched = "";
+  globalThis.fetch = (async (u: string) => {
+    searched = new URL(String(u)).searchParams.get("q") ?? "";
+    return new Response(`<rss><channel>${[
+      item("Payward, Inc. (Kraken) v. Does 1-10 - EFF", "Wed, 12 Feb 2020 08:00:00 GMT"),
+      item("Kraken Owner Payward buys Tribe Capital - News", "Tue, 15 Dec 2026 08:00:00 GMT"),
+      item("Kraken faces lawsuit over Belarus data - News", "Thu, 10 Dec 2026 08:00:00 GMT"),
+      item("Think Finance, LLC pays consumers - CFPB", "Thu, 10 Dec 2026 08:00:00 GMT"),
+    ].join("")}</channel></rss>`, { status: 200 });
+  }) as typeof fetch;
+  try {
+    const q = "Kraken (Payward, Inc.) lawsuit OR investigation OR fine";
+    const r = await searchNews(q, q);
+    assert.equal(searched, "Kraken Payward lawsuit OR investigation OR fine");
+    assert.deepEqual(r.articles.map((a) => a.title.slice(0, 13)), ["Kraken faces ", "Kraken Owner ", "Payward, Inc."]);
+    assert.match(r.answer!, /^Recent coverage of Kraken \(Payward, Inc\.\) \(lawsuit, investigation, fine\) includes: "Kraken faces lawsuit/);
+    const will = "Will Meta appeal Netherlands ban?";
+    assert.equal((await searchNews(will, will)).subject, "Meta appeal Netherlands ban");
+    assert.equal((await searchNews("Recent news about the Woolworths data breach", "Recent news about the Woolworths data breach")).subject, "Woolworths data breach");
+    assert.equal((await searchNews("Woolworths cyber Australia", "Woolworths cyber Australia")).subject, "Woolworths cyber Australia");
+    assert.equal(booleanQuery("Circle Internet Financial, LLC lawsuit OR fine")?.key, "Circle Internet");
+  } finally { globalThis.fetch = real; }
+});

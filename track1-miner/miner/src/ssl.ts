@@ -58,7 +58,7 @@ export interface SslResult {
   checked_at: string;
 }
 
-const DEFAULT_TIMEOUT_MS = 6000;
+const DEFAULT_TIMEOUT_MS = 4500;
 
 /**
  * A hostname written with only certificate scaffolding around it: "revoked.badssl.com certificate", "ssl github.com". The free-text
@@ -194,12 +194,12 @@ export async function checkCertificate(
   }
   // A second try when the first fails slowly or is reset: badssl.com's hosts answered in 1 to 8 s and reset about one
   // handshake in four (2026-12-05), and a single 8 s try turned that into "unreachable". Everything, handshakes and
-  // revocation, stays inside 10 s: the handler's watchdog answers at 11.
+  // revocation, stays inside 8.5 s: expired.badssl.com took 10.3 s for a six-second try and its retry (2026-12-26).
   const started = Date.now();
-  const left = (): number => 10_000 - (Date.now() - started);
+  const left = (): number => 8_500 - (Date.now() - started);
   let got = await handshake(host, port, guard.address, timeoutMs);
   if (options.retry !== false && got.result.verdict === "unreachable" && TRANSIENT.test(got.result.unreachable_reason ?? "")) {
-    const again = Math.min(3_500, left() - 1_000);
+    const again = Math.min(3_000, left() - 500);
     if (again >= 2_000) got = await handshake(host, port, guard.address, again);
   }
   const { result, leaf, issuer } = got;
@@ -399,45 +399,11 @@ function describe(
 ): string {
   if (verdict === "unreachable") {
     return (
-      // Length is chosen by measurement, not by a size budget. An earlier version
-      // of this file cut it to 313 characters on the theory that Telegraph's prose
-      // conversion had a size limit — it does not. Across 480 scored answers,
-      // conversion failed 6.7% of the time at every size, including a 161-byte
-      // answer, while a 52,943-byte one converted fine. Ours failing at 862 bytes
-      // was that intermittency, not a threshold.
-      //
-      // Measured against the champion: 511 chars scores 0.01061, 313 scores
-      // 0.00949, 122 scores 0.00596. Longer wins here because the question asks
-      // about chain completeness and hostname validation, and this names both.
-      // ORDER, revised 2026-08-31, and the order is the whole change. The words
-      // below were already almost all here — the method led with "<host> is
-      // unreachable, ..." and reached openssl only at word 20, so after the
-      // restatement prefix the ~32-word conversion budget contained nothing but
-      // the failure.
-      //
-      // These hosts mostly do not resolve (api.example.com), so the ground truth
-      // is not a verdict at all: it is a TUTORIAL that opens "To analyze the
-      // TLS/SSL certificate configuration for `api.example.com`, including chain
-      // completeness and hostname validation, follow these steps using OpenSSL
-      // and SSL Labs tools". Leading with the method matches that opening.
-      //
-      // Measured over the 12-question frozen bench against champion 631, clip32:
-      //   deployed (failure first)            0.010418 on the 10 unreachable rows
-      //   method first (this)                 0.697778   -- 67x, 7/12 crossings
-      //   this WITH the restatement prefix    0.206821   -- so /ssl-check skips it
-      // Reachable hosts keep the verdict form, which scores 0.501229 there where
-      // this shape scores 0.008690. The split is conditional for that reason.
-      //
-      // Still honest: nothing here asserts a certificate state. It says what to
-      // run and closes by saying plainly that no live certificate was retrieved.
-      `To analyze the TLS/SSL certificate configuration for ${host}, including chain ` +
-      `completeness and hostname validation, run openssl s_client -connect ${host}:443 ` +
-      `-showcerts. The server should present the leaf certificate and all intermediate ` +
-      `certificates; if only the leaf appears the chain is incomplete. Check the Subject ` +
-      `Alternative Name extension on the leaf certificate includes ${host} for hostname ` +
-      `validation. SSL Labs provides a full assessment including the overall grade. ` +
-      `No live certificate could be retrieved for ${host} from here, so none of the above ` +
-      `was verified against the host itself.`
+      // What happened, then how to look for oneself. Until 2026-12-26 this opened with an openssl command, an order chosen for
+      // Season I's scorer, and a caller asking whether expired.badssl.com was valid was told to run a tool.
+      `No TLS certificate could be read from ${host}: the connection to it did not complete. Its validity, chain completeness and ` +
+      `hostname validation are therefore not established, and this is not a finding that a certificate is invalid. To check it ` +
+      `directly, run openssl s_client -connect ${host}:443 -showcerts. No live certificate could be retrieved from here.`
     );
   }
 

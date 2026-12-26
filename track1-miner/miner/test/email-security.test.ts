@@ -118,7 +118,8 @@ test("no such domain, a dead resolver and a failed DMARC lookup are three differ
   });
   await dns({}, async () => {
     const r = await checkEmailSecurity("", "x.com");
-    assert.deepEqual([r.verdict, r.lookup_ok, r.error], ["unknown", null, "upstream_unavailable"]);
+    assert.deepEqual([r.verdict, r.lookup_ok, r.error], ["unknown", false, "upstream_unavailable"]);
+    assert.equal(r.dns_status, "SERVFAIL", "both resolvers answered, with a failure");
   }, ["*"]);
   await dns({ "x.com": ["v=spf1 -all"] }, async () => {
     const r = await checkEmailSecurity("", "x.com");
@@ -141,5 +142,31 @@ test("pasted headers are judged for alignment, not only for a pass", async () =>
     const r = await checkEmailSecurity("", "", "", "", text);
     assert.equal(r.domain, "paypa1-secure.net");
     assert.match(r.reason, /did not pass for its From domain/);
+  });
+});
+
+test("the lookup reported is the one asked for, not the apex's", async () => {
+  await dns({ "x.com": ["v=spf1 -all", "site=1"], "_dmarc.x.com": "NX", "MX x.com": ["10 mail.x.com"], "s9._domainkey.x.com": ["v=DKIM1; p="] }, async () => {
+    const d = await checkEmailSecurity("", "_dmarc.x.com", "TXT");
+    assert.deepEqual([d.domain, d.lookup_name, d.lookup_ok, d.dns_status, d.verdict], ["x.com", "_dmarc.x.com", false, "NXDOMAIN", "not_enforced"]);
+    assert.match(d.answer!, /^The TXT lookup for _dmarc\.x\.com did not succeed: the name does not exist in DNS \(NXDOMAIN\)\. x\.com can be spoofed/);
+    assert.equal((await checkEmailSecurity("", "x.com", "DMARC")).lookup_name, "_dmarc.x.com");
+    assert.equal((await checkEmailSecurity("", "x.com", "DKIM", "s9")).lookup_name, "s9._domainkey.x.com");
+    const t = await checkEmailSecurity("", "x.com", "TXT");
+    assert.match(t.answer!, /^The TXT lookup for x\.com succeeded \(NOERROR\) and returned 2 records, including "v=spf1 -all"\./);
+    assert.match((await checkEmailSecurity("", "x.com", "MX")).answer!, /returned 1 record: 10 mail\.x\.com\./);
+    assert.deepEqual([(await checkEmailSecurity("", "x.com", "CAA")).record_type, (await checkEmailSecurity("", "www.x.com", "A")).lookup_name], ["CAA", "www.x.com"]);
+  });
+  const real = globalThis.fetch;
+  globalThis.fetch = (async () => { throw new Error("offline"); }) as typeof fetch;
+  try { assert.deepEqual([(await checkEmailSecurity("", "x.com", "TXT")).lookup_ok], [null], "an outage is not a failed lookup"); } finally { globalThis.fetch = real; }
+});
+
+test("a question about SPF, DKIM or MX is answered before the overall judgment", async () => {
+  await dns({ "x.com": ["v=spf1 -all"], "_dmarc.x.com": ["v=DMARC1; p=reject"], "MX x.com": ["10 mail.x.com"] }, async () => {
+    assert.match((await checkEmailSecurity("Does x.com publish a valid SPF TXT record?")).answer!, /^For x\.com: it publishes the SPF record "v=spf1 -all", which is valid\. x\.com is protected/);
+    assert.match((await checkEmailSecurity("Does x.com publish DKIM keys?")).answer!, /^For x\.com: no DKIM key was found at the 16 selectors tried, which does not show that it has none\./);
+    assert.match((await checkEmailSecurity("does x.com publish SPF and DMARC records?")).answer!, /SPF record "v=spf1 -all", which is valid; it publishes a DMARC record with p=reject\./);
+    assert.equal((await checkEmailSecurity("What does x.com do with mail that fails DMARC?")).answer, undefined);
   });
 });

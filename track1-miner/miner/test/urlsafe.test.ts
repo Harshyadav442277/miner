@@ -41,3 +41,14 @@ test("a listing names each source and what it said", () => {
   assert.equal(partial.listed, null, "a source that did not answer leaves the listing open");
   assert.match(partial.reason, /Quad9 threat-blocking DNS did not give a clear answer/);
 });
+
+test("a listing keeps the scan's own warning, a dead name is not an outage, and a published test page is not called safe", () => {
+  const fake = listing(classify(base({ url: new URL("http://metamask-wallet-verify.xyz/connect"), security: { status: 3, ips: [], censored: false }, open: { status: 3, ips: [], censored: false }, hops: [] })));
+  assert.equal(fake.verdict, "suspicious");
+  assert.match(fake.reason, /uses the name metamask/);
+  const gone = listing(classify(base({ url: new URL("https://no-such-host-zz.example/"), security: { status: 3, ips: [], censored: false }, open: { status: 3, ips: [], censored: false }, hops: [] })));
+  assert.equal(gone.verdict, "unreachable");
+  const page = listing(classify(base({ url: new URL("https://testsafebrowsing.appspot.com/s/phishing.html"), hops: [{ url: "https://testsafebrowsing.appspot.com/s/phishing.html", status: 200 }] })));
+  assert.deepEqual([page.verdict, page.listed], ["suspicious", false]);
+  assert.match(page.reason, /Google's own Safe Browsing test site/);
+});

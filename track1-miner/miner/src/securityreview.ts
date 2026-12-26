@@ -18,6 +18,7 @@
 import { assertPublicHost } from "./guard";
 import { MODEL_HOST } from "./llm-quota";
 import { dataValue, parseObject, phrase, type PhraseRequest } from "./llm";
+import { productsIn, reviewProducts } from "./product-review";
 import { statusOf } from "./urlscan-net";
 import { LINE_NOTE, numberLines } from "./review-validation";
 
@@ -460,6 +461,16 @@ export async function securityReview(question: string, targetParam = ""): Promis
     if (r.error) return r;
     const note = `No version was named, so the latest published version, ${version}, was checked; other releases may have other advisories.`;
     return { ...r, summary: `${r.summary} ${note}`, reason: `${r.reason} ${note}`, version_checked: version };
+  }
+  const products = looksLikeCode(target) ? [] : productsIn(target);
+  const known = products.length ? await reviewProducts(products).catch(() => "down" as const) : null;
+  if (known && known !== "down") {
+    const n = known.total, verdict = verdictOf(known.findings), what = known.labels.join(" and ");
+    const first = known.findings[0]!;
+    const summary = `${verdict}: NVD lists ${n} known ${n === 1 ? "vulnerability" : "vulnerabilities"} affecting ${what}, led by ${first.id} (${first.severity}).${known.exploited.length ? ` CISA lists ${[...new Set(known.exploited)].slice(0, 4).join(", ")} as exploited in attacks.` : ""}`;
+    return { target: target.slice(0, 200), target_kind: "packages", source: "NIST National Vulnerability Database (CVEs whose configurations name this version)", verdict, vulnerability_count: n,
+      issues: known.findings.map((f) => f.id), findings: known.findings, summary, confidence: 0.9,
+      reason: `${summary} ${known.findings.map((f, i) => `${i + 1}) ${f.id} (${f.severity}, ${f.where}): ${f.title}`).join(" ")}${n > known.findings.length ? ` The ${known.findings.length} most serious read are listed.` : ""} A distribution's own build may carry fixes under the same version number.` };
   }
   // A repository link reviewed as a site would grade github.com's own headers, not the repository.
   if (isRepoLink(target)) {

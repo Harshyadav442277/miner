@@ -12,7 +12,8 @@
  * reads the 144 blocks ending there. A height alone skips that: 144 reads for a
  * figure nobody asked for is load on a free node.
  */
-import { btcUsd, esploraBlock, meanReward, rpcBlock, subsidySats, tipHeight, type BlockRead } from "./btc-chain";
+import { btcUsd, esploraBlock, lastBlockBefore, meanReward, rpcBlock, subsidySats, tipHeight, type BlockRead } from "./btc-chain";
+import { requestedDate } from "./requested-date";
 
 export interface Machine { efficiency_j_per_th: number | null; power_usd_per_kwh: number | null }
 
@@ -27,6 +28,11 @@ export interface HashpriceResult {
   reward_sats?: number;
   subsidy_sats?: number;
   fees_sats?: number;
+  /** The figure without that block's fees, and which of the two `hashprice_sats_per_ph_day` is. */
+  hashprice_excluding_fees_sats_per_ph_day?: number;
+  basis?: "subsidy_and_fees" | "subsidy_only";
+  /** The UTC day asked about; the block is that day's last. */
+  date?: string;
   average_144_blocks_sats_per_ph_day?: number | null;
   hashprice_usd_per_ph_day?: number | null;
   btc_usd?: number | null;
@@ -71,9 +77,13 @@ export function machineOf(efficiency: string, power: string, question: string): 
 const refuse = (verdict: HashpriceResult["verdict"], error: string, reason: string, height: number | null = null): HashpriceResult =>
   ({ hashprice_sats_per_ph_day: null, block_height: height, verdict, confidence: verdict === "not_mined" ? 0.95 : 0, formula: FORMULA, error, reason });
 
+/** "excluding transaction fees", "without fees", "subsidy only". Pool fees are another matter. Pure. */
+export const withoutFees = (question: string): boolean =>
+  /\b(?:exclud(?:e|es|ing)|without|ignoring|not\s+counting|minus)\s+(?:the\s+|any\s+)?(?:(?:transaction|tx|block|network|miner)\s+)?fees\b|\bsubsidy[\s-]only\b|\bfees\s+excluded\b/i.test(question);
+
 /** Everything read, combined and stated. Pure. */
 export function stateHashprice(height: number, tip: number | null, reads: BlockRead[], mean: number | null, wantMean: boolean,
-  price: { usd: number; at: number } | null, machine: Machine): HashpriceResult {
+  price: { usd: number; at: number } | null, machine: Machine, ask: { noFees?: boolean; date?: string | null; reward?: boolean } = {}): HashpriceResult {
   const usable = reads.filter((r) => r.reward_sats !== null);
   const main = usable[0];
   if (!main) return refuse("unknown", "upstream_unavailable", `Unknown: neither Bitcoin source returned block ${say(height)}. This is an outage, not a zero hashprice.`, height);
@@ -83,9 +93,11 @@ export function stateHashprice(height: number, tip: number | null, reads: BlockR
     const sides = usable.map((r) => `${r.source} ${r.hash.slice(-12)} with ${r.reward_sats} sats`).join("; ");
     return { ...refuse("sources_disagree", "sources_disagree", `The two sources disagree about block ${say(height)}: ${sides}. No hashprice is given; a block replaced near the tip is the usual cause, so ask again shortly.`, height), sources_agree: false, sources: names };
   }
-  const value = hashprice(main.reward_sats!, main.difficulty);
-  const avg = mean === null ? null : hashprice(mean, main.difficulty);
   const subsidy = subsidySats(height);
+  const bare = hashprice(subsidy, main.difficulty);
+  const value = ask.noFees ? bare : hashprice(main.reward_sats!, main.difficulty);
+  // The subsidy is the same for the whole day, so without fees the block's figure is the day's.
+  const avg = mean === null || ask.noFees ? null : hashprice(mean, main.difficulty);
   const fees = Math.max(0, main.reward_sats! - subsidy);
   // A dollar figure for an old block would pair its reward with today's price, so it is given near the tip only.
   const recent = tip !== null && tip - height <= 144;
@@ -94,12 +106,14 @@ export function stateHashprice(height: number, tip: number | null, reads: BlockR
   const kwh = e ? e * 24 : null; // one PH/s at e J/TH draws e kilowatts
   const plan = e && kwh && usd !== null ? { efficiency_j_per_th: e, breakeven_usd_per_kwh: round(usd / kwh, 4), power_usd_per_kwh: machine.power_usd_per_kwh,
     margin_usd_per_ph_day: machine.power_usd_per_kwh === null ? null : round(usd - kwh * machine.power_usd_per_kwh, 2) } : undefined;
-  const parts = [
-    `Bitcoin hashprice at block ${say(height)} is ${say(value, 2)} sats per PH/s per day.`,
-    `That block paid ${say(main.reward_sats!)} sats (${say(subsidy)} subsidy, ${say(fees)} fees) at difficulty ${say(main.difficulty)}, which implies about ${say((main.difficulty * 2 ** 32) / 600 / 1e18, 1)} EH/s.`,
-  ];
-  if (avg !== null) parts.push(`Over the 144 blocks ending there, about a day, it averages ${say(avg, 2)} sats.`);
-  else if (wantMean) parts.push(`The 144-block average could not be read in full, so none is given.`);
+  const figure = ask.date
+    ? `On ${ask.date} (UTC) the Bitcoin hashprice${avg !== null ? ` averaged ${say(avg, 2)} sats per PH/s per day over the 144 blocks ending at block ${say(height)}, the day's last; at that block alone it was ${say(value, 2)}.`
+      : `${ask.noFees ? ", excluding transaction fees," : ""} was ${say(value, 2)} sats per PH/s per day at block ${say(height)}, the day's last.`}`
+    : `Bitcoin hashprice at block ${say(height)}${ask.noFees ? ", excluding transaction fees," : ""} is ${say(value, 2)} sats per PH/s per day${ask.noFees ? `; with that block's fees it is ${say(hashprice(main.reward_sats!, main.difficulty), 2)}` : ""}.`;
+  const paid = `${ask.reward ? `Bitcoin block ${say(height)}` : "That block"} paid ${say(main.reward_sats!)} sats (${say(subsidy)} subsidy, ${say(fees)} fees) at difficulty ${say(main.difficulty)}, which implies about ${say((main.difficulty * 2 ** 32) / 600 / 1e18, 1)} EH/s.`;
+  const parts = ask.reward ? [paid, figure] : [figure, paid];
+  if (avg !== null && !ask.date) parts.push(`Over the 144 blocks ending there, about a day, it averages ${say(avg, 2)} sats.`);
+  else if (avg === null && wantMean && !ask.noFees) parts.push(`The 144-block average could not be read in full, so none is given.`);
   if (usd !== null) parts.push(`That is about $${say(usd, 2)} per PH/s per day at Chainlink's BTC/USD price of $${say(price!.usd)}${avg !== null ? ", using the average" : ""}.`);
   else if (wantMean || e) parts.push(recent ? `No dollar figure is given because the BTC/USD price could not be read.` : `No dollar figure is given: today's BTC price does not belong to an old block.`);
   if (plan) parts.push(`A machine at ${e} J/TH breaks even at $${plan.breakeven_usd_per_kwh.toFixed(4)} per kWh` +
@@ -110,6 +124,7 @@ export function stateHashprice(height: number, tip: number | null, reads: BlockR
   return {
     hashprice_sats_per_ph_day: round(value, 6), block_height: height, block_hash: main.hash, block_time: new Date(main.time * 1000).toISOString(),
     ...(tip !== null ? { confirmations: Math.max(1, tip - height + 1) } : {}),
+    ...(ask.date ? { date: ask.date } : {}), basis: ask.noFees ? "subsidy_only" : "subsidy_and_fees", hashprice_excluding_fees_sats_per_ph_day: round(bare, 6),
     difficulty: main.difficulty, hashrate_eh_s: round((main.difficulty * 2 ** 32) / 600 / 1e18, 6),
     reward_sats: main.reward_sats!, subsidy_sats: subsidy, fees_sats: fees,
     average_144_blocks_sats_per_ph_day: avg === null ? null : round(avg, 6),
@@ -129,12 +144,23 @@ export async function mineHashprice(question: string, heightParam = "", efficien
   const machine = machineOf(efficiencyParam, powerParam, question);
   const tip = await tipHeight();
   if (asked === null && tip === null) return refuse("unknown", "upstream_unavailable", "Unknown: neither Bitcoin source returned the current height. This is an outage, not a zero hashprice.");
-  const height = asked ?? tip!;
+  const date = asked === null ? requestedDate(question) : null;
+  const today = new Date().toISOString().slice(0, 10);
+  if (asked === null && !date && /\b(?:in|during|for|of|since)\s+(?:(?:january|february|march|april|may|june|july|august|september|october|november|december)\s+)?20\d{2}\b/i.test(question)) {
+    return refuse("insufficient_input", "no_day", "A month or a year has no single hashprice. Send a day, such as 1 January 2025, or a block height.");
+  }
+  if (date && date > today) return refuse("not_mined", "block_not_mined", `${date} has not happened yet, so there is no block to read.`);
+  const dayEnd = date && date < today ? Date.parse(`${date}T00:00:00Z`) / 1000 + 86_400 : null;
+  if (dayEnd !== null && !Number.isFinite(dayEnd)) return refuse("insufficient_input", "invalid_date", `"${date}" is not a day. Send one such as 1 January 2025, or a block height.`);
+  const found = dayEnd === null ? null : await lastBlockBefore(dayEnd, tip!);
+  if (dayEnd !== null && found === null) return refuse("unknown", "upstream_unavailable", `Unknown: the last Bitcoin block of ${date} could not be found because the node did not answer. This is an outage, not a zero hashprice.`);
+  const height = asked ?? found ?? tip!;
   if (tip !== null && height > tip) return refuse("not_mined", "block_not_mined", `Bitcoin block ${say(height)} has not been mined: the chain is at ${say(tip)}, so it has no hashprice yet.`, height);
   const wantMean = asked === null || machine.efficiency_j_per_th !== null || /\b(?:average|mean|daily|24[\s-]?h|smooth|profit|break[\s-]?even|margin)/i.test(question);
   const recent = tip !== null && tip - height <= 144;
   const [rpc, esp, mean, price] = await Promise.all([
     rpcBlock(height), esploraBlock(height), wantMean ? meanReward(height) : null, recent ? btcUsd() : null,
   ]);
-  return stateHashprice(height, tip, [rpc, esp].filter((r): r is BlockRead => r !== null), mean, wantMean, price, machine);
+  return stateHashprice(height, tip, [rpc, esp].filter((r): r is BlockRead => r !== null), mean, wantMean, price, machine,
+    { noFees: withoutFees(question), date: found === null ? null : date, reward: !/hash\s?price/i.test(question) && /\b(?:pay|paid|earn|earned|reward|split)\b/i.test(question) });
 }

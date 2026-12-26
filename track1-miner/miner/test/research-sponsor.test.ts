@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { sponsorOnly } from "../src/research-sponsor";
+import { ownerAsk, sponsorOnly } from "../src/research-sponsor";
 import { answerResearch } from "../src/research";
 
 test("a sponsor named with no drug is read", () => {
@@ -20,7 +20,7 @@ test("a sponsor's trials are answered from the registry's sponsor field", async 
   try {
     const r = await answerResearch("Will Alligator Bioscience AB's trial show positive results?");
     assert.ok(asked.some((u) => u.includes("query.spons=Alligator%20Bioscience")));
-    assert.match(r.reason, /lists 7 registered trials.*NCT00000001/);
+    assert.match(r.reason, /^Not known yet: the study NCT00000001 .*lists 7 registered trials sponsored by or with Alligator Bioscience/);
     assert.equal(r.citations.length, 0);
   } finally {
     globalThis.fetch = real;

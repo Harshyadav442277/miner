@@ -38,6 +38,8 @@
  * which would be a prediction, and a question naming no asset.
  */
 
+import { requestedDate } from "./requested-date";
+export { requestedDate };
 import { askedAmount, asksMove, asksNowToo, asksPeg, namedCoin, otherTime, relativeDate, sumToSpend } from "./crypto-ask";
 import { fetchBlended, formatRate } from "./currency";
 import { permitted } from "./sources";
@@ -236,24 +238,7 @@ const GENERIC = /^(?:the|a|an|this|that|it|its|crypto|cryptocurrency|token|coin|
 /** Words that end or precede a name: "price of Hyperliquid right now", "send me the Pepe price". */
 const FILLER = /^(?:the|a|an|is|was|of|in|on|at|to|for|now|today|right|currently|current|please|vs|and|or|what|whats|what's|how|much|me|my|us|send|show|tell|give|get|check|latest|live|spot|market|crypto|cryptocurrency|token|coin|this|that|it|its|today's|yesterday|price|usd|with|from|per|by|compared)$/i;
 
-const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
 
-/** A calendar date the question asks about, as YYYY-MM-DD, or null for "now". */
-export function requestedDate(text: string, now = new Date()): string | null {
-  const s = String(text ?? "");
-  const iso = s.match(/\b(20\d{2})-(\d{2})-(\d{2})\b/);
-  if (iso) return `${iso[1]}-${iso[2]}-${iso[3]}`;
-  const pad = (n: number): string => String(n).padStart(2, "0");
-  const named = s.match(/\b(january|february|march|april|may|june|july|august|september|october|november|december)\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(20\d{2})\b/i)
-    ?? s.match(/\b(\d{1,2})(?:st|nd|rd|th)?\s+(january|february|march|april|may|june|july|august|september|october|november|december),?\s+(20\d{2})\b/i);
-  if (named) {
-    const monthWord = /^\d/.test(named[1] ?? "") ? named[2] : named[1];
-    const day = /^\d/.test(named[1] ?? "") ? named[1] : named[2];
-    return `${named[3]}-${pad(MONTHS.indexOf(String(monthWord).toLowerCase()) + 1)}-${pad(Number(day))}`;
-  }
-  if (/\byesterday\b/i.test(s)) return new Date(now.getTime() - 86_400_000).toISOString().slice(0, 10);
-  return null;
-}
 
 async function getJson(url: string): Promise<unknown> {
   const r = await fetch(url, { headers: { accept: "application/json", "user-agent": UA }, signal: AbortSignal.timeout(TIMEOUT_MS) });
@@ -323,6 +308,9 @@ async function usdTicker(base: string): Promise<Ticker | null | undefined> {
   const b = await ticker(base, "USD");
   if (b && !thinMarket(b)) return b;
   const c = await coinbaseSpot(base);
+  // Coinbase still quotes a delisted "JUP" at $0.00014, another token, while Bitstamp's book for Jupiter stood at $0.1958 to $0.1965
+  // with no trade that day (2026-12-26): a tight book far from Coinbase's figure is the coin asked, and the figure is not.
+  if (b && c && b.bid > 0 && b.ask >= b.bid && (b.ask - b.bid) / b.bid <= 0.02 && Math.abs(c.price / ((b.bid + b.ask) / 2) - 1) > 0.1) return b;
   if (b) return c ?? b;
   return c ?? (b === undefined || c === undefined ? undefined : null);
 }
@@ -362,9 +350,10 @@ async function ticker(base: string, quote: string): Promise<Ticker | null | unde
   const value: Ticker | null = Array.isArray(j) ? null
     : { price, at, bid: Number(t.bid), ask: Number(t.ask), volume: Number(t.volume), venue: "Bitstamp" as const, change24: Number(t.percent_change_24 ?? NaN) };
   // BNB's last trade sat 55 basis points behind its book for 30 minutes (G477). A tight book the trade is well outside of is
-  // the market now; the trade is not.
+  // the market now; the trade is not. One basis point outside is enough: against Coinbase's and Kraken's books on 2026-12-26 (five
+  // coins, 20 reads) the last trade was 2.2 basis points off on average, 7.5 for BNB, and the midpoint 0.8.
   if (value && value.bid > 0 && value.ask >= value.bid && (value.ask - value.bid) / value.bid < 0.005 &&
-      (price < value.bid * 0.998 || price > value.ask * 1.002)) {
+      (price < value.bid * 0.9999 || price > value.ask * 1.0001)) {
     value.lastTrade = price;
     value.price = Number(((value.bid + value.ask) / 2).toPrecision(10));
   }

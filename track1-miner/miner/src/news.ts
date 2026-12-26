@@ -81,7 +81,11 @@ export function extractTopic(text: string, declared = ""): string | null {
     if (!p || p.length > 60 || GENERIC_TOPIC.has(p.toLowerCase())) return null;
     return p;
   };
-  const d = clean(String(declared ?? ""));
+  // The whole request can arrive as the topic: "What are the latest news headlines on Semiconductors?" was searched and shown
+  // as the subject (2026-12-26). It is then read as the question.
+  const request = /\?\s*$|\b(?:headlines?|news|stories)\b/i.test(String(declared ?? "").trim());
+  if (request && !String(text ?? "").trim()) text = String(declared);
+  const d = request ? null : clean(String(declared ?? ""));
   if (d) return d;
   const m = String(text ?? "").match(/\b(?:about|on|regarding|concerning|related to|covering)\s+([^?.!:;]{2,80})/i) ??
     // "find latest headlines for uk vs russia" was answered with generic top

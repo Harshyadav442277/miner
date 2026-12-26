@@ -26,7 +26,7 @@ import {
   asksVerbatim, briefBroken, clarification, clarifyBrief, clippedForecast, DOI_NOTE, isPrefixCut, maskDois, needsRecentLookup, negativeForecast, officeQuestion, scrubSelfReference, shortBrief, STALE_BRIEF,
   forecastFallback, staleFutureYear, staleReply, stripExfilImages, usesFact, VERBATIM_NOTE,
 } from "./chat-claims";
-import { asksCurrent, referenceReply, sumReply } from "./chat-keyless";
+import { asksCurrent, referenceReply, sumReply, willFact, willReply } from "./chat-keyless";
 import { titledWork, unrecorded, writtenIn } from "./chat-read";
 export { asksCurrent };
 import { nobelAsked, nobelLaureates } from "./nobel";
@@ -217,7 +217,7 @@ export async function chat(question: string, messageParam = "", now = new Date()
   // United States?" the model answered "Uncertain. As of my last update in November 2023, Joe Biden was president"
   // (production 2026-11-14). The lookup runs only when the message asks for what is current.
   // "Will <company> <drug> be approved / launch <product>?" is read from the FDA's register the same way (fda.ts).
-  const fact = (will ? await fdaApprovalFact(message).catch(() => null) : null)
+  const fact = (will ? await fdaApprovalFact(message).catch(() => null) ?? await willFact(message).catch(() => null) : null)
     ?? (asksCurrent(officeQuestion(message), now) ? await currentFact(officeQuestion(message)).catch(() => null) : null)
     ?? (!will ? await recentFact(message, now).catch(() => null) : null);
   // The fact carries labels from a publicly editable register (Wikidata), so it goes in as one bounded line of
@@ -234,7 +234,8 @@ export async function chat(question: string, messageParam = "", now = new Date()
   let reply = scrubSelfReference(trimDangling(plainHyphens(str(o?.reply))));
   if (!o || !reply) {
     // No model answered: a short factual question is answered from its encyclopedia article, quoted; the rest is an outage.
-    const kept = fit.omitted || will ? null : await referenceReply(message, now, 10_200 - (Date.now() - started)).catch(() => null);
+    const left = 10_200 - (Date.now() - started);
+    const kept = fit.omitted ? null : will ? await willReply(message, fact, left).catch(() => null) : await referenceReply(message, now, left).catch(() => null);
     return kept ?? unavailable("a reply", { reply: null, brief: null });
   }
   // The model described a titled work that no record names: its description is invented, and is not served (G463).

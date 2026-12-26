@@ -165,7 +165,7 @@ export async function findRoute(question: string, pair = "", from = "", to = "",
   const behind = (out: bigint): number => Number((100 * (1 - Number(out) / Number(plan.out))).toFixed(4));
   const way = plan.legs.length === 1 ? `through ${describe(plan.legs[0]!.route)}` : plan.legs.map((l) => `${l.share}% through ${describe(l.route)}`).join(", ").replace(/, (?=[^,]*$)/, " and ");
   const parts = [
-    `The best route found for selling ${trade} on ${ask.chain[0]!.toUpperCase()}${ask.chain.slice(1)} is ${way}, returning ${grouped(outText)} ${shown(ask.to)}.`,
+    `The best route found for selling ${trade} on ${ask.chain[0]!.toUpperCase()}${ask.chain.slice(1)} is ${way}, returning ${grouped(outText)} ${shown(ask.to)} before gas.`,
     `That is ${price.toPrecision(7)} ${shown(ask.to)} per ${shown(ask.from)}${impact === null ? "" : `, ${impact.toFixed(3)}% below the rate for a trade a thousandth the size`}.`,
     ...(impact !== null && impact >= 3 ? ["The price impact is large: smaller trades spread over time, or a venue outside this table, may do better."] : []),
     cost === null ? `Gas is about ${plan.gas} units.` : `Gas is about ${plan.gas} units, roughly ${grouped(cost)} ${shown(ask.to)} at the current base fee${ask.chain === "ethereum" ? "" : ", before the L1 data fee"}.`,

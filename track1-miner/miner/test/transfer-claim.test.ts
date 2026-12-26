@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { decodeTransfers, lookupTransaction } from "../src/onchain";
-import { applyClaim, claimedTransfer, sameAmount } from "../src/txclaim";
+import { applyClaim, claimedTransfer, sameAmount, transferAnswer } from "../src/txclaim";
 
 // G423, 2026-12-05 audit: "Did transaction 0x… transfer 5 ETH?" read "confirmed" for a transfer of 0.44 ETH; a receipt
 // "contains 1 token Transfer event" without saying what moved; a nonexistent Polygon hash read `unknown` because the
@@ -140,4 +140,22 @@ test("a hash on no chain is not found even when a chain's first endpoint refuses
   const r = await lookupTransaction(HASH, "ethereum", null, false);
   assert.notEqual(r.error, "rpc_unavailable", r.reason);
   assert.equal(r.verdict, "not_found");
+});
+
+test("bridged USDC.e is its own contract: a claim of it holds, and a claim of USDC is told which token moved", () => {
+  const E = "0x2791bca1f2de4661ed88a30c99a7a9449aa84174";
+  const r = { ...result({ value: "0", symbol: "POL", token_transfers: 1, token_transfer_details: [{ token: E, symbol: "USDC", from: ALICE, to: BOB, amount: "299.2531" }] as never }), chain: "polygon" };
+  const claim = claimedTransfer(`Buyer says ${HASH} on Polygon paid us 299.2531 USDC.e at ${BOB}.`);
+  assert.deepEqual([claim?.amount?.symbol, claim?.to], ["USDC.E", BOB]);
+  assert.equal(applyClaim(r, claim).claim_holds, true);
+  const plain = applyClaim(r, claimedTransfer("Did it transfer 299.2531 USDC?"));
+  assert.equal(plain.claim_holds, false);
+  assert.match(plain.reason, /it moved 299\.2531 USDC\.e, the bridged token .* not Circle's native USDC/);
+});
+
+test("a verification with no claim says what moved before how it was checked", () => {
+  const r = transferAnswer(applyClaim(result(), null));
+  assert.equal(r.answer, `Confirmed: transaction ${HASH} succeeded in block 1 on ethereum. It moved 0.444677692333635 ETH from ${ALICE} to ${BOB}.`);
+  assert.match(transferAnswer(applyClaim(result({}, "reverted"), null)).answer!, /^Not transferred: .* reverted in block 1/);
+  assert.equal(transferAnswer(applyClaim(result(), claimedTransfer("transfer 5 ETH"))).answer, undefined);
 });

@@ -24,6 +24,7 @@
  *      the attributions kept, and when no note addresses the stated topic the
  *      answer says so instead of pretending they do.
  */
+import { suppliedSynthesis } from "./synthesis-supplied";
 import { mentions, topicOf } from "./research";
 import { dateWindow } from "./papers";
 import { europePmc, pubmed, type Study } from "./synthesis-sources";
@@ -32,6 +33,10 @@ import { technicalComparisonPages, technicalSynthesis } from "./technical-resear
 export type SynthesisVerdict = "synthesis" | "single_source" | "no_sources" | "unavailable" | "unknown";
 
 export interface SynthesisResult {
+  brief?: string;
+  /** Computed from results the request states: their unweighted mean, and whether they agree in sign. */
+  mean_effect?: number;
+  direction?: string;
   verdict: SynthesisVerdict;
   confidence: number;
   reason: string;
@@ -256,6 +261,8 @@ export async function synthesise(question: string, topicParam = ""): Promise<Syn
   const q = String(question ?? "").trim();
   const notes = parseNotes(q);
   if (notes.length >= 2) return synthesiseNotes(q, notes);
+  const stated = suppliedSynthesis(q);
+  if (stated) return stated;
 
   // Europe PMC and PubMed are excellent for biomedical topics but return no
   // useful evidence for questions such as proof-of-work versus proof-of-stake.
@@ -310,8 +317,14 @@ export async function synthesise(question: string, topicParam = ""): Promise<Syn
     if (!sentence) continue;
     seen.add(key);
     findings.push({ study, sentence });
-    if (findings.length === 3) break;
+    if (findings.length === 9) break;
   }
+  // The three whose sentence says what was found of the topic, not the first three: "substantial metabolomic variation with
+  // respect to Mediterranean diet adherence" led a question about cardiovascular risk (2026-12-26). The sort is stable.
+  const telling = (f: { study: Study; sentence: string }): number => words.filter((w) => hasWord(f.sentence, w)).length
+    + (/\b(?:associated|reduc\w+|lower\w*|higher|increas\w+|improv\w+|prevent\w*|no\s+(?:significant\s+)?(?:effect|difference|benefit|association))\b/i.test(f.sentence) ? 2 : 0)
+    + (/\b(?:meta-analysis|systematic review|randomi[sz]ed|cohort)\b/i.test(f.study.title) ? 1 : 0);
+  findings.sort((a, b) => telling(b) - telling(a)).splice(3);
   const down = epmc === "unavailable" ? " Europe PMC did not respond, so only PubMed was read." : pm === "unavailable" ? " PubMed did not respond, so only Europe PMC was read." : "";
   const method = ` Each finding is quoted from that study's abstract; whether the studies agree is not assessed here.${down}`;
   const sources = findings.map((f) => cite(f.study));

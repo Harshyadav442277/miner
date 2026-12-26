@@ -152,24 +152,11 @@ describe("answer completeness (live)", () => {
   });
 });
 
-test("an unreachable host leads with the verification method, not the failure (live)", async () => {
-  // These questions' ground truths are tutorials, because the host does not
-  // resolve — so the reference answer opens "To analyze the TLS/SSL certificate
-  // configuration for <host>, including chain completeness and hostname
-  // validation, follow these steps using OpenSSL and SSL Labs".
-  //
-  // Only the first ~32 words survive Telegraph's conversion, so the method has
-  // to be inside them. Measured against champion 631 over the 10 unreachable
-  // frozen-bench rows: leading with the failure scored clip32 0.010418, leading
-  // with the method scores 0.697778.
-  // Through the public path rather than the private builder: an NXDOMAIN name
-  // exercises exactly the branch a scored api.example.com question takes.
+test("an unreachable host is said to be unreachable before how to check it (live)", async () => {
   const host = "no-such-host-xyz123-telegraph.invalid";
   const r = await checkCertificate(host);
-  const first32 = r.reason.split(/\s+/).slice(0, 32).join(" ");
-  // The fact comes first when the name does not resolve (audit replay row 3).
-  assert.match(first32, new RegExp(`^${host.replace(/\./g, "\\.")} does not resolve in DNS, so it serves no certificate\\. To analyze the TLS/SSL certificate configuration for `));
-  assert.match(first32, new RegExp(`openssl s_client -connect ${host}:443 -showcerts`));
+  assert.match(r.reason, new RegExp(`^${host.replace(/\./g, "\\.")} does not resolve in DNS, so it serves no certificate\\.`));
+  assert.match(r.reason, new RegExp(`openssl s_client -connect ${host}:443 -showcerts`));
   // It must still be honest: no certificate state may be asserted, and the
   // answer has to say plainly that nothing was verified against the host.
   assert.equal(r.verdict, "unreachable");

@@ -29,9 +29,11 @@ export function sanctionsIntentFields(r: SanctionsResult): SanctionsResult & San
     ...r,
     name: r.subject,
     matched,
-    lists: r.lists_checked.map((e) => e.list),
-    // The schema's match_score is a number from 0 to 1: a screen that found nothing close is 0, not null.
-    match_score: r.verdict === "unknown" ? null : r.matches[0]?.score ?? r.closest?.score ?? (r.verdict === "no_match" ? 0 : null),
+    // "Sanctions lists checked or matched": all five beside a match on one read as five matches. `lists_checked` names every list read.
+    lists: matched ? [...new Set(r.matches.map((m) => m.list))] : r.lists_checked.map((e) => e.list),
+    // The score of the match reported, 0 when none is: "Microsoft Corporation" was served 0.85 beside matched false, for sharing one
+    // word with a listing. The nearest name below the threshold, with its score, is `closest`.
+    match_score: r.verdict === "unknown" ? null : r.matches[0]?.score ?? (matched ? r.closest?.score ?? null : 0),
   };
 }
 
@@ -97,6 +99,16 @@ export function fitPairs(pairs: Array<[string, string]>, n = 80): string {
   if (join(";").length <= n) return join(";");
   const tight = ps.map(([k, v]) => `${k}:${v}`).join(";");
   if (tight.length <= n) return tight;
+  // Then a long field name by its last word, while that still tells the fields apart: the phone number was dropped so that
+  // "meeting date" could be spelled out (2026-12-26). A value is worth more than its label.
+  const last = (k: string): string => ({ reference: "ref", number: "no", quantity: "qty" })[k.toLowerCase()] ?? k;
+  const short = ps.map(([k]) => (/^due date$/i.test(k) ? "due" : last(k.split(/\s+/).pop()!)));
+  if (new Set(short).size === short.length) {
+    const named = ps.map(([, v], i) => `${short[i]}: ${v}`);
+    for (const sep of ["; ", ";"]) if (named.join(sep).length <= n) return named.join(sep);
+    const packed = ps.map(([, v], i) => `${short[i]}:${v}`).join(";");
+    if (packed.length <= n) return packed;
+  }
   for (let guard = 0; guard < 40 && join(";").length > n; guard++) {
     let i = -1;
     ps.forEach(([, v], j) => { if (v.length > 18 && (i < 0 || v.length > ps[i]![1].length)) i = j; });
@@ -145,6 +157,8 @@ const headline = (a: Body | undefined): string | null => {
   const both = src ? `${title} (${src})` : title;
   return both.length <= 80 ? both : clip(title);
 };
+/** Of the three most relevant, the first headline that fits whole: one cut at "Woolworths online, ASIC" says less. */
+const wholeHeadline = (a: Body[]): string | null => headline(a.slice(0, 3).find((x) => (str(x.title)?.length ?? 99) <= 80) ?? a[0]);
 /** The first sentence quoted in `reason`: a synthesis quotes each finding from its study's abstract. */
 const firstQuote = (reason: unknown): string | null => {
   const q = str(reason)?.match(/"([^"]{12,})"/)?.[1];
@@ -211,7 +225,7 @@ const SCORED: Record<string, (b: Body) => Body> = {
     const papers = list(b.papers);
     const top = str(papers[0]?.title);
     return { paper_titles: papers.map((p) => p.title).filter(Boolean), dois: papers.map((p) => p.doi ?? null),
-      total_matches: num(b.count), brief: top ? clip(`Top paper: ${top}`) : brief(b.reason) };
+      total_matches: num(b.count), brief: top && !/^(?:Yes|No|It has|Crossref records)\b/.test(str(b.reason) ?? "") ? clip(`Top paper: ${top}`) : brief(b.reason) };
   },
   // LANGUAGE_TRANSLATION_GENERAL: the translation itself, its first 80 characters when longer
   "/translate": (b) => {
@@ -232,14 +246,16 @@ const SCORED: Record<string, (b: Body) => Body> = {
   // NEWS_SEARCH_GENERAL
   "/news-search": (b) => {
     const a = list(b.articles);
-    return { result_count: num(b.count) ?? a.length, sources: a.map((x) => x.url ?? x.source).filter(Boolean), brief: headline(a[0]) ?? brief(b.reason) };
+    return { result_count: num(b.count) ?? a.length, sources: a.map((x) => x.url ?? x.source).filter(Boolean), brief: wholeHeadline(a) ?? brief(b.reason) };
   },
   // FINANCIAL_DATA_GENERAL: a coin's or token's dollar figures as the route read them
   "/financial": (b) => {
     const d = (b.data ?? {}) as Body;
     const usd = !d.currency || d.currency === "USD";
     return { asset: b.name ?? d.name ?? null, market_cap_usd: usd ? num(d.market_cap) : null,
-      volume_24h_usd: usd ? num(d.volume_24h) : null, as_of: typeof d.observed_at === "string" ? d.observed_at : null };
+      volume_24h_usd: usd ? num(d.volume_24h) : null,
+      // The other figures as the answer words them, where the route set none of its own.
+      metrics: brief(b.reason, 400), as_of: typeof d.observed_at === "string" ? d.observed_at : null };
   },
   // RESEARCH_QUERY_GENERAL
   "/research": (b) => {
@@ -249,6 +265,7 @@ const SCORED: Record<string, (b: Body) => Body> = {
     // Registered trials are sources too: an answer citing 5 trials said source_count 0 (2026-11-08).
     const trialUrls = trials.map((t) => (typeof t.id === "string" && /^NCT\d{8}$/.test(t.id) ? `https://clinicaltrials.gov/study/${t.id}` : t.title)).filter(Boolean);
     const sources = [...c.map((x) => x.url ?? x.title).filter(Boolean), ...trialUrls];
+    // research.ts writes the brief; this stands in only where a path wrote none.
     return { source_count: sources.length, sources, brief: first ? clip(first) : brief(b.reason) };
   },
   // STOCK_PRICE_US_EQUITY: a dollar quote only
@@ -273,7 +290,8 @@ const SCORED: Record<string, (b: Body) => Body> = {
   // FACT_CHECK_GENERAL
   // reasoning is the explanation in short: the reason's lead sentence, not the whole reason with its caveats
   // A rating from general knowledge names the model first: the article consulted did not state it.
-  "/fact-check": (b) => ({ reasoning: brief(b.reason, 240), sources: [
+  // The rating word opens the reason, and as a sentence of its own it was the whole reasoning: "True." (2026-12-26).
+  "/fact-check": (b) => ({ reasoning: brief(str(b.reason)?.replace(RATING_WORD, "") || b.reason, 240), sources: [
     ...(b.rating_basis === "knowledge" ? [`${MODEL_HOST}-hosted language model (general knowledge)`] : []),
     ...(typeof b.source_url === "string" ? [b.source_url] : []),
   ] }),
@@ -329,6 +347,7 @@ const MORE: Record<string, (b: Body) => Body> = {
  * Where the schema contradicts a field the route already sets, by value or by type. The route's own word is kept
  * under `verdict_detail` (or `total_supply_exact`), so nothing it said is lost.
  */
+const RATING_WORD = /^(?:True|Mostly True|Mixed|Misleading|Mostly False|False|Unverified)\.\s+(?=\S)/;
 const FACT_RATINGS = ["True", "Mostly True", "Mixed", "Misleading", "Mostly False", "False", "Unverified"];
 
 const OVERRIDE: Record<string, (b: Body) => Body> = {
@@ -340,8 +359,9 @@ const OVERRIDE: Record<string, (b: Body) => Body> = {
     const m = rated ?? mapped(b, { supported: "True", contradicted: "False", unverified: "Unverified", unknown: "Unverified" });
     const word = m.verdict as string | undefined;
     const reason = str(b.reason);
-    if (!word || !reason || reason.startsWith(`${word}.`)) return m;
-    return { ...m, reason: `${word}. ${reason}`, answer: `${word}. ${leadSentence(reason)}` };
+    if (!word || !reason) return m;
+    const why = reason.startsWith(`${word}.`) ? reason.slice(word.length + 1).trim() : reason;
+    return { ...m, ...(why === reason ? { reason: `${word}. ${why}` } : {}), answer: why ? `${word}. ${leadSentence(why)}` : `${word}.` };
   },
   // URL_SAFE_GENERAL: Safe | Suspicious | Malicious | Unknown
   "/url-reputation": (b) => mapped(b, { safe: "Safe", suspicious: "Suspicious", unsafe: "Malicious", unknown: "Unknown" }),

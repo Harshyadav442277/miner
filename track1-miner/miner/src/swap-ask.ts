@@ -42,7 +42,9 @@ export function askedSwap(question: string, pairParam: string, fromParam: string
   }
   let from = token(fromParam.trim()), to = token(toParam.trim());
   let unknown = [fromParam, toParam].map((s) => s.trim()).find((s) => s && !token(s));
-  const pair = /^\s*([A-Za-z]{2,10})\s*(?:\/|-|_|>|→|\s+to\s+)+\s*([A-Za-z]{2,10})\s*$/i.exec(pairParam);
+  // "ETHUSDC", the way exchanges write a pair, is split where the end is a token quoted here.
+  const joined = /^\s*([A-Za-z]{2,6}?)(USDC|USDT|DAI|WETH|ETH|WBTC)\s*$/i.exec(pairParam);
+  const pair = /^\s*([A-Za-z]{2,10})\s*(?:\/|-|_|>|→|\s+to\s+)+\s*([A-Za-z]{2,10})\s*$/i.exec(pairParam) ?? (joined && token(joined[1]!) ? joined : null);
   if (pair && !from && !to) {
     [from, to] = [token(pair[1]!), token(pair[2]!)];
     unknown = !from ? pair[1] : !to ? pair[2] : undefined;

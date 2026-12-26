@@ -94,13 +94,13 @@ function stubLists(t: { after: (fn: () => void) => void }): void {
   t.after(() => { globalThis.fetch = original; });
 }
 
-test("a listed person is a potential match with every list and its edition named", async (t) => {
+test("a listed person is a match with every list and its edition named", async (t) => {
   stubLists(t);
   const r = await screenSanctions("Is Viktor Bout sanctioned?");
   assert.equal(r.verdict, "match");
   assert.equal(r.matches[0]!.name, "BOUT, Viktor Anatolijevitch");
   assert.deepEqual(r.lists_checked.map((e) => e.list), ["OFAC SDN", "OFAC Consolidated (non-SDN)", "UN Security Council Consolidated"]);
-  assert.match(r.reason, /^Potential match: "Viktor Bout" matches BOUT, Viktor Anatolijevitch on the OFAC SDN list/);
+  assert.match(r.reason, /^Match: "Viktor Bout" matches BOUT, Viktor Anatolijevitch on the OFAC SDN list/);
   assert.match(r.reason, /Screened against OFAC SDN \([^)]*\), OFAC Consolidated \(non-SDN\) \([^)]*\) and UN Security Council/);
   assert.match(r.reason, /EU and UK lists were not screened/);
 });

@@ -25,6 +25,7 @@
  */
 
 
+import { eventContext, lifeAsked, lifeStatus, undatedSeries } from "./event-context";
 import { permitted } from "./sources";
 import { priceKindConflict, resolveClose } from "./priceclose";
 import { resolveFomc } from "./fomc";
@@ -578,6 +579,17 @@ export async function resolveEvent(question: string, now = new Date()): Promise<
   // A Fed meeting's decision is read from the target range, not from a market about it.
   const fomc = await resolveFomc(q, now).catch(() => null);
   if (fomc) return fomc;
+  // "Clint Eastwood died?" got "no market found" four days after the death was recorded (2026-12-26).
+  const life = lifeAsked(q);
+  const lived = life ? await lifeStatus(life, now).catch(() => null) : null;
+  if (lived) {
+    return { verdict: "resolved", confidence: 0.85, outcome: lived.yes ? "Yes" : "No", market: null, event: q, venue: "Wikidata", play_money: false, source: lived.source,
+      ...(lived.at ? { resolved_at: lived.at } : {}), reason: `${lived.reason} This is a public record anyone can edit, not a settled market.` };
+  }
+  if (undatedSeries(q)) {
+    return { verdict: "unresolved", confidence: 0.8, outcome: null, market: null, event: null, source: "Polymarket",
+      reason: `Unresolved: "${q}" names a series with a separate market for each period, and no date or time was given, so no single settlement answers it. Name the day, and the hour if it is an hourly market.` };
+  }
   if (asksPrediction(q)) {
     return { verdict: "unknown", confidence: 0, error: "prediction_requested",
       reason: "This asks for a prediction or an opinion, not the resolution of a determinable event, so no outcome is given. Name a specific event whose result can be checked, and its settled outcome will be reported." };
@@ -591,6 +603,8 @@ export async function resolveEvent(question: string, now = new Date()): Promise<
   // markets, not after them, so the watchdog's time is not spent twice.
   const did = who ? null : didWin(q);
   const recordP = did ? findEventWinner(`Who won ${did.event}?`, now).catch(() => null) : Promise.resolve(null);
+  // A trial's registry record, an approval or a deadline still ahead, read beside the markets.
+  const contextP = who || did ? Promise.resolve(null) : eventContext(q, now).catch(() => null);
   // Gamma's search ranks short queries far better than long ones: "fed september
   // 2025" finds the Fed's September event, the full eight-word phrase did not
   // (2026-09-12). So the names and numbers alone are searched as well.
@@ -639,6 +653,12 @@ export async function resolveEvent(question: string, now = new Date()): Promise<
     if (did && record && yes !== null) return fromRecord(did, record, yes, marketNote);
     // 2. The model's recall, told today's date. Never for a year still to come, and not for "who won", whose
     // answer is a name rather than yes or no.
+    const context = await contextP;
+    if (context?.yes) {
+      return { verdict: "resolved", confidence: 0.85, outcome: "Yes", market: null, event: q, venue: "ClinicalTrials.gov", play_money: false, source: context.source,
+        ...(context.at ? { resolved_at: context.at } : {}), reason: `${context.reason}${marketNote}` };
+    }
+    if (context) return { verdict: "unresolved", confidence: 0.7, outcome: null, market: null, event: q, source: context.source, reason: `${context.reason}${marketNote}` };
     const recalled = who || namesFutureYear(q, now) ? null : await recall(q, now, started);
     if (recalled && recalled.answer !== "unresolved") {
       const word = recalled.answer === "yes" ? "Yes" : "No";
