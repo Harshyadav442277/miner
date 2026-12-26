@@ -837,6 +837,41 @@ const CHECKS = {
     return bad;
   },
 
+  async MINING_HASHPRICE_VERIFY() {
+    // Block 980607 is final: subsidy, fees and difficulty never change, so neither does the figure (read 2026-12-25).
+    const b = (await get("/hashprice", { block_height: "980607" })).body;
+    if (b.verdict === "unknown") return b.error ? [] : ["unknown without an error"];
+    const bad = Math.abs(b.hashprice_sats_per_ph_day - 46855.304829) < 0.01 ? [] : [`hashprice at 980607 is ${b.hashprice_sats_per_ph_day}, not 46855.304829`];
+    const ahead = (await get("/hashprice", { block_height: "2000000" })).body;
+    if (ahead.hashprice_sats_per_ph_day != null) bad.push("a figure for a block not mined yet");
+    return bad;
+  },
+
+  async OPTIMAL_EXECUTION_ROUTE() {
+    const b = (await get("/swap-route", { pair: "ETH/USDC", amount: "1", chain: "ethereum" })).body;
+    if (b.error === "upstream_unavailable") return [];
+    const spot = await fetch("https://api.coinbase.com/v2/prices/ETH-USD/spot", { signal: AbortSignal.timeout(15000) })
+      .then((r) => r.json()).then((j) => Number(j.data.amount)).catch(() => null);
+    const out = Number(b.amount_out) / 1e6;
+    if (!(out > 0)) return [`no amount_out: ${JSON.stringify(b).slice(0, 160)}`];
+    return spot && Math.abs(out / spot - 1) > 0.02 ? [`1 ETH gives ${out} USDC against a spot of ${spot}`] : [];
+  },
+
+  async VULNERABILITY_TRIAGE() {
+    const b = (await get("/vuln-triage", { cve_id: "CVE-2021-44228,CVE-2023-50387", exposure: "internet-facing" })).body;
+    if (b.error === "upstream_unavailable") return [];
+    const bad = [];
+    if (b.priority_order?.[0] !== "CVE-2021-44228") bad.push(`first to fix is ${b.priority_order?.[0]}, not the exploited CVE-2021-44228`);
+    if (b.cvss_base_score !== 10) bad.push(`cvss_base_score is ${b.cvss_base_score}, not 10`);
+    return bad;
+  },
+
+  async EMAIL_SECURITY() {
+    const b = (await get("/email-security", { domain: "paypal.com", record_type: "TXT" })).body;
+    if (b.error === "upstream_unavailable") return [];
+    return b.lookup_ok === true ? [] : [`lookup_ok is ${b.lookup_ok} for paypal.com`];
+  },
+
   async CROSS_CHAIN_STATE_VERIFY() {
     const bad = [];
     // A delivered Stargate message, Arbitrum -> Base, read 2026-09-12. Scan is

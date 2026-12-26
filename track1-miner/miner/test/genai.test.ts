@@ -262,59 +262,6 @@ test("llm: a 400 moves to the next model at once, and a json_validate_failed gen
   }
 });
 
-test("genai: long calls are budgeted by tokens and their rate limits never park the phrasing path", async () => {
-  process.env.LLM_LONG_TOKENS_PER_MIN = "2500"; // one writing call (~2,000 tokens) fits, a second does not
-  try {
-    await withModel(JSON.stringify({ title: "", text: "One." }), async (calls) => {
-      await generateText("", "Write one word.");
-      const second = await generateText("", "Write two words.");
-      assert.equal(second.error, "upstream_unavailable");
-      assert.equal(calls.length, 1, "the capped call must not reach the model");
-      const again = await generateText("", "Write one word."); // a cached answer is still served
-      assert.equal(again.verdict, "generated");
-    });
-  } finally {
-    delete process.env.LLM_LONG_TOKENS_PER_MIN;
-  }
-  // Every model answering 429 to a long call sets the long cooldown only.
-  await withModel(null, async () => {
-    await chat("Why is the sky blue?");
-  });
-  const { phrase } = await import("../src/llm");
-  process.env.GROQ_API_KEY = "test-key";
-  const real = globalThis.fetch;
-  let rate = true;
-  globalThis.fetch = (async () => (rate
-    ? new Response("{}", { status: 429 })
-    : new Response(JSON.stringify({ choices: [{ message: { content: "Phrased." } }] }), { status: 200 }))) as typeof fetch;
-  try {
-    await chat("Why is the sky blue?"); // trips the long cooldown
-    rate = false;
-    assert.equal(await phrase({ system: "s", user: "u" }), "Phrased.", "the phrasing path must not be parked by a long call");
-    assert.equal((await chat("Why is grass green?")).error, "upstream_unavailable", "the long path is parked for its minute");
-  } finally {
-    globalThis.fetch = real;
-    delete process.env.GROQ_API_KEY;
-    resetPhraseState();
-  }
-});
-
-test("genai: the token estimate counts non-ASCII characters whole, and every fallback attempt is charged", async () => {
-  const { estimateTokens } = await import("../src/llm");
-  assert.equal(estimateTokens({ system: "", user: "abcdefgh", maxTokens: 10 }), 12);
-  assert.equal(estimateTokens({ system: "", user: "日本語のテキスト", maxTokens: 10 }), 18);
-  // Three timed-out-style failures (HTTP 500 counts as a rate refusal) each spend the budget.
-  process.env.LLM_LONG_TOKENS_PER_MIN = "2800"; // one chat attempt (~1,350 tokens since the 2026-12-06 prompt lines) twice, not three times
-  try {
-    await withModel(null, async (calls) => {
-      await chat("Why is the sky blue?");
-      assert.equal(calls.length, 2, "the third attempt is over budget");
-    });
-  } finally {
-    delete process.env.LLM_LONG_TOKENS_PER_MIN;
-  }
-});
-
 test("genai: generated text always has a title, and a multi-line text's brief is its first line", async () => {
   assert.equal(writeTitle("", "Charge anywhere with sunlight. More."), "Charge anywhere with sunlight");
   assert.equal(writeTitle("**Sun Charger**", "x"), "Sun Charger");

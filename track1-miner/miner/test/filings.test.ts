@@ -101,6 +101,12 @@ test("a filed 10-Q answers its date, acceptance time, accession, link and margin
   assert.match(r.reason, /a gross margin of 16\.8% against 17\.2% a year earlier/);
   assert.match(r.reason, /tsla-20260630\.htm/);
 
+  // Production, 2026-12-25: the figures came third, after the filing record.
+  const asked = await monitorFilings("What did Tesla report in its latest 10-Q?", "", "", NOW);
+  assert.match(asked.reason, /^Tesla, Inc\. reported revenue of \$28\.24 billion and net income of \$1\.11 billion for 2026-04-01 to 2026-06-30, in its 10-Q filed on 2026-07-23\. /);
+  const what = await monitorFilings("What did Tesla disclose in its latest 8-K?", "", "", NOW);
+  assert.match(what.reason, /^Tesla, Inc\.'s 8-K filed on 2026-10-02 reports Results of Operations and Financial Condition \(item 2\.02\)/);
+
   const eightK = await monitorFilings("Did Tesla file an 8-K in the last 30 days?", "", "", NOW);
   assert.equal(eightK.verdict, "filed");
   assert.match(eightK.reason, /^Yes: Tesla, Inc\. has filed an 8-K since 2026-09-14/);

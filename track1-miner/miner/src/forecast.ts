@@ -23,7 +23,12 @@ const DEFAULT_TIMEOUT_MS = 8000;
 export interface ForecastResult {
   location: string;
   verdict: string;
+  /** The sky condition, the same word as the verdict; absent when nothing was read. */
+  condition?: string;
   window_hours: number;
+  requested_hours?: number;
+  coverage_complete?: boolean;
+  time_basis?: "UTC";
   /** The window in days when it is a clean multiple — the form most questions
    *  use, and a field Telegraph's converter can pick up directly. */
   span_days?: number | null;
@@ -60,6 +65,9 @@ export async function getForecast(
     location: query,
     verdict: "unknown",
     window_hours: window,
+    requested_hours: window,
+    coverage_complete: false,
+    time_basis: "UTC",
     temp_min_c: null,
     temp_max_c: null,
     total_precipitation_mm: null,
@@ -68,7 +76,7 @@ export async function getForecast(
     precipitation_hours: null,
     latitude: null,
     longitude: null,
-    confidence: 1,
+    confidence: 0,
     reason: "",
     checked_at: now,
   };
@@ -91,6 +99,7 @@ export async function getForecast(
   // currentweather.ts, which reads a current value instead of forecasting an hour.
   const startMs = asked ? Date.parse(asked.startIso) : Date.now();
   const wantHours = asked?.hours ?? window;
+  base.requested_hours = wantHours;
 
   // A hard failure throws and is answered as an outage rather than as a location with no forecast.
   const all = await metForecast(place.latitude, place.longitude, timeoutMs);
@@ -173,10 +182,10 @@ export async function getForecast(
     const d = new Date(`${iso}Z`);
     return `${MONTH_NAMES[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`;
   };
-  const covering =
-    times.length > 1
-      ? ` covering ${written(times[0]!).replace(/, \d{4}$/, "")} to ${written(times[times.length - 1]!)}`
-      : "";
+  const firstDay = written(times[0]!);
+  const lastDay = written(times[times.length - 1]!);
+  const covering = firstDay === lastDay ? " on " + firstDay + " UTC"
+    : " covering " + firstDay.replace(/, \d{4}$/, "") + " to " + lastDay + " UTC";
   // Hourly for about 65 hours, then 6-hourly: say where the resolution changes rather than calling
   // the whole span hourly.
   const coarseAt = firstCoarse >= 0 ? times[firstCoarse]! : null;
@@ -184,12 +193,18 @@ export async function getForecast(
     ? ""
     : `, hourly until ${coarseAt.slice(11, 16)} UTC on ${written(coarseAt).replace(/, \d{4}$/, "")} and 6-hourly after that`;
   const shortfall = n < wantHours ? `, which is as far ahead as the source forecasts` : "";
+  // A longer window was cut without a word (manifest audit, 2026-12-25).
+  const cut = hours > 168 ? ` You asked for ${Math.floor(hours)} hours; forecasts here go no further than 168 (7 days), so the rest is not covered.` : "";
 
   return {
     location: place.name,
     verdict: condition,
+    condition,
     window_hours: n,
-    span_days: daysEcho ?? null,
+    requested_hours: wantHours,
+    coverage_complete: n === wantHours && hours <= 168,
+    time_basis: "UTC",
+    span_days: daysEcho && n === daysEcho * 24 ? daysEcho : null,
     start_time: times[0] ? `${times[0]}Z` : null,
     end_time: times.length ? `${times[times.length - 1]}Z` : null,
     hourly_count: steps.filter((s) => s.hours === 1).length || null,
@@ -224,7 +239,7 @@ export async function getForecast(
       `Celsius from ${tMin}°C to ${tMax}°C${probClause}` +
       (totalPrecip >= 0.1 ? `, ${totalPrecip} mm of total precipitation` : `, no significant precipitation`) +
       `, the expected condition is ${condition}` +
-      `, and a wind speed of up to ${maxWind} km/h, from ${MET_ATTRIBUTION}${placeCredit(place)}.`,
+      `, and a wind speed of up to ${maxWind} km/h, from ${MET_ATTRIBUTION}${placeCredit(place)}.${cut}`,
     checked_at: now,
   };
 }

@@ -15,6 +15,7 @@
  * fr", so codes resolve through CODES below; a name found anywhere in the question wins.
  */
 
+import { MODEL_HOST } from "./llm-quota";
 import { phrase } from "./llm";
 
 const DEFAULT_TIMEOUT_MS = 8000;
@@ -107,7 +108,7 @@ CODES["zh"] = { name: "chinese", code: "zh-CN" };
  * confidently wrong answer, which is worse here than a refusal.
  */
 const PLACEHOLDER =
-  /^(?:this|that|it|the following(?: [a-z]+)?(?: text| phrase| sentence| passage| paragraph| words?)?|the text|the phrase|below)\b[:,]?$/i;
+  /^(?:(?:this|that|the|these)\s+(?:sentence|text|phrase|passage|paragraph|words?|message)|this|that|it|the following(?: [a-z]+)?(?: text| phrase| sentence| passage| paragraph| words?)?|the text|the phrase|below)\b[:,]?$/i;
 
 /** Trailing junk a real routed request arrives with: "What are you doing?>". */
 const TRAILING_JUNK = /[>»<]+$/;
@@ -138,6 +139,11 @@ export function sourceText(question: string): string | null {
     const body = s.slice(nl + 1).trim().replace(TRAILING_JUNK, "").trim();
     if (body.length >= 2) return body;
   }
+
+  // "Translate this sentence into English: <text>": what follows the colon is the text. The words before the
+  // language were translated instead, giving back "this sentence" (2026-12-26).
+  const colon = s.match(/\btrans[a-z]*\b[^:\n]{0,60}\b(?:in|into|to)\s+[a-z][a-z -]{2,24}?\s*:\s*(.+)$/is)?.[1]?.trim();
+  if (colon) return colon.replace(TRAILING_JUNK, "").trim() || null;
 
   const after = s.match(/\btranslate\s+(.+?)\s+(?:in)?to\s+[A-Za-z]/i)?.[1]?.trim();
   if (after && !PLACEHOLDER.test(after)) return after.replace(TRAILING_JUNK, "").trim() || null;
@@ -252,7 +258,7 @@ export async function translate(question: string, timeoutMs = DEFAULT_TIMEOUT_MS
   return {
     ...base,
     translation: out,
-    source: "Groq (open-weight model, machine translation)",
+    source: `${MODEL_HOST} (open-weight model, machine translation)`,
     verdict: "translated",
     // A model's translation, so not 1.0, which is kept for a direct read of an authoritative record.
     // 0.9 rather than lower: the four audited translations all passed (calibration-2026-10-26).

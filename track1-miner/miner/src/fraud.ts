@@ -41,6 +41,7 @@
 import { asksPaperFraud, assessPaperFraud } from "./paperfraud";
 import { screenSanctions, screeningSubject } from "./sanctions";
 import { assessScenario } from "./fraudscenario";
+import { assessStatedCheck } from "./fraudchecks";
 import { transactionParties } from "./onchain";
 
 const TIMEOUT_MS = Number(process.env.FRAUD_TIMEOUT_MS ?? 4_000);
@@ -277,7 +278,7 @@ export async function assessFraud(text: string): Promise<FraudResult> {
    * domain to clear against a threat feed, so hosts do not pre-empt it.
    */
   if (!address && !hash && !asksPaperFraud(text)) {
-    const scenario = assessScenario(text);
+    const scenario = assessStatedCheck(text) ?? assessScenario(text);
     if (scenario && (scenario.flags.length > 0 || (hosts.length === 0 && markers.length === 0))) {
       return {
         subject: scenario.typology,

@@ -90,6 +90,7 @@ test("wallet does not accept a result bundled with a JSON-RPC error", async () =
 test("wallet starts a healthy alternate while the first RPC is still stalled", async () => {
   let primaryAborted = false;
   await mockFetch(async (url, init) => {
+    if (String(init?.body).includes("eth_blockNumber")) return Response.json({ result: "0x10" });
     if (String(url).includes("mainnet.base.org")) {
       return new Promise<Response>((_resolve, reject) => {
         init?.signal?.addEventListener("abort", () => {
@@ -148,6 +149,7 @@ test("a token contract beside the wallet is read by balanceOf, and the wallet is
   const calls: Array<{ method: string; to?: string; data?: string }> = [];
   await mockFetch((async (_url: string, init?: { body?: string }) => {
     const body = JSON.parse(String(init?.body)) as { method: string; params: Array<{ to?: string; data?: string }> };
+    if (body.method === "eth_blockNumber") return Response.json({ jsonrpc: "2.0", id: 1, result: "0x1978947" });
     calls.push({ method: body.method, to: body.params[0]?.to, data: body.params[0]?.data });
     const data = body.params[0]?.data ?? "";
     const result = body.method !== "eth_call" ? "0x0" : data.startsWith("0x70a08231") ? word(128086165184599365251635349n)

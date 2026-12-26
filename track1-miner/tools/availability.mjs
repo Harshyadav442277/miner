@@ -9,6 +9,11 @@
  * An endpoint is "up" when it answers HTTP 200 with a non-empty `answer`, which is the bar Telegraph's spot
  * checks use ("any non-empty answer passes"). Correctness is the audit's job, not this one.
  *
+ * The routes that cannot answer without the language model are swept once a day, in the run that starts before 04:00
+ * UTC. Groq's free plan allows 100 requests a day per model since 2026-12-14, and four sweeps a day were spending about
+ * a quarter of it. An answer that reports an upstream outage still passes Telegraph's bar, so it stays "up", but it is
+ * listed as `outage`: every model route was out on 2026-12-25 and the sweeps were green.
+ *
  * These are direct calls from our own runner. They are availability evidence only: never count them as use,
  * demand or consumption (folder override 2).
  *
@@ -40,6 +45,9 @@ function exampleQuestions(yaml) {
   return map;
 }
 
+const MODEL_ONLY = new Set(["/translate", "/chat", "/generate", "/code-review", "/contract-audit", "/security-review", "/fact-check"]);
+const paths = manifest.paths.filter((p) => new Date().getUTCHours() < 4 || !MODEL_ONLY.has(p));
+
 const questions = exampleQuestions(readFileSync(MANIFEST_PATH, "utf8"));
 
 async function probe(path) {
@@ -52,13 +60,15 @@ async function probe(path) {
     const ms = Math.round(performance.now() - started);
     let answer = "";
     let refused = false;
+    let outage = false;
     try {
       const j = JSON.parse(body);
       answer = String(j.answer ?? "");
       refused = j.error === "not_licensed";
+      outage = j.error === "upstream_unavailable";
     } catch { /* not JSON */ }
     // A licence refusal passes the spot-check bar, so it is "up"; `refused` keeps it from reading as service.
-    return { path, status: res.status, ms, up: res.status === 200 && answer.trim().length > 0, ...(refused ? { refused } : {}) };
+    return { path, status: res.status, ms, up: res.status === 200 && answer.trim().length > 0, ...(refused ? { refused } : {}), ...(outage ? { outage } : {}) };
   } catch (e) {
     return { path, status: 0, ms: Math.round(performance.now() - started), up: false, error: e.name };
   }
@@ -66,7 +76,7 @@ async function probe(path) {
 
 const results = [];
 // Sequential: the sweep measures availability, not load, and must not trip upstream rate limits.
-for (const path of manifest.paths) results.push(await probe(path));
+for (const path of paths) results.push(await probe(path));
 
 const down = results.filter((r) => !r.up);
 const line = {
@@ -74,13 +84,15 @@ const line = {
   base,
   up: results.length - down.length,
   total: results.length,
+  outages: results.filter((r) => r.outage).map((r) => r.path),
+  not_swept: manifest.paths.filter((p) => !paths.includes(p)),
   results,
 };
 const json = JSON.stringify(line);
 console.log(json);
 if (out) appendFileSync(out, `${json}\n`);
 if (process.env.GITHUB_STEP_SUMMARY) {
-  const rows = results.map((r) => `| ${r.path} | ${r.status} | ${r.ms} | ${r.up ? "up" : "**down**"} |`).join("\n");
+  const rows = results.map((r) => `| ${r.path} | ${r.status} | ${r.ms} | ${r.outage ? "up, upstream outage" : r.up ? "up" : "**down**"} |`).join("\n");
   appendFileSync(process.env.GITHUB_STEP_SUMMARY,
     `### ${line.up}/${line.total} endpoints up at ${line.at}\n\n| Endpoint | HTTP | ms | State |\n|---|---:|---:|---|\n${rows}\n`);
 }

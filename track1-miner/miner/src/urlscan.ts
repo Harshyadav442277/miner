@@ -47,6 +47,8 @@ export interface UrlScanResult {
   error?: string;
   /** The threat sources that flagged it, by name; empty when none did. */
   flagged_by?: string[];
+  /** Where the link ends up, when it redirects. */
+  redirect_note?: string;
   /** What each check found, so an app can apply its own policy. */
   checks?: UrlScanChecks;
 }
@@ -65,6 +67,8 @@ export interface UrlScanChecks {
   lookalike_markers: string[];
   redirects: number;
   final_url: string | null;
+  /** Hosts only. Do not copy redirect query strings into the evidence summary. */
+  route?: { host: string; status: number | null; original_host: boolean; reputation?: HostCheck }[];
 }
 
 const NOT_A_URL: Array<[RegExp, string]> = [
@@ -196,7 +200,14 @@ export function certificateOnly(text: string): boolean {
     && !/\b(?:safe|unsafe|malicious|malware|phishing|scam|scan|dangerous|harmful|legit(?:imate)?|trust(?:ed|worthy)?\s+to\s+(?:click|visit|open))\b/i.test(s);
 }
 
+interface HostCheck {
+  cloudflare: UrlScanChecks["cloudflare_filter"];
+  quad9: UrlScanChecks["quad9_filter"];
+  markers: string[];
+}
+
 export interface Evidence {
+  destinations?: Map<string, HostCheck>;
   url: URL;
   security: DnsAnswer | "unavailable" | null;
   open: DnsAnswer | "unavailable" | null;
@@ -211,14 +222,21 @@ const BAD_TLS = new Set(["expired", "not_yet_valid", "hostname_mismatch", "self_
 /** The verdict and the checks behind it. Pure, so every branch is testable offline. */
 export function classify(e: Evidence): UrlScanResult {
   const sec = e.security;
-  const openIps = e.open && e.open !== "unavailable" ? e.open.ips.filter((ip) => ip !== "0.0.0.0") : [];
+  const openIps = e.open && e.open !== "unavailable" && e.open.status === 0 ? e.open.ips.filter((ip) => ip !== "0.0.0.0") : [];
   const blocked = Boolean(sec && sec !== "unavailable" && (sec.censored || (sec.ips.includes("0.0.0.0") && openIps.length > 0)));
   const last = e.hops[e.hops.length - 1];
+  const route = e.hops.map(hop => {
+    const host = new URL(hop.url).hostname;
+    const reputation = e.destinations?.get(host);
+    return { host, status: hop.status, original_host: host === e.url.hostname, ...(reputation ? { reputation } : {}) };
+  });
   const checks: UrlScanChecks = {
+    route,
     cloudflare_filter: sec === null ? "not_applicable" : sec === "unavailable" ? "unavailable" : blocked ? "blocked"
-      : sec.ips.includes("0.0.0.0") ? "ambiguous" : "passed",
+      : sec.ips.includes("0.0.0.0") ? "ambiguous"
+      : sec.status !== 0 || !sec.ips.length ? "unavailable" : "passed",
     quad9_filter: e.quad9 ?? "not_applicable",
-    resolves: e.open && e.open !== "unavailable" ? e.open.status !== 3 : null,
+    resolves: e.open && e.open !== "unavailable" ? e.open.status === 3 ? false : e.open.status === 0 && openIps.length ? true : null : null,
     tls: e.tls?.verdict ?? null,
     lookalike_markers: lookalikeMarkers(e.url),
     redirects: Math.max(0, e.hops.length - 1),
@@ -228,34 +246,53 @@ export function classify(e: Evidence): UrlScanResult {
     checks.cloudflare_filter === "blocked" ? "Cloudflare security DNS" : "",
     checks.quad9_filter === "blocked" ? "Quad9 threat-blocking DNS" : "",
   ].filter(Boolean);
-  return { ...verdictOf(e), flagged_by, checks };
+  const threat = route.find(h => h.reputation?.cloudflare === "blocked" || h.reputation?.quad9 === "blocked");
+  if (threat) {
+    if (threat.reputation?.cloudflare === "blocked") flagged_by.push("Cloudflare security DNS");
+    if (threat.reputation?.quad9 === "blocked") flagged_by.push("Quad9 threat-blocking DNS");
+    return { url: e.url.href, verdict: "unsafe", confidence: 0.95, flagged_by: [...new Set(flagged_by)], checks,
+      reason: "Do not follow this link. A threat resolver blocked the redirect host " + threat.host + "." };
+  }
+  return { ...verdictOf(e, checks), flagged_by, checks, ...(e.hops.length > 1 ? { redirect_note: redirectClause(e.url, e.hops).replace(/^, it redirects/, "The link redirects") } : {}) };
 }
 
-function verdictOf(e: Evidence): UrlScanResult {
+/** ", it redirects to <final address>", without any query string, or "" when it does not redirect. Pure. */
+export function redirectClause(start: URL, hops: Hop[]): string {
+  const final = hops.length > 1 ? hops[hops.length - 1]!.url : null;
+  if (!final) return "";
+  const u = new URL(final);
+  const shown = `${u.protocol}//${u.host}${u.pathname === "/" ? "" : u.pathname}`;
+  return `, ${start.hostname === u.hostname ? "it redirects on the same host" : "it redirects off that host"} to ${shown.length > 90 ? `${shown.slice(0, 87)}...` : shown} (${hops.length - 1} hop${hops.length > 2 ? "s" : ""})`;
+}
+
+function verdictOf(e: Evidence, checks: UrlScanChecks): UrlScanResult {
   const shown = e.url.href.length > 90 ? `${e.url.href.slice(0, 87)}...` : e.url.href;
   const host = e.url.hostname;
-  const sec = e.security;
   const open = e.open;
-  const openIps = open && open !== "unavailable" ? open.ips.filter((ip) => ip !== "0.0.0.0") : [];
-  const blocked = Boolean(sec && sec !== "unavailable" && (sec.censored || (sec.ips.includes("0.0.0.0") && openIps.length > 0)));
-  const secDown = sec === "unavailable";
+  const blocked = checks.cloudflare_filter === "blocked";
+  const secDown = checks.cloudflare_filter === "unavailable";
   const nx = Boolean(open && open !== "unavailable" && open.status === 3);
 
   const quad9Blocked = e.quad9 === "blocked";
   if (blocked || quad9Blocked) {
     const why: string[] = [];
-    if (blocked) why.push(`${host} is blocked as malware or phishing by Cloudflare's threat-filtering resolver, which answers 0.0.0.0 while an unfiltered resolver returns ${openIps[0] ?? "a real address"}`);
+    if (blocked) {
+      const comparison = open && open !== "unavailable" && open.status === 0 && open.ips.find(ip => ip !== "0.0.0.0");
+      const paired = comparison && e.security && e.security !== "unavailable" && e.security.ips.includes("0.0.0.0");
+      why.push(`${host} is blocked as malware or phishing by Cloudflare's threat-filtering resolver` +
+        (paired ? `, which answers 0.0.0.0 while an unfiltered resolver returns ${comparison}` : ""));
+    }
     if (quad9Blocked) why.push(`Quad9's threat-blocking resolver refuses to resolve ${host} while its unfiltered resolver does`);
     return { url: e.url.href, verdict: "unsafe", confidence: 0.95, reason: `No, ${shown} is unsafe and should not be clicked: ${why.join("; ")}.` };
   }
 
   // Both threat resolvers must answer for a clean result: they are the two lists
   // left since URLhaus retired its downloads (G210).
-  const unchecked = [secDown ? "Cloudflare's threat-filtering resolver did not answer" : "", e.quad9 === "unavailable" ? "Quad9's threat-blocking resolver did not answer" : ""].filter(Boolean);
+  const unchecked = [secDown ? "Cloudflare's threat-filtering resolver gave no usable address" : "", e.quad9 === "unavailable" ? "Quad9's threat-blocking resolver did not answer" : ""].filter(Boolean);
   // A literal IP is never sent to the resolver (security is null), so the
   // answer does not claim the filter passed it.
   const checked = [
-    sec && !secDown ? "blocked by Cloudflare's malware and phishing filter" : "",
+    checks.cloudflare_filter === "passed" ? "blocked by Cloudflare's malware and phishing filter" : "",
     e.quad9 === "passed" ? "blocked by Quad9's threat-blocking resolver" : "",
   ].filter(Boolean);
   const notListed = checked.length ? `It is not ${checked.join(", not ")}` : "No threat list was consulted for it";
@@ -272,9 +309,11 @@ function verdictOf(e: Evidence): UrlScanResult {
   }
 
   if (nx) {
+    // A name with no address gives a threat resolver nothing to block, so their silence is not a missing check.
     return {
       url: e.url.href, verdict: "unreachable", confidence: 0.5,
-      reason: `${shown} cannot be visited right now because ${host} does not resolve in DNS, so there is no live page to scan. ${notListed}.${gap}`,
+      reason: `${shown} cannot be visited right now because ${host} does not resolve in DNS, so there is no live page to scan. ` +
+        "That is not a safety clearance: a domain that is gone or not yet set up can start serving anything later.",
     };
   }
 
@@ -285,7 +324,7 @@ function verdictOf(e: Evidence): UrlScanResult {
    * source that blocks it was the one missing. A filter answer of 0.0.0.0 that
    * could not be compared with an unfiltered resolver is also not a pass.
    */
-  const ambiguousBlock = Boolean(sec && sec !== "unavailable" && sec.ips.includes("0.0.0.0"));
+  const ambiguousBlock = checks.cloudflare_filter === "ambiguous";
   if (unchecked.length || ambiguousBlock) {
     const missing = unchecked.length ? unchecked.join(" and ") : "Cloudflare's filter answered 0.0.0.0 but no unfiltered resolver answered to compare it with";
     return {
@@ -294,30 +333,47 @@ function verdictOf(e: Evidence): UrlScanResult {
     };
   }
 
-  const first = e.hops[0];
-  const silent = first && first.status === null
-    ? ` It did not answer a live request (${(first.note ?? "no response").slice(0, 60)}), so its content was not reached.` : "";
+  // DNS reputation applies only to the exact input hostname. An intermediate
+  // host matters even if the path returns to the original host at the end.
+  const other = checks.route?.find(hop => !hop.original_host && (hop.reputation?.cloudflare !== "passed" ||
+    hop.reputation.quad9 !== "passed" || hop.reputation.markers.length > 0));
   const last = e.hops[e.hops.length - 1];
-  const moved = e.hops.length > 1 && last ? ` It redirects to ${last.url.slice(0, 80)}.` : "";
-  const leftSite = e.hops.length > 1 && last && registrable(new URL(last.url).hostname) !== registrable(host)
-    ? ` That redirect leaves ${registrable(host)} for ${registrable(new URL(last.url).hostname)}, which was not separately scanned.` : "";
+  // A refusal (403 to an unknown client, 404) is still an answer from the host. Only a page that never answered, or a redirect
+  // that was not followed to its end, leaves the route unknown.
+  const incomplete = !last || last.status === null || (last.status >= 300 && last.status < 400);
+  const downgrade = e.hops.some((hop, i) => i > 0 && new URL(hop.url).protocol === "http:"
+    && new URL(e.hops[i - 1]!.url).protocol === "https:");
+  const missingFilter = checks.cloudflare_filter !== "passed" || checks.quad9_filter !== "passed";
+  // The walk stops at a hop whose certificate fails: that is a finding about the destination, not a gap.
+  if (last && last.status === null && e.hops.length > 1 && /certificate|cert_|altname|self[- ]signed/i.test(last.note ?? "")) {
+    return { url: e.url.href, verdict: "suspicious", confidence: 0.8,
+      reason: `Do not trust this link: it redirects to ${new URL(last.url).hostname}, whose TLS certificate fails verification (${(last.note ?? "").slice(0, 80)}). ${notListed}.` };
+  }
+  if (other || incomplete || downgrade || missingFilter) {
+    const gaps = [
+      missingFilter ? "Both reputation checks are required." : "",
+      other ? `The redirect includes ${other.host || "a non-web destination"} outside the reputation checks for ${host}.` : "",
+      !incomplete ? "" : last?.status && last.status >= 300 ? `It redirects more than ${e.hops.length - 1} times, so it was not followed to its end and the final destination is unknown.`
+        : "The request did not establish a final response.",
+      downgrade ? "The redirect switches from HTTPS to unencrypted HTTP." : "",
+    ].filter(Boolean);
+    return { url: e.url.href, verdict: "unknown", confidence: 0,
+      reason: `Cannot confirm this link is safe. ${gaps.join(" ")} ${notListed}.` };
+  }
+  const moved = e.hops.length > 1 ? " Both filters answered for every redirect host." : "";
   const transport = e.url.protocol === "http:"
     ? " It uses plain HTTP, so anything sent to it is unencrypted."
     : e.tls?.verdict === "valid" ? " It serves a valid TLS certificate that matches the host." : "";
-  // Nothing reached: neither the page nor, over HTTPS, its certificate. Only the blocklists spoke, so the answer
-  // claims no more: expired.badssl.com was called "appears safe" when both reads timed out (2026-12-03 audit).
-  if (silent && (e.url.protocol === "http:" || !e.tls)) {
-    return {
-      url: e.url.href, verdict: "safe", confidence: 0.5,
-      reason: `${shown} is not on any blocklist checked, but it could not be reached, so its ${e.url.protocol === "https:" ? "certificate and " : ""}content were not checked. ${notListed}, and no lookalike markers were found.${silent}${transport} No blocklist can prove a site safe.`,
-    };
-  }
   // The blocklists judge the host and the body is never read (urlscan-net.ts), so a page on a clean host is not cleared:
   // Google's own malware test page was answered "appears safe" with no word of that (held-out H123).
-  const unread = e.url.pathname !== "/" || e.url.search ? " The page itself was not read: only its address and host were checked." : "";
+  const unread = e.url.pathname !== "/" || e.url.search || moved ? " The page itself was not read: only its address and host were checked." : "";
+  // The first sentence carries the evidence: what was asked of whom, and where the link ends up.
+  const tls = e.url.protocol === "https:" && e.tls?.verdict === "valid" ? ", and its TLS certificate is valid" : "";
+  const status = last!.status! >= 400 ? ` However, the link currently returns HTTP ${last!.status}, so there may be no page behind it.` : "";
   return {
     url: e.url.href, verdict: "safe", confidence: 0.8,
-    reason: `Yes, ${shown} appears safe to visit. ${notListed}, and no lookalike markers were found.${transport}${silent}${moved}${leftSite}${unread} No blocklist can prove a site safe.`,
+    reason: `Yes, ${shown} appears safe to visit: neither Cloudflare's malware filter nor Quad9's threat blocker blocks ${host}${redirectClause(e.url, e.hops)}${tls}.` +
+      ` ${notListed}, and no lookalike markers were found.${transport}${moved}${status}${unread} No blocklist can prove a site safe.`,
   };
 }
 
@@ -346,6 +402,7 @@ export async function scanUrl(question: string): Promise<UrlScanResult> {
     };
   }
   const literal = /^\d{1,3}(?:\.\d{1,3}){3}$/.test(host) || host.includes(":");
+  const deadline = Date.now() + 9_500;
   // Every read at once: chained, they would not fit the route's 11 s watchdog.
   const [security, open, hops, tls, quad9] = await Promise.all([
     literal ? Promise.resolve(null) : dohA(SECURITY_RESOLVER, host),
@@ -356,5 +413,31 @@ export async function scanUrl(question: string): Promise<UrlScanResult> {
   ]);
   // An unreachable certificate is not a bad certificate: ssl.ts reports DNS
   // failure as "unreachable", which is handled as resolution, not as TLS.
-  return classify({ url, security, open, hops, tls: tls && tls.verdict !== "unreachable" ? tls : null, quad9 });
+  const destinations = await checkDestinations(url, hops, deadline);
+  return classify({ url, security, open, hops, destinations, tls: tls && tls.verdict !== "unreachable" ? tls : null, quad9 });
+}
+
+// Only query DNS for public hosts the guarded walk actually reached. A timeout
+// leaves the original conservative verdict intact. No additional page requests.
+async function checkDestinations(start: URL, hops: Hop[], deadline: number): Promise<Map<string, HostCheck>> {
+  const hosts = new Set(hops.filter(h => h.status !== null).map(h => new URL(h.url).hostname));
+  hosts.delete(start.hostname);
+  const results = new Map<string, HostCheck>();
+  if (!hosts.size || Date.now() >= deadline) return results;
+  const jobs = [...hosts].map(async host => {
+    if (host.includes(":") || /^[\d.]+$/.test(host)) return;
+    const [security, open, quad9] = await Promise.all([
+      dohA(SECURITY_RESOLVER, host), openResolve(host), quad9Verdict(host).catch(() => "unavailable" as const),
+    ]);
+    const target = new URL("https://" + host);
+    const checks = classify({ url: target, security, open, quad9, tls: null, hops: [] }).checks!;
+    results.set(host, { cloudflare: checks.cloudflare_filter, quad9: checks.quad9_filter, markers: checks.lookalike_markers });
+  });
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    await Promise.race([Promise.allSettled(jobs), new Promise<void>(resolve => {
+      timer = setTimeout(resolve, Math.max(0, deadline - Date.now()));
+    })]);
+  } finally { clearTimeout(timer); }
+  return new Map(results);
 }

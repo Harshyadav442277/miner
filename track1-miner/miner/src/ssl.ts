@@ -48,6 +48,9 @@ export interface SslResult {
   revocation_source?: string;
 
   issuer: string | null;
+  /** Whether the certificate names the host asked about; null when none was seen. */
+  hostname_match?: boolean | null;
+  valid_from?: string | null;
   valid_to: string | null;
   days_remaining: number | null;
   confidence: number;
@@ -160,6 +163,8 @@ function unreachable(domain: string, why: string, nxdomain = false): SslResult {
     valid: false,
     chain_complete: null,
     issuer: null,
+    hostname_match: null,
+    valid_from: null,
     valid_to: null,
     days_remaining: null,
     confidence: 1,
@@ -351,6 +356,8 @@ function evaluate(host: string, socket: tls.TLSSocket): SslResult {
     valid: verdict === "valid",
     chain_complete: chainLength > 1,
     issuer,
+    hostname_match: hostnameMatch,
+    valid_from: from ? from.toISOString().slice(0, 10) : null,
     valid_to: validTo,
     days_remaining: daysRemaining,
     confidence: 1,

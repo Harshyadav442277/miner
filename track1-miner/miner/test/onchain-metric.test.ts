@@ -59,7 +59,7 @@ test("onchain metric: a receipt gives gas, fee and the Transfer amount, and a wr
   const restore = stubRpc({
     eth_blockNumber: () => "0x1922000",
     eth_getTransactionReceipt: () => ({
-      blockNumber: "0x1406f40", gasUsed: "0x409ad", effectiveGasPrice: "0x4a817c800", status: "0x1",
+      blockNumber: "0x1406f40", transactionHash: TX, blockHash: "0x" + "a".repeat(64), gasUsed: "0x409ad", effectiveGasPrice: "0x4a817c800", status: "0x1",
       logs: [{ address: USDC, logIndex: "0x5", data: word(7_534_659_460n),
         topics: ["0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef", addrTopic(VAULT), addrTopic(USDC)] }],
     }),
@@ -139,7 +139,7 @@ test("onchain metric: a block's value is the figure the question asks for, in it
   assert.equal(blockField("How much gas did block 5 use?"), "gas_used");
   assert.equal(blockField("How many transactions were in block 5?"), "tx_count");
   assert.equal(blockField("Tell me about block 5"), "gas_used");
-  const blk = { hash: "0xaa", gasUsed: "0xa936dc", gasLimit: "0x1c9c380", baseFeePerGas: "0x12643ff14", transactions: ["0x1", "0x2", "0x3"], timestamp: "0x6666" };
+  const blk = { hash: "0x" + "a".repeat(64), gasUsed: "0xa936dc", gasLimit: "0x1c9c380", baseFeePerGas: "0x12643ff14", transactions: ["0x1", "0x2", "0x3"], timestamp: "0x6666" };
   const restore = stubRpc({ eth_blockNumber: () => "0x2000000", eth_getBlockByNumber: (p) => (p[0] === "0x1312d00" ? blk : null) });
   try {
     const limit = await verifyOnchainMetric("What was the gas limit of block 20000000 on ethereum?");
@@ -258,4 +258,50 @@ test("tx-lookup: a hash the nodes return null for is checked in Blockscout befor
     const none = await lookupTransaction(H, "ethereum");
     assert.equal(none.verdict, "not_found", "Blockscout has none either: absent");
   } finally { globalThis.fetch = real; }
+});
+
+test("receipt confirmation needs the same block hash, status and logs even when gas agrees", async () => {
+  for (const changed of [{ blockHash: "0x" + "b".repeat(64) }, { status: "0x0" }, { logs: [{ data: "0x0" }] }]) {
+    let n = 0;
+    const restore = stubRpc({
+      eth_blockNumber: () => "0x2000000",
+      eth_getTransactionReceipt: () => ({ blockNumber: "0x100", blockHash: "0x" + "a".repeat(64),
+        transactionHash: TX, gasUsed: "0x12", status: "0x1", logs: [], ...(n++ ? changed : {}) }),
+    });
+    try {
+      const answer = await verifyOnchainMetric("Check tx " + TX);
+      assert.deepEqual([answer.verdict, answer.providers_agree, answer.value_raw], ["providers_disagree", false, null]);
+    } finally { restore(); }
+  }
+});
+
+test("receipt selection is by actual log index even beyond the display limit", async () => {
+  const logs = Array.from({ length: 12 }, (_, i) => ({ logIndex: "0x" + (i + 2).toString(16),
+    address: USDC, data: word(BigInt(i + 100)), topics: [
+      "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef", addrTopic(VAULT), addrTopic(USDC)] }));
+  const restore = stubRpc({
+    eth_blockNumber: () => "0x2000000",
+    eth_getTransactionReceipt: () => ({ blockNumber: "0x100", blockHash: "0x" + "a".repeat(64),
+      transactionHash: TX, gasUsed: "0x12", status: "0x1", logs }),
+  });
+  try {
+    const answer = await verifyOnchainMetric("Transfer log index 13 for tx " + TX);
+    assert.deepEqual([answer.requested_log_index, answer.transfers?.length, answer.value_raw], [13, 1, "111"]);
+    const missing = await verifyOnchainMetric("Transfer log index 1 for tx " + TX);
+    assert.deepEqual([missing.verdict, missing.value], ["not_found", null]);
+  } finally { restore(); }
+});
+
+test("onchain metric: the block figure asked for leads, with the block hash both providers return", async () => {
+  const hash = `0x${"c".repeat(64)}`;
+  const restore = stubRpc({
+    eth_blockNumber: () => "0x1922000",
+    eth_getBlockByNumber: () => ({ hash, gasUsed: "0xa9371c", gasLimit: "0x1c9c380", baseFeePerGas: "0x126424eb4", transactions: [1, 2, 3], timestamp: "0x665ba27f" }),
+  });
+  try {
+    const fee = await verifyOnchainMetric("What was the base fee at block 20000000 on Ethereum?");
+    assert.match(fee.reason, /^Block 20,000,000 on Ethereum had a base fee of 4\.93\d+ gwei \(mined 2024-06-0/);
+    assert.match(fee.reason, /same block hash, 0xc+\.$/);
+    assert.match((await verifyOnchainMetric("How many transactions were in block 20000000 on chain id 1?")).reason, /^Block 20,000,000 on Ethereum held 3 transactions/);
+  } finally { restore(); }
 });

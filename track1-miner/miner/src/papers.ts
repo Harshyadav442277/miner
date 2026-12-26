@@ -8,6 +8,7 @@
  * says.
  */
 
+import { noticeSentence, readNotices, retractionAsk } from "./retraction";
 import { doajPapers } from "./doaj";
 const API = "https://api.openalex.org/works";
 const DEFAULT_TIMEOUT_MS = 9000;
@@ -48,6 +49,7 @@ export interface PaperResult {
   confidence: number;
   reason: string;
   checked_at: string;
+  error?: string;
 }
 
 /**
@@ -259,8 +261,23 @@ export function paperTitle(text: string): string | null {
   const s = String(text ?? "");
   const m = s.match(/\b(?:paper|article|study|preprint|publication)\s+(?:(?:titled|entitled|called|named)\s+)?['"‘“]([^'"’”]{6,200})['"’”]/i) ??
     s.match(/\b(?:titled|entitled)\s+['"‘“]([^'"’”]{6,200})['"’”]/i);
-  return m?.[1]?.trim() || null;
+  return m?.[1]?.trim() || askedTitle(s);
 }
+
+/**
+ * The title inside "Who wrote X?", "Who are the authors of X?" or "When was the paper X published?", unquoted: it was
+ * searched as a topic and listed five other papers (production, 2026-12-25). Without the word "paper" only a run of
+ * capitalised words counts, so "Who wrote about graph networks?" stays a topic. Pure.
+ */
+function askedTitle(s: string): string | null {
+  const m = s.match(/^\s*(?:who\s+(?:wrote|authored|published)|who\s+(?:are|were)\s+the\s+(?:(?:first|last|lead|senior)(?:\s+and\s+(?:first|last|senior))?\s+)?authors?\s+of|when\s+was)\s+(?:the\s+)?((?:(?:\d{4}\s+)?(?:research\s+)?(?:paper|article|study|preprint)\s+)?)(?:(?:titled|called|entitled)\s+)?(.+?)(?:\s+(?:paper|article))?(?:\s*,?\s+and\s+(?:when|in\s+what|what\s+year|where|who)\b.*|\s+(?:first\s+)?(?:published|released|written))?\s*\?*\s*$/i);
+  const title = m?.[2]?.replace(/^["'‘“]|["'’”]$/g, "").trim();
+  if (!title || title.length < 6) return null;
+  const named = title.split(/\s+/).filter((w) => /^[A-Z0-9]/.test(w)).length >= 3;
+  return m![1] || named ? title : null;
+}
+
+const ENDS = /\b(?:first|lead)\s+and\s+(?:last|senior)\s+authors?\b/i;
 
 /** A title reduced to its letters and digits, for an exact-title comparison. */
 const titleKey = (t: string): string => t.toLowerCase().replace(/[^a-z0-9]+/g, "");
@@ -363,11 +380,41 @@ export function rankByTopic<T extends Record<string, unknown>>(results: T[], top
 
 const TOPIC_STOP = new Set(["the", "and", "for", "with", "from", "into", "about", "their", "that", "this", "use", "using", "based", "impact", "effect", "effects", "role", "recent"]);
 
+const BY_AUTHOR = /\b(?:[Pp]apers?|[Aa]rticles?|[Ww]orks?|[Pp]ublications?|[Ss]tudies|[Rr]esearch)\s+(?:written\s+|authored\s+|published\s+)?by\s+((?:Dr\.?\s+|Prof(?:essor|\.)?\s+)?[A-Z][\p{L}'’-]+(?:\s+[A-Z][\p{L}.'’-]*){1,3})(?=[\s,.?]|$)/u;
+
+/** The person whose papers are asked for: "Papers by Geoffrey Hinton on capsule networks". Pure. */
+export function paperAuthor(question: string): string | null {
+  const name = String(question ?? "").match(BY_AUTHOR)?.[1]?.replace(/^(?:Dr\.?|Prof(?:essor|\.)?)\s+/, "").replace(/[.\s]+$/, "");
+  // An organisation is an affiliation in the index, not an author.
+  return !name || /\b(?:University|Institutes?|College|School|Labs?|Laborator(?:y|ies)|Research|Group|Team|Google|DeepMind|Microsoft|Meta|OpenAI|Anthropic|Apple|IBM|NASA|WHO|Foundation|Inc)\b/.test(name) ? null : name;
+}
+
+const nameWords = (s: string): string[] => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().split(/[^\p{L}]+/u).filter(Boolean);
+
+/** Whether one author carries the surname asked and a first name with the same initial. Pure. */
+export function wroteIt(work: Record<string, unknown>, author: string): boolean {
+  const want = nameWords(author);
+  const by = (work["authorships"] as Array<{ author?: { display_name?: string }; raw_author_name?: string }> | undefined) ?? [];
+  return by.some((a) => [a.author?.display_name, a.raw_author_name].some((n) => {
+    const have = nameWords(n ?? "");
+    return have.includes(want.at(-1)!) && have.some((w) => w[0] === want[0]![0]);
+  }));
+}
+
 export async function findPapers(query: string, limit?: number, timeoutMs = DEFAULT_TIMEOUT_MS, subject = ""): Promise<PaperResult> {
   const deadline = Date.now() + timeoutMs;
   const now = new Date().toISOString();
+  const doi = retractionAsk(query);
+  const record = doi ? await readNotices(doi, Math.min(4_000, timeoutMs)) : null;
+  if (doi && record) {
+    return { topic: record.title, from_date: null, to_date: null, verdict: "papers", count: 1, confidence: record.notices.length ? 0.95 : 0.8,
+      papers: [{ title: record.title, year: record.year, authors: [], citations: null, venue: null, doi }],
+      reason: noticeSentence(doi, record.title, record.notices), checked_at: now };
+  }
+  const author = paperAuthor(query);
+  if (author) query = query.replace(BY_AUTHOR, "papers ");
   const title = paperTitle(query);
-  const topic = title ?? paperTopic(query.replace(/\bDOAJ\b/gi, "").replace(/\bopen[-\s]access\b/gi, ""), subject);
+  const topic = author && !searchTopic(query) ? author : title ?? paperTopic(query.replace(/\bDOAJ\b/gi, "").replace(/\bopen[-\s]access\b/gi, ""), subject);
   const { from, to } = dateWindow(query);
   // A request for one named paper wants that paper, not five.
   const want = limit ?? requestedLimit(query, title ? 1 : 5);
@@ -392,9 +439,11 @@ export async function findPapers(query: string, limit?: number, timeoutMs = DEFA
       reason:`Here are ${papers.length} open-access articles on ${topic}${from || to ? ` published from ${from ?? "the earliest indexed date"} through ${to ?? "the latest indexed date"}`:""}: ${list} Source: DOAJ.${fallback ? " OpenAlex was unavailable; this list covers DOAJ's open-access collection only.":""} Citation counts are unavailable from this source.${sort === "cited_by_count:desc" ? " Citation-count ordering could not be applied.":""}${papers.length < want ? ` Only ${papers.length} of ${want} requested matches were retrieved.`:""}`};
   };
   if (/\bDOAJ\b/i.test(query)) return fromDoaj(false);
+  const subjectless = author === topic;
 
   const filters: string[] = [];
   if (/\bopen[-\s]access\b/i.test(query)) filters.push("is_oa:true");
+  if (author) filters.push(`raw_author_name.search:${author.replace(/[,:|]/g, " ")}`);
   if (from) filters.push(`from_publication_date:${from}`);
   if (to) filters.push(`to_publication_date:${to}`);
   // OpenAlex cannot certify peer review. A journal article is the closest property
@@ -410,13 +459,13 @@ export async function findPapers(query: string, limit?: number, timeoutMs = DEFA
   // returned a 1998 document-recognition paper and a vision transformer first.
   const fetchN = Math.min(25, Math.max(want * 3, 10));
   const url =
-    `${API}?search=${encodeURIComponent(topic)}` +
+    `${API}?${subjectless ? "sort=cited_by_count:desc" : `search=${encodeURIComponent(topic)}`}` +
     (filters.length ? `&filter=${encodeURIComponent(filters.join(","))}` : "") +
     // Relevance is the default, not citation count: sorting by citations returned
     // a 6G survey for a blockchain supply-chain query — highly cited, wrong topic.
     // An ordering the question asks for by name is a different matter, because the
     // ground truth was built the same way.
-    (sort ? `&sort=${encodeURIComponent(sort)}` : "") +
+    (sort && !subjectless ? `&sort=${encodeURIComponent(sort)}` : "") +
     `&per-page=${fetchN}`;
 
   type Body = { results?: Array<Record<string, unknown>>; meta?: { count?: number } };
@@ -484,7 +533,7 @@ export async function findPapers(query: string, limit?: number, timeoutMs = DEFA
   // found" scores near zero. Retry with the leading terms while preserving
   // the caller's date constraints; older papers do not answer this request.
   const retryBudget = deadline-Date.now()-(indexAnswered ? 0 : Math.min(4000,timeoutMs/2));
-  if (!(body.results ?? []).length && retryBudget > 0) {
+  if (!(body.results ?? []).length && retryBudget > 0 && !subjectless) {
     const short = topic.split(/\s+/).slice(0, 5).join(" ");
     const retry =
       `${API}?search=${encodeURIComponent(short)}` +
@@ -499,7 +548,15 @@ export async function findPapers(query: string, limit?: number, timeoutMs = DEFA
     }
   }
 
-  let ranked = rankByTopic(body.results ?? [], topic);
+  let ranked = subjectless ? body.results ?? [] : rankByTopic(body.results ?? [], topic);
+  // "Papers by Geoffrey Hinton on capsule networks" listed five papers by other people (production, 2026-12-25).
+  if (author) ranked = ranked.filter((w) => wroteIt(w, author));
+  // "Recent papers" listed one from 2021 first. The last three years go first, each part in the index's own order.
+  else if (!from && !sort && /\b(?:recent|latest|newest|new)\b/i.test(query)) {
+    const since = new Date().getUTCFullYear() - 3;
+    const fresh = (w: Record<string, unknown>): boolean => Number(w["publication_year"]) >= since;
+    ranked = [...ranked.filter(fresh), ...ranked.filter((w) => !fresh(w))];
+  }
   // Works carrying the named title exactly go first, in the index's order.
   const exact = title ? ranked.filter((w) => titleKey(cleanTitle(w["title"])) === titleKey(title)) : [];
   if (exact.length) ranked = [...exact, ...ranked.filter((w) => !exact.includes(w))];
@@ -520,7 +577,7 @@ export async function findPapers(query: string, limit?: number, timeoutMs = DEFA
       title: cleanTitle(w["title"]),
       year: typeof w["publication_year"] === "number" ? (w["publication_year"] as number) : null,
       // A paper asked for by its title lists all its authors, not the first few: "Who wrote …?" is answered whole.
-      authors: authorships.map((a) => a.author?.display_name).filter((x): x is string => Boolean(x)).slice(0, exact.includes(w) ? 12 : 4),
+      authors: authorships.map((a) => a.author?.display_name).filter((x): x is string => Boolean(x)).slice(0, exact.includes(w) ? (ENDS.test(query) ? 500 : 12) : 4),
       citations: typeof w["cited_by_count"] === "number" ? (w["cited_by_count"] as number) : null,
       venue: loc?.source?.display_name ?? null,
       doi: (w["doi"] as string | undefined) ?? null,
@@ -539,10 +596,13 @@ export async function findPapers(query: string, limit?: number, timeoutMs = DEFA
      * rather than a corner. ARCHITECTURE A5: an upstream failure is never
      * reported as an empty result.
      */
+    if (!indexAnswered && author) {
+      return { ...base, reason: `Papers by ${author} could not be searched because OpenAlex did not respond. This is an availability problem, not evidence that there are none.`, error: "upstream_unavailable" };
+    }
     if (!indexAnswered) {
       return fromDoaj(true);
     }
-    return { ...base, reason: `No ${kind} on ${topic} were found for the requested period.` };
+    return { ...base, reason: `No ${kind}${author ? ` by ${author}` : ""}${subjectless ? "" : ` on ${topic}`} were found${from || to ? " for the requested period" : ""}.` };
   }
 
   const window = from && to ? ` published between ${from} and ${to}` : "";
@@ -558,6 +618,12 @@ export async function findPapers(query: string, limit?: number, timeoutMs = DEFA
     )
     .join(" ");
 
+  const ends = exact.length && ENDS.test(query) ? papers[0]!.authors : [];
+  if (ends.length > 1) {
+    return { ...base, verdict: "papers", papers, count: papers.length, confidence: 0.9,
+      reason: `The first author of "${papers[0]!.title}" is ${ends[0]} and the last author is ${ends[ends.length - 1]}, of ${ends.length} listed by OpenAlex.` };
+  }
+
   if (title) {
     // Close titles are not the paper asked for, and the answer says so.
     return {
@@ -566,7 +632,9 @@ export async function findPapers(query: string, limit?: number, timeoutMs = DEFA
       papers,
       count: papers.length,
       confidence: exact.length ? 1 : 0.4,
-      reason: exact.length
+      reason: exact.length && /\bwho\b|\bauthors?\b|\bwhen\b|\bwhat year\b/i.test(query) && papers[0]!.authors.length
+        ? `"${papers[0]!.title}" was written by ${papers[0]!.authors.join(", ")}${papers[0]!.year ? ` and published in ${papers[0]!.year}` : ""}, according to OpenAlex.`
+        : exact.length
         ? `OpenAlex records the paper "${title}"${window}: ${list}`
         : `OpenAlex has no work titled exactly "${title}"${window}. The closest ${papers.length === 1 ? "match is" : `${papers.length} matches are`}: ${list}`,
     };
@@ -580,6 +648,6 @@ export async function findPapers(query: string, limit?: number, timeoutMs = DEFA
     // The papers are real records, but OpenAlex ranks relevance and nothing here verifies it: the audited
     // ACADEMIC_SEARCH fails were all relevance or reading errors at confidence 1 (calibration-2026-10-26).
     confidence: 0.8,
-    reason: `Here are ${papers.length} ${kind} on ${topic}${window}: ${list}`,
+    reason: `Here are ${papers.length} ${kind}${author ? ` by ${author}` : ""}${subjectless ? "" : ` on ${topic}`}${window}: ${list}`,
   };
 }

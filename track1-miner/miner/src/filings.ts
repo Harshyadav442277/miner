@@ -11,6 +11,7 @@
  */
 import { olderFilings, resolveCiks, submissions, type EdgarCompany, type Filing } from "./edgar";
 import { federalRegisterFilings } from "./fedreg-filings";
+import { isLegalEntityName } from "./registry";
 
 const UA = "livecert-miner/1.0 (+https://miner-wine.vercel.app)";
 const TIMEOUT_MS = Number(process.env.EDGAR_TIMEOUT_MS ?? 5_000);
@@ -45,6 +46,12 @@ export function namedPeriod(text: string, bare: boolean): { since: string; until
     const [a, b] = [iso[1]!, iso[2]!].sort();
     return { since: a!, until: b! };
   }
+  // "submitted a 10-Q on July 28, 2023": the one day, not the whole month.
+  const day = t.match(new RegExp(String.raw`\bon\s+(january|february|march|april|may|june|july|august|september|october|november|december)\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+${YEAR}`, "i"));
+  if (day) {
+    const d = `${day[3]}-${String(MONTH_NAMES.indexOf(day[1]!.toLowerCase()) + 1).padStart(2, "0")}-${day[2]!.padStart(2, "0")}`;
+    if (validDay(d)) return { since: d, until: d };
+  }
   const mon = t.match(new RegExp(String.raw`\b(january|february|march|april|may|june|july|august|september|october|november|december)\s+(?:of\s+)?${YEAR}`, "i"));
   if (mon && !/\bquarter\b/i.test(t)) {
     const m = MONTH_NAMES.indexOf(mon[1]!.toLowerCase()) + 1;
@@ -73,8 +80,10 @@ const PERIODISH = /^(?:(?:the\s+)?(?:fiscal|FY|year|quarter|last|past|period|cal
 
 const FORM = /\b(10-K|10-Q|8-K|20-F|6-K|40-F|S-1|S-3|S-4|F-1|DEF\s?14A|13F-HR|11-K|10-KT)(\/A)?\b/i;
 const FORM_D = /\bform\s+D(\/A)?(?![\w-])/i;
+/** Forms 3, 4 and 5 (insider holdings and trades), filed under the issuer as well. A digit, so read only as "Form 4". */
+const FORM_INSIDER = /\bform\s+([345])(\/A)?(?![\w-])/i;
 /** A filing of the form asked. Form D counts its amendments: a fund files one D, then a D/A each year. Pure. */
-export const isForm = (filed: string, asked: string): boolean => filed === asked || (asked === "D" && filed === "D/A");
+export const isForm = (filed: string, asked: string): boolean => filed === asked || (/^[D345]$/.test(asked) && filed === `${asked}/A`);
 
 const COUNT: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
   eleven: 11, twelve: 12, eighteen: 18, "twenty-four": 24 };
@@ -107,20 +116,26 @@ function windowStart(w: string, now: Date): string | null {
 // Where a question names the issuer, tried in order. The node's request builder may send only `query`, so
 // "How many filings did Apple make in the last 12 months?" must find Apple on its own (GAPS G257).
 const ISSUER: RegExp[] = [
+  // "QuantumScape Corp (QS) submitted a 10-Q": the name in front of its ticker.
+  /\b((?:(?:(?:Inc|Corp|Co|Ltd)\.|[A-Z](?:[\w&'-]|\.(?=\w))*),?\s+){1,5})\([A-Z]{1,5}\)\s+(?:has\s+)?(?:submitted|filed)\b/,
   // "What was the revenue of Apple in fiscal 2023?", "What is the net income for Tesla in 2024?"
   /\b(?:what|how\s+much)\s+(?:was|were|is|are)\s+(?:the\s+)?(?:(?:total|net|annual|operating|gross|reported)\s+)*(?:revenues?|sales|net\s+income|profit|earnings|operating\s+(?:income|profit)|gross\s+(?:margin|profit))\s+(?:of|for|at|by)\s+(.+?)(?:[?,]|\s+(?:in|for|during|over)\b|$)/i,
   // "How much revenue did Apple report in fiscal 2023?"
   /\bhow\s+much\s+(?:(?:total|net|annual|operating|gross)\s+)*(?:revenues?|sales|net\s+income|profit|earnings)\s+(?:did|has|have)\s+(.+?)\s+(?:report|earn|make|made|record|post|generate|book|have)\b/i,
   // A figure asked of an issuer: "What was Microsoft total revenue in fiscal 2024?"
   /\b(?:what|how\s+much)\s+(?:was|were|is|are)\s+(?:the\s+)?(.+?)(?:'s|’s)?\s+(?:(?:total|net|annual|operating|gross|reported)\s+)*(?:revenues?|sales|net\s+income|profit|earnings|operating\s+(?:income|profit)|gross\s+(?:margin|profit))\b/i,
+  // "What is Meta Platforms most recent 10-K?": no possessive, and no verb to stop at.
+  /\b(?:[Ww]hat|[Ww]hen|[Ww]hich)\s+(?:is|was)\s+(?:the\s+)?([A-Z][\w&.'-]*(?:\s+[A-Z][\w&.'-]*){0,3}?)(?:'s|’s)?\s+(?:most\s+recent|latest|last|newest)\s+(?:SEC\s+|EDGAR\s+)?(?:10-K|10-Q|8-K|20-F|6-K|annual|quarterly|current|filing|proxy)/,
   /\b(?:has|have|did|when\s+did|when\s+was)\s+(.+?)\s+(?:filed|file|submit(?:ted)?|publish(?:ed)?|release[sd]?|make|made|had)\b/i,
   /\b(?:filings?|10-K|10-Q|8-K|20-F|6-K|annual\s+report|quarterly\s+report|current\s+report)s?\s+(?:made\s+|filed\s+|submitted\s+)?(?:for|from|of|by)\s+(.+?)(?:[?,]|\s+(?:on|in|with|and|since|this|last|past|filed|over|during|within|between)\b|$)/i,
-  /\b([A-Z][\w&.'-]*(?:,?\s+[A-Z][\w&.'-]*){0,4})(?:'s|’s)\s+(?:latest|last|most\s+recent|recent|newest|new)?\s*(?:10-K|10-Q|8-K|20-F|6-K|annual|quarterly|current|filing)/,
+  /\b([A-Z][\w&.'-]*(?:,?\s+[A-Z][\w&.'-]*){0,4})(?:'s|’s)\s+(?:latest|last|most\s+recent|recent|newest|new)?\s*(?:SEC\s+|EDGAR\s+|regulatory\s+)?(?:10-K|10-Q|8-K|20-F|6-K|annual|quarterly|current|filing|proxy)/,
   /\b(?:made|filed|submitted|published)\s+by\s+(.+?)(?:[?,]|\s+(?:on|in|with|and|since|this|last|past|over|during|within|between)\b|$)/i,
   // A name in front of the form: "Microsoft 8-K filings in the last 6 months", "How many Tesla filings…".
   /(?:^|\b(?:[Ll]ist|[Ss]how|[Cc]ount|[Gg]et|[Ff]ind|[Hh]ow\s+many)\s+(?:all\s+|the\s+|of\s+)?)(?!(?:SEC|EDGAR|US|U\.S\.|List|Show|Count|Get|Find|How|What|Which|Recent|Latest|New|All|Any|Total|Regulatory|Annual|Quarterly|Current|The)\b)([A-Z][\w&.'-]*(?:,?\s+[A-Z][\w&.'-]*){0,4})\s+(?:(?:latest|last|most\s+recent|recent|newest)\s+)?(?:SEC\s+|EDGAR\s+|regulatory\s+)?(?:10-K|10-Q|8-K|20-F|6-K|40-F|S-1|DEF\s?14A|filings?|annual\s+reports?|quarterly\s+reports?)/,
   // "Tesla's total revenue in 2023", "Microsoft's net income for 2024": the possessive names the issuer (audit 2026-12-05).
   /\b([A-Z][\w&.'-]*(?:\s+[A-Z][\w&.'-]*){0,3})(?:'s|’s)\s+(?:total\s+|net\s+|annual\s+|quarterly\s+|diluted\s+|operating\s+|gross\s+)*(?:revenues?|sales|net\s+income|profit|earnings|EPS|operating\s+income|cash\s+flow)\b/,
+  // "What did Tesla report in its latest 10-Q?" named no issuer (production, 2026-12-25). Last: the verb is a common one.
+  /\b(?:did|does|has|have)\s+(.+?)\s+(?:report(?:ed)?|disclosed?|say|said|announced?|stated?|post(?:ed)?)\b/i,
 ];
 
 /**
@@ -133,7 +148,8 @@ export function filingAsk(question: string, companyParam = "", formParam = "", n
   const named = fm ? `${fm[1]!.toUpperCase().replace(/^DEF\s?14A$/, "DEF 14A")}${fm[2] ? "/A" : ""}` : null;
   // Form D (exempt offerings) is a single letter, so it is read only as "form D" or a bare "D" parameter.
   const dm = fm ? null : formParam.match(/^\s*D(\/A)?\s*$/i) ?? `${companyParam} ${q}`.match(FORM_D);
-  const form = named ?? (dm ? `D${dm[1] ? "/A" : ""}` : null) ?? (/\bannual report\b/i.test(q) ? "10-K" : /\bquarterly report\b/i.test(q) ? "10-Q"
+  const insider = fm ? null : formParam.match(/^\s*([345])(\/A)?\s*$/i) ?? `${companyParam} ${q}`.match(FORM_INSIDER);
+  const form = named ?? (insider ? `${insider[1]}${insider[2] ? "/A" : ""}` : null) ?? (dm ? `D${dm[1] ? "/A" : ""}` : null) ?? (/\bannual report\b/i.test(q) ? "10-K" : /\bquarterly report\b/i.test(q) ? "10-Q"
     : /\bcurrent report\b/i.test(q) ? "8-K" : /\bproxy\b/i.test(q) ? "DEF 14A" : null);
   const period = periodParam.trim().slice(0, 200);
   const periodRel = period ? windowStart(`in the ${period.replace(/^(?:(?:in|over|during|within|for)\s+)?(?:the\s+)?/i, "")}`, now) : null;
@@ -151,10 +167,29 @@ export function filingAsk(question: string, companyParam = "", formParam = "", n
   if (annual && !fy && since && until && since.endsWith("-01-01") && until === `${since.slice(0, 4)}-12-31`) { fy = Number(since.slice(0, 4)); since = null; until = undefined; }
   let m: RegExpMatchArray | null = null;
   for (const re of ISSUER) { const hit = q.match(re); if (hit && !PERIODISH.test((hit[1] ?? "").trim()) && !METRIC_WORD.test((hit[1] ?? "").trim())) { m = hit; break; } }
-  const company = (companyParam.trim() || (m?.[1] ?? "")).replace(/\s*\bform\s+(?:D|10-K|10-Q|8-K|20-F|6-K|40-F|S-[134]|F-1|DEF\s?14A|13F-HR|11-K|10-KT)(?:\/A)?(?![\w-])/i, "")
+  const company = (companyParam.trim() || (m?.[1] ?? "")).replace(/\s*\bform\s+(?:D|[345]|10-K|10-Q|8-K|20-F|6-K|40-F|S-[134]|F-1|DEF\s?14A|13F-HR|11-K|10-KT)(?:\/A)?(?![\w-])/i, "")
+    // "When was Alphabet's last proxy statement filed?" searched for a registrant of that whole phrase.
+    .replace(/(?:'s|’s)\s+(?:(?:latest|last|most\s+recent|recent|newest)\s+)?(?:(?:SEC|EDGAR)\s+)?(?:proxy(?:\s+statement)?|10-K|10-Q|8-K|20-F|6-K|annual\s+report|quarterly\s+report|filing)s?$/i, "")
     .replace(/^(?:the|a)\s+/i, "").replace(/(?:'s|’s)$/, "")
-    .replace(/[?!]+$/, "").replace(/\s*\([^)]*\)$/, "").trim();
+    .replace(/[?!]+$/, "").replace(/\s*\([^)]*\)$/, "")
+    // "Summarize Apple's most recent annual report" looked up "Summarize Apple", and "When did Meta last file" "Meta last".
+    .replace(/^(?:please\s+)?(?:summari[sz]e|show(?:\s+me)?|give\s+me|get|find|list|describe|explain|check|review|tell\s+me\s+about)\s+(?=\S)/i, "")
+    .replace(/\s+(?:last|recently|just|already|ever|most\s+recently)$/i, "").trim();
   return { company, form, since, ...(until ? { until } : {}), latest: !since && !fy, ...(fy ? { fiscal_year: fy } : {}), ...(annual && fy ? { annual: true } : {}) };
+}
+
+/** The 8-K item an event is reported under, when the question is about such an event. */
+const EVENT_ITEMS: Array<[RegExp, string, string]> = [
+  [/\b(?:CEO|CFO|COO|chief\s+\w+\s+officer|director|executive|leadership|management)\b[^?]*\b(?:change\w*|resign\w*|appoint\w*|depart\w*|step\w*\s+down|replac\w*|hire[ds]?)\b|\b(?:change\w*|resign\w*|appoint\w*|depart\w*|new)\b[^?]*\b(?:CEO|CFO|COO|chief\s+\w+\s+officer)\b/i, "5.02", "departures or appointments of directors and officers"],
+  [/\bcyber(?:security)?\s*(?:incident|attack|breach)|\bdata\s+breach|\bhack(?:ed)?\b/i, "1.05", "material cybersecurity incidents"],
+  [/\bbankruptcy\b|\breceivership\b/i, "1.03", "bankruptcy or receivership"],
+  [/\b(?:completed?\b[^?]*\b(?:acquisition|disposition)|acquisition\b[^?]*\bcomplet\w+)/i, "2.01", "completed acquisitions or dispositions"],
+];
+
+/** The item asked about, as [number, what it covers]; null when the question names no such event. Pure. */
+export function askedItem(question: string): [string, string] | null {
+  const hit = EVENT_ITEMS.find(([re]) => re.test(String(question ?? "")));
+  return hit ? [hit[1], hit[2]] : null;
 }
 
 export interface Figures {
@@ -222,7 +257,28 @@ const article = (form: string): string => /^(?:8|11|18|S(?!CHEDULE)|F)/i.test(fo
 const money = (v: number | null): string =>
   v === null ? "not tagged" : `${v < 0 ? "-" : ""}$${(Math.abs(v) / 1e9 >= 1 ? `${(Math.abs(v) / 1e9).toFixed(2)} billion` : `${(Math.abs(v) / 1e6).toFixed(1)} million`)}`;
 
+/** Match only within one issuer's index. A missing fact is never a zero delta. */
+export function amendmentComparison(f: Filing, index: Filing[], facts: Record<string, Fact[]>) {
+  if (!f.period || !f.form.endsWith("/A")) return null;
+  const originals = index.filter(x => x.form === f.form.slice(0, -2) && x.period === f.period &&
+    x.filed <= f.filed && (!x.accepted || !f.accepted || x.accepted < f.accepted));
+  if (originals.length !== 1) return null;
+  const original = originals[0]!;
+  const before = figuresFor(facts, original.accession, f.period)?.current;
+  const after = figuresFor(facts, f.accession, f.period)?.current;
+  const fields = ["revenue", "gross_profit", "operating_income", "net_income"] as const;
+  const comparable = before && after && before.period_start === after.period_start;
+  const changes = fields.flatMap(field => {
+    const a = before?.[field], b = after?.[field];
+    if (!comparable || a == null || b == null || !Number.isFinite(a) || !Number.isFinite(b)) return [];
+    return [{ field, original_usd: a, amended_usd: b, delta_usd: b - a }];
+  });
+  return { original_accession: original.accession, original_url: original.url, amended_accession: f.accession,
+    period_end: f.period, changes };
+}
+
 export interface FilingResult {
+  amendment?: ReturnType<typeof amendmentComparison>;
   company: string | null;
   verdict: "filed" | "not_filed" | "not_found" | "unknown";
   confidence: number;
@@ -285,6 +341,17 @@ export function countFields(inWindow: Filing[], index: Filing[], since: string |
   };
 }
 
+/** Whether the question asks what a filing says, not whether or when it was filed. Pure. */
+export function asksContents(question: string): boolean {
+  const q = String(question ?? "");
+  if (/^\s*(?:has|have|did|is|was|when)\b(?![^?]*\b(?:revenue|net income|profit|earnings)\b)/i.test(q)) return false;
+  return /\b(?:report(?:ed|s)?\s+(?:in|on)|what\b[^?]*\b(?:report(?:ed)?|disclos\w+|say|said|announc\w+|contain\w*|show\w*|in)\b|revenues?|net (?:income|loss|sales)|earnings|profit\w*|results|figures|financials|summari[sz]e)\b/i.test(q);
+}
+
+/** "revenue of $28.05 billion", "a net loss of $1.20 billion", or that the figure is not tagged. */
+const result = (label: string, v: number | null): string =>
+  v === null ? `${label} that is not tagged` : label === "net income" && v < 0 ? `a net loss of ${money(-v)}` : `${label} of ${money(v)}`;
+
 export async function monitorFilings(question: string, companyParam = "", formParam = "", now = new Date(), periodParam = ""): Promise<FilingResult> {
   const ask = filingAsk(question, companyParam, formParam, now, periodParam);
   const other = String(question ?? "").match(OTHER_REGULATOR)?.[0];
@@ -311,14 +378,25 @@ export async function monitorFilings(question: string, companyParam = "", formPa
   }
   if (ciks === null) {
     // A product, drug or concern rather than an SEC registrant: count the Federal Register documents that name it.
+    // A company that is no registrant has no filings; documents that merely name it are not its own ("OpenAI"
+    // was answered "filed", 5, from Federal Register mentions, 2026-12-25). A question about mentions still gets them.
     const fr = ask.form ? undefined : await federalRegisterFilings(ask, other);
+    if (fr && !/\b(?:mention\w*|nam(?:e|es|ing)|about|concerning|regarding)\b/i.test(question) && await isLegalEntityName(ask.company)) {
+      return { ...base, verdict: "not_found", confidence: 0.7, filings: [], urls: [], counted_since: ask.since,
+        reason: `No filings by ${ask.company} were found: it is a company but no SEC registrant of that name was found on EDGAR. ` +
+          "Federal Register documents that mention it are published by federal agencies and are not its filings." };
+    }
     if (fr) return { ...base, ...fr };
     // Not a count of 0: the intent covers any regulator's filings, and neither register could be read for it.
     return { ...base, verdict: "not_found", confidence: 0.6, filings: [], urls: [], counted_since: ask.since,
       reason: `No SEC registrant matching ${ask.company} was found, so it has no EDGAR filings to report.${notCovered ? ` ${notCovered}` : " Issuers that file only with regulators outside the US are not covered."}` };
   }
   const ANNUAL = ["10-K", "20-F", "40-F", "10-KT"];
-  const ofForm = (f: Filing): boolean => ask.form ? isForm(f.form, ask.form) : ask.annual ? ANNUAL.includes(f.form) : MATERIAL.has(f.form);
+  // "Did Intel file an 8-K about a CEO change?" was a yes on its count of every 8-K (2026-12-25).
+  const item = ask.form === null || ask.form === "8-K" ? askedItem(question) : null;
+  const hasItem = (f: Filing): boolean => !item || (f.form.startsWith("8-K") && f.items.some((i) => i.item === item[0]));
+  const ofForm = (f: Filing): boolean => hasItem(f) &&
+    (ask.form ? isForm(f.form, ask.form) : item ? true : ask.annual ? ANNUAL.includes(f.form) : MATERIAL.has(f.form));
   // A name can be two registrants ("Siemens AG": an investor filing 13Fs, and the issuer that filed 20-Fs until it
   // deregistered): the one with the newest filing of the form asked is the answer.
   const read = await Promise.all(ciks.map(async (c) => ({ c, co: await submissions(c.cik) })));
@@ -354,15 +432,21 @@ export async function monitorFilings(question: string, companyParam = "", formPa
   // `filing_count` counts every form in the window unless a form was asked, as zk-filing does ("defaults to all
   // forms"). Counting material forms only, we scored 0.8145 and 0.8749 against zk-filing's 0.9975 (epochs 2019,
   // 2021; GAPS G263). The answer's own filing is still the latest material one.
-  const counted = co.filings.filter((f) => (ask.form ? isForm(f.form, ask.form) : true) && inYear(f) && within(f));
+  const counted = co.filings.filter((f) => hasItem(f) && (ask.form ? isForm(f.form, ask.form) : true) && inYear(f) && within(f));
+  // A form asked with no period ("form=10-Q") left the count null: it is the count of that form in the index read,
+  // and the window is from the index's oldest filing.
+  const windowed = Boolean(ask.since || ask.fiscal_year);
+  const oldest = !windowed && ask.form ? co.filings.at(-1)?.filed ?? null : null;
+  const covered = oldest ? ` EDGAR's index read here lists ${counted.length} ${ask.form} filing${counted.length === 1 ? "" : "s"} since ${oldest}${co.filings.length >= INDEX_CAP ? "; older ones are not counted" : ""}.` : "";
   const ident = {
     company: co.name, cik: co.cik, tickers: co.tickers, source_url: co.source_url, recent_filings: inWindow.slice(0, 5),
     ...(ask.until ? { counted_until: ask.until } : {}),
     // A fiscal year's filings are all filed on or after 1 January of that year: the bound for completeness.
     entity: co.name, ...countFields(counted, co.filings, ask.since ?? (ask.fiscal_year ? `${ask.fiscal_year}-01-01` : null),
-      Boolean(ask.since || ask.fiscal_year)),
+      windowed),
+    ...(oldest ? { filing_count: counted.length, counted_since: oldest, ...(co.filings.length >= INDEX_CAP ? { count_complete: false } : {}) } : {}),
   };
-  const what = ask.form ?? "material filing";
+  const what = item ? `8-K with item ${item[0]} (${item[1]})` : ask.form ? formName(ask.form) : "material filing";
   const f = inWindow[0];
   if (!f) {
     const last = co.filings.find(ofForm);
@@ -371,14 +455,21 @@ export async function monitorFilings(question: string, companyParam = "", formPa
       ? `; it made ${counted.length} other EDGAR filing${counted.length === 1 ? "" : "s"}${ask.since ? " in that window" : " among its recent filings"}, the latest ${article(counted[0]!.form)} on ${counted[0]!.filed}` : "";
     return { ...base, ...ident, verdict: "not_filed", confidence: 0.85, filing: last ?? null,
       reason: `No: ${co.name} has filed no ${what === "material filing" ? "material filing" : what}${fiscal}${ask.since ? ` ${span}` : " among its recent EDGAR filings"}` +
-        `${others}${last ? `; its last${ask.form ? "" : " material"} one was filed on ${last.filed}${last.period ? ` for the period ended ${last.period}` : ""}` : ""}.${notCovered ? ` ${notCovered}` : ""}` };
+        `${others}${last ? `; its last${ask.form ? "" : " material"} one was filed on ${last.filed}${last.period ? ` for the period ended ${last.period}` : ""}` : ""}.${covered}${notCovered ? ` ${notCovered}` : ""}` };
   }
   let figures: { current: Figures; prior: Figures | null } | null = null;
-  if (["10-Q", "10-K", "20-F", "10-KT"].includes(f.form) && f.period) {
+  const amended = f.form.endsWith("/A");
+  let amendment: FilingResult["amendment"];
+  if (["10-Q", "10-K", "20-F", "10-KT"].includes(f.form.replace(/\/A$/, "")) && f.period) {
     const tags = ["Revenues", "RevenueFromContractWithCustomerExcludingAssessedTax", "GrossProfit", "OperatingIncomeLoss", "NetIncomeLoss"];
     const facts = Object.fromEntries(await Promise.all(tags.map(async (t) => [t, await concept(co.cik, t).catch(() => [])] as const)));
     figures = figuresFor(facts, f.accession, f.period);
+    if (amended) amendment = amendmentComparison(f, co.filings, facts);
   }
+  const comparison = amendment === undefined ? "" : amendment === null ? " No unique original filing was identified."
+    : " Original accession " + amendment.original_accession + ". " + (amendment.changes.length
+      ? "Comparable changes in USD: " + amendment.changes.map(x => x.field + " " + x.delta_usd).join(", ") + "."
+      : "No comparable figures were tagged in both filings.");
   const accepted = f.accepted ? ` and accepted by EDGAR at ${f.accepted.slice(11, 16)} UTC` : "";
   const dated = f.period ? (f.form === "8-K" || f.form === "6-K" ? `, reporting an event dated ${f.period}` : `, for the period ended ${f.period}`) : "";
   const items = f.items.length ? ` It reports ${f.items.map((i) => `item ${i.item} (${i.name})`).join(", ")}.` : "";
@@ -390,24 +481,36 @@ export async function monitorFilings(question: string, companyParam = "", formPa
       `${p?.gross_margin_pct != null ? ` against ${p.gross_margin_pct.toFixed(1)}% a year earlier` : ""}` +
       `, operating income of ${money(c.operating_income)} and net income of ${money(c.net_income)}, as tagged in the filing's XBRL.`
     : "";
-  const yes = /^\s*(?:has|have|did|is|was|were|does)\b/i.test(String(question ?? "")) ? "Yes: " : "";
+  const yes = !item && /^\s*(?:has|have|did|is|was|were|does)\b/i.test(String(question ?? "")) ? "Yes: " : "";
   // A figure asked for a year leads the answer: its first sentence is what a reader takes as the answer.
   const figureLead = ask.annual && c ? `${co.name} reported revenue of ${money(c.revenue)} and net income of ${money(c.net_income)} for fiscal ${ask.fiscal_year} (${c.period_start} to ${c.period_end}), in its ${f.form} filed on ${f.filed}. ` : "";
   // A window is a count question as well: "how many filings in the last 12 months". The count leads, and it is
   // the same number as `filing_count`.
-  const lead = ask.fiscal_year && !ask.since
+  const lead = item
+    ? `${co.name} filed ${inWindow.length} 8-K${inWindow.length === 1 ? "" : "s"} with item ${item[0]} (${item[1]})${ask.since ? ` ${span}` : ` among its recent filings`}. ` +
+      "The item does not say which person or event it is, so read the filing for that; the latest was filed"
+    : ask.fiscal_year && !ask.since
     ? ask.form ? `${co.name}'s ${ask.form} for fiscal ${ask.fiscal_year} was filed`
       : `${co.name}'s ${ask.annual ? "annual report" : "latest filing"} for fiscal ${ask.fiscal_year} is ${article(f.form)}, filed`
     : ask.latest
-    ?`${co.name}'s latest ${ask.form ? `${ask.form} was filed` : `filing is ${article(f.form)}, filed`}`
+    ?`${co.name}'s latest ${ask.form ? `${formName(ask.form)} was filed` : `filing is ${article(f.form)}, filed`}`
     : ask.form
       ? inWindow.length === 1 ? `${co.name} has filed ${article(f.form)} ${span}; the latest was filed`
-        : `${co.name} has filed ${inWindow.length} ${ask.form}s ${span}; the latest was filed`
+        : `${co.name} has filed ${inWindow.length} ${formName(ask.form)}s ${span}; the latest was filed`
       : `${co.name} has made ${counted.length} EDGAR filing${counted.length === 1 ? "" : "s"} ${span}, ` +
         `${inWindow.length} of them material (10-K, 10-Q, 8-K and the like); the latest material one, ${article(f.form)}, was filed`;
+  // "What did Tesla report in its latest 10-Q?" got the filing record first and its figures third (2026-12-25).
+  const reportLead = !figureLead && c && asksContents(question)
+    ? `${co.name} reported ${result("revenue", c.revenue)} and ${result("net income", c.net_income)} for ${c.period_start} to ${c.period_end}, in its ${formName(f.form)} filed on ${f.filed}. `
+    : "";
+  // An 8-K tags no figures: what it reports is its items.
+  const itemLead = !figureLead && !c && f.items.length && asksContents(question)
+    ? `${co.name}'s ${formName(f.form)} filed on ${f.filed} reports ${f.items.map((i) => `${i.name.replace(/\.$/, "")} (item ${i.item})`).join(", ")}. `
+    : "";
   return {
     ...base, ...ident, verdict: "filed", confidence: 0.95, filing: f, figures: c ?? null, prior_year_figures: p ?? null,
-    reason: `${figureLead}${yes}${lead} on ${f.filed}${accepted}${dated}, accession ${f.accession}.${items}${numbers}` +
-      ` Filing: ${f.url}${notCovered ? ` ${notCovered}` : ""}`,
+    ...(amendment !== undefined ? { amendment } : {}),
+    reason: `${reportLead}${itemLead}${figureLead}${yes}${lead} on ${f.filed}${accepted}${dated}, accession ${f.accession}.${items}${numbers}` +
+      comparison + `${covered} Filing: ${f.url}${notCovered ? ` ${notCovered}` : ""}`,
   };
 }

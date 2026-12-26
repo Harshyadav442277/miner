@@ -33,6 +33,7 @@
 import { isTechnicalQuestion, technicalResearch } from "./technical-research";
 import { pubmed } from "./synthesis-sources";
 import { fdaFactFor } from "./fda";
+import { sponsorOnly, sponsorReason } from "./research-sponsor";
 const TIMEOUT_MS = Number(process.env.RESEARCH_TIMEOUT_MS ?? 6_000);
 const UA = "livecert-miner/1.0 (+https://miner-wine.vercel.app)";
 const CTGOV = "https://clinicaltrials.gov/api/v2/studies";
@@ -52,6 +53,8 @@ export interface Trial {
 }
 
 export interface Citation {
+  /** What the abstract states it found; used for the answer and left out of the citation list. */
+  finding?: string | null;
   title: string;
   authors: string | null;
   year: number | null;
@@ -275,11 +278,14 @@ const humanPhase = (p: string[]): string | null => {
 };
 
 export async function findTrials(term: string, pageSize = 4): Promise<Trial[] | "unavailable"> {
+  const found = await readTrials(`query.term=${encodeURIComponent(term)}&pageSize=${pageSize}`);
+  return found === "unavailable" ? found : found.trials;
+}
+
+async function readTrials(query: string): Promise<{ total: number; trials: Trial[] } | "unavailable"> {
   try {
-    const d = (await getJson(
-      `${CTGOV}?query.term=${encodeURIComponent(term)}&pageSize=${pageSize}&countTotal=true`,
-    )) as { studies?: CtStudy[] };
-    return (d.studies ?? []).flatMap((s) => {
+    const d = (await getJson(`${CTGOV}?${query}&countTotal=true`)) as { studies?: CtStudy[]; totalCount?: number };
+    const trials = (d.studies ?? []).flatMap((s) => {
       const p = s.protocolSection;
       const id = p?.identificationModule?.nctId;
       const title = p?.identificationModule?.briefTitle;
@@ -293,6 +299,7 @@ export async function findTrials(term: string, pageSize = 4): Promise<Trial[] | 
         conditions: p?.conditionsModule?.conditions ?? [],
       }];
     });
+    return { total: d.totalCount ?? trials.length, trials };
   } catch {
     return "unavailable";
   }
@@ -321,7 +328,7 @@ export async function pubmedLiterature(term: string, about: string[] = []): Prom
   const found = await pubmed(words, null);
   if (found === "unavailable") return "unavailable";
   return found.flatMap((s) => (about.length && !namesAll(`${s.title} ${s.abstract}`, about) ? [] : [{
-    title: s.title, authors: s.firstAuthor, year: s.year, source: "PubMed",
+    title: s.title, authors: s.firstAuthor, year: s.year, source: "PubMed", finding: statedFinding(s.abstract),
   }])).slice(0, about.length ? 8 : 3);
 }
 
@@ -340,6 +347,19 @@ function firstFound(reads: Array<Promise<Citation[] | "unavailable">>): Promise<
       });
     }
   });
+}
+
+/**
+ * What an abstract itself says it found: the first sentence after its conclusion heading, else its last sentence that
+ * reports a result. Null when it states neither. Pure.
+ */
+export function statedFinding(abstract: string): string | null {
+  const text = String(abstract ?? "").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+  const sentences = (s: string): string[] => s.split(/(?<=[.])\s+(?=[A-Z])/).map((x) => x.trim());
+  const headed = text.match(/(?:\b(?:CONCLUSIONS?|Conclusions?|INTERPRETATION|Interpretation)\b|\bIn conclusion\b)[\s:.,]*(.+)$/)?.[1];
+  const found = headed ? sentences(headed)[0] : sentences(text).reverse().find((x) =>
+    /\b(?:we (?:found|show|conclude)|findings?|results?|showed|shows|demonstrat\w+|suggests?|indicat\w+|associated|improv\w+|reduc\w+|increas\w+|no (?:significant )?(?:effect|difference|evidence))\b/i.test(x));
+  return found && found.split(/\s+/).length >= 6 && found.length <= 400 ? found.charAt(0).toUpperCase() + found.slice(1) : null;
 }
 
 /**
@@ -379,6 +399,7 @@ export async function europePmcLiterature(term: string, about: string[] = []): P
         authors: r.authorString ? r.authorString.replace(/\.$/, "") : null,
         year: Number.isFinite(year) ? year : null,
         source: "Europe PMC",
+        finding: statedFinding(r.abstractText ?? ""),
       }];
     });
   } catch {
@@ -457,6 +478,9 @@ export function researchConcepts(question: string): { concepts: string[]; guidan
   const guidance = /\b(?:recommendations?|guidelines?|consensus|best practices?|standard of care)\b/i.test(q);
   const recent = /\b(?:recent|latest|current|new(?:est)?|up-to-date)\b/i.test(q);
   const core = q
+    // "Does intermittent fasting help with weight loss?" searched for the concept "Does intermittent fasting help"
+    // and led with a bare paper title (production, 2026-12-25).
+    .replace(/^\s*(?:does|do|can|could|will)\s+(.+?)\s+(?:help(?:s)?(?:\s+(?:with|to))?|improve|reduce|cause|prevent|affect|lower|increase|boost|work\s+for)\s+/i, "$1 | ")
     // "What does research say about creatine and cognition?" kept "What does research say about creatine"
     // as a concept (G200).
     .replace(/^\s*what\s+(?:does|do)\s+(?:the\s+)?(?:research|evidence|literature|science|data|studies)\s+(?:say|show|suggest|tell\s+us)\s+(?:about\s+)?/i, "")
@@ -648,6 +672,13 @@ export async function answerResearch(question: string): Promise<ResearchResult> 
         `A news search fits this question.`,
     };
   }
+  const sponsor = sponsorOnly(question);
+  if (sponsor && !searchNames(question).some((n) => /\d/.test(n))) {
+    const listed = await readTrials(`query.spons=${encodeURIComponent(sponsor)}&sort=LastUpdatePostDate%3Adesc&pageSize=4`);
+    if (listed !== "unavailable" && listed.trials.length) {
+      return { subject, trials: listed.trials, citations: [], verdict: "evidence", confidence: 0.85, reason: sponsorReason(sponsor, listed.total, listed.trials) };
+    }
+  }
   // "the main causes of antibiotic resistance" is searched as "antibiotic resistance", its aspect apart.
   const aspect = aspectOf(subject);
   const topic = aspect ? aspect.phrase : topicOf(subject);
@@ -706,6 +737,11 @@ export async function answerResearch(question: string): Promise<ResearchResult> 
       const explicit = t.filter((x) => namesAll(`${x.title} ${x.conditions.join(" ")}`, qualifier));
       onTopic = explicit.length ? explicit : t.filter((x) => mentions(x.title, candidate));
     }
+    // A drug code asked about with words no record carries ("VE303 prevent C. diff recurrence") is looked up by itself.
+    if (Array.isArray(onTopic) && !onTopic.length && /\d/.test(candidate) && candidate !== nct && qualifier.length) {
+      const alone = await findTrials(candidate, 10);
+      if (Array.isArray(alone)) onTopic = alone.filter((x) => mentions(x.title, candidate));
+    }
     return { candidate, t: onTopic, l };
   }));
 
@@ -753,14 +789,16 @@ export async function answerResearch(question: string): Promise<ResearchResult> 
   // Concept literature covers every concept, so for "what does research say about A and B" it leads even over
   // a trial, which may match only A: a creatine-for-claudication trial answered creatine and cognition (G200).
   if (Array.isArray(found) && found.length) {
-    const [a, b] = found;
+    const [a] = found;
     const by = (c: Finding): string => `${firstAuthor(c)}${c.year ? `, ${c.year}` : ""}`;
-    const lead = a!.conclusion
-      ? `"${a!.title}" (${by(a!)}) concludes: ${a!.conclusion}`
-      : `The published evidence includes "${a!.title}" (${by(a!)}).`;
+    const said = found.find((x) => x.conclusion);
+    const lead = said
+      ? `"${said.title}" (${by(said)}) concludes: ${said.conclusion}`
+      : `The sources found do not settle this: "${a!.title}" (${by(a!)}) states no conclusion in its abstract.`;
+    const other = found.find((x) => x !== (said ?? a));
     return {
       subject, trials: [], citations: found.map(({ conclusion: _c, ...c }) => c), verdict: "evidence", confidence: 0.8,
-      reason: `${lead}${b ? ` See also "${b.title}" (${by(b)}).` : ""} Source: Europe PMC.`,
+      reason: `${lead}${other ? ` See also "${other.title}" (${by(other)}).` : ""} Source: Europe PMC.`,
     };
   }
 
@@ -806,7 +844,7 @@ export async function answerResearch(question: string): Promise<ResearchResult> 
     };
   }
 
-  const citations = [...gotLit, ...(gotWiki ? [gotWiki] : [])];
+  const citations = [...gotLit.map(({ finding: _f, ...x }) => x), ...(gotWiki ? [gotWiki] : [])];
 
   if (gotTrials.length === 0 && citations.length === 0) {
     return {
@@ -847,20 +885,24 @@ export async function answerResearch(question: string): Promise<ResearchResult> 
     const phase = t.phase ? `${t.phase} ` : "";
     const due = t.completion ? `, primary completion ${t.completion}` : "";
     const count = ranked.length > 1
-      ? `${ranked.length} registered trials, including `
+      ? `registered trials found include `
       : "one registered trial, ";
     // A single proper name is a grammatical subject. A topic phrase is not, and
     // reads as broken English when used as one.
-    const lead = term.includes(" ")
-      ? `Research on ${term} covers ${count}`
-      : `${term} is the subject of ${count}`;
+    // Only the page read is counted, so several are never given as the registry's total.
+    const lead = ranked.length > 1 ? `For ${term}, ${count}`
+      : term.includes(" ") ? `Research on ${term} covers ${count}` : `${term} is the subject of ${count}`;
     parts.push(`${lead}${t.id}, a ${phase}study titled "${t.title}", currently ${t.status}${due}.`);
   }
-  const c = gotLit[0];
+  // The answer is a source's own finding, not a list of titles; where none states one, that is said.
+  const c = gotLit.find((x) => x.finding) ?? gotLit[0];
   if (c) {
-    parts.push(
-      `The published evidence includes "${c.title}" by ${firstAuthor(c)}${c.year ? ` (${c.year})` : ""} in ${c.source}.`,
-    );
+    const by = `"${c.title}" by ${firstAuthor(c)}${c.year ? ` (${c.year})` : ""} in ${c.source}`;
+    const said = c.finding ? `${by} reports: ${c.finding}` : null;
+    // With no trial to lead, the finding is the first sentence.
+    if (said) parts.push(said);
+    else parts.push(t ? `The published evidence includes ${by}.`
+      : `The sources found do not settle this; the closest is ${by}. No finding is stated in an abstract read here.`);
   } else if (gotWiki) {
     parts.push(gotWiki.source);
   }

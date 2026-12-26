@@ -67,6 +67,7 @@ export interface NewsSearchResult {
   count: number;
   confidence: number;
   reason: string;
+  answer?: string;
   error?: string;
   /**
    * NEWS_SEARCH's scored field: one plain whole sentence of at most 80 characters, written by the model from
@@ -101,7 +102,7 @@ async function writeBrief(request: string, articles: Article[], deadlineMs = BRI
   const headlines = articles.slice(0, 3).map((a) => ({ title: dataValue(trimTitle(a.title), 200), source: dataValue(a.source ?? "", 80) || null }));
   if (!headlines.length) return null;
   const raw = await phrase({ system: BRIEF_SYSTEM, user: JSON.stringify({ request: dataValue(request, 300), headlines }), maxTokens: JSON_REPLY_TOKENS,
-    json: true, deadlineMs: Math.min(BRIEF_MS, deadlineMs), clean: (r) => (briefFrom(r) ? r : null) });
+    json: true, polish: true, deadlineMs: Math.min(BRIEF_MS, deadlineMs), clean: (r) => (briefFrom(r) ? r : null) });
   return briefFrom(raw);
 }
 
@@ -114,6 +115,7 @@ async function writeBrief(request: string, articles: Article[], deadlineMs = BRI
  * actually goes to the feed.
  */
 const SCAFFOLD: RegExp[] = [
+  /\bwhat(?:['’]s|\s+is|\s+has)?\s+(?:happened|happening|been\s+happening|going\s+on)\s+(?:with|to|at|in)\b/i,
   /^\s*(?:please\s+)?(?:can you\s+)?(?:find|search for|search|show( me)?|get( me)?|give me|list|fetch|look up|retrieve)\b/i,
   /\b(?:me\s+)?(?:any\s+|some\s+|all\s+)?(?:the\s+)?(?:most\s+)?(?:recent|latest|new|current|breaking)\b/i,
   /\b(?:news\s+)?(?:articles?|coverage|stories|reports?|reporting|pieces|write-?ups?)\b/i,
@@ -436,6 +438,8 @@ const fmtDate = (iso: string | null): string => {
     : d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 };
 
+const RETRY_PAUSE_MS = Number(process.env.NEWS_RETRY_PAUSE_MS ?? 700);
+
 /**
  * One search pass: fetch, date-filter, relevance-filter, rank.
  *
@@ -457,17 +461,26 @@ async function searchPass(
   const terms = windowDays ? `${search} when:${windowDays}d` : search;
   const url = `${FEED}?q=${encodeURIComponent(terms)}`;
 
-  let xml = "";
-  try {
-    const res = await fetch(url, {
-      signal: AbortSignal.timeout(timeoutMs),
-      headers: { "user-agent": UA, accept: "application/rss+xml, application/xml;q=0.9, */*;q=0.8" },
-    });
-    if (!res.ok) throw new Error(`upstream ${res.status}`);
-    xml = await res.text();
-  } catch {
-    return null;
+  const until = Date.now() + timeoutMs;
+  const read = async (): Promise<string | null> => {
+    try {
+      const res = await fetch(url, {
+        signal: AbortSignal.timeout(Math.max(1, until - Date.now())),
+        headers: { "user-agent": UA, accept: "application/rss+xml, application/xml;q=0.9, */*;q=0.8" },
+      });
+      return res.ok ? await res.text() : null;
+    } catch {
+      return null;
+    }
+  };
+  let xml = await read();
+  // A burst of requests is refused in well under a second (four answers of 23 December 07:01 UTC were outages for that): asked once
+  // more after a pause, inside the same budget. A read that used its time up is not repeated.
+  if (xml === null && until - Date.now() > RETRY_PAUSE_MS + 1_000) {
+    await new Promise((done) => setTimeout(done, RETRY_PAUSE_MS));
+    xml = await read();
   }
+  if (xml === null) return null;
 
   const cutoff = windowDays ? Date.now() - windowDays * 86_400_000 : null;
   const key = keyTerms(subject);
@@ -525,6 +538,7 @@ export async function searchNews(
   declaredDays: number | null = null,
   limit = 5,
   timeoutMs = DEFAULT_TIMEOUT_MS,
+  options: { articlesOnly?: boolean } = {},
 ): Promise<NewsSearchResult> {
   // One budget for every upstream call, inside the handler's 11 s watchdog. Each pass used to get the full 8 s and
   // the brief 2.5 s more, so a slow news index could run to 18.5 s and be cut off by the watchdog.
@@ -593,7 +607,7 @@ export async function searchNews(
     };
   }
 
-  const brief = await writeBrief(question || subject, articles, left());
+  const brief = options.articlesOnly ? null : await writeBrief(question || subject, articles, left());
   const listed = articles
     .map((a) => `"${trimTitle(a.title)}" (${a.source ?? "publisher not stated"}, ${fmtDate(a.published)})`)
     .join("; ");
@@ -607,9 +621,11 @@ export async function searchNews(
   return {
     subject, window_days: effectiveWindow, verdict: "articles", articles, count: articles.length, confidence: 0.9,
     ...(brief ? { brief } : {}),
+    // Cut at the first sentence, the answer ended at a headline's own question mark.
+    answer: `Recent coverage of ${asked}${span} includes: ${listed}.`,
     reason:
       `Recent coverage of ${asked}${span} includes: ${listed}. ` +
-      `${articles.length} article${articles.length === 1 ? "" : "s"}, most recent first, each with ` +
+      `${articles.length} article${articles.length === 1 ? "" : "s"}, most relevant first, each with ` +
       `its publisher and publication date.${note}`,
   };
 }

@@ -68,6 +68,7 @@ interface LeiRecord {
       legalAddress: Address; headquartersAddress?: Address;
       registeredAt?: { id: string | null }; registeredAs?: string | null;
       jurisdiction?: string | null; category?: string | null;
+      eventGroups?: Array<{ events?: Array<{ type?: string; status?: string; effectiveDate?: string | null }> }>;
       legalForm?: { id: string | null; other?: string | null };
       status: string; creationDate?: string | null;
     };
@@ -109,6 +110,26 @@ const SPELLED_FORM = /[\s,]+(?:aktiengesellschaft|gesellschaft mit beschränkter
  * missed the bare name "Maersk" (2026-11-30). Registry only; sanctions matching keeps its own rules. */
 const SHORT_FORM = /[\s,]+(?:a\/s|aps|ab|oyj?|asa|as|kgaa|kg|ltda|s\.?a\.?s\.?|k\.?k\.?)\.?\s*$/i;
 const registryTokens = (name: string): string[] => nameTokens(name.replace(SPELLED_FORM, "").replace(SHORT_FORM, ""));
+
+export interface Proceeding { type: string; status: string; date: string | null }
+
+/**
+ * A winding-up the register itself records. Carillion plc is "ACTIVE" in GLEIF's entity status while its own
+ * eventGroups carry a LIQUIDATION in progress (read live 2026-12-25). Withdrawn and cancelled events are not one. Pure.
+ */
+export function proceeding(r: LeiRecord): Proceeding | null {
+  const hit = (r.attributes.entity.eventGroups ?? []).flatMap((g) => g.events ?? []).find((e) =>
+    /LIQUIDATION|DISSOLUTION|BANKRUPTCY|INSOLVENCY|RECEIVERSHIP/i.test(e.type ?? "") && !/WITHDRAWN|CANCEL/i.test(e.status ?? ""));
+  return hit ? { type: hit.type!.toLowerCase().replace(/_/g, " "), status: (hit.status ?? "recorded").toLowerCase().replace(/_/g, " "),
+    date: hit.effectiveDate?.slice(0, 10) ?? null } : null;
+}
+
+/** Whether a record is kept up: its LEI registration has not lapsed and it was updated within the last year. Pure. */
+export function recordCurrent(r: LeiRecord, now = new Date()): boolean {
+  const { status, lastUpdateDate } = r.attributes.registration;
+  const at = Date.parse(lastUpdateDate ?? "");
+  return status !== "LAPSED" && !(Number.isFinite(at) && now.getTime() - at > 366 * 86_400_000);
+}
 
 /** GLEIF's ranking of a name search, re-ranked: closest name, then live general companies over funds and branches. */
 export function rankRecords(want: string, records: LeiRecord[]): LeiRecord[] {
@@ -165,6 +186,12 @@ export function namesRecord(want: string, r: LeiRecord): boolean {
     .some((x) => !!x?.name && nameScore(w, registryTokens(x.name)) >= 1);
 }
 
+/** Whether a legal entity in GLEIF carries this name ("OpenAI" does, "Ozempic" does not). False when it cannot be read. */
+export async function isLegalEntityName(name: string): Promise<boolean> {
+  const j = await gleif(`lei-records?filter%5Bfulltext%5D=${encodeURIComponent(name.slice(0, 120))}&page%5Bsize%5D=15`).catch(() => null);
+  return ((j as { data?: LeiRecord[] } | null)?.data ?? []).some((r) => r.attributes.entity.category !== "FUND" && namesRecord(name, r));
+}
+
 export interface Party { name: string; lei: string }
 
 export interface RegistryResult {
@@ -177,6 +204,10 @@ export interface RegistryResult {
   lei?: string;
   entity_status?: string;
   lei_registration_status?: string;
+  /** When GLEIF last updated the record, whether it is kept up, and any winding-up it records. */
+  record_updated?: string | null;
+  record_current?: boolean;
+  proceeding?: Proceeding | null;
   jurisdiction?: string | null;
   legal_form?: string | null;
   company_number?: string | null;
@@ -215,21 +246,38 @@ const US_STATES: Record<string, string> = {
 /** The sentence answering the specific fields a question asks for, or "" when it asks for none of them. */
 export function askedSentence(
   question: string, name: string, address: string | null, agent: string | null,
-  jurisdiction: string | null, edgarState: string | null, number: string | null = null, register: string | null = null,
+  jurisdiction: string | null, edgarState: string | null, number: string | null = null, register: string | null = null, lei: string | null = null,
+  headquarters: string | null = null,
 ): string {
   const parts: string[] = [];
   // "Give me its commercial register number" was answered with the address while HRB 6684 sat in a field (2026-12-09 feed).
   if (number && /\b(?:commercial |company |trade )?regist(?:er|ry|ration) (?:number|no\b)|\bcompany (?:number|no\b)|\bHRB\b|\bcrn\b/i.test(question)) {
     parts.push(`its company number is ${number}${register ? ` at ${register}` : ""}`);
   }
+  if (lei && /\bLEI\b|\blegal entity identifier\b/i.test(question)) parts.push(`its LEI is ${lei}`);
+  if (/\b(?:directors?|officers|beneficial owners?|shareholders|who owns)\b/i.test(question)) parts.push("directors and owners are not in the registers read here");
   if (/\baddress\b|\bregistered office\b/i.test(question) && !/\bheadquarter/i.test(question) && address) {
     parts.push(`its registered address is ${address}`);
   }
+  if (/\bheadquarter|\bhead office\b|\bbased\b/i.test(question) && headquarters) parts.push(`its headquarters address is ${headquarters}`);
   if (/\bregistered agent\b/i.test(question) && agent) parts.push(`its registered agent is ${agent.replace(/^c\/o\s+/i, "")}`);
   if (/\b(state|jurisdiction|country|place) of (incorporation|registration|formation)|\bincorporated (in|where)|\bwhere\b.*\bincorporated\b/i.test(question)) {
     const code = edgarState ?? (jurisdiction?.startsWith("US-") ? jurisdiction.slice(3) : null);
     const place = code && US_STATES[code] ? `${US_STATES[code]} (${code})` : jurisdiction;
     if (place) parts.push(`it is incorporated in ${place}`);
+  }
+  // "Is Nvidia registered in Delaware?" opened with the registry office and never said yes or no.
+  const inState = question.match(/^\s*is\b[^?]*?\b(?:registered|incorporated|domiciled)\s+in\s+(?:the\s+state\s+of\s+)?([A-Za-z ]+?)\s*\?/i)?.[1]?.toLowerCase();
+  const registeredOnly = /^\s*is\b[^?]*?\bregistered\s+in\b/i.test(question);
+  const askedCode = inState ? Object.entries(US_STATES).find(([, n]) => n.toLowerCase() === inState)?.[0] : undefined;
+  const actual = edgarState ?? (jurisdiction?.startsWith("US-") ? jurisdiction.slice(3) : null);
+  // A Delaware company is registered to do business in other states too, and these sources do not say in which.
+  if (askedCode && actual && askedCode !== actual && registeredOnly && US_STATES[actual]) {
+    return `${name} is incorporated in ${US_STATES[actual]} (${actual}), not ${US_STATES[askedCode]}; whether it is also registered to do business in ${US_STATES[askedCode]} is not in these sources. `;
+  }
+  if (askedCode && actual && US_STATES[actual]) {
+    return `${actual === askedCode ? "Yes" : "No"}: ${name} is incorporated in ${US_STATES[actual]} (${actual}). ` +
+      (parts.length ? `${parts.join(" and ").replace(/^its/, "Its")}. ` : "");
   }
   if (!parts.length) return "";
   const joined = parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}` : parts[0];
@@ -296,10 +344,37 @@ export async function lookupRegistry(question: string, companyParam = "", number
     if (hit) ranked = [...hit.list, ...ranked.filter((r) => !hit!.list.includes(r))];
   }
   let best = (us?.lei && records.find((r) => r.id === us.lei)) || ranked[0];
+  // A foreign issuer asked for in the wrong country ("Unilever PLC / US") came back as a bare SEC entry with no
+  // number or status. Its register record elsewhere is reported, and said to be elsewhere.
+  let elsewhere = "";
+  if (!best && us && !us.state_of_incorporation && s.name && s.country?.length === 2) {
+    const all = await gleif(`lei-records?filter%5Bentity.legalName%5D=${encodeURIComponent(s.name.slice(0, 120))}&page%5Bsize%5D=15`)
+      .then((j) => rankRecords(s.name, (j as { data?: LeiRecord[] } | null)?.data ?? [])).catch(() => [] as LeiRecord[]);
+    if (all[0] && exact(s.name, all[0])) {
+      best = all[0];
+      elsewhere = `No register record places ${s.name} in ${s.country}; the register has it in ${best.attributes.entity.jurisdiction ?? "another country"}. `;
+    }
+  }
+  // A company number is local to a register. Never choose the first hit
+  // when the same number maps to more than one eligible legal entity.
+  if (s.number) {
+    const normalize = (v: string) => v.trim().replace(/[\s-]/g, "").toUpperCase();
+    const scoped = ranked.filter(r => !s.country || inJurisdiction(r, s.country));
+    const matching = scoped.filter(r => normalize(r.attributes.entity.registeredAs ?? "") === normalize(s.number!));
+    const distinct = new Set(matching.map(r => r.id));
+    if (scoped.length && distinct.size !== 1) {
+      return { ...base, verdict: "unknown", confidence: 0, error: distinct.size ? "ambiguous_company_number" : "identifier_conflict",
+        reason: distinct.size ? "Multiple register records share this company number. Supply the jurisdiction or LEI."
+          : "The returned record does not confirm the requested company number. No company status was inferred.",
+        other_candidates: scoped.slice(0, 5).map(r => ({ name: r.attributes.entity.legalName.name, lei: r.id,
+          jurisdiction: r.attributes.entity.jurisdiction ?? null, status: r.attributes.entity.status })) };
+    }
+    if (matching.length) best = matching[0];
+  }
   // The jurisdiction asked is enforced on the record chosen: "Apple Inc." with jurisdiction US-DE (or "Delaware")
   // answered active for the California entity (Codex review, 2026-11-22). A country filters GLEIF's query too; a
   // subdivision (US-DE) only here. A record elsewhere is not the company asked about.
-  if (best && s.country && !inJurisdiction(best, s.country)) {
+  if (best && !elsewhere && s.country && !inJurisdiction(best, s.country)) {
     const alt = ranked.find((r) => inJurisdiction(r, s.country!));
     if (!alt) {
       const other = best.attributes.entity;
@@ -324,7 +399,8 @@ export async function lookupRegistry(question: string, companyParam = "", number
           `business address ${us.business_address ?? "not stated"}. No LEI record was found for it in the GLEIF register, so its company number and register status were not read. Directors and beneficial owners are not in these sources.` };
     }
     return { ...base, verdict: "not_found", confidence: 0.6,
-      reason: `No register record matching ${subject} was found in the GLEIF LEI register${s.country ? ` for ${s.country}` : ""}. Only legal entities that hold an LEI are covered, so this is not proof that no such company exists.` };
+      reason: `No register record matching ${subject} was found in the GLEIF LEI register${s.country ? ` for ${s.country}` : ""}.${/\b(?:parent|owns?|owner|subsidiary)\b/i.test(question) ? " No parent is reported." : ""} ` +
+        "It lists legal entities that hold an LEI, not brands, apps or products, so this is not proof that no such company exists." };
   }
   const e = best.attributes.entity;
   const [form, register, direct, ultimate] = await Promise.all([
@@ -336,39 +412,59 @@ export async function lookupRegistry(question: string, companyParam = "", number
   const registered = addressText(e.legalAddress);
   const agent = (e.legalAddress.addressLines ?? []).find((l) => /\bc\/o\b|registered agent|corporation service|ct corporation/i.test(l)) ?? null;
   const incorporated = e.creationDate?.slice(0, 10) ?? null;
-  const status = e.status === "ACTIVE" ? "active" : "inactive";
+  const status = e.status !== "ACTIVE" ? "inactive" : proceeding(best) || !recordCurrent(best) ? "marked active in GLEIF" : "active";
   // A legal name in another script leads with the Latin name the register also files: "华为技术有限公司" alone did
   // not say which company was found for "Huawei Technologies Co., Ltd." (2026-11-30).
   const latin = /[A-Za-z]/.test(e.legalName.name) ? null : (e.otherNames ?? []).find((o) => /^[\p{Script=Latin}\p{N}\p{P}\p{Zs}&]+$/u.test(o.name))?.name;
-  const lead = `${latin ? `${latin} (${e.legalName.name})` : e.legalName.name} is ${status}` +
+  // "Is OpenAI registered in Delaware?" was answered with OAI INTERNATIONAL, INC. and no word that the record is also OPENAI, L.L.C.
+  const alias = !s.name || latin || nameScore(registryTokens(s.name), registryTokens(e.legalName.name)) >= 1 ? null
+    : [...(e.otherNames ?? []), ...(e.transliteratedOtherNames ?? [])].find((o) => nameScore(registryTokens(s.name), registryTokens(o.name)) >= 1)?.name;
+  const lead = `${latin ? `${latin} (${e.legalName.name})` : e.legalName.name}${alias ? ` (also filed as ${alias})` : ""} is ${status}` +
     `${e.registeredAs ? `, registered${register ? ` with ${register}` : ""} under company number ${e.registeredAs}` : ""}` +
     `${e.jurisdiction ? ` in ${e.jurisdiction}` : ""}${incorporated ? `, incorporated ${incorporated}` : ""}.`;
   const parents = direct || ultimate
     ? ` Its ${direct ? `direct parent is ${direct.name}` : ""}${direct && ultimate && ultimate.lei !== direct.lei ? ` and its ultimate parent is ${ultimate.name}` : !direct && ultimate ? `ultimate parent is ${ultimate.name}` : ""}.`
     : " GLEIF records no parent for it.";
-  const usLine = us ? ` SEC EDGAR lists it as incorporated in ${us.state_of_incorporation ?? "a state not stated"}, industry ${us.sic_description ?? "not stated"}` +
+  // EDGAR is searched by the asked name, GLEIF chooses its own record: "Spotify" found Spotify AB, and the listed
+  // parent's Luxembourg incorporation was stated as the subsidiary's (2026-12-25).
+  const sameFiler = !!us && (us.lei === best.id || namesRecord(us.name.replace(/\s*\/[A-Z]{2}\/?\s*$/, ""), best));
+  const otherFiler = us && !sameFiler ? ` The SEC registrant found under this name is a different record, ${us.name}, incorporated in ${us.state_of_incorporation ?? "a state not stated"}.` : "";
+  const usState = sameFiler ? us?.state_of_incorporation ?? null : null;
+  const usLine = us && sameFiler ? ` SEC EDGAR lists it as incorporated in ${us.state_of_incorporation ?? "a state not stated"}, industry ${us.sic_description ?? "not stated"}` +
     `${us.former_names[0] ? `, formerly ${us.former_names[0].name}` : ""}.` : "";
   // A question that asks for the address, agent or state of incorporation gets that
   // first; the status sentence used to come first and the address only third
   // (audit replay 2026-11-04 row 149, Tesla).
-  const asked = askedSentence(question, e.legalName.name, registered, agent, e.jurisdiction ?? null, us?.state_of_incorporation ?? null,
-    e.registeredAs ?? null, register);
+  const asked = askedSentence(question, e.legalName.name, registered, agent, e.jurisdiction ?? null, usState,
+    e.registeredAs ?? null, register, best.id, addressText(e.headquartersAddress));
+  // Entity status alone is not the company's standing: a winding-up is in the events, and a record nobody renews goes
+  // on saying ACTIVE ("Is Wirecard AG still active?" was a plain yes, 2026-12-25).
+  const wound = proceeding(best);
+  const current = recordCurrent(best);
+  const updated = best.attributes.registration.lastUpdateDate?.slice(0, 10) ?? null;
+  const lapsed = best.attributes.registration.status === "LAPSED";
+  const standing = wound
+    ? `${e.legalName.name} is not operating normally: GLEIF records a ${wound.type} (${wound.status}${wound.date ? `, from ${wound.date}` : ""}), although its entity status field reads ${e.status.toLowerCase()}. `
+    : !current && e.status === "ACTIVE"
+      ? `This is not confirmed: GLEIF marks ${e.legalName.name} active, but ${lapsed ? "its LEI registration has lapsed and " : ""}the record was last updated ${updated ?? "at an unknown date"}, so check the current status at the national register${register ? ` (${register})` : ""}. `
+      : "";
   // A record chosen by name that does not carry the name asked is the closest, not the company: "Toyota Motor
   // Corporation" matched Toyota Motor Credit Corporation at 0.92 (audit 2026-12-05). It is still returned, with the
   // confidence of a near match and a sentence saying so, so a caller does not act on it as an exact record.
   const inexact = !s.lei && !s.number && !namesRecord(s.name, best) && us?.lei !== best.id;
   const nearNote = inexact ? `No register record carries the name "${s.name}" exactly; this is the closest name match and may not be the company asked about. ` : "";
   return {
-    ...base, verdict: "found", confidence: inexact ? 0.5 : 0.92,
+    ...base, verdict: "found", confidence: inexact ? 0.5 : elsewhere || (!current && !wound) ? 0.6 : 0.92,
+    record_updated: updated, record_current: current, proceeding: wound,
     legal_name: e.legalName.name, lei: best.id, entity_status: e.status, lei_registration_status: best.attributes.registration.status,
     jurisdiction: e.jurisdiction ?? null, legal_form: form, company_number: e.registeredAs ?? null, register,
     registered_address: registered, registered_agent: agent, headquarters_address: addressText(e.headquartersAddress), incorporated,
-    other_names: (e.otherNames ?? []).map((o) => o.name), direct_parent: direct, ultimate_parent: ultimate, us_filer: us,
+    other_names: (e.otherNames ?? []).map((o) => o.name), direct_parent: direct, ultimate_parent: ultimate, us_filer: sameFiler ? us : null,
     other_candidates: ranked.filter((r) => r !== best).slice(0, 3).map((r) => ({
       name: r.attributes.entity.legalName.name, lei: r.id, jurisdiction: r.attributes.entity.jurisdiction ?? null, status: r.attributes.entity.status,
     })),
     sources: [`https://search.gleif.org/#/record/${best.id}`, ...(us ? [us.source_url] : [])],
-    reason: `${nearNote}${asked}${lead} Registered address: ${registered ?? "not stated"}${form ? `; legal form ${form}` : ""}; LEI ${best.id} (${best.attributes.registration.status.toLowerCase()}).` +
-      `${parents}${usLine} Directors and beneficial owners are not in these sources.`,
+    reason: `${elsewhere}${nearNote}${standing}${asked}${lead} Registered address: ${registered ?? "not stated"}${form ? `; legal form ${form}` : ""}; LEI ${best.id} (${best.attributes.registration.status.toLowerCase()}).` +
+      `${parents}${usLine}${otherFiler} Directors and beneficial owners are not in these sources.`,
   };
 }

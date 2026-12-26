@@ -99,7 +99,7 @@ export function cleanData(type: string, data: string): string {
   return d.replace(/\.$/, "").toLowerCase();
 }
 
-interface DohBody {
+export interface DohBody {
   Status?: number;
   AD?: boolean;
   Answer?: Array<{ name?: string; type?: number; TTL?: number; data?: string }>;
@@ -124,7 +124,7 @@ export function readAnswer(resolver: string, type: string, body: DohBody | null)
   };
 }
 
-async function ask(url: string, name: string, type: string): Promise<DohBody | null> {
+export async function ask(url: string, name: string, type: string): Promise<DohBody | null> {
   try {
     const r = await fetch(`${url}?name=${encodeURIComponent(name)}&type=${type}`, {
       headers: { accept: "application/dns-json" }, signal: AbortSignal.timeout(TIMEOUT_MS),
@@ -155,6 +155,14 @@ export function compare(name: string, type: string, answers: Array<ResolverAnswe
   const who = answered.length === answers.length ? "both resolvers" : `${first.resolver} only (the other did not answer)`;
   if (agree === false) {
     const sides = answered.map((a) => `${a.resolver}: ${a.status} ${a.records.length ? a.records.join(", ") : "(no records)"}`).join("; ");
+    // A large site hands different resolvers different addresses, so the question "what is the IP" still has an answer.
+    const addresses = (type === "A" || type === "AAAA") && answered.every((a) => a.status === "NOERROR" && a.records.length);
+    if (addresses) {
+      return { ...base, records: [...new Set(answered.flatMap((a) => a.records))], ttl: first.ttl, resolvers_agree: false, cname_chain: chain,
+        verdict: "resolvers_disagree", confidence: 0.8,
+        reason: `${name} resolves to ${answered.map((a) => `${a.records.join(", ")} (${a.resolver})`).join(" and ")}${via}. ` +
+          "The two resolvers were given different addresses, which is normal for load-balanced or CDN hosts; after a recent change it can also be propagation." };
+    }
     return { ...base, records: first.records, ttl: first.ttl, resolvers_agree: false, cname_chain: chain,
       verdict: "resolvers_disagree", confidence: 0.6,
       reason: `The resolvers disagree on the ${type} records of ${name}: ${sides}. A recent change still propagating is the usual cause.` };

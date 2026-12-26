@@ -1,6 +1,6 @@
 /** Bounded, read-only RPC retries. One stalled provider must not hide a healthy alternate. */
 export async function walletQuantity(
-  urls: readonly string[], method: "eth_getBalance" | "eth_call", params: unknown[],
+  urls: readonly string[], method: "eth_getBalance" | "eth_call" | "eth_blockNumber", params: unknown[],
   timeoutMs: number, abiWord = false,
 ): Promise<bigint | null> {
   const deadline = new AbortController();

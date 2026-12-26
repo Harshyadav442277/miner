@@ -120,6 +120,7 @@ export async function getCurrentConditions(query: string, timeoutMs = DEFAULT_TI
   return {
     ...base, ...located,
     verdict: condition,
+    condition,
     start_time: `${c.time}Z`, end_time: `${c.time}Z`, hourly_count: null,
     temp_min_c: temp, temp_max_c: temp,
     total_precipitation_mm: precip, max_wind_speed_kmh: wind,

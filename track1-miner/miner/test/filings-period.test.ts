@@ -54,6 +54,11 @@ test("filing_count counts the filings inside a closed window", async (t) => {
   assert.equal(fy.filing_count, 4, "the filings whose period ends in 2025; the Form 4 states none");
   const tenQ = await monitorFilings("How many 10-Q filings did Apple make in 2025?", "", "", now);
   assert.equal(tenQ.filing_count, 2);
+  // A form with no period left the count null: it is the count in the index, with the window it covers.
+  const open = await monitorFilings("Show Apple's filings", "Apple", "10-K", now);
+  assert.equal(open.filing_count, 2);
+  assert.equal(open.counted_since, "2024-11-01");
+  assert.match(open.reason, /lists 2 10-K filings since 2024-11-01\./);
 });
 
 test("a financial-figure question names its issuer (audit 2026-12-05)", () => {

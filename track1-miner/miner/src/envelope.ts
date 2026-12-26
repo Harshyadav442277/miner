@@ -12,6 +12,7 @@
  *   routes set it themselves; a route that already did keeps its own.
  * - `receipt`, last: the upstream reads the answer was made from (receipt.ts).
  */
+import { MODEL_HOST } from "./llm-quota";
 import type { Receipt } from "./receipt";
 import { sanctionsAnswer } from "./sanctions-answer";
 
@@ -58,7 +59,7 @@ export function served(path: string, wrapped: unknown): unknown {
   if (!wrapped || typeof wrapped !== "object" || Array.isArray(wrapped)) return wrapped;
   const b = wrapped as Record<string, unknown>;
   if (path === "/sanctions-screen") return sanctionsAnswer(b);
-  if (path === "/contract-audit" && !b.error && b.source === undefined) return { ...b, source: "language model (Groq)" };
+  if (path === "/contract-audit" && !b.error && b.source === undefined) return { ...b, source: `language model (${MODEL_HOST})` };
   return wrapped;
 }
 

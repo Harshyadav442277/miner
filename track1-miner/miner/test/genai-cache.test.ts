@@ -3,6 +3,19 @@ import assert from "node:assert/strict";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { handleRequest } from "../src/handler";
 import { resetPhraseState } from "../src/llm";
+import { MISSION_ROUTES } from "../src/mission-routes";
+
+test("cached verifications separate case, long tails and structured parameters", async (t) => {
+  let calls = 0;
+  t.mock.method(MISSION_ROUTES["/answer"]!, "run", async () => ({
+    verdict: "answered", reason: "A test record.", sequence: ++calls,
+  }));
+  const prefix = "/answer?query=" + "word+".repeat(100);
+  assert.equal((await get(prefix + "US&context=A")).sequence, 1);
+  assert.equal((await get(prefix + "us&context=A")).sequence, 2);
+  assert.equal((await get(prefix + "us&context=a")).sequence, 3);
+  assert.equal((await get(prefix + "us&context=A")).sequence, 2);
+});
 
 function get(url: string): Promise<Record<string, unknown>> {
   return new Promise((resolve) => {

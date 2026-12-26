@@ -16,9 +16,14 @@
  * and locked wallets that is not on-chain, so it is not computed, and the answer
  * says so. EVM chains only: no Solana SPL.
  */
+import { chainIdIn as resolvedId } from "./chains";
+import { dayBlock } from "./date-block";
 import { addressForSymbol, chainLabel, contractAddress, resolveChain, tokenSymbol } from "./holders";
 import { knownToken, nativeCoin, TABLE_NOTE, TOKEN_NAMES } from "./known-tokens";
+import { pastRpcs } from "./archive-rpcs";
+import { supplyWindow, SupplyReadError } from "./supply-window";
 import { RPCS } from "./wallet";
+import { solanaMint, solanaSupply } from "./solana-supply";
 
 const TIMEOUT_MS = Number(process.env.TOKEN_SUPPLY_TIMEOUT_MS ?? 2_500);
 const BURN_ADDRESSES = ["0x000000000000000000000000000000000000dEaD", "0x0000000000000000000000000000000000000000"];
@@ -32,11 +37,16 @@ const LAG: Record<string, number> = { ethereum: 1, base: 5, optimism: 5, polygon
 const SYMBOL_TTL_MS = 24 * 3600_000;
 const symbolCache = new Map<string, { at: number; address: string }>();
 
+/** Chain ids, as a number, in hex or after `eip155:`: a caller that sends 8453 has named its chain. */
+const CHAIN_IDS: Record<string, string> = { "1": "ethereum", "0x1": "ethereum", "8453": "base", "0x2105": "base", "42161": "arbitrum", "0xa4b1": "arbitrum",
+  "10": "optimism", "0xa": "optimism", "137": "polygon", "0x89": "polygon" };
+
 const SEL = { totalSupply: "0x18160ddd", decimals: "0x313ce567", symbol: "0x95d89b41", balanceOf: "0x70a08231" };
 
-export interface ProviderRead { provider: string; total_supply_raw: string | null }
+export interface ProviderRead { provider: string; total_supply_raw: string | null; error?: string }
 
 export interface TokenSupplyResult {
+  window?: NonNullable<Awaited<ReturnType<typeof supplyWindow>>>;
   chain: string | null;
   token_address: string | null;
   symbol: string | null;
@@ -198,19 +208,90 @@ export function tokenPhrase(param: string): { symbol: string | null; chain: stri
   return { symbol, chain };
 }
 
-export async function verifyTokenSupply(question: string, tokenParam = "", chainParam = ""): Promise<TokenSupplyResult> {
+const BNB = /\b(?:bsc|bnb(?:\s+smart)?\s+chain|binance\s+smart\s+chain)\b/i;
+/** Binance-Peg tokens on BNB Chain: issued by Binance, not by Circle or Tether, and with 18 decimals. */
+const BSC_PEG: Record<string, string> = { USDC: "0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d", USDT: "0x55d398326f99059fF775485246999027B3197955" };
+
+/** A question that names a day is read at that day's first block (date-block.ts). */
+export async function verifyTokenSupply(question: string, tokenParam = "", chainParam = "", blockParam = ""): Promise<TokenSupplyResult> {
+  const scope = `${chainParam} ${tokenParam} ${question}`;
+  const onBnb = BNB.test(scope) || /^(?:56|0x38|bsc|bnb)$/i.test(chainParam.trim()) || resolvedId(question) === "bsc";
+  if (!blockParam.trim() && !/\bblocks?\s*(?:number\s*|height\s*)?#?\s*\d/i.test(question) && !/\b(?:solana|tron|bitcoin)\b/i.test(scope)) {
+    const chain = onBnb ? "bsc" : resolveChain(chainParam, question) ?? "ethereum";
+    const day = await dayBlock(question, chain, onBnb ? "BNB Chain" : chainLabel(chain));
+    if (day && "fail" in day) return empty("unknown", day.fail, { chain, error: day.error });
+    if (day) {
+      const r = await readAsked(question.replace(day.text, " "), tokenParam, chainParam, String(day.block), onBnb);
+      return r.total_supply === null ? r : { ...r, reason: `${day.lead}: ${r.reason} ${day.note}` };
+    }
+  }
+  return readAsked(question, tokenParam, chainParam, blockParam, onBnb);
+}
+
+async function readAsked(question: string, tokenParam: string, chainParam: string, blockParam: string, onBnb: boolean): Promise<TokenSupplyResult> {
   const text = `${tokenParam} ${question}`;
+  const scope = `${chainParam} ${text}`;
+  const aggregate = /\b(?:(?:all|multiple|every|different)\s+(?:block)?(?:chains?|networks?)|(?:multi|cross)[-\s]?chain|across\s+(?:the\s+)?(?:chains|networks))\b/i;
+  if (aggregate.test(scope)) {
+    const symbol = tokenPhrase(tokenParam.replace(aggregate, "").replace(/\b(?:across|on|over|combined)\b/gi, " ")).symbol ?? tokenSymbol(text);
+    return empty("insufficient_input", (symbol ? symbol + " supply" : "Supply") +
+      " across chains cannot be verified from one contract. Specify one chain and token. Adding bridged balances can count the same units twice.",
+      { error: "multiple_chains", symbol });
+  }
   const phrase = /\s/.test(tokenParam.trim()) ? tokenPhrase(tokenParam) : { symbol: null, chain: null };
-  const named = resolveChain(chainParam, question) ?? phrase.chain;
+  const network = (s: string) => CHAIN_IDS[s.trim().toLowerCase().replace(/^eip155:/, "")] ?? CHAIN_IDS[s.match(/\bchain(?:\s*id)?\s*[:=#]?\s*(0x[0-9a-f]+|\d+)\b/i)?.[1]?.toLowerCase() ?? ""] ?? resolveChain(s.replace(/\b(base|arbitrum|polygon|optimism)\s+mainnet\b/gi, "$1"), "");
+  const explicit = tokenParam.match(/\bon\s+(?:the\s+)?(.+)$/i)?.[1]?.trim();
+  const networks = [chainParam, explicit ?? "", question].map(network).filter(Boolean);
+  if (!explicit && phrase.chain) networks.push(phrase.chain);
+  const named = onBnb ? "bsc" : networks[0] ?? null;
+  if (new Set(onBnb ? [...networks, "bsc"] : networks).size > 1 || /\b(?:ethereum|base|arbitrum|optimism|polygon)\s*(?:and|or|,|\/)\s*(?:ethereum|base|arbitrum|optimism|polygon)\b/i.test(scope)) {
+    return empty("ambiguous", "Conflicting networks were specified. Request one chain at a time.", { error: "multiple_chains" });
+  }
+  // A mint address names Solana by its form; any other named chain keeps the refusals below.
+  const mintAsked = solanaMint(text);
+  if (mintAsked && !named && !blockParam.trim() && !/\b(?:block|slot|yesterday|last\s+(?:week|month|year)|\d{4}-\d{2}-\d{2})\b/i.test(question)
+      && !/\b(?:tron|bitcoin|cardano|aptos|sui|sepolia|testnet|devnet)\b/i.test(scope) && (!chainParam.trim() || /^solana$/i.test(chainParam.trim()))) {
+    return solanaSupply(mintAsked, empty("unknown", ""));
+  }
   // A chain that is named and is not EVM is not Ethereum: "total supply of USDC on Solana" read Ethereum's USDC and said no
   // chain was named (audit 2026-12-05).
-  const foreign = `${chainParam} ${question}`.match(/\b(solana|tron|bitcoin|cardano|aptos|algorand|stellar|xrp|polkadot|dogecoin|litecoin)\b/i)?.[1];
-  if (!named && foreign) {
+  const networkText = [chainParam, question, /\s/.test(tokenParam.trim()) ? tokenParam : ""].join(" ");
+  const foreign = networkText.match(/\b(solana|tron|bitcoin|cardano|aptos|algorand|stellar|xrp|polkadot|dogecoin|litecoin|sui|ton)\b/i)?.[1];
+  if (foreign) {
     return empty("unknown", `${foreign[0]!.toUpperCase()}${foreign.slice(1).toLowerCase()} is not an EVM chain. Only EVM chains (Ethereum, Base, Arbitrum, Optimism, Polygon and the like) are read here, so no supply is given for it and Ethereum was not read instead.`, { error: "unsupported_chain" });
+  }
+  if ((!onBnb && chainParam.trim() && !network(chainParam)) || (!onBnb && explicit && !network(explicit)) ||
+      /\b(?:sepolia|testnet|goerli|holesky|avalanche|zksync|linea|scroll|fantom)\b/i.test(scope)) {
+    return empty("unknown", "This network is unsupported. Specify Ethereum, Base, Arbitrum, Optimism or Polygon.", { error: "unsupported_chain" });
   }
   const chain = named ?? "ethereum";
   const urls = (RPCS[chain] ?? []).slice(0, 2);
   const token = contractAddress(text);
+  // "USDC supply at block 24807458" was answered with today's supply at confidence 1 (production, 2026-12-25).
+  const stated = question.match(/\bblock(?:\s+(?:number|height))?\s*#?\s*(\d[\d,]*)\b/i)?.[1];
+  const given = /^\s*(?:\d[\d,_]*|0x[\da-f]{1,12})\s*$/i.test(blockParam) ? blockParam.replace(/[,_\s]/g, "") : null;
+  const past = given ? Number(given) : stated ? Number(stated.replace(/,/g, "")) : null;
+  const when = question.match(/\b(?:(?:in|on|during|as of|at the end of|end of)\s+(?:[A-Z][a-z]+\s+)?(?:\d{1,2},?\s+)?(?:19|20)\d\d|\d{4}-\d{2}-\d{2}|yesterday|(?:last|a)\s+(?:week|month|year)(?:\s+ago)?)\b/i)?.[0];
+  // The current month or year is not a past date.
+  const now = new Date(), year = when?.match(/\b(?:19|20)\d\d\b/)?.[0], month = when?.match(/\b([A-Z][a-z]{2})[a-z]*\b/)?.[1];
+  const current = year === String(now.getUTCFullYear()) && !/\d{4}-\d{2}/.test(when!) && (!month || month === now.toUTCString().slice(8, 11));
+  const dated = when && !current && when !== now.toISOString().slice(0, 10) ? when : undefined;
+  const interval = question.match(/\b(?:between|from)\s+blocks?\s+(\d[\d,]*)\s+(?:and|to|through|until)\s+(?:block\s+)?(\d[\d,]*)/i);
+  if (interval) {
+    const from = Number(interval[1]!.replace(/,/g, "")), to = Number(interval[2]!.replace(/,/g, ""));
+    // "USDC supply change between blocks …" names no address: the listed contract is the one meant.
+    const written = tokenParam.trim() && !/\s/.test(tokenParam.trim()) ? tokenParam.trim().toUpperCase() : phrase.symbol ?? tokenSymbol(question.replace(/\bblocks?\b/gi, " ")) ?? "";
+    const address = token ?? knownToken(chain, TOKEN_NAMES[written] ?? written);
+    if (!address || !Number.isSafeInteger(to) || to <= from) {
+      return empty("insufficient_input", "A supply change needs a token (a contract address or a listed symbol such as USDC) and two ascending block numbers.",
+        { chain, error: "invalid_supply_window" });
+    }
+    return supplyChange(chain, address, from, to, urls, named !== null);
+  }
+  if (dated && past === null) {
+    return empty("unknown", `Supply is read at a block, and "${dated}" was not turned into one, so no figure is given; the current supply would be a different figure. Name the block number, or ask for the current supply.`,
+      { chain, token_address: token, error: "date_without_block" });
+  }
   if (!token) {
     const supplyOf = question.match(/\bsupply\s+of\s+(?:the\s+)?([a-z][a-z0-9]{1,9})\b/i)?.[1];
     const asked = tokenParam.trim() && !/\s/.test(tokenParam.trim()) ? tokenParam.trim().toUpperCase()
@@ -232,9 +313,14 @@ export async function verifyTokenSupply(question: string, tokenParam = "", chain
         { chain: named, symbol: coin.symbol, error: "native_coin" });
     }
     const symbol = TOKEN_NAMES[asked] ?? asked;
+    const peg = chain === "bsc" ? BSC_PEG[symbol] : undefined;
+    if (peg) {
+      const r = await readSupply(chain, peg, urls, true, past);
+      return r.verdict === "verified" ? { ...r, reason: `${r.reason} This is Binance-Peg ${symbol}, a token Binance issues on BNB Chain with 18 decimals, not the issuer's own ${symbol}.` } : r;
+    }
     const listed = knownToken(chain, symbol);
     if (listed) {
-      const r = await readSupply(chain, listed, urls, named !== null);
+      const r = await readSupply(chain, listed, urls, named !== null, past);
       const note = TABLE_NOTE[symbol];
       return r.verdict === "verified" && note ? { ...r, reason: `${r.reason} ${note}` } : r;
     }
@@ -252,23 +338,114 @@ export async function verifyTokenSupply(question: string, tokenParam = "", chain
       return empty("not_found", `No ${chainLabel(chain)} token trading as ${symbol} was found. Supply the contract address.`, { chain, symbol, error: "not_found" });
     }
     // A resolved contract is used only when its own symbol() is the one asked for: anything else is a guess.
-    const r = await readSupply(chain, found, urls, named !== null);
+    const r = await readSupply(chain, found, urls, named !== null, past);
     if (r.verdict === "verified" && r.symbol && r.symbol.toUpperCase() !== symbol) {
       return empty("ambiguous", `The ${chainLabel(chain)} contract found for ${symbol} reports its symbol as ${r.symbol}, so it is not certain to be the token meant, and no figure is given. Supply the contract address.`,
         { chain, symbol, token_address: found, error: "symbol_mismatch" });
     }
     return r;
   }
-  return readSupply(chain, token, urls, named !== null);
+  return readSupply(chain, token, urls, named !== null, past);
 }
 
-async function readSupply(chain: string, token: string, urls: string[], chainNamed: boolean): Promise<TokenSupplyResult> {
+const COUNTED = 100;
+
+/** The change stated first, in whole tokens when decimals() answered, with both snapshots and what confirms them. Pure. */
+export function changeSentence(name: string, decimals: number | null, start: bigint, end: bigint, from: number, to: number, where: string): string {
+  const show = (v: bigint): string => (decimals === null ? v.toString() : units(v, decimals));
+  const unit = decimals === null ? "raw units" : name;
+  const delta = end - start;
+  const moved = delta === 0n ? "did not change" : `${delta > 0n ? "rose" : "fell"} by ${show(delta > 0n ? delta : -delta)} ${unit}`;
+  return `${name}'s total supply on ${where} ${moved} between block ${from} and block ${to}: it was ${show(start)} at block ${from} and ${show(end)} at block ${to}.`;
+}
+
+/**
+ * totalSupply() at both blocks. Up to 100 blocks the zero-address Transfer events are counted against the difference
+ * as well; a longer span, or nodes that refuse the logs, give the two snapshots alone and say so.
+ */
+async function supplyChange(chain: string, token: string, from: number, to: number, urls: string[], chainNamed: boolean): Promise<TokenSupplyResult> {
+  const where = `${chainLabel(chain)}${chainNamed ? "" : " (no chain was named, so Ethereum was read)"}`;
+  const source = "eth_call totalSupply and eth_getLogs Transfer events";
+  const meta = async (): Promise<{ decimals: number | null; symbol: string | null }> => {
+    const r = await readContract(urls[0]!, token, "latest");
+    return { decimals: r.decimals !== null && r.decimals <= 77n ? Number(r.decimals) : null, symbol: r.symbol };
+  };
+  let providers: ProviderRead[] = [];
+  if (to - from <= COUNTED) {
+    const reads = await Promise.allSettled(urls.map(url => supplyWindow(url, token, from, to)));
+    const results = reads.map(read => read.status === "fulfilled" ? read.value : null);
+    providers = reads.map((read, i) => {
+      const error = read.status === "rejected" ? (read.reason instanceof SupplyReadError ? read.reason.message : "network_error")
+        : !read.value ? "incomplete_data" : undefined;
+      return { provider: new URL(urls[i]!).hostname, total_supply_raw: results[i]?.end_raw ?? null, ...(error ? { error } : {}) };
+    });
+    const [a, b] = results;
+    if (a && b) {
+      const base = { chain, token_address: token, block_number: to, providers, source };
+      if (JSON.stringify(a) !== JSON.stringify(b)) return empty("providers_disagree", "The RPCs disagree about supply or event totals.",
+        { ...base, providers_agree: false });
+      const m = await meta();
+      return empty(a.reconciled ? "verified" : "unknown",
+        `${changeSentence(m.symbol ?? token, m.decimals, BigInt(a.start_raw), BigInt(a.end_raw), from, to, where)} ` +
+        `Two RPCs agree (change of ${a.delta_raw} raw units); ` +
+        (a.reconciled ? "the net zero-address transfers reconcile with it." : "zero-address transfers do not explain the change.") +
+        " Transfers to other burn addresses do not by themselves reduce total supply.",
+        { ...base, symbol: m.symbol, decimals: m.decimals, window: a, total_supply_raw: a.end_raw, confidence: a.reconciled ? 0.95 : 0, providers_agree: true });
+    }
+  }
+  const snap = async (url: string): Promise<{ url: string; start: bigint; end: bigint } | null> => {
+    const [start, end] = await Promise.all([from, to].map(async (n) => word(await rpc(url, "eth_call", [{ to: token, data: SEL.totalSupply }, `0x${n.toString(16)}`]))));
+    return start === null || start === undefined || end === null || end === undefined ? null : { url, start, end };
+  };
+  const snaps = (await Promise.all(pastRpcs(chain).map(snap))).filter((x): x is NonNullable<typeof x> => x !== null).slice(0, 2);
+  const [first, second] = snaps;
+  if (!first) {
+    return empty("unknown", `Two complete historical reads were unavailable for blocks ${from} and ${to} on ${where}, so no supply change is confirmed.`,
+      { chain, token_address: token, block_number: to, providers, source, error: "incomplete_history" });
+  }
+  const read = snaps.map((x) => ({ provider: new URL(x.url).hostname, total_supply_raw: x.end.toString() }));
+  if (second && (second.start !== first.start || second.end !== first.end)) {
+    return empty("providers_disagree", `The RPCs disagree about ${token}'s supply at block ${from} or ${to} on ${where}.`,
+      { chain, token_address: token, block_number: to, providers: read, providers_agree: false, source });
+  }
+  const m = await meta();
+  const name = m.symbol ?? token;
+  const fmt = (v: bigint): string => (m.decimals === null ? v.toString() : units(v, m.decimals));
+  return empty("verified",
+    `${changeSentence(name, m.decimals, first.start, first.end, from, to, where)} ` +
+    `${second ? `${read.map((r) => r.provider).join(" and ")} return the same two values.` : `Read from one RPC (${read[0]!.provider}).`} ` +
+    `Mint and burn events between the blocks were not counted${to - from > COUNTED ? ` (that is done for spans of up to ${COUNTED} blocks)` : ""}.`,
+    { chain, token_address: token, block_number: to, symbol: m.symbol, decimals: m.decimals, total_supply: fmt(first.end), total_supply_raw: first.end.toString(),
+      providers: read, providers_agree: second ? true : null, confidence: second ? 0.95 : 0.8, source: "eth_call totalSupply() at both blocks" });
+}
+
+async function readSupply(chain: string, token: string, urls: string[], chainNamed: boolean, past: number | null): Promise<TokenSupplyResult> {
   const head = await rpc(urls[0]!, "eth_blockNumber", []) ?? await rpc(urls[1] ?? urls[0]!, "eth_blockNumber", []);
   if (!head || !/^0x[\da-f]+$/i.test(head)) {
     return empty("unknown", `Unknown: the ${chainLabel(chain)} RPCs did not report a block height, so nothing could be read.`, { chain, token_address: token, error: "upstream_unavailable" });
   }
-  const block = Number(BigInt(head)) - (LAG[chain] ?? 1);
+  const latest = Number(BigInt(head)) - (LAG[chain] ?? 1);
+  if (past !== null && past > latest) {
+    return empty("unknown", `Block ${past} on ${chainLabel(chain)} has not been produced yet (the latest read is ${latest}), so it has no supply to read.`, { chain, token_address: token, error: "future_block" });
+  }
+  const block = past ?? latest;
   const tag = `0x${block.toString(16)}`;
-  const reads = await Promise.all(urls.map((u) => readContract(u, token, tag)));
+  const asked = past === null ? urls : pastRpcs(chain);
+  const all = await Promise.all(asked.map((u) => readContract(u, token, tag)));
+  // At a past block the nodes that hold its state are the two compared.
+  const picked = past === null ? all.map((_, i) => i) : [...all.keys()].sort((a, b) => Number(all[b]!.totalSupply !== null) - Number(all[a]!.totalSupply !== null)).slice(0, 2);
+  const reads = picked.map((i) => all[i]!);
+  urls = picked.map((i) => asked[i]!);
+  // A public node that keeps only recent state answers an old block with an error, or with nothing. Neither says that the
+  // contract is not a token, and neither is replaced with today's figure.
+  if (past !== null && reads.every((r) => r.totalSupply === null)) {
+    const codes = await Promise.all(asked.map((u) => rpc(u, "eth_getCode", [token, tag])));
+    if (codes.includes("0x")) {
+      return empty("not_a_token", `${token} had no contract code on ${chainLabel(chain)} at block ${past} (not yet deployed, or not a contract), so it had no token supply there.`,
+        { chain, token_address: token, block_number: past, error: "no_contract_at_block" });
+    }
+    return empty("unknown", `The public nodes returned no state for block ${past} on ${chainLabel(chain)}, so the supply at that block is not known here. The current supply would be a different figure and is not given instead.`,
+      { chain, token_address: token, block_number: past, error: "history_unavailable" });
+  }
   return verdictFor(chain, token, block, urls.map((u) => new URL(u).hostname), reads, chainNamed);
 }

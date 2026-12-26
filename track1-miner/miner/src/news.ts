@@ -25,6 +25,7 @@ export interface Headline {
   title: string;
   source: string | null;
   published: string | null;
+  url?: string | null;
 }
 
 export interface NewsResult {
@@ -32,6 +33,9 @@ export interface NewsResult {
   region: string | null;
   verdict: string;
   headlines: Headline[];
+  /** The intent's own fields: each headline's link in the same order, and the period they were drawn from. */
+  urls?: string[];
+  window?: string | null;
   count: number;
   confidence: number;
   reason: string;
@@ -224,9 +228,12 @@ export async function getHeadlines(
     const key = title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
     if (seen.has(key)) continue;
     seen.add(key);
-    headlines.push({ title, source, published: Number.isFinite(at) ? new Date(at).toISOString() : null });
+    const link = decode(block.match(/<link>([\s\S]*?)<\/link>/)?.[1] ?? "");
+    headlines.push({ title, source, published: Number.isFinite(at) ? new Date(at).toISOString() : null, url: /^https?:\/\//.test(link) ? link : null });
   }
-  headlines.sort((a,b) => Date.parse(b.published ?? "")-Date.parse(a.published ?? ""));
+  // The feed ranks by importance. Sorting every request by time put "Small chips. Big possibilities." and a trading-window
+  // notice at the top of "Top technology headlines today" (production, 2026-12-25), so only a request for the newest is.
+  if (/\b(?:latest|newest|most\s+recent|breaking|just\s+in)\b/i.test(query)) headlines.sort((a, b) => Date.parse(b.published ?? "") - Date.parse(a.published ?? ""));
   headlines.splice(wantN ?? limit);
 
   const day = new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
@@ -246,13 +253,22 @@ export async function getHeadlines(
       (wantN && headlines.length < wantN ? ` Only ${headlines.length} matching headlines were found out of ${wantN} requested.` : "")
     : `No ${subject}headlines${where}${period} could be retrieved as of ${day}.`;
 
+  const dates = headlines.flatMap((h) => (h.published ? [h.published.slice(0, 10)] : [])).sort();
+  const covered = window ? `${window.label}: ${new Date(window.start).toISOString()} to ${new Date(window.end).toISOString()}`
+    : dates.length ? `published ${dates[0]} to ${dates.at(-1)}` : null;
+
   return {
     topic,
     region,
+    // One entry per headline, so the two lists stay in step.
+    urls: headlines.map((h) => h.url ?? ""),
+    window: covered,
     verdict: headlines.length ? "headlines" : "unknown",
     headlines,
     count: headlines.length,
     confidence: headlines.length ? 1 : 0,
+    // The whole list is the answer. Cut at the first sentence, it ended inside a title that has a full stop in it.
+    ...(headlines.length ? { answer: reason } : {}),
     reason,
     checked_at: now,
   };

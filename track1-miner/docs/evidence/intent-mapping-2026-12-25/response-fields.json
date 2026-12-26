@@ -1,0 +1,865 @@
+{
+ "_read": "GET https://devnode.telegraphprotocol.com/engine/v1/intents/<ID>, 2026-12-25 17:00 UTC. Name, type, scored and processed of every response field.",
+ "SSL_VERIFICATION_CERT": {
+  "fields": [
+   {
+    "name": "certificate_valid",
+    "type": "bool",
+    "scored": true
+   }
+  ]
+ },
+ "STORM_ALERT_GENERAL": {
+  "fields": [
+   {
+    "name": "location",
+    "type": "string"
+   },
+   {
+    "name": "risk_score",
+    "type": "number",
+    "scored": true
+   },
+   {
+    "name": "risk_level",
+    "type": "enum",
+    "processed": true
+   },
+   {
+    "name": "peak_gust_kmh",
+    "type": "number"
+   },
+   {
+    "name": "precipitation_mm",
+    "type": "number"
+   },
+   {
+    "name": "window",
+    "type": "string"
+   }
+  ]
+ },
+ "WEATHER_FORECAST_GENERAL": {
+  "fields": [
+   {
+    "name": "location",
+    "type": "string"
+   },
+   {
+    "name": "when",
+    "type": "string"
+   },
+   {
+    "name": "temp_max_c",
+    "type": "number",
+    "scored": true
+   },
+   {
+    "name": "temp_min_c",
+    "type": "number"
+   },
+   {
+    "name": "precipitation_probability_pct",
+    "type": "number"
+   },
+   {
+    "name": "condition",
+    "type": "string"
+   }
+  ]
+ },
+ "LANGUAGE_TRANSLATION_GENERAL": {
+  "fields": [
+   {
+    "name": "translation",
+    "type": "string"
+   },
+   {
+    "name": "target_language",
+    "type": "string"
+   },
+   {
+    "name": "source_language",
+    "type": "string"
+   },
+   {
+    "name": "brief",
+    "type": "string",
+    "processed": true
+   }
+  ]
+ },
+ "ACADEMIC_SEARCH_GENERAL": {
+  "fields": [
+   {
+    "name": "answer",
+    "type": "string"
+   },
+   {
+    "name": "paper_titles",
+    "type": "list"
+   },
+   {
+    "name": "dois",
+    "type": "list"
+   },
+   {
+    "name": "total_matches",
+    "type": "integer"
+   },
+   {
+    "name": "brief",
+    "type": "string",
+    "processed": true
+   }
+  ]
+ },
+ "CONTENT_EXTRACTION_GENERAL": {
+  "fields": [
+   {
+    "name": "title",
+    "type": "string"
+   },
+   {
+    "name": "content",
+    "type": "string"
+   },
+   {
+    "name": "url",
+    "type": "string"
+   },
+   {
+    "name": "entities",
+    "type": "list"
+   },
+   {
+    "name": "brief",
+    "type": "string",
+    "processed": true
+   }
+  ]
+ },
+ "WALLET_BALANCE_CHECK_GENERAL": {
+  "fields": [
+   {
+    "name": "address",
+    "type": "string"
+   },
+   {
+    "name": "chain",
+    "type": "string"
+   },
+   {
+    "name": "balance",
+    "type": "number",
+    "scored": true
+   },
+   {
+    "name": "token_symbol",
+    "type": "string"
+   },
+   {
+    "name": "as_of",
+    "type": "string"
+   }
+  ]
+ },
+ "WEATHER_CHECK_TEMPERATURE": {
+  "fields": [
+   {
+    "name": "temperature_c",
+    "type": "number",
+    "scored": true
+   }
+  ]
+ },
+ "FACT_CHECK_GENERAL": {
+  "fields": [
+   {
+    "name": "claim",
+    "type": "string"
+   },
+   {
+    "name": "verdict",
+    "type": "enum",
+    "processed": true
+   },
+   {
+    "name": "reasoning",
+    "type": "string"
+   },
+   {
+    "name": "sources",
+    "type": "list"
+   }
+  ]
+ },
+ "ONCHAIN_TX_LOOKUP_GENERAL": {
+  "fields": [
+   {
+    "name": "tx_hash",
+    "type": "string"
+   },
+   {
+    "name": "status",
+    "type": "enum",
+    "processed": true
+   },
+   {
+    "name": "from",
+    "type": "string"
+   },
+   {
+    "name": "to",
+    "type": "string"
+   },
+   {
+    "name": "block_number",
+    "type": "number",
+    "scored": true
+   },
+   {
+    "name": "value_eth",
+    "type": "number"
+   }
+  ]
+ },
+ "CVE_LOOKUP_CVSS": {
+  "fields": [
+   {
+    "name": "cvss_score",
+    "type": "number",
+    "scored": true
+   }
+  ]
+ },
+ "CURRENCY_EXCHANGE_CONVERT": {
+  "fields": [
+   {
+    "name": "converted_amount",
+    "type": "number",
+    "scored": true
+   }
+  ]
+ },
+ "GAS_PRICE_GENERAL": {
+  "fields": [
+   {
+    "name": "chain",
+    "type": "string"
+   },
+   {
+    "name": "gas_price_gwei",
+    "type": "number",
+    "scored": true
+   },
+   {
+    "name": "transfer_fee_usd",
+    "type": "number"
+   },
+   {
+    "name": "as_of",
+    "type": "string"
+   }
+  ]
+ },
+ "FINANCIAL_DATA_GENERAL": {
+  "fields": [
+   {
+    "name": "asset",
+    "type": "string"
+   },
+   {
+    "name": "market_cap_usd",
+    "type": "number",
+    "scored": true
+   },
+   {
+    "name": "volume_24h_usd",
+    "type": "number"
+   },
+   {
+    "name": "metrics",
+    "type": "string"
+   },
+   {
+    "name": "as_of",
+    "type": "string"
+   }
+  ]
+ },
+ "FRAUD_DETECTION_GENERAL": {
+  "fields": [
+   {
+    "name": "subject",
+    "type": "string"
+   },
+   {
+    "name": "verdict",
+    "type": "enum",
+    "processed": true
+   },
+   {
+    "name": "risk_score",
+    "type": "number",
+    "scored": true
+   },
+   {
+    "name": "signals",
+    "type": "list"
+   },
+   {
+    "name": "summary",
+    "type": "string"
+   }
+  ]
+ },
+ "TOKEN_HOLDER_COUNT_GENERAL": {
+  "fields": [
+   {
+    "name": "token",
+    "type": "string"
+   },
+   {
+    "name": "chain",
+    "type": "string"
+   },
+   {
+    "name": "holders_count",
+    "type": "number",
+    "scored": true
+   },
+   {
+    "name": "token_symbol",
+    "type": "string"
+   }
+  ]
+ },
+ "RESEARCH_QUERY_GENERAL": {
+  "fields": [
+   {
+    "name": "answer",
+    "type": "string"
+   },
+   {
+    "name": "source_count",
+    "type": "integer"
+   },
+   {
+    "name": "sources",
+    "type": "list"
+   },
+   {
+    "name": "brief",
+    "type": "string",
+    "processed": true
+   }
+  ]
+ },
+ "CRYPTO_PRICE_USD": {
+  "fields": [
+   {
+    "name": "price_usd",
+    "type": "number",
+    "scored": true
+   }
+  ]
+ },
+ "CROSS_CHAIN_STATE_VERIFY_GENERAL": {
+  "fields": [
+   {
+    "name": "address",
+    "type": "string"
+   },
+   {
+    "name": "status",
+    "type": "string"
+   },
+   {
+    "name": "chains",
+    "type": "list"
+   },
+   {
+    "name": "consistent",
+    "type": "bool",
+    "scored": true
+   },
+   {
+    "name": "summary",
+    "type": "string"
+   }
+  ]
+ },
+ "EVENT_OUTCOME_RESOLUTION_GENERAL": {
+  "fields": [
+   {
+    "name": "event",
+    "type": "string"
+   },
+   {
+    "name": "outcome",
+    "type": "enum",
+    "processed": true
+   },
+   {
+    "name": "resolved_yes",
+    "type": "bool",
+    "scored": true
+   },
+   {
+    "name": "winner",
+    "type": "string"
+   },
+   {
+    "name": "resolved_at",
+    "type": "string"
+   },
+   {
+    "name": "sources",
+    "type": "list"
+   }
+  ]
+ },
+ "URL_SCAN_VERDICT": {
+  "fields": [
+   {
+    "name": "safe",
+    "type": "bool",
+    "scored": true
+   }
+  ]
+ },
+ "WEB_SEARCH_GENERAL": {
+  "fields": [
+   {
+    "name": "answer",
+    "type": "string"
+   },
+   {
+    "name": "sources",
+    "type": "list"
+   },
+   {
+    "name": "brief",
+    "type": "string",
+    "processed": true
+   }
+  ]
+ },
+ "SENTIMENT_ANALYSIS_GENERAL": {
+  "fields": [
+   {
+    "name": "sentiment",
+    "type": "enum",
+    "processed": true
+   },
+   {
+    "name": "score",
+    "type": "number"
+   },
+   {
+    "name": "reason",
+    "type": "string"
+   }
+  ]
+ },
+ "TEXT_CLASSIFICATION_GENERAL": {
+  "fields": [
+   {
+    "name": "category",
+    "type": "string"
+   },
+   {
+    "name": "reason",
+    "type": "string"
+   },
+   {
+    "name": "confidence",
+    "type": "number"
+   }
+  ]
+ },
+ "RESEARCH_SYNTHESIS_GENERAL": {
+  "fields": [
+   {
+    "name": "answer",
+    "type": "string"
+   },
+   {
+    "name": "source_count",
+    "type": "integer"
+   },
+   {
+    "name": "sources",
+    "type": "list"
+   },
+   {
+    "name": "brief",
+    "type": "string",
+    "processed": true
+   }
+  ]
+ },
+ "SANCTIONS_SCREENING_MATCH_GENERAL": {
+  "fields": [
+   {
+    "name": "name",
+    "type": "string"
+   },
+   {
+    "name": "matched",
+    "type": "bool",
+    "scored": true
+   },
+   {
+    "name": "matches",
+    "type": "list"
+   },
+   {
+    "name": "lists",
+    "type": "list"
+   },
+   {
+    "name": "match_score",
+    "type": "number"
+   }
+  ]
+ },
+ "CORPORATE_REGISTRY_LOOKUP_GENERAL": {
+  "fields": [
+   {
+    "name": "legal_name",
+    "type": "string"
+   },
+   {
+    "name": "registration_id",
+    "type": "string"
+   },
+   {
+    "name": "active",
+    "type": "bool",
+    "scored": true
+   },
+   {
+    "name": "jurisdiction",
+    "type": "string"
+   },
+   {
+    "name": "registered_address",
+    "type": "string"
+   },
+   {
+    "name": "incorporated",
+    "type": "date"
+   }
+  ]
+ },
+ "REGULATORY_FILING_MONITOR_GENERAL": {
+  "fields": [
+   {
+    "name": "entity",
+    "type": "string"
+   },
+   {
+    "name": "filing_count",
+    "type": "number",
+    "scored": true
+   },
+   {
+    "name": "filings",
+    "type": "list"
+   },
+   {
+    "name": "urls",
+    "type": "list"
+   }
+  ]
+ },
+ "CRYPTO_TRANSFER_VERIFY_GENERAL": {
+  "fields": []
+ },
+ "MACRO_ECONOMIC_INDICATOR_GENERAL": {
+  "fields": [
+   {
+    "name": "rate_pct",
+    "type": "number",
+    "scored": true
+   }
+  ]
+ },
+ "URL_SAFE_GENERAL": {
+  "fields": [
+   {
+    "name": "url",
+    "type": "string"
+   },
+   {
+    "name": "verdict",
+    "type": "enum",
+    "processed": true
+   },
+   {
+    "name": "detections",
+    "type": "number",
+    "scored": true
+   },
+   {
+    "name": "summary",
+    "type": "string"
+   }
+  ]
+ },
+ "QUESTION_ANSWERING_GENERAL": {
+  "fields": []
+ },
+ "DNS_RECORD_LOOKUP_GENERAL": {
+  "fields": [
+   {
+    "name": "has_record",
+    "type": "bool",
+    "scored": true
+   }
+  ]
+ },
+ "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL": {
+  "fields": [
+   {
+    "name": "total_supply",
+    "type": "number",
+    "scored": true
+   }
+  ]
+ },
+ "ONCHAIN_METRIC_VERIFY_GENERAL": {
+  "fields": [
+   {
+    "name": "balance_gwei",
+    "type": "number",
+    "scored": true
+   },
+   {
+    "name": "address",
+    "type": "string"
+   },
+   {
+    "name": "block",
+    "type": "string"
+   },
+   {
+    "name": "chain",
+    "type": "string"
+   },
+   {
+    "name": "tx_count",
+    "type": "integer"
+   }
+  ]
+ },
+ "CHAT_COMPLETION_GENERAL": {
+  "fields": [
+   {
+    "name": "reply",
+    "type": "string"
+   },
+   {
+    "name": "verdict",
+    "type": "enum"
+   },
+   {
+    "name": "brief",
+    "type": "string",
+    "processed": true
+   }
+  ]
+ },
+ "CODE_REVIEW_GENERAL": {
+  "fields": [
+   {
+    "name": "verdict",
+    "type": "enum",
+    "processed": true
+   },
+   {
+    "name": "findings",
+    "type": "list"
+   },
+   {
+    "name": "summary",
+    "type": "string"
+   }
+  ]
+ },
+ "SECURITY_REVIEW_GENERAL": {
+  "fields": [
+   {
+    "name": "verdict",
+    "type": "enum",
+    "processed": true
+   },
+   {
+    "name": "vulnerability_count",
+    "type": "number",
+    "scored": true
+   },
+   {
+    "name": "issues",
+    "type": "list"
+   },
+   {
+    "name": "summary",
+    "type": "string"
+   }
+  ]
+ },
+ "SMART_CONTRACT_AUDIT_GENERAL": {
+  "fields": []
+ },
+ "TEXT_GENERATION_GENERAL": {
+  "fields": [
+   {
+    "name": "text",
+    "type": "string"
+   },
+   {
+    "name": "title",
+    "type": "string"
+   },
+   {
+    "name": "brief",
+    "type": "string",
+    "processed": true
+   }
+  ]
+ },
+ "IP_GEOLOCATION_GENERAL": {
+  "fields": [
+   {
+    "name": "ip",
+    "type": "string"
+   },
+   {
+    "name": "country",
+    "type": "string"
+   },
+   {
+    "name": "city",
+    "type": "string"
+   },
+   {
+    "name": "latitude",
+    "type": "number",
+    "scored": true
+   },
+   {
+    "name": "longitude",
+    "type": "number"
+   },
+   {
+    "name": "isp",
+    "type": "string"
+   }
+  ]
+ },
+ "NEWS_HEADLINES_GENERAL": {
+  "fields": [
+   {
+    "name": "topic",
+    "type": "string"
+   },
+   {
+    "name": "headlines",
+    "type": "list"
+   },
+   {
+    "name": "urls",
+    "type": "list"
+   },
+   {
+    "name": "window",
+    "type": "string"
+   },
+   {
+    "name": "top_headline",
+    "type": "string"
+   }
+  ]
+ },
+ "NEWS_SEARCH_GENERAL": {
+  "fields": [
+   {
+    "name": "answer",
+    "type": "string"
+   },
+   {
+    "name": "result_count",
+    "type": "integer"
+   },
+   {
+    "name": "sources",
+    "type": "list"
+   },
+   {
+    "name": "brief",
+    "type": "string",
+    "processed": true
+   }
+  ]
+ },
+ "STOCK_PRICE_US_EQUITY": {
+  "fields": [
+   {
+    "name": "price_usd",
+    "type": "number",
+    "scored": true
+   }
+  ]
+ },
+ "MINING_HASHPRICE_VERIFY_GENERAL": {
+  "fields": [
+   {
+    "name": "hashprice_sats_per_ph_day",
+    "type": "number",
+    "scored": true
+   },
+   {
+    "name": "block_height",
+    "type": "integer"
+   },
+   {
+    "name": "hashrate_eh_s",
+    "type": "number"
+   },
+   {
+    "name": "hashprice_usd_per_ph_day",
+    "type": "number"
+   }
+  ]
+ },
+ "OPTIMAL_EXECUTION_ROUTE_GENERAL": {
+  "fields": [
+   {
+    "name": "amount_out",
+    "type": "number",
+    "scored": true
+   }
+  ]
+ },
+ "VULNERABILITY_TRIAGE_GENERAL": {
+  "fields": [
+   {
+    "name": "cvss_base_score",
+    "type": "number",
+    "scored": true
+   }
+  ]
+ },
+ "EMAIL_SECURITY_GENERAL": {
+  "fields": [
+   {
+    "name": "lookup_ok",
+    "type": "bool",
+    "scored": true
+   }
+  ]
+ }
+}

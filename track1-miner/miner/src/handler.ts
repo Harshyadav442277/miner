@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { Inflight } from "./inflight";
 import { checkCertificate, normalizeTarget, type SslResult } from "./ssl";
 import { checkStorm, type StormResult } from "./storm";
-import { alertAnswer, asksAlert, officialAlertAnswer, officialAlerts, withOfficialAlerts, type AlertCheckResult } from "./alertcheck";
+import { alertAnswer, asksAlert, hazardSentence, officialAlertAnswer, officialAlerts, withOfficialAlerts, type AlertCheckResult } from "./alertcheck";
 import { translate, type TranslationResult } from "./translate";
 import { academicAnswer, findPapers, type PaperResult } from "./papers";
 import { envelope, leadSentence, served } from "./envelope";
@@ -13,15 +13,16 @@ import { currentReceipt, installRecorder, readsSoFar, replayFromCache, withRecei
 import { MISSION_ROUTES, type MissionAnswer } from "./mission-routes";
 import { getForecast, type ForecastResult } from "./forecast";
 import { asksCurrentConditions, asksTemperatureNow, getCurrentConditions } from "./currentweather";
-import { temperatureThreshold, thresholdSentence } from "./threshold";
+import { temperatureThreshold, thresholdSentence, wetSentence } from "./threshold";
 import { geolocate, type GeoResult } from "./geo";
 import { extractContent, fieldNames, namedFieldValues, quotedPayload } from "./content";
 import { modelFieldValues } from "./extract-model";
 import { getHeadlines } from "./news";
 import { searchNews, type NewsSearchResult } from "./newssearch";
 import { convert, normalizeCurrency, notAnFxQuestion, parseDate as parseFxDate, parseQuery as parseCurrency, type CurrencyResult } from "./currency";
+import { convertExtras, moneyComparison, plainAmounts, severalTargets } from "./convert-extras";
 import { convertCrypto } from "./convert-crypto";
-import { asksForFees, getGasPrice, notAFeeQuestion, resolveChain as resolveGasChain, type GasResult } from "./gas";
+import { askedBlock, asksForFees, comparedChains, compareGas, getGasAtBlock, getGasPrice, withUsage, withUsd, notAFeeQuestion, resolveChain as resolveGasChain, type GasResult } from "./gas";
 import { getFinancialData, type FinancialResult } from "./financial";
 import { assessFraud, type FraudResult } from "./fraud";
 import { checkBalance, type WalletResult } from "./wallet";
@@ -32,6 +33,7 @@ import {
 } from "./onchain";
 import { applyClaim, claimedTransfer } from "./txclaim";
 import { endsDangling, refersElsewhere } from "./dangling";
+import { forQuestion } from "./cve-question";
 import { askedCvssVersion, cveId, lookupCve, malformedCveId, type CveResult } from "./cve";
 import { surveyCves, surveyRequest, type SurveyResult } from "./cvesurvey";
 import { keywordRequest, lookupByKeyword, type CveKeywordResult } from "./cvekeyword";
@@ -47,8 +49,8 @@ import { answerResearch, type ResearchResult } from "./research";
 import { researchBrief } from "./answer-brief";
 import { lookupCryptoPrice, type CryptoPriceResult } from "./cryptoprice";
 import { lookupStockPrice, type StockPriceResult } from "./stockprice";
-import { asksProof, namedChains, refShape, verifyCrossChain, type CrossChainResult } from "./crosschain";
-import { MAX_QUESTION, resolveEvent, type EventOutcomeResult } from "./eventoutcome";
+import { asksProof, namedChains, refShape, verifyCrossChain, type CrossChainResult, chainsParam } from "./crosschain";
+import { resolveEvent, type EventOutcomeResult } from "./eventoutcome";
 import { scanUrl, type UrlScanResult } from "./urlscan";
 import { webSearch, type WebSearchResult } from "./websearch";
 import { analyseSentiment, type SentimentResult } from "./sentiment";
@@ -58,6 +60,8 @@ import { classifyText, type ClassifyResult } from "./classify";
 import { synthesise, type SynthesisResult } from "./synthesis";
 import { answerLicensing, ledger } from "./sources";
 import { capture, captureEnabled, record } from "./capture";
+import { chatMaxAge } from "./chat-keyless";
+import { cdnMaxAge } from "./llm-quota";
 
 const CACHE_TTL_MS = Number(process.env.CACHE_TTL_MS ?? 60_000);
 /** A gas reading's reuse window: under one Ethereum block. */
@@ -156,6 +160,8 @@ const pending = new WeakMap<ServerResponse, ReturnType<typeof setTimeout>>();
 const answered = new WeakSet<ServerResponse>();
 /** The endpoint each response answers, set at dispatch, so every answer can carry its licensing. */
 const pathOf = new WeakMap<ServerResponse, string>();
+/** What a /chat request asked, for its cache rule. */
+const chatOf = new WeakMap<ServerResponse, string>();
 const inflight = new Inflight<ServerResponse>();
 
 /** What each route is fetching, for the watchdog's sentence. */
@@ -215,10 +221,13 @@ function send(res: ServerResponse, status: number, body: unknown): void {
     pending.delete(res);
   }
   const payload = JSON.stringify(body);
+  const kept = pathOf.get(res) === "/chat" ? chatMaxAge(chatOf.get(res) ?? "", status, body) : cdnMaxAge(pathOf.get(res), status, body);
   res.writeHead(status, {
     "content-type": "application/json; charset=utf-8",
     "content-length": Buffer.byteLength(payload),
-    "cache-control": "no-store",
+    // The CDN keeps nothing marked no-store, whatever its own header says; that header is removed before the caller sees it.
+    "cache-control": kept ? "max-age=0, must-revalidate" : "no-store",
+    ...(kept ? { "vercel-cdn-cache-control": kept } : {}),
   });
   res.end(payload);
   // After the answer is written: a store that is slow or down never touches the response (capture.ts).
@@ -558,6 +567,11 @@ function route(req: IncomingMessage, res: ServerResponse): void {
   // epoch 293, 8 of 36 scored rows across the field carried an infrastructure
   // failure of exactly this family. Being permissive here costs nothing.
   const path = (pathname.replace(/\/+$/, "") || "/").toLowerCase();
+  // Full input, including case, repeated fields and structured scope. A short prefix
+  // or a ticker alone can silently reuse a different answer (e.g. two fiscal years).
+  // Hash the tuple to keep raw prompts out of the keys. Preserve the narrower
+  // normalized keys of endpoints that cache a record before composing the answer.
+  const requestKey = () => createHash("sha256").update(JSON.stringify([path, ...url.searchParams])).digest("hex");
 
   // Answer CORS/capability preflights rather than 405ing them. Telegraph's sandbox
   // probes endpoints before pinning and a bare 405 reads as a broken endpoint even
@@ -604,6 +618,7 @@ function route(req: IncomingMessage, res: ServerResponse): void {
   // through `send`.
   if (ENDPOINTS.includes(path)) {
     pathOf.set(res, path);
+    if (path === "/chat") chatOf.set(res, [...url.searchParams.values()].join(" "));
     if (captureEnabled()) {
       const ua = req.headers["user-agent"];
       requestOf.set(res, { path, params: new URLSearchParams(url.searchParams), ua: typeof ua === "string" ? ua : null, started: Date.now() });
@@ -690,7 +705,7 @@ function route(req: IncomingMessage, res: ServerResponse): void {
       }
       checkStorm(q)
         .then(async (storm) => {
-          const answer = await officialAlertAnswer(storm).then((official) => official ?? alertAnswer(storm));
+          const answer = await officialAlertAnswer(storm, q).then((official) => official ?? alertAnswer(storm));
           if (storm.verdict !== "unknown") toCache(alertKey, answer);
           sendAnswer(res, q, answer);
         })
@@ -720,7 +735,10 @@ function route(req: IncomingMessage, res: ServerResponse): void {
         return;
       }
       getCurrentConditions(q)
-        .then((current) => {
+        .then((read) => {
+          // A location alone gives the reading now, and says so.
+          const current = placeOnly && read.verdict !== "unknown"
+            ? { ...read, reason: `${read.reason} No time window was named, so these are current conditions; send hours or days for a forecast.` } : read;
           if (current.verdict !== "unknown") toCache(nowKey, current);
           sendAnswer(res, q, current);
         })
@@ -739,11 +757,18 @@ function route(req: IncomingMessage, res: ServerResponse): void {
         // A yes/no threshold question gets yes or no first (audit replay row 14).
         const t = temperatureThreshold(q);
         const span = result.span_days ? `the next ${result.span_days} day${result.span_days > 1 ? "s" : ""}` : `the next ${result.window_hours} hours`;
-        const yesNo = t && result.verdict !== "unknown"
-          ? thresholdSentence(t, result.location.split(",")[0]!.trim(), span, result.temp_min_c, result.temp_max_c)
-          : null;
-        const answer = yesNo ? { ...result, reason: `${yesNo} ${result.reason}` } : result;
-        toCache(key, answer);
+        // "Tomorrow" starts later than now, so its window is named by date and not as "the next 24 hours".
+        const from = Date.parse(result.start_time ?? ""), later = Number.isFinite(from) && from - Date.now() > 2 * 3_600_000;
+        const when = later ? `${new Date(from).toISOString().slice(0, 10)}${result.window_hours > 24 ? ` to ${result.end_time!.slice(0, 10)}` : ""} (UTC)` : span;
+        const place = result.location.split(",")[0]!.trim();
+        const covered = result.verdict !== "unknown" && result.coverage_complete;
+        const yesNo = !covered ? null : t ? thresholdSentence(t, place, when, result.temp_min_c, result.temp_max_c)
+          : wetSentence(q, place, when, result.verdict, result.total_precipitation_mm);
+        const said = yesNo ? { ...result, reason: `${yesNo.replace(/ over (?=\d{4}-)/, " on ")} ${result.reason}` } : result;
+        // "Weather in Paris last week" was answered with tomorrow's forecast and no word of it.
+        const answer = /\byesterday\b|\blast\s+(?:week|month|year|night|weekend)\b/i.test(q)
+          ? { ...said, reason: `Past weather is not available here, only current conditions and forecasts; the forecast from now is given instead. ${said.reason}` } : said;
+        if (result.verdict !== "unknown") toCache(key, answer);
         sendAnswer(res, q, answer);
       })
       .catch(() => upstreamUnavailable(res, "A weather forecast", q.slice(0, 80), q));
@@ -825,7 +850,10 @@ function route(req: IncomingMessage, res: ServerResponse): void {
     checkStorm(q, undefined, stormHours)
       .then(async (forecast) => {
         // A US point is raised to what the National Weather Service has issued there (audit 2026-12-05).
-        const result = withOfficialAlerts(forecast, await officialAlerts(forecast.latitude, forecast.longitude));
+        const alerts = await officialAlerts(forecast.latitude, forecast.longitude);
+        const raised = withOfficialAlerts(forecast, alerts);
+        const direct = hazardSentence(q, forecast.location ?? "", alerts);
+        const result = direct ? { ...raised, reason: `${direct} ${raised.reason}` } : raised;
         toCache(key, result);
         sendAnswer(res, q, result);
       })
@@ -849,7 +877,7 @@ function route(req: IncomingMessage, res: ServerResponse): void {
       });
       return;
     }
-    const key = `fact:${q.trim().toLowerCase()}`;
+    const key = requestKey();
     const hit = fromCache(key);
     if (hit) {
       sendAnswer(res, q, hit);
@@ -900,7 +928,7 @@ function route(req: IncomingMessage, res: ServerResponse): void {
         .catch(() => upstreamUnavailable(res, "A contract activity lookup", addr, q));
       return;
     }
-    const key = `wallet:${q.trim().toLowerCase()}:${firstValue(url, "chain", "network").toLowerCase()}`;
+    const key = requestKey();
     const hit = fromCache(key);
     if (hit) {
       sendAnswer(res, q, hit);
@@ -909,7 +937,7 @@ function route(req: IncomingMessage, res: ServerResponse): void {
     // The structured `chain` parameter is read here, not just out of the prose:
     // a request carrying address + chain=base used to return the Ethereum
     // balance labelled `ethereum`.
-    checkBalance(q, undefined, firstValue(url, "chain", "network"))
+    checkBalance(q, undefined, firstValue(url, "chain", "network"), firstValue(url, "token", "token_address"))
       .then((r) => {
         toCache(key, r);
         sendAnswer(res, q, r);
@@ -944,13 +972,22 @@ function route(req: IncomingMessage, res: ServerResponse): void {
        * deployment, a creation or a transaction count takes this path; an
        * address with a transaction question about it still gets the redirect.
        */
-      if (asksActivity(q)) {
+      // The manifest's `hash` may hold a contract or account address: sent alone it was refused (audit 2026-12-25).
+      const bare = path === "/tx-lookup" && /^0x[a-fA-F0-9]{40}$/.test(hashParam.trim());
+      if (bare || asksActivity(q)) {
         const addr = activityAddress(q);
-        const chain = resolveActivityChain(firstValue(url, "chain", "network"), q) ?? "ethereum";
+        const asked = resolveChain(firstValue(url, "chain", "network"), q);
+        // The activity index covers five chains; another named one is not read as Ethereum.
+        if (addr && asked.explicit && (asked.chain === "bsc" || asked.chain === "avalanche")) {
+          sendAnswer(res, q, { hash: null, chain: asked.chain, verdict: "unknown", confidence: 0, error: "unsupported_chain",
+            reason: `Address activity is not read on ${asked.chain}: it covers Ethereum, Base, Arbitrum, Optimism and Polygon. No other chain was read instead.` });
+          return;
+        }
+        const chain = resolveActivityChain(firstValue(url, "chain", "network"), q) ?? (asked.explicit ? asked.chain : "ethereum");
         if (addr) {
           // "in the last hour", "most recent", "latest" — the extra dated read
           // is only worth its latency when the question actually asks when.
-          const recency = /\b(?:last|latest|recent|recently|past|within|ago|since|still|currently|now|today|yesterday|hour|hours|minute|minutes|day|days|week|weeks|month|months)\b/i.test(q);
+          const recency = bare || /\b(?:last|latest|recent|recently|past|within|ago|since|still|currently|now|today|yesterday|hour|hours|minute|minutes|day|days|week|weeks|month|months)\b/i.test(q);
           // A question that calls a 20-byte address a transaction hash is
           // answered, not refused — but the mislabel is corrected first, because
           // silently treating one as the other is how the wrong subject gets a
@@ -1125,7 +1162,7 @@ function route(req: IncomingMessage, res: ServerResponse): void {
     const key = `cve:${id}:${wanted ?? ""}`;
     const hit = fromCache(key);
     if (hit) {
-      sendAnswer(res, q, hit);
+      sendAnswer(res, q, forQuestion(hit as CveResult, q));
       return;
     }
     lookupCve(id, wanted)
@@ -1134,7 +1171,7 @@ function route(req: IncomingMessage, res: ServerResponse): void {
         // default TTL so a rate-limit window does not pin a non-answer for six
         // hours.
         if (!r.error) toCache(key, r, CVE_TTL_MS);
-        sendAnswer(res, q, r);
+        sendAnswer(res, q, forQuestion(r, q));
       })
       .catch(() => upstreamUnavailable(res, "A vulnerability lookup", id, q));
     return;
@@ -1159,9 +1196,7 @@ function route(req: IncomingMessage, res: ServerResponse): void {
       ? Math.min(Math.floor(parsedDays), 3650)
       : null;
 
-    // Cached on the subject and window, not the raw question: two phrasings of
-    // the same search should not cost two upstream calls inside one TTL.
-    const key = `news:${(subjectParam || q).toLowerCase().slice(0, 120)}:${days ?? "-"}`;
+    const key = requestKey();
     const hit = fromCache(key);
     if (hit) {
       sendAnswer(res, q, hit);
@@ -1218,7 +1253,7 @@ function route(req: IncomingMessage, res: ServerResponse): void {
       sendAnswer(res, q, declined);
       return;
     }
-    const parsed = parseCurrency(q);
+    const parsed = parseCurrency(plainAmounts(q));
     /**
      * A name is resolved to its code before the three-letter shape is trusted.
      * `from=Dollar&to=Yen` used to pass "YEN" through as if it were ISO 4217 and
@@ -1235,13 +1270,14 @@ function route(req: IncomingMessage, res: ServerResponse): void {
     // Cached on the pair, amount and date. A daily reference rate is stable, but
     // the shared one-minute TTL is kept rather than lengthened: a market-rate
     // fallback is not stable, and one cache cannot hold both truths.
-    const key = `fx:${from}:${to}:${amount ?? "-"}:${date ?? "-"}`;
+    const key = `fx:${from}:${to}:${amount ?? "-"}:${date ?? "-"}${moneyComparison(q) || severalTargets(q).length > 1 ? `:${q.toLowerCase()}` : ""}`;
     const hit = fromCache(key);
     if (hit) {
       sendAnswer(res, q, hit);
       return;
     }
-    convertCrypto(from, to, amount, date).then((c) => c ?? convert(from, to, amount, date))
+    const one = (a: string | null, b: string | null, n: number | null) => convertCrypto(a, b, n, date).then((c) => c ?? convert(a, b, n, date));
+    (toCode ? Promise.resolve(null) : convertExtras(q, from, amount, one)).then((x) => x ?? one(from, to, amount))
       .then((r) => {
         if (r.verdict === "converted" || r.verdict === "rate") toCache(key, r);
         sendAnswer(res, q, r);
@@ -1266,7 +1302,7 @@ function route(req: IncomingMessage, res: ServerResponse): void {
       firstValue(url, "query", "q", "question", "text", "input"),
       addressParam || symbolParam,
     );
-    const key = `holders:${JSON.stringify([addressParam, symbolParam, chainParam, q.toLowerCase()])}`;
+    const key = requestKey();
     const hit = fromCache(key);
     if (hit) {
       sendAnswer(res, q, hit);
@@ -1295,7 +1331,7 @@ function route(req: IncomingMessage, res: ServerResponse): void {
       firstValue(url, "query", "q", "question", "text", "input"),
       firstValue(url, "topic", "subject"),
     );
-    const key = `research:${q.trim().toLowerCase()}`;
+    const key = requestKey();
     const hit = fromCache(key);
     if (hit) {
       sendAnswer(res, q, hit);
@@ -1319,7 +1355,7 @@ function route(req: IncomingMessage, res: ServerResponse): void {
      */
     const symbolParam = firstValue(url, "symbol", "asset", "coin", "token", "ticker");
     const q = withSubject(firstValue(url, "query", "q", "question", "text", "input"), symbolParam);
-    const key = `crypto:${q.trim().toLowerCase().slice(0, 120)}`;
+    const key = requestKey();
     const hit = fromCache(key);
     if (hit) {
       sendAnswer(res, q, hit);
@@ -1345,7 +1381,7 @@ function route(req: IncomingMessage, res: ServerResponse): void {
      */
     const symbolParam = firstValue(url, "symbol", "ticker", "company");
     const q = withSubject(firstValue(url, "query", "q", "question", "text", "input"), symbolParam);
-    const key = `stock:${JSON.stringify([symbolParam, q.trim().toLowerCase().slice(0, 120)])}`;
+    const key = requestKey();
     const hit = fromCache(key);
     if (hit) {
       sendAnswer(res, q, hit);
@@ -1368,11 +1404,11 @@ function route(req: IncomingMessage, res: ServerResponse): void {
      */
     // `reference` and `chains` are the intent's own request names (GET /engine/v1/intents/CROSS_CHAIN_STATE_VERIFY_GENERAL,
     // read 2026-11-26); the YAML's names come first.
-    const refParam = firstValue(url, "tx_hash", "hash", "guid", "message_id", "reference");
+    const refParam = firstValue(url, "tx_hash", "hash", "guid", "message_id", "reference", "address", "contract");
     const route = [firstValue(url, "source_chain", "from_chain"), firstValue(url, "destination_chain", "to_chain")]
-      .filter(Boolean).join(" to ") || firstValue(url, "chains");
+      .filter(Boolean).join(" to ") || chainsParam(url.searchParams.getAll("chains").join(","));
     const q = withSubject(withSubject(firstValue(url, "query", "q", "question", "text", "input"), refParam), route);
-    const key = `xchain:${q.trim().toLowerCase().slice(0, 300)}`;
+    const key = requestKey();
     const hit = fromCache(key);
     if (hit) {
       sendAnswer(res, q, hit);
@@ -1382,7 +1418,7 @@ function route(req: IncomingMessage, res: ServerResponse): void {
       .then((r) => {
         // An in-flight message becomes deliverable at any moment, so only settled
         // verdicts are cached.
-        if (r.verdict === "verified" || r.verdict === "mismatch" || r.verdict === "insufficient_input") toCache(key, r);
+        if (!r.states && !r.header && (r.verdict === "verified" || r.verdict === "mismatch" || r.verdict === "insufficient_input")) toCache(key, r);
         // Shapes and counts only, never the values (GAPS G369).
         if (r.error === "no_reference") {
           console.log(`XCHAIN no_reference ref=${refShape(refParam)} chains=${namedChains(q).length} proof=${asksProof(q) ? 1 : 0}`);
@@ -1403,7 +1439,7 @@ function route(req: IncomingMessage, res: ServerResponse): void {
       firstValue(url, "query", "q", "question", "text", "input"),
       firstValue(url, "event", "market"),
     );
-    const key = `event:${q.trim().toLowerCase().slice(0, MAX_QUESTION)}`;
+    const key = requestKey();
     const hit = fromCache(key);
     if (hit) {
       sendAnswer(res, q, hit);
@@ -1432,7 +1468,7 @@ function route(req: IncomingMessage, res: ServerResponse): void {
     // three with "No URL was supplied with this request" on 2026-09-19.
     const urlParam = firstRealValue(url, "url", "link", "domain", "host", "website", "target_url", "target", "site", "page");
     const q = withSubject(firstValue(url, "query", "q", "question", "text", "input"), urlParam);
-    const key = `urlscan:${q.trim().toLowerCase().slice(0, 300)}`;
+    const key = requestKey();
     const hit = fromCache(key);
     if (hit) {
       sendAnswer(res, q, hit);
@@ -1457,8 +1493,7 @@ function route(req: IncomingMessage, res: ServerResponse): void {
     const asked = firstValue(url, "query", "q", "question", "text", "input");
     const topic = firstValue(url, "topic", "subject", "search");
     const q = withSubject(asked, topic);
-    // Both, not the joined string: the same words split differently are read differently.
-    const key = `websearch:${JSON.stringify([asked.trim().toLowerCase().slice(0, 300), topic.trim().toLowerCase().slice(0, 120)])}`;
+    const key = requestKey();
     const hit = fromCache(key);
     if (hit) {
       sendAnswer(res, q, hit);
@@ -1481,9 +1516,7 @@ function route(req: IncomingMessage, res: ServerResponse): void {
     const targetParam = firstValue(url, "target", "code", "package", "url", "site");
     const asked = firstValue(url, "query", "q", "question", "input");
     const q = targetParam || asked;
-    // The whole target, hashed: two code samples that share their first 2,000 characters are different reviews
-    // (commit security review, 2026-11-16).
-    const key = `secrev:${createHash("sha256").update(`${asked.trim()}\n${targetParam.trim()}`).digest("hex")}`;
+    const key = requestKey();
     const hit = fromCache(key);
     if (hit) {
       sendAnswer(res, q, hit);
@@ -1509,7 +1542,7 @@ function route(req: IncomingMessage, res: ServerResponse): void {
      */
     const asked = firstValue(url, "query", "q", "question", "input");
     const textParam = firstValue(url, "text", "content", "passage");
-    const key = `sentiment:${JSON.stringify([asked.toLowerCase(), textParam.toLowerCase()])}`;
+    const key = requestKey();
     const hit = fromCache(key);
     if (hit) {
       sendAnswer(res, asked || textParam, hit);
@@ -1532,7 +1565,7 @@ function route(req: IncomingMessage, res: ServerResponse): void {
     const asked = firstValue(url, "query", "q", "question", "input");
     const textParam = firstValue(url, "text", "content", "passage");
     const labelsParam = firstValue(url, "labels", "categories");
-    const key = `classify:${JSON.stringify([asked.toLowerCase(), textParam.toLowerCase(), labelsParam.toLowerCase()])}`;
+    const key = requestKey();
     const hit = fromCache(key);
     if (hit) {
       sendAnswer(res, asked, hit);
@@ -1557,7 +1590,7 @@ function route(req: IncomingMessage, res: ServerResponse): void {
       firstValue(url, "query", "q", "question", "text", "input"),
       firstValue(url, "topic", "subject"),
     );
-    const key = `synth:${q.trim().toLowerCase()}`;
+    const key = requestKey();
     const hit = fromCache(key);
     if (hit) {
       sendAnswer(res, q, hit);
@@ -1586,20 +1619,22 @@ function route(req: IncomingMessage, res: ServerResponse): void {
       return;
     }
     const { chain, unread } = resolveGasChain(chainParam, q);
+    const several = chainParam ? [] : comparedChains(q);
+    const height = unread ? null : askedBlock(q);
 
     // Gas moves every block: Ethereum's eth_gasPrice moved 7.5% within one minute on 2026-11-16 (publicnode, sampled
     // every 6 s), and GAS_PRICE_GENERAL scored 0 in epoch 2103 against RPC miners at 0.79-1.0 while this route kept a
     // one-minute cache. A reading is reused for 5 s, under one 12 s block.
-    const key = `gas:${chain ?? unread ?? "-"}`;
+    const key = `gas:${several.length ? several.join("+") : chain ?? unread ?? "-"}${height === null ? "" : `@${height}`}`;
     const hit = fromCache(key);
     if (hit) {
-      sendAnswer(res, q, hit);
+      void withUsd(height === null ? withUsage(q, hit as GasResult) : hit as GasResult, height !== null).then((r) => sendAnswer(res, q, r));
       return;
     }
-    getGasPrice(chain, unread)
+    (height !== null ? getGasAtBlock(chain ?? "ethereum", height) : several.length ? compareGas(several) : getGasPrice(chain, unread))
       .then((r) => {
         if (r.verdict === "gas_price") toCache(key, r, GAS_CACHE_MS);
-        sendAnswer(res, q, r);
+        return withUsd(height === null ? withUsage(q, r) : r, height !== null).then((priced) => sendAnswer(res, q, priced));
       })
       .catch(() => upstreamUnavailable(res, "A gas price lookup", chain ?? "the network", q));
     return;
@@ -1619,7 +1654,7 @@ function route(req: IncomingMessage, res: ServerResponse): void {
       addressParam || symbolParam,
     );
 
-    const key = `fin:${(addressParam || symbolParam || q).toLowerCase().slice(0, 100)}`;
+    const key = requestKey();
     const hit = fromCache(key);
     if (hit) {
       sendAnswer(res, q, hit);
@@ -1760,7 +1795,7 @@ function route(req: IncomingMessage, res: ServerResponse): void {
       });
       return;
     }
-    const key = `papers:${q.trim().toLowerCase()}`;
+    const key = requestKey();
     const hit = fromCache(key);
     if (hit) {
       sendAnswer(res, q, academicAnswer(hit as PaperResult));
@@ -1801,7 +1836,7 @@ function route(req: IncomingMessage, res: ServerResponse): void {
       });
       return;
     }
-    const key = `translate:${q.trim().toLowerCase()}`;
+    const key = requestKey();
     // No restatement on translation answers: the recorded ground truths are
     // bare translations, and under the current champion every English word
     // wrapped around a non-Latin translation dilutes the one string being
@@ -1825,9 +1860,7 @@ function route(req: IncomingMessage, res: ServerResponse): void {
   if (mission) {
     const subject = mission.params.map((n) => firstValue(url, n).trim()).filter(Boolean).join(" ");
     const q = firstValue(url, "query", "q", "question", "text", "input");
-    const fold = (v: string): string => (mission.exact ? v : v.trim().toLowerCase());
-    // JSON, not a joined string: a "|" inside code or a prompt made two inputs share one key (security review, 2026-11-07).
-    const key = JSON.stringify([path, ...mission.params.map((n) => fold(firstValue(url, n))), fold(q)]);
+    const key = requestKey();
     const hit = fromCache(key);
     if (hit) {
       sendAnswer(res, q, hit);
@@ -1835,7 +1868,7 @@ function route(req: IncomingMessage, res: ServerResponse): void {
     }
     mission.run(q, (...names) => firstValue(url, ...names))
       .then((r) => {
-        if (!r.error) toCache(key, r);
+        if (!r.error) toCache(key, r, mission.ttlMs);
         sendAnswer(res, q, r);
       })
       .catch(() => upstreamUnavailable(res, mission.what, subject || "this request", q));

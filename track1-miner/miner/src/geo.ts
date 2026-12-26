@@ -41,6 +41,8 @@ export interface GeoResult {
   timezone: string | null;
   asn: string | null;
   organisation: string | null;
+  /** The network operator as the provider's `isp` field gives it (ipinfo has only one such field). */
+  isp?: string | null;
   /** True when ipinfo flags the address as anycast; absent otherwise. */
   anycast?: boolean;
   confidence: number;
@@ -308,6 +310,7 @@ function unknown(ip: string, why: string, hadIp = true): GeoResult {
     timezone: null,
     asn: null,
     organisation: null,
+    isp: null,
     confidence: 0,
     reason: hadIp
       ? `The location of the IP address ${ip} could not be determined: ${why}.`
@@ -373,6 +376,7 @@ export async function geolocate(rawIp: string, timeoutMs = DEFAULT_TIMEOUT_MS): 
       timezone: null,
       asn: null,
       organisation: null,
+      isp: null,
       confidence: 1,
       reason: special.reason,
       checked_at: new Date().toISOString(),
@@ -415,6 +419,7 @@ export async function geolocate(rawIp: string, timeoutMs = DEFAULT_TIMEOUT_MS): 
   let tz: string | null = null;
   let asn: string | null = null;
   let org: string | null = null;
+  let isp: string | null = null;
 
   const perProviderMs = Math.min(timeoutMs, 4000);
   const a0 = permitted(IP_API) ? await getJson(
@@ -441,6 +446,7 @@ export async function geolocate(rawIp: string, timeoutMs = DEFAULT_TIMEOUT_MS): 
     // the two disagree. The `as` field carries the same operator name, which is
     // the third corroboration that the operator is what belongs here.
     org = str(a0["isp"]) ?? str(a0["org"]);
+    isp = str(a0["isp"]);
   } else {
     const a = permitted(IPWHOIS) ? await getJson(`${IPWHOIS}${encodeURIComponent(ip)}`, perProviderMs) : null;
     if (a && a["success"] === true) {
@@ -455,6 +461,7 @@ export async function geolocate(rawIp: string, timeoutMs = DEFAULT_TIMEOUT_MS): 
       const conn = a["connection"] as Record<string, unknown> | undefined;
       asn = conn?.["asn"] != null ? `AS${String(conn["asn"])}` : null;
       org = str(conn?.["org"]) ?? str(conn?.["isp"]);
+      isp = str(conn?.["isp"]);
     } else {
       // Third provider, replacing ipapi.co, which answers HTTP 429 to keyless
       // callers (measured 2026-08-31) and so was not a failover at all.
@@ -477,6 +484,7 @@ export async function geolocate(rawIp: string, timeoutMs = DEFAULT_TIMEOUT_MS): 
       const asMatch = orgField.match(/^(AS\d+)\s*(.*)$/);
       asn = asMatch?.[1] ?? null;
       org = (asMatch?.[2] || orgField) || null;
+      isp = org;
     }
   }
 
@@ -491,7 +499,7 @@ export async function geolocate(rawIp: string, timeoutMs = DEFAULT_TIMEOUT_MS): 
   if (anycast) {
     return {
       ip, verdict: "anycast", city, region, country, country_code: cc, latitude: lat, longitude: lon, timezone: tz,
-      asn, organisation: org, confidence: 0.6, anycast: true,
+      asn, organisation: org, isp, confidence: 0.6, anycast: true,
       reason:
         `The IP address ${ip} is an anycast address${org ? ` operated by ${org}${asn ? ` (${asn})` : ""}` : ""}: it is ` +
         `announced from many locations at once, so which server answers depends on where the request comes from, and ` +
@@ -513,6 +521,7 @@ export async function geolocate(rawIp: string, timeoutMs = DEFAULT_TIMEOUT_MS): 
     timezone: tz,
     asn,
     organisation: org,
+    isp,
     confidence: city ? 0.95 : 0.7,
     // One sentence: operator first, then place — the order the reference answers
     // use. Everything else lives in the fields, and that is now a scoring rule

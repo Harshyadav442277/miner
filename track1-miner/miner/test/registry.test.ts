@@ -25,6 +25,18 @@ const record = (id: string, name: string, extra: Record<string, unknown> = {}) =
   },
 });
 
+test("shared registration numbers require disambiguation and conflicting identifiers never establish status", async t => {
+  const orig = globalThis.fetch;
+  t.after(() => { globalThis.fetch = orig; });
+  globalThis.fetch = async () => Response.json({ data: [record("A", "First"), record("B", "Second")] });
+  const ambiguous = await lookupRegistry("", "", "0805587591");
+  assert.equal(ambiguous.error, "ambiguous_company_number");
+  assert.equal(ambiguous.entity_status, undefined);
+  assert.equal(ambiguous.other_candidates?.length, 2);
+  const wrong = await lookupRegistry("", "", "99999999");
+  assert.equal(wrong.error, "identifier_conflict");
+});
+
 test("a live general company outranks a fund or a lapsed record of the same name", () => {
   const ranked = rankRecords("Tesla Inc", [
     record("FUND", "TESLA", { category: "FUND" }),
@@ -118,4 +130,9 @@ test("with GLEIF silent, the SEC-only answer is held to the jurisdiction asked (
   assert.match(de.reason, /incorporated in US-CA/);
   const ca = await lookupRegistry("", "Apple Inc.", "", "US-CA");
   assert.equal(ca.verdict, "found");
+});
+
+test("a headquarters question is answered with the headquarters", () => {
+  assert.equal(askedSentence("Where is Siemens AG headquartered?", "Siemens Aktiengesellschaft", "A", null, "DE", null, null, null, null, "Werner-von-Siemens-Str. 1, München"),
+    "For Siemens Aktiengesellschaft, its headquarters address is Werner-von-Siemens-Str. 1, München. ");
 });

@@ -90,8 +90,8 @@ async function callSymbol(urls: readonly string[], contract: string, timeoutMs: 
  * Any ERC-20's balance for a wallet: balanceOf and decimals() read with eth_call at the latest block, and the
  * contract's own symbol(). A contract that does not answer balanceOf or decimals() gives no figure.
  */
-export async function erc20Balance(urls: readonly string[], contract: string, wallet: string, timeoutMs: number, symbolHint: string | null): Promise<TokenBalance> {
-  const call = (data: string): Promise<bigint | null> => walletQuantity(urls, "eth_call", [{ to: contract, data }, "latest"], timeoutMs, true);
+export async function erc20Balance(urls: readonly string[], contract: string, wallet: string, timeoutMs: number, symbolHint: string | null, tag = "latest"): Promise<TokenBalance> {
+  const call = (data: string): Promise<bigint | null> => walletQuantity(urls, "eth_call", [{ to: contract, data }, tag], timeoutMs, true);
   const [raw, decimals, symbol] = await Promise.all([
     call(`0x70a08231${wallet.slice(2).toLowerCase().padStart(64, "0")}`), call("0x313ce567"), callSymbol(urls, contract, timeoutMs),
   ]);
@@ -101,7 +101,7 @@ export async function erc20Balance(urls: readonly string[], contract: string, wa
 }
 
 export async function tokenBalances(
-  symbols: string[], chain: string, address: string, urls: readonly string[], timeoutMs: number,
+  symbols: string[], chain: string, address: string, urls: readonly string[], timeoutMs: number, tag = "latest",
 ): Promise<TokenBalance[]> {
   return Promise.all(symbols.map(async symbol => {
     const contract = symbol === "USDC" ? USDC[chain] : symbol === "USDT" && chain === "ethereum"
@@ -109,7 +109,7 @@ export async function tokenBalances(
     if (!contract) return { symbol, contract: null, amount: null, error: "unsupported_token" };
     const raw = await walletQuantity(urls, "eth_call", [{
       to: contract, data: `0x70a08231${address.slice(2).toLowerCase().padStart(64, "0")}`,
-    }, "latest"], timeoutMs, true);
+    }, tag], timeoutMs, true);
     if (raw === null) return { symbol, contract, amount: null, error: "upstream_unavailable" };
     // All contracts above use six decimal places. Preserve all base units.
     const fraction = (raw % 1_000_000n).toString().padStart(6, "0").replace(/0+$/, "");

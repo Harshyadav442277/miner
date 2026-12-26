@@ -52,6 +52,46 @@ export function isPrefixCut(model: string, first: string): boolean {
   return m.length > 0 && f.length > m.length + 3 && f.startsWith(m);
 }
 
+// A full stop added at the 80 character limit can hide a cut through a phrase.
+// A complete clause before a comma or a separate explanation can stand alone.
+export function clippedForecast(brief: string, first: string): boolean {
+  const head = brief.trim().replace(/[.!?…]+$/, "").toLowerCase();
+  if (!head || !first.toLowerCase().startsWith(head + " ")) return false;
+  return !/^(?:because|although|though|since|but|while|if|unless|when)\b/i.test(first.slice(head.length + 1));
+}
+
+/** Only correct an explicit negation of the event asked about. A negative reason
+ * ("costs won't rise") can support a positive prediction about a different event. */
+export function negativeForecast(message: string, first: string): boolean {
+  const m = /^Likely:\s+(.{1,80}?)\s+(?:will not|won['’]t)\s+(.+)$/i.exec(first);
+  if (!m || !/^will\s/i.test(message) || /\b(?:not|or|unless|if)\b/i.test(message)) return false;
+  const words = (s: string) => s.toLowerCase().replace(/[.?!]+$/, "").replace(/\bevery\b/g, "all").split(/\s+/);
+  const asked = words(message.replace(/^will\s+/i, ""));
+  const predicted = words(m[1] + " " + m[2]);
+  return asked.length >= 2 && asked.every((word, i) => word === predicted[i] ||
+    (asked.slice(Math.max(0, i - 3), i).includes("all") && word === predicted[i] + "s"));
+}
+
+/** Keep the model's actual condition when a forecast's opening is too long for the brief. */
+export function forecastFallback(first: string, verdict: string): string {
+  const lead = verdict + ": ";
+  const body = first.replace(/^(?:Likely|Unlikely|Uncertain):\s*/i, "");
+  const condition = body.match(/\bdepends on (.+?)(?:, |[.!?]$)/i)?.[1];
+  const uncertainty = body.match(/^(.{3,52}) will decide whether\b/i)?.[1];
+  const core = body.split(/\s+(?:as|because|although|since|while)\s+/i)[0]!;
+  const options = [
+    core !== body && !/^(?:if|when|while|as|because)\b/i.test(core) && core,
+    condition && "it depends on " + condition,
+    uncertainty && "it depends on " + uncertainty,
+    body.replace(/^(?:growing|future|currently|ongoing)\s+/i, "").replace(/[.!?]$/, ""),
+  ];
+  for (const text of options) {
+    if (text && text.split(/\s+/).length >= 3 && !briefBroken(text) && lead.length + text.length < 80) return lead + text + ".";
+  }
+  return lead + (verdict === "Uncertain" ? "there is too little evidence for a firm prediction."
+    : verdict === "Likely" ? "the forecast favors this outcome." : "the forecast weighs against this outcome.");
+}
+
 /* ---------- facts that are stale or cannot be known ---------- */
 const STALE_FUTURE = /\b(?:has|have|had)\s*(?:not|n['’]t)\s+(?:yet\s+)?(?:occurred|happened|taken\s+place|been\s+(?:announced|decided|held|played|released|determined|chosen))\b|\bnot\s+(?:yet\s+)?(?:been\s+)?(?:announced|decided|held|played|released|determined)\s+yet\b|\bhasn['’]t\s+(?:been\s+)?(?:announced|decided|held|played|released|determined|happened|occurred)\s+yet\b/i;
 /**

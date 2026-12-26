@@ -8,6 +8,7 @@
  * needed, and a wrong answer is checkable.
  */
 import { leadSentence } from "./envelope";
+import { clauseValue, namedByKind } from "./content-clause";
 
 export type Want =
   | "quantities"
@@ -390,7 +391,8 @@ export function fieldNames(list: string): string[] {
   return String(list ?? "").replace(/\s+/g, " ").slice(0, 300)
     .split(/\s*,\s*(?:and\s+)?|\s+and\s+|\s*;\s*|\s*&\s*|\s*\|\s*/i)
     .map((n) => n.trim().replace(/^(?:the|its|their|a|an)\s+/i, "").replace(/[.:?!]+$/, "").trim())
-    .filter((n) => n && n.length <= 40).slice(0, 8);
+    // "…, both in kg" says how to write the values and names no field.
+    .filter((n) => n && n.length <= 40 && !/^(?:both|all|each)\b|^in\s+\S+$/i.test(n)).slice(0, 8);
 }
 
 function fieldValue(name: string, source: string, pairs: Array<[string, string]>, lead: string): { label: string; value: string } | null {
@@ -412,6 +414,8 @@ function fieldValue(name: string, source: string, pairs: Array<[string, string]>
     const value = money ?? (/\btitle\b|\bname\b/i.test(name) ? own.replace(/\s+by\s+[A-Z].*$/, "").replace(/^['"‘“]+|['"’”]+$/g, "") : own);
     return { label: pair[0], value };
   }
+  const beside = clauseValue(name, source) ?? namedByKind(name, source);
+  if (beside) return { label, value: beside };
   if (byline && /\btitle\b/i.test(name)) return { label, value: byline[1]!.replace(/^[^:]*:\s*/, "").replace(/^['"‘“]+|['"’”]+$/g, "") };
   if (/\bdate\b/i.test(name)) { const d = dates(source)[0]; return d ? { label, value: d } : null; }
   if (/\btotal\b|\bamount\b|\bprice\b|\bcost\b|\bbalance\b/i.test(name)) {
@@ -444,7 +448,9 @@ function fieldValue(name: string, source: string, pairs: Array<[string, string]>
     return org ? { label, value: org } : null;
   }
   if (/\bsize\b|\bweight\b|\blength\b|\bduration\b|\bdisplay\b|\bscreen\b|\bstorage\b|\bmemory\b/i.test(name)) {
-    const v = quantities(source)[0];
+    // With several quantities and none beside the field's words, which one is meant is not known.
+    const all = quantities(source);
+    const v = all.length === 1 ? all[0] : undefined;
     return v ? { label, value: v } : null;
   }
   // The parties to an agreement: the organisations and people the text names, in reading order (held-out H160).

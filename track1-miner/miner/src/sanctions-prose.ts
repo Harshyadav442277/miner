@@ -11,7 +11,7 @@ import { TITLES } from "./sanctions-names";
 const AROUND = new Set(("a about actually added against all allowed already also am american an and any anymore apply applies applicant are as at " +
   "banned be been being beneficiary birth blacklist blacklisted blocked born british business but buyer by called can check checks " +
   "chinese client company concern concerns contract contractor could counterparty currently customer date deal dealing delisted " +
-  "deliver designated designation did dob do does ear employee entity ever european export exporting firm from funds goods " +
+  "deliver designated designation did dob do does ear employee entity ever european export exporting face faces facing firm from funds goods " +
   "government had has have he her here his how i if imo in individual iranian is it its june legal legally like list listed " +
   "listing lists look may might money must my name named need new no nor not now number ofac officially ok okay on onboard " +
   "onboarding or organisation organization our partner pay payee paying payment person please really recipient remain remains " +
@@ -35,7 +35,8 @@ export function asksInSentence(text: string): boolean {
   return !t.startsWith("{") && t.split(/\s+/).length >= 3 && (ASKING.test(t) || OPENING.test(t));
 }
 
-const bare = (w: string): string => w.toLowerCase().replace(/^[.'’-]+|[.'’-]+$/g, "");
+/** "Un" written so is a Korean given name, not the United Nations: "Kim Jong Un" was read as "Kim Jong" and hit someone else. */
+const bare = (w: string): string => /^Un\b/.test(w) ? "un-name" : w.toLowerCase().replace(/^[.'’-]+|[.'’-]+$/g, "");
 
 /** Does what was read as a name still carry words of the sentence it came from? */
 export const carriesSentence = (name: string): boolean => name.split(/\s+/).some((w) => { const b = bare(w); return AROUND.has(b) && !JOINERS.has(b); });
@@ -66,6 +67,28 @@ export function proseNames(text: string): string[] {
     return r.length > 1 || (joined.length >= 4 && (!cased || /^\p{Lu}/u.test(joined)));
   }).map((r) => r.join(" "));
   return [...new Set(names)].slice(0, MOST);
+}
+
+/** Names screened from one list. A longer list is not cleared (screenSanctions). */
+export const LISTED = 12;
+
+/**
+ * The parts of a request written as a list ("A, B and C", "A or B"), each without the question's words at its ends; empty when
+ * it is no list. Unlike proseNames it keeps lowercase and short names: "Are Toyota and Honda and gazprombank sanctioned?" and
+ * "Toyota, VTB and Honda" were cleared with the listed party never compared (release review, 2026-12-25). Pure.
+ */
+export function listedNames(text: string): string[] {
+  const parts = text.slice(0, 500).split(/\s*[,;\n]\s*|\s+(?:and|or|&)\s+/i);
+  if (parts.length < 2) return [];
+  const edge = (w: string): boolean => { const b = bare(w.replace(/[?!:()"“”]/g, "")); return !b || AROUND.has(b) || JOINERS.has(b) || /^\d+$/.test(b); };
+  const names = parts.map((p) => {
+    const w = p.split(/\s+/).filter(Boolean);
+    if (/^\d+$/.test(w[0] ?? "")) return ""; // "12 Main Street" is an address
+    while (w.length && edge(w[0]!)) w.shift();
+    while (w.length && edge(w[w.length - 1]!)) w.pop();
+    return w.join(" ").replace(/['’]s$/i, "").replace(/^[("“‘']+|[)"”’'?!.:]+$/g, "");
+  }).filter((n) => /\p{L}.*\p{L}/u.test(n) && !PLACES.has(n.toLowerCase()));
+  return [...new Map(names.map((n) => [n.toLowerCase(), n])).values()];
 }
 
 const PARTS = 6;
@@ -109,7 +132,7 @@ export function nameParts(text: string): { parts: NamePart[]; dropped: boolean }
   for (const raw of t.split(/\s+/)) {
     if (/^[(\["“‘']/.test(raw)) close();
     const word = raw.replace(/['’]s(?=[^\p{L}\p{N}]*$)/iu, "").replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
-    const b = word.toLowerCase();
+    const b = word === "Un" ? "un-name" : word.toLowerCase();
     const title = TITLES.has(b);
     const lower = /^\p{Ll}/u.test(word) && !word.includes("-");
     const describes = cased && lower && word.length >= 4;
@@ -125,7 +148,8 @@ export function nameParts(text: string): { parts: NamePart[]; dropped: boolean }
     if (/['’]s[^\p{L}\p{N}]*$/iu.test(raw) || /[,;:?!.)\]”"]$/.test(raw)) close();
   }
   close();
-  const particle = (w: string): boolean => cased && /^\p{Ll}/u.test(w);
+  // "al-Assad" starts in lower case and is a surname: dropped as a particle, it cleared "Bashar al-Assad (Syria)" (2026-12-26).
+  const particle = (w: string): boolean => cased && /^\p{Ll}/u.test(w) && !/\p{Lu}/u.test(w);
   for (const r of runs) {
     while (r.words.length && particle(r.words[0]!)) {
       if (JOINING.has(r.words.shift()!.toLowerCase())) r.joined = true;
@@ -160,6 +184,24 @@ export function nameParts(text: string): { parts: NamePart[]; dropped: boolean }
   const out = new Map<string, NamePart>();
   for (const p of [...firm.slice(0, PARTS), ...loose.slice(0, LOOSE)]) if (!out.has(p.name.toLowerCase())) out.set(p.name.toLowerCase(), p);
   return { parts: [...out.values()], dropped: text.trim().length > READ || firm.length > PARTS || loose.length > LOOSE };
+}
+
+/**
+ * The name in a `name` value that carries more than a name: request wording ("Screen Rosneft against the UK list"), a birth date
+ * ("Viktor Bout, DOB 1967"), a bracketed note ("Bashar al-Assad (Syria)") or a description after a comma ("Kim Jong Un, DPRK
+ * leader"). Null when nothing is set aside. It is screened beside the whole text, never instead of it. Pure.
+ */
+export function describedName(text: string): string | null {
+  const t = text.slice(0, READ).trim();
+  if (t.startsWith("{")) return null;
+  let n = t.replace(/^(?:please\s+)?(?:screen|check|search|look\s+up|run|verify)\s+(?:the\s+name\s+)?(?=\S+)/i, (m) => (/\s(?:against|on|in)\s/i.test(t) ? "" : m));
+  if (n !== t) n = n.replace(/\s+(?:against|on|in)\s+(?:the\s+|all\s+|any\s+)?(?:[\p{L}.-]+\s+){0,6}?(?:sanctions?|lists?|SDN|OFAC)\b.*$/iu, "");
+  n = n.replace(/\s*[,;(]?\s*\b(?:DOB|D\.O\.B\.?|born|date\s+of\s+birth)\b.*$/i, "");
+  n = n.replace(/\s*\([^()]*\)\s*$/, "");
+  // After a comma, a lower-case word of four letters or more describes the party; "Ivanov, Sergey" has none.
+  n = n.replace(/,\s*(?:[^,]*\s)?\p{Ll}{4,}\b[^,]*$/u, "");
+  n = n.replace(/^["“‘']+|["”’',;:\s]+$/g, "").trim();
+  return n && n !== t && /\p{L}{2}/u.test(n) ? n : null;
 }
 
 /** The IMO number of a request that names a vessel by number alone. The lists are screened by name, and no IMO number is read. */

@@ -28,6 +28,7 @@
  * about the chain and is only ever made when a healthy endpoint said so.
  */
 
+import { chainIdIn } from "./chains";
 import { abiText, wholeUnits } from "./wallet-tokens";
 import { KNOWN_TOKENS } from "./known-tokens";
 import { BLOCKSCOUT, blockscoutReceipt } from "./blockscout-receipt";
@@ -102,7 +103,7 @@ const SYMBOL: Record<string, string> = {
 const EIP658_FROM: Record<string, number> = { ethereum: 4_370_000 };
 
 const CHAIN_WORDS: Array<[RegExp, string]> = [
-  [/\bbase\b/i, "base"],
+  [/\bbase\b(?![\s-]+(?:gas\s+)?fee)/i, "base"],
   [/\barbitrum\b|\barb\b/i, "arbitrum"],
   [/\boptimism\b|\bop\s+mainnet\b/i, "optimism"],
   [/\bpolygon\b|\bmatic\b|\bpos\b/i, "polygon"],
@@ -256,6 +257,8 @@ export interface TxFields {
   confirmations: number | null;
   /** The block's EIP-1559 base fee times gas used; null before London or when unread. */
   base_fee_wei: string | null;
+  /** The RPC hosts that report the same block hash at this height; null when fewer than two did. */
+  block_hash_confirmed_by?: string[] | null;
   /** Whether that base fee was burned: on Ethereum and Polygon PoS, not on rollups, where it goes to the sequencer. */
   base_fee_burned: boolean | null;
 }
@@ -400,7 +403,8 @@ export function resolveChain(
 ): { chain: string; conflict: string | null; explicit: boolean } {
   const read = readChainName(param);
   const named = read.kind === "named" ? read.chain : null;
-  const fromText = CHAIN_WORDS.find(([re]) => re.test(String(question ?? "")))?.[1] ?? null;
+  const byId = chainIdIn(question);
+  const fromText = (byId && RPCS[byId] ? byId : null) ?? CHAIN_WORDS.find(([re]) => re.test(String(question ?? "")))?.[1] ?? null;
   if (named && fromText && named !== fromText) return { chain: named, conflict: fromText, explicit: true };
   // `explicit` records whether the caller actually chose a chain. Ethereum is
   // the reading order, not an assertion, and a miss on a DEFAULTED chain is not
@@ -464,6 +468,20 @@ async function headAndBaseFee(chain: string, blockHex: string, budgetMs: number)
     }),
   ]);
   return { head, baseFee };
+}
+
+/** Which RPCs of the chain report this block hash for the height, and which report another. */
+async function blockHashAgreement(chain: string, blockHex: string, hash: string, budgetMs: number): Promise<{ same: string[]; differ: string[] }> {
+  const out = { same: [] as string[], differ: [] as string[] };
+  if (budgetMs <= 0) return out;
+  const reads = (RPCS[chain] ?? []).map(async (url) => {
+    const b = await rpc(url, "eth_getBlockByNumber", [blockHex, false]).catch(() => null) as { hash?: unknown } | null;
+    if (typeof b?.hash === "string") (b.hash.toLowerCase() === hash.toLowerCase() ? out.same : out.differ).push(new URL(url).hostname);
+  });
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  await Promise.race([Promise.all(reads), new Promise<void>((done) => { timer = setTimeout(done, Math.min(budgetMs, 2_000)); })]);
+  clearTimeout(timer);
+  return { same: [...out.same], differ: [...out.differ] };
 }
 
 async function rpc(url: string, method: string, params: unknown[]): Promise<unknown> {
@@ -768,6 +786,17 @@ export async function lookupTransaction(
           fee_wei: bs.fee === null ? null : bs.fee.toString(), confirmations: null, base_fee_wei: null, base_fee_burned: null },
       };
     }
+    // The caller named a chain and it is not there: say where it is instead of only that it is absent.
+    // Bounded: one hanging chain must not turn a known absence into a timeout.
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const elsewhere = searchedAll || Date.now() - started > 5_000 ? null
+      : (await Promise.race([searchChains(hash, searched), new Promise<{ chain: null }>((done) => { timer = setTimeout(() => done({ chain: null }), 2_500); })])).chain;
+    clearTimeout(timer);
+    if (elsewhere) {
+      const other = await lookupTransaction(hash, elsewhere, null, true);
+      return { hash, chain: searched, verdict: "not_found", confidence: 0.9,
+        reason: `No: ${hash} is not a transaction on ${searched}; it is on ${elsewhere}. ${other.reason}${note}` };
+    }
     return {
       hash, chain: searched, verdict: "not_found", confidence: 0.9,
       // Measured 2026-09-08 against champion 642 across three ground-truth
@@ -879,8 +908,12 @@ export async function lookupTransaction(
   // candidates were it cannot push the answer into the handler's 11 s watchdog;
   // a non-positive budget skips the lookup and writes the selector instead.
   const budget = Math.min(SELECTOR_BUDGET_MS, SELECTOR_DEADLINE_MS - (Date.now() - started));
-  const [called, chainState, moved] = await Promise.all([methodOf(tx, budget), headAndBaseFee(searched, tx.blockNumber, budget),
-    describeTransfers(searched, receipt.logs, budget).catch((): TokenTransfer[] => [])]);
+  const [called, chainState, moved, agreed] = await Promise.all([methodOf(tx, budget), headAndBaseFee(searched, tx.blockNumber, budget),
+    describeTransfers(searched, receipt.logs, budget).catch((): TokenTransfer[] => []),
+    tx.blockHash ? blockHashAgreement(searched, tx.blockNumber, tx.blockHash, budget) : Promise.resolve({ same: [], differ: [] })]);
+  const confirmedBy = agreed.same.length >= 2 && !agreed.differ.length ? agreed.same.slice(0, 2) : null;
+  const inBlock = confirmedBy ? `, whose hash ${tx.blockHash} is reported identically by ${confirmedBy.join(" and ")}` : "";
+  const forked = agreed.differ.length ? ` ${agreed.differ.join(" and ")} reports a different block hash at height ${block}, so this inclusion may be reorganised; ask again shortly.` : "";
   const method = methodClause(called);
   // The token transfers as figures: a receipt that "contains 1 token Transfer event" does not say what moved (G423).
   const movedText = moved.length
@@ -940,10 +973,10 @@ export async function lookupTransaction(
    * keeps every digit — see `toCoin`; a truncated value is a wrong figure.
    */
   return {
-    hash, chain: searched, verdict, confidence: 0.99,
+    hash, chain: searched, verdict, confidence: forked ? 0.5 : 0.99,
     reason:
       `Transaction ${hash} on ${searched} ` +
-      `${succeeded ? "succeeded" : "failed and was reverted"} in block ${block}. ` +
+      `${succeeded ? "succeeded" : "failed and was reverted"} in block ${block}${inBlock}.${forked} ` +
       `It ${succeeded ? "moved" : "attempted to move"} ${value} from ${short(tx.from)}` +
       `${tx.to ? ` to ${short(tx.to)}` : " to a new contract"}${method}.` +
       `${created}${erc20}${movedText}${settlement}` +
@@ -959,7 +992,7 @@ export async function lookupTransaction(
       token_transfer_details: moved.length ? moved : null,
       gas_used: gasUsed === null ? null : gasUsed.toString(),
       fee_wei: fee === null ? null : fee.toString(),
-      confirmations,
+      confirmations, ...(confirmedBy ? { block_hash_confirmed_by: confirmedBy } : {}),
       base_fee_wei: baseFee === null ? null : baseFee.toString(),
       base_fee_burned: chainState.baseFee === null ? null : BURNS_BASE_FEE.has(searched),
     }),

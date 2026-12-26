@@ -11,8 +11,11 @@
  * best matches the question, quoted with its citation. Nothing uncited ships.
  */
 import { phrase } from "./llm";
+import { sumReply } from "./chat-keyless";
+import { unitAnswer } from "./units";
 import { endsDangling } from "./dangling";
 import { currentFact } from "./currentfacts";
+import { asksReleaseDate, releasedProduct, releaseSentence } from "./release-date";
 
 const UA = "livecert-miner/1.0 (+https://miner-wine.vercel.app)";
 const WIKI = "https://en.wikipedia.org";
@@ -27,7 +30,7 @@ export interface QaResult {
   reason: string;
   error?: string;
   /** How the answer was written: phrased by a model from the sources, or quoted from them. */
-  method?: "model_phrased_from_sources" | "extracted_from_sources" | "model_general_knowledge" | "structured_record";
+  method?: "model_phrased_from_sources" | "extracted_from_sources" | "model_general_knowledge" | "structured_record" | "computed";
   citations?: Array<Omit<Source, "text">>;
 }
 
@@ -317,8 +320,16 @@ export async function citedAnswer(text: string, contextParam = ""): Promise<QaRe
     return { question, verdict: "not_in_sources", confidence: 0.3, citations,
       reason: "No reference article matching the question was found in Wikipedia, so no cited answer can be given. Supply a passage to answer from." };
   }
+  // A release date is read from the product's own article, with no model call.
+  const product = !supplied && asksReleaseDate(question) ? releasedProduct(question) : null;
+  const release = product ? releaseSentence(product, sources, sentences) : null;
+  if (release) {
+    const said = release.sentence.replace(/^(The|They|It|Both)\b/, (w) => w.toLowerCase());
+    return { question, verdict: "answered", confidence: 0.8, method: "extracted_from_sources", citations,
+      reason: `According to Wikipedia's "${release.title}" article, ${said.replace(/\.$/, "")} [${release.n}].` };
+  }
   const user = `${sources.map((s) => `[${s.n}] ${s.title}: ${s.text}`).join("\n\n")}\n\nQuestion: ${question}`;
-  const reply = await phrase({ system: SYSTEM, user, maxTokens: 220 });
+  const reply = await phrase({ system: SYSTEM, user, maxTokens: 220, polish: true });
   const tidy = reply === null ? null : normaliseCitations(reply);
   const phrased = tidy && !/[.!?]$/.test(tidy) ? `${tidy}.` : tidy;
   const where = (n: number): string => sources[n - 1]!.kind === "Wikipedia" ? `Wikipedia's "${sources[n - 1]!.title}"` : "the supplied text";
@@ -355,10 +366,13 @@ const KNOWLEDGE_SYSTEM =
  * general knowledge, and the answer says so. A question about a supplied passage keeps its honest "not in sources".
  */
 export async function answerQuestion(text: string, contextParam = ""): Promise<QaResult> {
+  // A sum or a unit conversion is computed, not looked up.
+  const computed = contextParam.trim() ? null : unitAnswer(String(text ?? "")) ?? sumReply(String(text ?? ""))?.reply ?? null;
+  if (computed) return { question: text.trim(), verdict: "answered", confidence: 0.99, method: "computed", citations: [], reason: computed };
   const r = await citedAnswer(text, contextParam);
   const supplied = Boolean(contextParam.trim()) || Boolean(suppliedContext(String(text ?? "").trim().slice(0, 6_000)));
   if (r.verdict !== "not_in_sources" || supplied || !r.question) return r;
-  const said = await phrase({ system: KNOWLEDGE_SYSTEM, user: r.question, maxTokens: 220 }).catch(() => null);
+  const said = await phrase({ system: KNOWLEDGE_SYSTEM, user: r.question, maxTokens: 220, polish: true }).catch(() => null);
   const answer = said?.replace(/\s+/g, " ").trim();
   if (!answer || /^the sources do not/i.test(answer) || answer.length < 12) return r;
   // A model that says it does not know, or sees no question, has not answered: "What is the capital of the made-up

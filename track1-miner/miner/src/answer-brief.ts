@@ -51,7 +51,7 @@ export async function webBrief(question: string, found: string, deadlineMs = BRI
   const q = String(question ?? "").trim();
   if (!q) return null;
   const raw = await phrase({ system: webSystem(now), user: JSON.stringify({ question: dataValue(q, 400), found: dataValue(found, 1_500) }),
-    maxTokens: JSON_REPLY_TOKENS, json: true, deadlineMs, clean: (r) => (briefFrom(r) ? r : null) });
+    maxTokens: JSON_REPLY_TOKENS, json: true, polish: true, deadlineMs, clean: (r) => (briefFrom(r) ? r : null) });
   const brief = briefFrom(raw);
   if (!brief) return null;
   const basis = parseObject(raw!)?.basis === "found" ? "found" : "knowledge";
@@ -67,6 +67,6 @@ export async function researchBrief(question: string, evidence: string, deadline
   const q = String(question ?? "").trim();
   if (!q) return null;
   const raw = await phrase({ system: found ? SYSTEM : KNOWLEDGE_SYSTEM, user: JSON.stringify(found ? { question: dataValue(q, 400), evidence: dataValue(evidence, 1_800) } : { question: dataValue(q, 400) }),
-    maxTokens: JSON_REPLY_TOKENS, json: true, deadlineMs, clean: (r) => (briefFrom(r) ? r : null) });
+    maxTokens: JSON_REPLY_TOKENS, json: true, polish: true, deadlineMs, clean: (r) => (briefFrom(r) ? r : null) });
   return briefFrom(raw);
 }

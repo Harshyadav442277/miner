@@ -16,14 +16,15 @@
  * is `unknown`, never a clean bill.
  */
 import { assertPublicHost } from "./guard";
-import { dataValue, fallbackAllowed, longAvailable, parseObject, phrase, type PhraseRequest } from "./llm";
+import { MODEL_HOST } from "./llm-quota";
+import { dataValue, parseObject, phrase, type PhraseRequest } from "./llm";
 import { statusOf } from "./urlscan-net";
 import { LINE_NOTE, numberLines } from "./review-validation";
 
 const OSV = "https://api.osv.dev/v1";
 const TIMEOUT_MS = Number(process.env.SECURITY_REVIEW_TIMEOUT_MS ?? 5_000);
 const MAX_PACKAGES = 20;
-const MAX_DETAILS = 12;
+const MAX_DETAILS = 150;
 const MAX_CODE = 8_000;
 
 export type SecurityVerdict = "Secure" | "Needs changes" | "Insecure";
@@ -61,6 +62,18 @@ const VERSION = String.raw`v?\d+(?:\.\d+){0,3}(?:[-+.][0-9A-Za-z.]+)?`;
  * 4.17.15") wins; otherwise `==` is PyPI, `@` is npm, two colons a Maven coordinate, a path with a dot a Go module.
  * Lines of a requirements.txt or of package.json dependencies are read the same way. Pure.
  */
+const SAID: Array<[RegExp, PackageSpec["ecosystem"]]> = [
+  [/\b(?:crates?|cargo|rust)\b/i, "crates.io"], [/\b(?:ruby ?gems?|ruby)\b/i, "RubyGems"], [/\b(?:pypi|pip|python)\b/i, "PyPI"],
+  [/\b(?:golang|go module)\b/i, "Go"], [/\b(?:composer|packagist|php)\b/i, "Packagist"], [/\bnuget\b/i, "NuGet"], [/\bmaven\b/i, "Maven"],
+];
+
+/** Packages common enough that the name alone says the registry. */
+const WELL_KNOWN: Record<string, [PackageSpec["ecosystem"], string]> = {
+  lodash: ["npm", "lodash"], express: ["npm", "express"], axios: ["npm", "axios"], minimist: ["npm", "minimist"], jquery: ["npm", "jquery"],
+  requests: ["PyPI", "requests"], django: ["PyPI", "django"], flask: ["PyPI", "flask"], urllib3: ["PyPI", "urllib3"], pillow: ["PyPI", "pillow"], numpy: ["PyPI", "numpy"],
+  rails: ["RubyGems", "rails"], "log4j-core": ["Maven", "org.apache.logging.log4j:log4j-core"], "jackson-databind": ["Maven", "com.fasterxml.jackson.core:jackson-databind"],
+};
+
 export function parsePackages(target: string): PackageSpec[] {
   const out: PackageSpec[] = [];
   const add = (ecosystem: PackageSpec["ecosystem"], name: string, version: string): void => {
@@ -73,6 +86,10 @@ export function parsePackages(target: string): PackageSpec[] {
   for (const m of text.matchAll(new RegExp(String.raw`\b(npm|node|pypi|pip|python|maven|java|go|golang|cargo|crates(?:\.io)?|rust|gem|rubygems|ruby|composer|packagist|nuget)\b[:\s]+(?:(?:package|module|library|dependency)\s+)?(@?[\w./-]+?(?::[\w.-]+)?)(?:@|==|\s+(?:version\s+)?|:)(${VERSION})\b`, "gi"))) {
     add(ECOSYSTEMS[m[1]!.toLowerCase()]!, m[2]!, m[3]!);
   }
+  // "version 0.14.0 of the Python package eth-account": the version was dropped and the latest checked (production, 2026-12-25)
+  for (const m of text.matchAll(new RegExp(String.raw`\b(?:version|release|v)\s*(${VERSION})\s+of\s+(?:the\s+)?(npm|node|pypi|pip|python|cargo|rust|ruby|go|nuget|composer|java|maven)\s+(?:package|module|library|crate|gem|dependency)\s+["'\x60]?(@?[\w-]+(?:[./:][\w-]+)*)`, "gi"))) {
+    add(ECOSYSTEMS[m[2]!.toLowerCase()]!, m[3]!, m[1]!);
+  }
   // package.json: "lodash": "4.17.15" / "^4.17.15"
   for (const m of text.matchAll(new RegExp(String.raw`"(@?[a-z0-9][\w.-]*(?:/[\w.-]+)?)"\s*:\s*"[\^~=]?(${VERSION})"`, "gi"))) add("npm", m[1]!, m[2]!);
   // requirements.txt: requests==2.19.0
@@ -81,9 +98,21 @@ export function parsePackages(target: string): PackageSpec[] {
   for (const m of text.matchAll(new RegExp(String.raw`\b([a-z][\w-]*(?:\.[\w-]+)+):([\w.-]+):(${VERSION})\b`, "g"))) add("Maven", `${m[1]}:${m[2]}`, m[3]!);
   // Go module: github.com/x/y@v1.2.3
   for (const m of text.matchAll(new RegExp(String.raw`\b((?:[a-z0-9-]+\.)+[a-z]{2,}/[\w./-]+)@(${VERSION})\b`, "g"))) add("Go", m[1]!, m[2]!);
-  // npm: lodash@4.17.15, @babel/core@7.0.0 (not an e-mail address, not a Go path)
+  // npm: lodash@4.17.15, @babel/core@7.0.0 (not an e-mail address, not a Go path). An ecosystem named anywhere wins over
+  // that default: "openssl crate openssl@0.10.55 (Rust)" was checked as npm (held-out, 2026-12-25).
+  const said = /\b(?:npm|node(?:\.js)?|javascript)\b/i.test(text) ? null : SAID.find(([re]) => re.test(text))?.[1] ?? null;
   for (const m of text.matchAll(new RegExp(String.raw`(?:^|[\s,;(])((?:@[a-z0-9][\w.-]*/)?[a-z0-9][\w.-]*)@(${VERSION})\b`, "gi"))) {
-    if (!m[1]!.includes(".") || m[1]!.startsWith("@")) add("npm", m[1]!, m[2]!);
+    if (!m[1]!.includes(".") || m[1]!.startsWith("@")) {
+      const known = said || m[1]!.startsWith("@") ? undefined : WELL_KNOWN[m[1]!.toLowerCase()];
+      add(known?.[0] ?? (m[1]!.startsWith("@") ? "npm" : said ?? "npm"), known?.[1] ?? m[1]!, m[2]!);
+    }
+  }
+  // "Is lodash 4.17.20 safe?" names no ecosystem, and was left to a model (production, 2026-12-25).
+  if (!out.length) {
+    for (const m of text.matchAll(new RegExp(String.raw`(?<![\w./-])([a-z][\w.-]*)\s+(?:version\s+|v)?(${VERSION})\b`, "gi"))) {
+      const known = WELL_KNOWN[m[1]!.toLowerCase()];
+      if (known) add(known[0], known[1], m[2]!);
+    }
   }
   return out.slice(0, MAX_PACKAGES);
 }
@@ -205,7 +234,7 @@ async function osvJson(path: string, body?: unknown): Promise<unknown> {
   return r.json();
 }
 
-interface OsvVuln { id?: string; aliases?: string[]; summary?: string; details?: string; database_specific?: { severity?: string }; severity?: Array<{ type?: string; score?: string }> }
+interface OsvVuln { id?: string; affected?: Array<{ package?: { name?: string }; ranges?: Array<{ type?: string; events?: Array<{ fixed?: string }> }> }>; aliases?: string[]; summary?: string; details?: string; database_specific?: { severity?: string }; severity?: Array<{ type?: string; score?: string }> }
 
 /** A vulnerability's severity from its record: the advisory's own word (GHSA), else unknown. Pure. */
 export function osvSeverity(v: OsvVuln): SecurityFinding["severity"] {
@@ -220,6 +249,15 @@ export function osvSeverity(v: OsvVuln): SecurityFinding["severity"] {
 export function issueId(v: OsvVuln): string {
   const cve = (v.aliases ?? []).find((a) => /^CVE-\d{4}-\d+$/.test(a));
   return cve && v.id && cve !== v.id ? `${cve} (${v.id})` : (v.id ?? cve ?? "unknown");
+}
+
+/** The first release after `version` that the record lists as fixing it, or null. Commit ranges are not releases. Pure. */
+export function fixedIn(v: OsvVuln, name: string, version: string): string | null {
+  const cmp = (a: string, b: string): number => a.localeCompare(b, "en", { numeric: true });
+  const fixes = (v.affected ?? []).filter((a) => a.package?.name?.toLowerCase() === name.toLowerCase())
+    .flatMap((a) => a.ranges ?? []).filter((r) => r.type !== "GIT")
+    .flatMap((r) => r.events ?? []).map((e) => e.fixed).filter((x): x is string => !!x && cmp(x, version) > 0);
+  return fixes.sort(cmp)[0] ?? null;
 }
 
 /**
@@ -238,7 +276,9 @@ export function mergeAliases(vulns: OsvVuln[]): OsvVuln[] {
     if (better(v) > better(g.best)) g.best = { ...v, aliases: [...new Set([...(v.aliases ?? []), ...(g.best.aliases ?? [])])] };
     else g.best = { ...g.best, aliases: [...new Set([...(g.best.aliases ?? []), ...(v.aliases ?? [])])] };
   }
-  return groups.map((g) => g.best);
+  // Two groups that a later record joined are one: merge until nothing more overlaps.
+  return groups.length < vulns.length && groups.some((g, i) => groups.slice(i + 1).some((h) => [...h.keys].some((k) => g.keys.has(k))))
+    ? mergeAliases(groups.map((g) => ({ ...g.best, aliases: [...g.keys] }))) : groups.map((g) => g.best);
 }
 
 /** `published`: the versions were just read from their registry, so it is not asked again (time budget: 15 s in all). */
@@ -256,10 +296,11 @@ async function reviewPackages(target: string, pkgs: PackageSpec[], published = f
   const details = await Promise.all(ids.slice(0, MAX_DETAILS).map((id) => osvJson(`/vulns/${encodeURIComponent(id)}`).then((v) => v as OsvVuln).catch(() => ({ id }) as OsvVuln)));
   const byId = new Map(details.map((v) => [v.id, v]));
   const findings = sorted(perPkg.flatMap(({ p, ids: vs }) => mergeAliases(vs.map((id) => byId.get(id) ?? { id })).map((v) =>
-    ({ id: issueId(v), severity: osvSeverity(v), title: dataValue(v.summary ?? v.details ?? "", 160) || "Known vulnerability", where: `${p.name}@${p.version} (${p.ecosystem})` }))));
+    ({ id: issueId(v), severity: osvSeverity(v), title: dataValue(v.summary ?? v.details ?? "", 160) || "Known vulnerability", where: `${p.name}@${p.version} (${p.ecosystem})`,
+      fix: fixedIn(v, p.name, p.version) ? `Fixed in ${p.name} ${fixedIn(v, p.name, p.version)}` : null }))));
   const verdict = verdictOf(findings);
   const named = pkgs.map((p) => `${p.name}@${p.version}`).join(", ");
-  const top = findings.slice(0, 3).map((f) => `${f.id.replace(/ \(.*\)$/, "")} (${f.severity}${pkgs.length > 1 ? `, ${f.where}` : ""})`).join(", ");
+  const top = findings.slice(0, 3).map((f) => `${f.id.replace(/ \(.*\)$/, "")} (${f.severity}${pkgs.length > 1 ? `, ${f.where}` : ""}${f.fix ? `, ${f.fix.replace(/^Fixed in \S+ /, "fixed in ")}` : ""})`).join(", ");
   // OSV lists nothing for a name nobody published either: only a release the registry has can be called Secure.
   const clean = perPkg.filter((x) => !x.ids.length).map((x) => x.p);
   const exists = published ? clean.map(() => true) : await Promise.all(clean.map(releaseExists));
@@ -373,15 +414,21 @@ export function describedTarget(target: string): boolean {
 }
 
 async function reviewCode(target: string, kind: "code" | "described" = "code"): Promise<SecurityReviewResult> {
-  const base = { target: target.slice(0, 200), target_kind: kind, source: "Groq-hosted language model review (gpt-oss-120b, falling back to qwen3.8-27b and gpt-oss-20b)" };
+  const base = { target: target.slice(0, 200), target_kind: kind, source: `${MODEL_HOST}-hosted language model review (gpt-oss-120b, falling back to qwen3.8-27b and gpt-oss-20b${MODEL_HOST === "Groq" ? "" : ", then gemma-4-26b"})` };
   const req: PhraseRequest = { system: kind === "code" ? CODE_SYSTEM + LINE_NOTE : DESCRIBED_SYSTEM, user: JSON.stringify({ target: kind === "code" ? numberLines(target.slice(0, MAX_CODE)) : target.slice(0, MAX_CODE) }), maxTokens: 1_400, long: true, json: true,
     clean: (r) => (parseCodeReview(r) ? r : null) };
-  const via = longAvailable(req) ? req : fallbackAllowed() ? { ...req, long: false, maxTokens: 900, deadlineMs: 4_500 } : null;
-  const raw = via ? await phrase(via) : null;
+  const raw = await phrase(req);
   const got = parseCodeReview(raw);
   if (!got) {
     return { ...base, verdict: "unknown", vulnerability_count: null, issues: [], findings: [], summary: null, confidence: 0, error: "upstream_unavailable",
       reason: "Unknown: the reviewing model did not return a complete review in time, so no verdict is given. Retrying shortly should succeed." };
+  }
+  // Nothing was examined for a target only named or asked about, so no finding is not "Secure" ("Secure:" opened the
+  // answer to "Will anacron backdoor impact Linux systems?", live 2026-12-26).
+  if (kind === "described" && !got.findings.length) {
+    const unsure = `No verdict: nothing in what was sent shows a weakness, and no code, package version or advisory record was examined. ${got.summary.replace(/^(?:secure|insecure|needs changes)\s*[:.-]\s*/i, "")}`;
+    return { ...base, verdict: "insufficient_input", vulnerability_count: null, issues: [], findings: [], summary: unsure, confidence: 0.3, error: "nothing_to_examine",
+      reason: `${unsure} Send the code, or a package with its version, for a verdict.` };
   }
   const verdict = verdictOf(got.findings);
   const listed = got.findings.map((f, i) => `${i + 1}) ${f.severity} ${f.id}${f.where ? ` at ${f.where}` : ""}: ${f.title}${f.fix ? ` Fix: ${f.fix}` : ""}`).join(" ");

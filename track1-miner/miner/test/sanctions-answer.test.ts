@@ -8,16 +8,16 @@ const base = { checked_at: "t", licensing: { x: 1 }, receipt: { id: "r" }, reaso
 
 test("a name that is not listed is served whole, with the sentence as answer and summary", () => {
   const b = { ...base, answer: "No match: ...", matched: false, name: "Kraken", subject: "Kraken", subject_type: "company", verdict: "no_match", matches: [] };
-  const sentence = 'No match for "Kraken" was found on the OFAC SDN, UK Sanctions List lists, screened against 26105 records. This does not rule out other sanctions or watch lists.';
+  const sentence = 'No match for "Kraken" was found on the OFAC SDN and UK lists, screened against 26105 records. This does not rule out other sanctions or watch lists.';
   assert.deepEqual(served("/sanctions-screen", b), { ...b, answer: sentence, summary: sentence });
 });
 
-test("an exact hit is a match and a fuzzy one a possible match, with the identity caveat", () => {
+test("the sentence says match or possible match as the verdict does, with the identity caveat", () => {
   const hit = { list: "OFAC SDN", name: "BOUT, Viktor", matched_name: "BOUT, Viktor", type: "individual", programs: ["DRCONGO"], score: 0.95 };
   const exact = { ...base, matched: true, name: "Lazarus Group", subject: "Lazarus Group", verdict: "match", matches: [{ ...hit, matched_name: "LAZARUS GROUP", programs: ["DPRK3"], type: "entity", score: 1 }] };
   assert.equal(sanctionsSentence(exact), '"Lazarus Group" is a match for "LAZARUS GROUP" (entity) on the US Treasury OFAC Specially Designated Nationals (SDN) list under the program DPRK3, screened against 26105 records, match score 1. A name match alone does not establish identity. This does not rule out other sanctions or watch lists.');
   const fuzzy = { ...base, matched: true, name: "Viktor Bout", subject: "Viktor Bout", verdict: "match", matches: [hit] };
-  assert.match(sanctionsSentence(fuzzy) ?? "", /is a possible match for "BOUT, Viktor" \(individual\) .*score 0\.95\./);
+  assert.match(sanctionsSentence(fuzzy) ?? "", /is a match for "BOUT, Viktor" \(individual\) .*score 0\.95\./);
   assert.match(sanctionsSentence({ ...fuzzy, verdict: "possible_match" }) ?? "", /a possible match/);
 });
 
@@ -50,4 +50,11 @@ test("a name screen over the UK and EU lists carries their licence notices; a wa
   assert.match(lean.attribution ?? "", /Open Government Licence v3\.0.*CC BY 4\.0/);
   const w = { ...b, subject_type: "wallet", name: "0xabc", subject: "0xabc" };
   assert.equal((served("/sanctions-screen", w) as { attribution?: string }).attribution, undefined);
+});
+
+test("a match on several lists names each of them; one whose birth year differs is left out", () => {
+  const hit = { list: "OFAC SDN", name: "PUTIN, Vladimir", matched_name: "PUTIN, Vladimir", type: "individual", programs: ["X"], score: 1, dob_check: "not_given" };
+  const s = sanctionsSentence({ ...base, matched: true, name: "Vladimir Putin", subject: "Vladimir Putin", verdict: "match",
+    matches: [hit, { ...hit, list: "UK Sanctions List" }, { ...hit, list: "EU Financial Sanctions Consolidated List", dob_check: "differs" }] }) ?? "";
+  assert.match(s, /Entries of that name are also on the UK Sanctions List \(FCDO\)\. A name match alone/);
 });

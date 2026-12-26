@@ -33,14 +33,16 @@ const RECENT = /\b(?:this\s+year(?:['’]s)?|latest|most\s+recent|newest|recent)
  * or "winners / laureates", for one prize, in a year named or "this year" / "latest": "Who was the first woman to win the Nobel Prize
  * in Physics?" and "Has Elon Musk won …?" are other questions, and the latest laureates would answer them wrongly. Pure.
  */
-export function nobelAsked(question: string): NobelAsked | null {
-  const q = String(question ?? "");
+export function nobelAsked(question: string, now = new Date()): NobelAsked | null {
+  const q = String(question ?? "").replace(/^\s*resolve (?:the )?outcome of (?:the )?(?=.{0,30}\bnobel\b)/i, "Who won the ");
   if (!/\bnobel\b/i.test(q) || OTHER.test(q.replace(/\bmost\s+recent\b/i, ""))) return null;
   if (!/^\s*who\s+(?:won|got|received|was\s+awarded|were\s+awarded|are|is|were|was)\b|\b(?:winners?|laureates?)\b/i.test(q)) return null;
   const hit = PRIZES.filter(([re]) => re.test(q));
-  const years = q.match(/\b(?:19|20)\d\d\b/g) ?? [];
+  const years = [...new Set(q.match(/\b(?:19|20)\d\d\b/g) ?? [])];
   if (hit.length !== 1 || years.length > 1 || (!years.length && !RECENT.test(q))) return null;
-  return { item: hit[0]![1], prize: hit[0]![2], year: years.length ? Number(years[0]) : null };
+  // "Latest" can refer to last year's award. "This year" must never do so.
+  const year = years.length ? Number(years[0]) : /\bthis\s+year\b/i.test(q) ? now.getUTCFullYear() : null;
+  return { item: hit[0]![1], prize: hit[0]![2], year };
 }
 
 export interface Laureates { prize: string; year: number; names: string[]; urls: string[] }
@@ -59,10 +61,10 @@ export function laureatesOf(asked: NobelAsked, rows: Row[]): Laureates | null {
   return { prize: asked.prize, year, names: [...new Set(of.map((r) => r.name))], urls };
 }
 
-export async function nobelLaureates(question: string): Promise<Laureates | null> {
-  const asked = nobelAsked(question);
+export async function nobelLaureates(question: string, now = new Date()): Promise<Laureates | null> {
+  const asked = nobelAsked(question, now);
   if (!asked) return null;
-  const since = asked.year ?? new Date().getUTCFullYear() - 1;
+  const since = asked.year ?? now.getUTCFullYear() - 1;
   const query = `SELECT ?p ?pLabel ?t WHERE { ?p p:P166 ?s. ?s ps:P166 wd:${asked.item}; pq:P585 ?t. ` +
     `FILTER(YEAR(?t) >= ${since}${asked.year ? ` && YEAR(?t) <= ${asked.year}` : ""}) ` +
     `SERVICE wikibase:label { bd:serviceParam wikibase:language "en,mul,de,fr,es". } }`;

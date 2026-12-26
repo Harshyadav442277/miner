@@ -34,6 +34,8 @@
  * is coverage rather than hedging.
  */
 
+import { chainIdIn, chainIdsIn } from "./chains";
+
 const TIMEOUT_MS = Number(process.env.GAS_TIMEOUT_MS ?? 4_000);
 
 /**
@@ -97,7 +99,8 @@ const TESTNET = /\b(sepolia|holesky|hoodi|goerli|görli|ropsten|rinkeby|kovan|am
  * for the same reason.
  */
 const CHAIN_WORDS: Array<[RegExp, string]> = [
-  [/\bbase\b/i, "base"],
+  // "The base fee on Arbitrum" names a fee, not the chain Base.
+  [/\bbase\b(?!\s+fee\b)/i, "base"],
   [/\barbitrum\b|\barb\b/i, "arbitrum"],
   [/\boptimism\b|\bop\s+mainnet\b/i, "optimism"],
   [/\bpolygon\b|\bmatic\b/i, "polygon"],
@@ -123,6 +126,8 @@ const UNREAD: Array<[RegExp, string]> = [
 export type GasVerdict = "gas_price" | "unsupported_chain" | "unknown";
 
 export interface GasResult {
+  next_block_base_fee_wei?: string;
+  projected_block?: number;
   chain: string | null;
   gwei: number | null;
   base_fee_gwei: number | null;
@@ -184,7 +189,7 @@ export function resolveChain(
   if (id) return CHAIN_IDS[id] ? { chain: CHAIN_IDS[id]!, explicit: true, unread: null } : { chain: null, explicit: true, unread: `chain id ${id}` };
   if (PARAM_ALIASES[p]) return { chain: PARAM_ALIASES[p]!, explicit: true, unread: null };
 
-  const named = CHAIN_WORDS.find(([re]) => re.test(text))?.[1] ?? null;
+  const named = chainIdIn(question) ?? CHAIN_WORDS.find(([re]) => re.test(text))?.[1] ?? null;
   if (named) return { chain: named, explicit: true, unread: null };
 
   const cannot = UNREAD.find(([re]) => re.test(text))?.[1] ?? null;
@@ -244,7 +249,16 @@ export function roundedGwei(gwei: number): string {
   return gwei.toFixed(Math.min(20, 1 - Math.floor(Math.log10(gwei)))).replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");
 }
 
-interface Reading { gwei: number; baseFee: number | null; block: number }
+/** Ethereum EIP-1559 only. Integer division and minimum upward change matter. */
+export function nextBaseFee(fee: bigint, used: bigint, limit: bigint): bigint | null {
+  const target = limit / 2n;
+  if (fee < 0n || target === 0n || used < 0n || used > limit) return null;
+  if (used === target) return fee;
+  const delta = fee * (used > target ? used - target : target - used) / target / 8n;
+  return used > target ? fee + (delta || 1n) : fee - delta;
+}
+
+interface Reading { gwei: number; baseFee: number | null; block: number; next: bigint | null }
 
 async function readGas(chain: string): Promise<Reading | null> {
   for (const url of RPCS[chain] ?? []) {
@@ -253,7 +267,7 @@ async function readGas(chain: string): Promise<Reading | null> {
         rpc(url, "eth_gasPrice", []),
         rpc(url, "eth_getBlockByNumber", ["latest", false]),
       ]);
-      const block = blk as { number?: string; baseFeePerGas?: string } | null;
+      const block = blk as { number?: string; baseFeePerGas?: string; gasUsed?: string; gasLimit?: string } | null;
       if (typeof gp !== "string" || !block?.number) continue;
       const baseFee = block.baseFeePerGas ? Number(BigInt(block.baseFeePerGas)) / 1e9 : null;
       // A price below the block's own base fee cannot be paid in that block, and
@@ -262,7 +276,9 @@ async function readGas(chain: string): Promise<Reading | null> {
       // heads. The base fee is the floor of the quoted price.
       const gwei = Math.max(Number(BigInt(gp)) / 1e9, baseFee ?? 0);
       if (!Number.isFinite(gwei)) continue;
-      return { gwei, baseFee, block: Number(BigInt(block.number)) };
+      const next = chain === "ethereum" && block.baseFeePerGas && block.gasUsed && block.gasLimit
+        ? nextBaseFee(BigInt(block.baseFeePerGas), BigInt(block.gasUsed), BigInt(block.gasLimit)) : null;
+      return { gwei, baseFee, block: Number(BigInt(block.number)), next };
     } catch {
       // Try the next endpoint. One provider refusing is not a fee level.
     }
@@ -344,6 +360,7 @@ export async function getGasPrice(chain: string | null, unread: string | null = 
 
   return {
     chain: target, gwei, base_fee_gwei: baseFee, priority_gwei: priority, block,
+    ...(reading.next === null ? {} : { next_block_base_fee_wei: reading.next.toString(), projected_block: block + 1 }),
     verdict: "gas_price", confidence: 0.95,
     reason:
       `The current gas price on ${named} is ${exact} Gwei${both}, ` +
@@ -351,4 +368,125 @@ export async function getGasPrice(chain: string | null, unread: string | null = 
       `transfer costs about ${transferCost}. This is the transaction fee level, ` +
       `not the price of ${coin}.${assumed}`,
   };
+}
+
+/** The chains a question compares, in the order named; empty for a question about one. "ETH" alone names a coin here, not a chain. Pure. */
+export function comparedChains(question: string): string[] {
+  const q = String(question ?? "");
+  if (!/\bcompar|\bvs\b|\bversus\b|\bcheap|\blow|\bhigh|\band\b|\bor\b|\bbetween\b/i.test(q)) return [];
+  const words = CHAIN_WORDS.map(([re, chain]) => ({ chain, i: q.search(chain === "ethereum" ? /\bethereum\b(?!\s+(?:l2|layer|rollup))/i : re) })).filter((x) => x.i >= 0);
+  const at = [...words, ...chainIdsIn(q).filter((x) => !words.some((w) => w.chain === x.chain))];
+  return at.length < 2 ? [] : at.sort((a, b) => a.i - b.i).slice(0, 4).map((x) => x.chain);
+}
+
+/** Each chain's fee read now, cheapest named: "Compare gas prices on Base and Arbitrum" was answered for Base alone (2026-12-25). */
+export async function compareGas(chains: string[]): Promise<GasResult & { chains?: Array<Pick<GasResult, "chain" | "gwei" | "block">> }> {
+  const all = await Promise.all(chains.map((c) => getGasPrice(c)));
+  const read = all.filter((r) => r.gwei !== null);
+  if (read.length < 2) return all.find((r) => r.gwei !== null) ?? all[0]!;
+  const low = read.reduce((a, b) => (b.gwei! < a.gwei! ? b : a));
+  const missing = chains.filter((_, i) => all[i]!.gwei === null);
+  const label = (c: string | null): string => LABEL[c!] ?? c![0]!.toUpperCase() + c!.slice(1);
+  return { ...read[0]!, chains: read.map(({ chain, gwei, block }) => ({ chain, gwei, block })),
+    reason: `The current gas price is ${read.map((r) => `${fmtGwei(r.gwei!)} Gwei on ${label(r.chain)} (block ${r.block!.toLocaleString("en-US")})`).join(" and ")}, so ${label(low.chain)} is the lowest.` +
+      `${missing.length ? ` ${missing.map(label).join(" and ")} could not be read.` : ""} A layer 2's full fee also carries a data charge for Ethereum, which this figure leaves out.` };
+}
+
+/** Typical gas for the action a question prices. An assumption, and the answer says so. Pure. */
+export function askedUsage(question: string): { gas: number; what: string } | null {
+  const q = String(question ?? "");
+  if (/\bswap(?:s|ping)?\b|\buniswap\b/i.test(q)) return { gas: 150_000, what: "a simple token swap on a DEX" };
+  const token = q.match(/\b(USDC|USDT|DAI)\b/i)?.[1]?.toUpperCase() ?? (/\berc-?20\b|\btokens?\b|\bstablecoins?\b/i.test(q) ? "ERC-20 token" : null);
+  return token && /\b(?:transfer(?:s|ring)?|send(?:s|ing)?|pay(?:ing)?|move|moving)\b/i.test(q) ? { gas: 65_000, what: `a ${token} transfer`.replace("a ERC", "an ERC") } : null;
+}
+
+/** The block a question names, or null. Pure. */
+export function askedBlock(question: string): number | null {
+  const m = String(question ?? "").match(/\bblock(?:\s+(?:number|height))?\s*#?\s*(\d[\d,]{0,14})\b(?!\.\d|\s*(?:%|(?:minutes?|mins?|seconds?|secs?|hours?|days?|gwei|confirmations?|times?|transactions?|txs?)\b))/i);
+  return m ? Number(m[1]!.replace(/,/g, "")) : null;
+}
+
+/** Chains whose full fee also carries a charge for posting data to Ethereum. */
+const DATA_FEE = new Set(["base", "optimism", "arbitrum", "linea", "scroll", "zksync"]);
+
+/** Decimal, never scientific: a layer 2 transfer is a fraction of a millionth of an ether. */
+const inCoin = (gweiTotal: number, coin: string): string => `${(gweiTotal / 1e9).toFixed(12).replace(/0+$/, "").replace(/\.$/, "")} ${coin}`;
+
+/** A cost question answered with a cost: the action's assumed gas times the price just read, stated first. Pure. */
+export function withUsage<T extends GasResult & { chains?: Array<Pick<GasResult, "chain" | "gwei" | "block">> }>(question: string, r: T): T & { estimated_gas?: number } {
+  const use = askedUsage(question);
+  if (!use || r.verdict !== "gas_price" || r.gwei === null || r.projected_block === -1) return r;
+  const rows = r.chains ?? [{ chain: r.chain, gwei: r.gwei, block: r.block }];
+  const parts = rows.map((x) => `about ${inCoin(x.gwei! * use.gas, COIN[x.chain!] ?? "ETH")} on ${LABEL[x.chain!] ?? x.chain} (${fmtGwei(x.gwei!)} Gwei at block ${x.block!.toLocaleString("en-US")})`);
+  const data = rows.some((x) => DATA_FEE.has(x.chain!)) ? " On a layer 2 the total also includes a charge for posting data to Ethereum, which this leaves out." : "";
+  return { ...r, estimated_gas: use.gas,
+    reason: `${use.what[0]!.toUpperCase()}${use.what.slice(1)} costs ${parts.join(" and ")}, assuming ${use.gas.toLocaleString("en-US")} gas for it.${data} ${r.reason}` };
+}
+
+/** The base fee a past block carried. The price paid above it differs per transaction, and the answer says so. */
+export async function getGasAtBlock(chain: string, height: number): Promise<GasResult> {
+  const named = LABEL[chain] ?? chain;
+  const none = { chain, gwei: null, base_fee_gwei: null, priority_gwei: null, block: height, confidence: 0 };
+  for (const url of RPCS[chain] ?? []) {
+    try {
+      const b = await rpc(url, "eth_getBlockByNumber", [`0x${height.toString(16)}`, false]) as { hash?: string; baseFeePerGas?: string; timestamp?: string } | null;
+      if (!b?.hash) continue;
+      const when = b.timestamp ? ` (mined ${new Date(Number(BigInt(b.timestamp)) * 1000).toISOString()})` : "";
+      if (!b.baseFeePerGas) {
+        return { ...none, verdict: "unknown", error: "no_base_fee", reason: `Block ${height.toLocaleString("en-US")} on ${named}${when} carries no base fee, so no single gas price can be read from it.` };
+      }
+      const gwei = Number(BigInt(b.baseFeePerGas)) / 1e9;
+      return { chain, gwei, base_fee_gwei: gwei, priority_gwei: null, block: height, verdict: "gas_price", confidence: 0.95,
+        reason: `At block ${height.toLocaleString("en-US")} on ${named}${when} the base fee was ${fmtGwei(gwei)} Gwei, read from the block header (hash ${b.hash}). ` +
+          "Each transaction added its own priority tip on top, so the price paid was at least this." };
+    } catch { /* the next endpoint */ }
+  }
+  return { ...none, verdict: "unknown", error: "block_unavailable",
+    reason: `No ${named} RPC returned block ${height.toLocaleString("en-US")}, so its gas price is not known here. The current price is a different figure and is not given instead.` };
+}
+
+/** Chainlink's ETH/USD aggregator on Ethereum, read with eth_call on the same RPCs the fee is read from. */
+const ETH_USD_FEED = "0x5f4eC3Df9cbd43714FE2740f5E3616155c5b8419";
+const FEED_STALE_S = 2 * 3600;
+let usdCache: { at: number; price: number } | null = null;
+
+async function ethUsd(): Promise<number | null> {
+  if (usdCache && Date.now() - usdCache.at < 60_000) return usdCache.price;
+  for (const url of (RPCS.ethereum ?? []).slice(0, 2)) {
+    try {
+      // latestRoundData(): (roundId, answer with 8 decimals, startedAt, updatedAt, answeredInRound)
+      const r = await rpc(url, "eth_call", [{ to: ETH_USD_FEED, data: "0xfeaf968c" }, "latest"]);
+      if (typeof r !== "string" || r.length < 2 + 5 * 64) continue;
+      const word = (i: number): number => Number(BigInt(`0x${r.slice(2 + i * 64, 2 + (i + 1) * 64)}`));
+      const price = word(1) / 1e8;
+      if (!(price > 0) || Date.now() / 1000 - word(3) > FEED_STALE_S) continue;
+      usdCache = { at: Date.now(), price };
+      return price;
+    } catch { /* the next endpoint */ }
+  }
+  return null;
+}
+
+export type PricedGas = GasResult & { estimated_gas?: number; as_of: string; transfer_fee_usd: number | null };
+
+/**
+ * The fee in dollars and the read time. `transfer_fee_usd` is for the action asked (21,000 gas when none is), on the
+ * chain reported, execution only; null where the chain's coin is not ETH, the price feed did not answer, or the figure
+ * is for a past block (today's price is not that day's).
+ */
+export async function withUsd(r: GasResult & { estimated_gas?: number }, past: boolean): Promise<PricedGas> {
+  const out: PricedGas = { ...r, as_of: new Date().toISOString(), transfer_fee_usd: null };
+  if (past || r.verdict !== "gas_price" || r.gwei === null || !r.chain || (COIN[r.chain] ?? "ETH") !== "ETH") return out;
+  // The fee is the answer: a slow price feed costs the dollar figure, never the reply (the watchdog ends it at 11 s).
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const price = await Promise.race([ethUsd(), new Promise<null>((done) => { timer = setTimeout(() => done(null), 1_500); })]);
+  clearTimeout(timer);
+  if (price === null) return out;
+  const gas = r.estimated_gas ?? 21_000;
+  out.transfer_fee_usd = Number(((r.gwei * gas * price) / 1e9).toPrecision(3));
+  if (r.estimated_gas) {
+    const usd = out.transfer_fee_usd;
+    out.reason = out.reason.replace(/, assuming /, ` (on ${LABEL[r.chain] ?? r.chain}, about $${usd < 0.01 ? usd.toFixed(Math.min(12, 1 - Math.floor(Math.log10(usd || 1)))) : usd.toFixed(2)} at Chainlink's ETH/USD price), assuming `);
+  }
+  return out;
 }

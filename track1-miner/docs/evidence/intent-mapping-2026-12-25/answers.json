@@ -1,0 +1,34 @@
+[
+ {
+  "intent": "CROSS_CHAIN_STATE_VERIFY_GENERAL",
+  "path": "/cross-chain",
+  "query": "reference=0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48&chains=ethereum,base",
+  "http": 200,
+  "fetched_at": "2026-12-25T17:01:55Z",
+  "answer": {
+   "verdict": "mismatch",
+   "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+   "status": "inconsistent",
+   "chains": [
+    "ethereum",
+    "base"
+   ],
+   "consistent": false
+  }
+ },
+ {
+  "intent": "IP_GEOLOCATION_GENERAL",
+  "path": "/ip-geolocate",
+  "query": "ip=8.8.8.8",
+  "http": 200,
+  "fetched_at": "2026-12-25T17:01:55Z",
+  "answer": {
+   "verdict": "anycast",
+   "ip": "8.8.8.8",
+   "country": "United States",
+   "city": "Ashburn",
+   "latitude": 39.03,
+   "longitude": -77.5
+  }
+ }
+]

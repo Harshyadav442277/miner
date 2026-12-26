@@ -86,3 +86,33 @@ test("a name alone is screened exactly as before, even when it reads like Englis
     assert.equal(r.subject, name);
   }
 });
+
+test("both of two joined names are reported, the second not dropped", async () => {
+  // Production, 2026-12-25: "Are Gazprombank and Sberbank sanctioned?" named Gazprombank only.
+  for (const [q, second] of [["Are Sberbank and Garantex sanctioned?", /SBERBANK[\s\S]*GARANTEX|GARANTEX[\s\S]*SBERBANK/i],
+    ["Are Vladimir Putin and Satya Nadella sanctioned?", /"Satya Nadella" was also screened and matched no listing/]] as const) {
+    const r = await screenSanctions(q);
+    assert.ok(r.verdict === "match" || r.verdict === "possible_match", `${r.verdict}: ${r.reason}`);
+    assert.match(r.reason, second, r.reason);
+  }
+});
+
+test("names joined by or are each reported, cleared ones too, as a question or as the name", async () => {
+  for (const r of [await screenSanctions("Are Toyota Motor Corporation or Sberbank sanctioned?"), await screenSanctions("", "Toyota Motor Corporation or Sberbank")]) {
+    assert.match(r.matches.map((m) => m.name).join(" "), /SBERBANK/);
+    assert.deepEqual(r.also_screened?.map((o) => [o.name, o.verdict]), [["Toyota Motor Corporation", "no_match"]]);
+  }
+  const clean = await screenSanctions("", "Toyota Motor Corporation or Sony Group");
+  assert.equal(clean.verdict, "no_match");
+  assert.deepEqual(clean.also_screened?.map((o) => [o.name, o.verdict]), [["Sony Group", "no_match"]]);
+});
+
+test("the person bearing the given name asked leads over a relative's patronymic", async () => {
+  const { screenParties } = await import("../src/sanctions");
+  const lists = { parties: [
+    party("v", "LUKASHENKO, Viktor", { aliases: ["Aleksandrovich LUKASHENKO"] }),
+    party("a", "LUKASHENKA, Alyaksandr Ryhoravich", { aliases: ["LUKASHENKO, Aleksandr", "LUKASHENKO, Alexander"] }),
+  ] } as unknown as Parameters<typeof screenParties>[1];
+  const top = screenParties({ name: "Aleksandr Lukashenko", dob_year: null, kind: null, wallet: null }, lists)[0];
+  assert.equal(top?.id, "a");
+});

@@ -25,6 +25,8 @@
  * A "nonce 4412 from arbitrum" with no transaction hash, GUID or OApp address
  * does not identify a message — nonces are per pathway — so it is asked for.
  */
+import { checkSuppliedHash, verifyChainState, type StateResult } from "./chainstate";
+import { chainIdIn, chainIdsIn } from "./chains";
 import { leadSentence } from "./envelope";
 import { readReceipt } from "./onchain";
 
@@ -40,7 +42,7 @@ const EID: Record<number, string> = {
 };
 
 const CHAIN_WORDS: Array<[RegExp, string]> = [
-  [/\bethereum\b|\bmainnet\b/i, "ethereum"], [/\bbase\b/i, "base"], [/\barbitrum\b/i, "arbitrum"],
+  [/\bethereum\b|(?<!\b(?:base|optimism|op|arbitrum|polygon|bsc|bnb|avalanche)\s)\bmainnet\b/i, "ethereum"], [/\bbase\b(?![\s-]+(?:gas\s+)?fee)/i, "base"], [/\barbitrum\b/i, "arbitrum"],
   [/\boptimism\b/i, "optimism"], [/\bpolygon\b/i, "polygon"], [/\bbsc\b|\bbnb chain\b/i, "bsc"], [/\bavalanche\b/i, "avalanche"],
 ];
 
@@ -61,8 +63,14 @@ export interface CrossChainResult {
 /** Chains named in the question, in order of mention. */
 export function namedChains(text: string): string[] {
   const s = String(text ?? "");
-  const hits = CHAIN_WORDS.map(([re, c]) => ({ c, i: s.search(re) })).filter((h) => h.i >= 0);
-  return hits.sort((a, b) => a.i - b.i).map((h) => h.c);
+  const hits = [...CHAIN_WORDS.map(([re, c]) => ({ c, i: s.search(re) })).filter((h) => h.i >= 0), ...chainIdsIn(s).map((h) => ({ c: h.chain, i: h.i }))];
+  return [...new Set(hits.sort((a, b) => a.i - b.i).map((h) => h.c))];
+}
+
+/** The `chains` parameter as words: a comma list or a JSON array, by name or by id. Pure. */
+export function chainsParam(value: string): string {
+  return String(value ?? "").split(/[[\]"',;|]+/).map((x) => x.trim()).filter(Boolean)
+    .map((x) => (/^(?:eip155:)?\d+$/.test(x) ? chainIdIn(`chain ${x.replace("eip155:", "")}`) ?? `chain ${x}` : x)).join(" and ");
 }
 
 /**
@@ -172,7 +180,17 @@ export interface CrossChainIntentFields {
   address: string | null; status: string; chains: string[]; consistent: boolean | null; summary: string;
 }
 
-export async function verifyCrossChain(question: string): Promise<CrossChainResult & CrossChainIntentFields> {
+export async function verifyCrossChain(question: string): Promise<StateResult> {
+  // No message named: an address or a block header held by both chains can still be compared (chainstate.ts).
+  const supplied = references(question);
+  if (supplied.length === 1) {
+    const checked = await checkSuppliedHash(question, namedChains(question), supplied[0]!);
+    if (checked) return checked;
+  }
+  if (!supplied.length) {
+    const state = await verifyChainState(question, namedChains(question));
+    if (state) return state;
+  }
   return crossChainFields(await verifyMessage(question), question);
 }
 

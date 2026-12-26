@@ -31,7 +31,8 @@ test("an unreadable index falls back to the direct OFAC and UN downloads, naming
   const r = await screenSanctions("Is Viktor Bout sanctioned?");
   assert.equal(r.verdict, "match");
   assert.equal(asked[0], "https://raw.githubusercontent.com/Harshyadav442277/miner/sanctions-data/sanctions-index.json");
-  assert.equal(asked.length, 8, "the index, then the seven direct files (SDN and non-SDN comments files since 2026-12-06)");
+  assert.equal(asked.length, 10, "the index, two EU files and seven direct files");
+  assert.equal(asked.filter(u => u.startsWith("https://data.europa.eu/")).length, 2);
   assert.deepEqual(r.lists_checked.map((e) => e.list), ["OFAC SDN", "OFAC Consolidated (non-SDN)", "UN Security Council Consolidated"]);
   assert.deepEqual(r.lists_not_checked, ["EU Financial Sanctions Consolidated List", "UK Sanctions List"]);
   assert.match(r.reason, /the EU and UK lists were not screened/);

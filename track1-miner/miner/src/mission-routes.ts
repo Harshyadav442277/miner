@@ -7,6 +7,8 @@
  * in-flight sharing as every other route.
  */
 import { lookupDns } from "./dns";
+import { checkEmailSecurity } from "./email-security";
+import { mineHashprice } from "./hashprice";
 import { monitorFilings } from "./filings";
 import { registryIntentFields, sanctionsIntentFields } from "./intent-fields";
 import { auditContract, chat, generateText, reviewCode } from "./genai";
@@ -15,8 +17,10 @@ import { answerQuestion } from "./qa";
 import { macroIndicators } from "./macro";
 import { lookupRegistry } from "./registry";
 import { screenSanctions } from "./sanctions";
+import { findRoute } from "./swap-route";
 import { verifyTokenSupply } from "./token-supply";
 import { urlReputation } from "./urlsafe";
+import { triageVulnerabilities } from "./vuln-triage";
 
 export interface MissionAnswer { verdict?: string; confidence: number; reason: string; error?: string }
 
@@ -25,11 +29,8 @@ export interface MissionRoute {
   what: string;
   /** Declared parameters that name the subject; they key the cache with the question. */
   params: readonly string[];
-  /**
-   * Key the cache on the exact input. Code and writing prompts are case-sensitive: lower-casing
-   * them served one snippet's review for another (commit security review, 2026-11-07).
-   */
-  exact?: boolean;
+  /** How long a good answer is reused, when a minute is too long for a value that moves with each block. */
+  ttlMs?: number;
   /** `param(...names)` is the first of those parameters that carries a value, or "". */
   run: (question: string, param: (...names: string[]) => string) => Promise<MissionAnswer>;
 }
@@ -73,36 +74,53 @@ export const MISSION_ROUTES: Record<string, MissionRoute> = {
   },
   "/token-supply": {
     what: "A token supply read",
-    params: ["token", "contract", "address", "chain"],
-    run: (q, p) => verifyTokenSupply(q, p("token", "contract", "address"), p("chain")),
+    params: ["token", "contract", "address", "chain", "block", "block_number"],
+    run: (q, p) => verifyTokenSupply(q, p("token", "contract", "address"), p("chain"), p("block", "block_number")),
   },
   "/chat": {
     what: "A chat reply",
     params: ["message"],
-    exact: true,
     run: (q, p) => chat(q, p("message")),
   },
   "/code-review": {
     what: "A code review",
     params: ["code"],
-    exact: true,
     run: (q, p) => reviewCode(q, p("code")),
   },
   "/contract-audit": {
     what: "A smart-contract audit",
     params: ["contract", "code", "source", "solidity"],
-    exact: true,
     run: (q, p) => auditContract(q, p("contract", "code", "source", "solidity")),
   },
   "/generate": {
     what: "The requested text",
     params: ["prompt"],
-    exact: true,
     run: (q, p) => generateText(q, p("prompt")),
   },
   "/onchain-metric": {
     what: "An on-chain metric read",
     params: ["chain", "block", "block_number", "address", "contract", "tx_hash", "metric"],
     run: (q, p) => verifyOnchainMetric(q, p("chain"), p("block", "block_number"), p("tx_hash", "contract", "address"), p("metric")),
+  },
+  "/hashprice": {
+    what: "A Bitcoin hashprice calculation",
+    params: ["block_height", "efficiency", "power_price"],
+    run: (q, p) => mineHashprice(q, p("block_height", "height", "block"), p("efficiency"), p("power_price")),
+  },
+  "/swap-route": {
+    what: "An execution route quote",
+    params: ["pair", "from", "to", "amount", "chain"],
+    ttlMs: 10_000, // a quote holds for the block it was read at
+    run: (q, p) => findRoute(q, p("pair"), p("from", "sell"), p("to", "buy"), p("amount"), p("chain")),
+  },
+  "/vuln-triage": {
+    what: "A vulnerability triage",
+    params: ["cve_id", "exposure"],
+    run: (q, p) => triageVulnerabilities(q, p("cve_id", "cve", "cves"), p("exposure")),
+  },
+  "/email-security": {
+    what: "An email authentication check",
+    params: ["domain", "record_type", "selector", "headers"],
+    run: (q, p) => checkEmailSecurity(q, p("domain", "email", "host"), p("record_type", "type"), p("selector"), p("headers")),
   },
 };

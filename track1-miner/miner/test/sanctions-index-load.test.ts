@@ -4,7 +4,7 @@ import { screenSanctions } from "../src/sanctions";
 import { indexWithoutEu } from "./sanctions-fixtures";
 
 // Its own file, so the list cache starts empty: node --test runs each file in a separate process.
-test("a usable index is the only fetch, and screens the UK list: Hezbollah is an exact UK alias", async (t) => {
+test("the primary index and EU tracker are cached, and the index screens the UK list: Hezbollah is an exact UK alias", async (t) => {
   const original = globalThis.fetch;
   const body = indexWithoutEu();
   const asked: string[] = [];
@@ -38,6 +38,8 @@ test("a usable index is the only fetch, and screens the UK list: Hezbollah is an
   assert.equal(viktor.closest!.list, "OFAC SDN");
   const wallet = await screenSanctions("Is 0x1111111111111111111111111111111111111111 sanctioned?");
   assert.equal(wallet.verdict, "match", "OFAC wallets survive the index");
-  assert.deepEqual(asked, ["https://raw.githubusercontent.com/Harshyadav442277/miner/sanctions-data/sanctions-index.json"],
-    "one fetch per instance, then the cache");
+  assert.deepEqual(asked, ["https://raw.githubusercontent.com/Harshyadav442277/miner/sanctions-data/sanctions-index.json",
+    "https://data.europa.eu/apps/eusanctionstracker/datasets/manifest.json",
+    "https://data.europa.eu/apps/eusanctionstracker/datasets/subjects.json"],
+    "one request per file, then the cache");
 });

@@ -28,8 +28,10 @@
  * 0.833, a headline list 0.167 and static knowledge ~1e-11 against authored
  * ground truths. Those are authored, not real, so they chose nothing here.
  */
+import { sumReply } from "./chat-keyless";
 import { knownAsset, lookupCryptoPrice } from "./cryptoprice";
 import { currentFactSourced } from "./currentfacts";
+import { approvalParts, fdaApprovalFact, type Approval } from "./fda";
 import { findEventWinner, andList } from "./eventwinner";
 import { nobelLaureates } from "./nobel";
 import { opening } from "./genai";
@@ -38,6 +40,7 @@ import { citedAnswer } from "./qa";
 import { webBrief } from "./answer-brief";
 import { searchNews, type Article } from "./newssearch";
 import { findEncyclopedia, namedEntity } from "./research";
+import { asksReleaseDate, releasedProduct, statesDate } from "./release-date";
 import { isQuotePage, readings, trimUnanswered } from "./web-ask";
 import { predicts, rateAnswer, rateAsked, saysNothing, yearPriceAnswer } from "./web-records";
 
@@ -277,7 +280,7 @@ export async function headlineAnswer(question: string, articles: Article[], ms =
   // 400, not 160: gpt-oss spends part of max_completion_tokens on hidden reasoning, and on production the direct
   // answer was missing for the Fed and World Cup questions while it led for OpenAI and Tesla (2026-11-08).
   return phrase({
-    system: ANSWER_SYSTEM, user: `Question: ${question}\nHeadlines:\n${lines}`, maxTokens: 400, deadlineMs: ms,
+    system: ANSWER_SYSTEM, user: `Question: ${question}\nHeadlines:\n${lines}`, maxTokens: 400, polish: true, deadlineMs: ms,
     clean: (raw) => headlineSentence(raw),
   });
 }
@@ -349,6 +352,20 @@ async function liveFigure(q: string): Promise<{ reason: string; sources: string[
   return null;
 }
 
+/** A roundup can name the company and a different company's merger in separate items. */
+export function acquisitionReport(title: string, entity: string | null): boolean {
+  const deal = /\b(?:acquir(?:e|es|ed|ing)|acquisitions?|merg(?:e|ed|es|ing|ers?)|buyout|bought by|takeover (?:bid|deal|offer|talks)|taken over by|sold to|bid to buy)\b/i;
+  return title.split(/[,;|]|\s[–—]\s/).some(item =>
+    (!entity || item.toLowerCase().includes(entity.toLowerCase())) && deal.test(item));
+}
+
+/** Do not introduce a number from the question, a publication date or model memory. */
+export function supportedFigures(answer: string, titles: string): boolean {
+  const figures = (text: string) => text.replace(/(\d),(?=\d{3}\b)/g, "$1").match(/\d+(?:\.\d+)?%?/g) ?? [];
+  const found = new Set(figures(titles));
+  return figures(answer).every(n => found.has(n));
+}
+
 /** The label a model-written direct answer carries. Pure. */
 export function basisOf(wb: { basis: "found" | "knowledge" } | null): { brief_basis?: string } {
   if (!wb) return {};
@@ -356,6 +373,25 @@ export function basisOf(wb: { basis: "found" | "knowledge" } | null): { brief_ba
     ? "one sentence written by a language model (Groq) from what this search found"
     : "one sentence written by a language model (Groq) from general knowledge: the search did not answer the question" };
 }
+
+/**
+ * What the FDA's register says to "Will <drug> be approved or launched?", most of what this intent is asked. The product's
+ * holder is named, because a question about one company's generic often finds another's; an approval is not a launch. Pure.
+ */
+export function approvalLead(a: Approval, question: string): { reason: string; brief: string } {
+  const [y, m, d] = a.date.split("-").map(Number) as [number, number, number];
+  const on = new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+  const asked = question.toLowerCase();
+  const own = a.sponsor.toLowerCase().split(/[^a-z]+/).some((w) => w.length >= 4 && !/^(?:pharm\w*|labs?|laboratories|corp|limited|health\w*|intl|international)$/.test(w) && asked.includes(w));
+  const launch = /\b(?:launch|release|market|introduce)\w*\b/.test(asked);
+  const reason = `${a.brand} by ${a.sponsor} already has FDA approval: application ${a.application} was approved on ${on}${a.status ? ` (marketing status: ${a.status})` : ""}, per the FDA's Drugs@FDA register.`
+    + (own ? "" : " The register entry is that company's; it does not show whether another company's version will be approved.")
+    + (launch ? " An approval date is not a launch date." : "");
+  const brief = `${a.brand} by ${a.sponsor} was FDA-approved on ${on}.`;
+  return { reason, brief: brief.length <= 80 ? brief : `${a.brand} was FDA-approved on ${on}.` };
+}
+
+export { releasedProduct };
 
 export async function webSearch(question: string, topic = ""): Promise<WebSearchResult> {
   const started = Date.now();
@@ -375,8 +411,19 @@ export async function webSearch(question: string, topic = ""): Promise<WebSearch
     };
   }
 
+  const sum = sumReply(exact);
+  if (sum) return { ...empty, verdict: "answered", confidence: sum.confidence, reason: sum.reason, direct_answer: sum.brief };
+
+  // Read beside everything else: it answers from the register even when the news index refuses.
+  const register = fdaApprovalFact(exact).then((f) => (f ? approvalParts(f) : null)).catch(() => null);
+
   const live = await liveFigure(exact);
   if (live) return { ...empty, sources: live.sources, verdict: "answered", confidence: live.confidence, reason: live.reason, direct_answer: opening(live.reason) };
+
+  if (asksPrice(exact) && knownAsset(exact) && /\b(?:price|trading at)\b/i.test(exact)) {
+    const reason = "I could not verify the requested cryptocurrency quote.";
+    return { ...empty, verdict: "unknown", error: "upstream_unavailable", confidence: 0, reason, direct_answer: reason };
+  }
 
   // Documentation questions are answered from a bounded allowlist before
   // current-fact and news providers. This covers canonical technical queries
@@ -402,30 +449,47 @@ export async function webSearch(question: string, topic = ""): Promise<WebSearch
   // A timeless encyclopaedic question is answered from cited Wikipedia
   // introductions, the QUESTION_ANSWERING path: "What is the capital of
   // Australia?" was answered with two Commonwealth Bank headlines (2026-10-21).
+  const product = releasedProduct(q);
+  // Asked when something was released, an answer with no date in it is not one.
+  const dated = asksReleaseDate(q);
+  const undated = `No release date${product ? ` for the ${product}` : ""} was found in what was read. `;
   if (timeless(q)) {
     const qa = await citedAnswer(q).catch(() => null);
     // "The sources do not state the opening hours" was served as answered at 0.8 (2026-12-08): the news search gets its turn.
-    if (qa?.verdict === "answered" && !saysNothing(qa.reason)) return { ...empty, sources: citedUrls(qa.reason, qa.citations ?? []), verdict: "answered", confidence: 0.8, reason: qa.reason };
+    if (qa?.verdict === "answered" && !saysNothing(qa.reason) && (!dated || statesDate(qa.reason)) && namesCode(qa.reason, product ? [product] : [])) return { ...empty, sources: citedUrls(qa.reason, qa.citations ?? []), verdict: "answered", confidence: 0.8, reason: qa.reason };
   }
 
   const entity = namedEntity(q);
-  const codes = codeTokens(q);
+  const codes = product ? [product] : codeTokens(q);
+  const acquisition = /\b(?:be (?:acquired|bought|taken over)|acquisition of|merger with|buyout of)\b/i.test(q);
+  // Retrieve the event as well as the company. A year alone pulls in share price forecasts.
+  const query = acquisition && entity && !codes.length && !q.includes(" OR ") && !/\b(?:last|past|previous|today|yesterday|since)\b/i.test(q) && !/\b(?:by|with) +[A-Z]/.test(q)
+    ? '"' + entity + '" (acquisition OR acquired OR takeover OR merger OR buyout)' : q;
   // Each search may perform two recency passes; reserve time for both searches.
   const searchTimeout = Math.min(NEWS_TIMEOUT_MS, codes.length ? 2200 : 4500);
   let [news, wiki] = await Promise.all([
-    searchNews(q, "", null, 3, searchTimeout).catch(() => null),
-    entity ? findEncyclopedia(entity).catch(() => "unavailable" as const) : Promise.resolve(null),
+    searchNews(query, "", null, 5, searchTimeout, { articlesOnly: true }).catch(() => null),
+    entity && !acquisition ? findEncyclopedia(entity).catch(() => "unavailable" as const) : Promise.resolve(null),
   ]);
-  const reports = (a: Article): boolean => namesCode(a.title, codes) && !isQuotePage(a.title, q);
+  // A quoted company and year can match a price forecast unrelated to a takeover.
+  const reports = (a: Article): boolean => namesCode(a.title, codes) && !isQuotePage(a.title, q)
+    && (!acquisition || acquisitionReport(a.title, entity));
   let articles = news?.verdict === "articles" ? news.articles.filter(reports).slice(0, 2) : [];
   // A speculative predicate can hide all coverage of the actual product. Keep
   // the named code and the requested time window when retrying retrieval.
   if (!articles.length && codes.length) {
-    const retry = await searchNews(q, codes.join(" "), null, 3, searchTimeout).catch(() => null);
+    const retry = await searchNews(q, codes.join(" "), null, 3, searchTimeout, { articlesOnly: true }).catch(() => null);
     const matches = retry?.verdict === "articles" ? retry.articles.filter(reports).slice(0, 2) : [];
     if (matches.length) { news = retry; articles = matches; }
   }
-  const background = wiki && wiki !== "unavailable" && namesCode(wiki.source, codes) ? acceptBackground(entity, wiki.title, wiki.source) : null;
+  const background = !acquisition && wiki && wiki !== "unavailable" && namesCode(wiki.source, codes) ? acceptBackground(entity, wiki.title, wiki.source) : null;
+  const approval = await register;
+  if (approval) {
+    const lead = approvalLead(approval, exact);
+    const seen = articles.length ? ` In the news: ${articles.map(cite).join(" and ")}.` : "";
+    return { articles, sources: [approval.url, ...articles.map((a) => a.url).filter((u): u is string => !!u)], background: null, verdict: "answered", confidence: 0.9,
+      direct_answer: lead.brief, reason: `${lead.reason}${seen}` };
+  }
   const newsDown = !news || news.error === "provider_unavailable";
   // Not searched at all: the only news index is barred (GAPS G230). Never reported as "not found".
   const newsBarred = news?.error === "not_licensed";
@@ -436,30 +500,26 @@ export async function webSearch(question: string, topic = ""): Promise<WebSearch
   if (articles.length) {
     const current = articles.every(a => a.published && Date.now() - Date.parse(a.published) <= 30 * 86400000);
     const age = current ? "current" : "available";
-    const digest = articles.length === 1
-      ? `The most relevant ${age} report is ${cite(articles[0] as Article)}.`
-      : `The most relevant ${age} reports are ${cite(articles[0] as Article)} and ${cite(articles[1] as Article)}.`;
     // The direct answer leads when the model gives one from the titles; the dated citations follow it.
     // Inside the route's 11 s watchdog: two news passes can take ~9 s, so the model gets what is left of 10 s.
     const ms = Math.min(3_000, 10_000 - (Date.now() - started));
-    const [direct, wb] = await Promise.all([
-      headlineAnswer(q, articles, ms).catch(() => null),
-      webBrief(q, articles.map((a) => a.title).join(" | "), ms).catch(() => null),
-    ]);
-    // A knowledge sentence never replaces the headlines' answer to a current question: the model's knowledge of
-    // "the latest" or "this year" is stale by construction.
-    const use = wb && !(wb.basis === "knowledge" && CURRENT.test(q)) ? wb : null;
-    // A forward-looking question is never led by a sentence that settles it.
-    const written = use?.brief ?? direct;
-    const lead = written && future && predicts(written) ? null : written;
+    // One grounded completion per search. A second request used the same
+    // titles and could substitute a guess from memory for a sourced answer.
+    const direct = await headlineAnswer(q, articles, ms).catch(() => null);
+    const titles = articles.map(a => a.title).join(" ");
+    const lead = direct && !(future && predicts(direct)) && supportedFigures(direct, titles) ? direct : null;
     const empty_handed = !!lead && saysNothing(lead);
+    // With no written answer the report itself opens the reply, not the words that introduce it.
+    const [one, two] = [cite(articles[0] as Article), articles[1] ? cite(articles[1]) : null];
+    const digest = lead ? `The most relevant ${age} ${two ? `reports are ${one} and ${two}` : `report is ${one}`}.`
+      : `${two ? `${one} and ${two} are the most relevant ${age} reports` : `${one} is the most relevant ${age} report`}.`;
     return {
       articles, sources: articles.map((a) => a.url).filter((u): u is string => !!u), background,
       verdict: empty_handed ? "no_results" : "answered", confidence: empty_handed ? 0.4 : 0.8,
-      direct_answer: lead, ...(lead === use?.brief ? basisOf(use) : {}),
+      direct_answer: lead, ...(lead ? basisOf({ basis: "found" }) : {}),
       // No encyclopedia clause beside current reports: it would spend the
       // ~32 scored words on static background the intent is defined against.
-      reason: `${lead ? `${lead} ` : ""}${digest}${caveat} Source: Google News search.`,
+      reason: `${dated && !(lead && statesDate(lead)) ? undated : ""}${lead ? `${lead} ` : ""}${digest}${caveat} Source: Google News search.`,
     };
   }
 
@@ -468,14 +528,17 @@ export async function webSearch(question: string, topic = ""): Promise<WebSearch
       : newsDown ? " The news index did not answer, so no current reporting is included." : " No current news report on this subject was found.";
     // The article the answer quotes is its source: "Who is the CEO of OpenAI?" came back with sources [] (2026-11-08).
     const page = wiki && wiki !== "unavailable" ? `https://en.wikipedia.org/wiki/${encodeURIComponent(wiki.title.replace(/ /g, "_"))}` : null;
-    const wb = await webBrief(q, background, Math.min(3_000, 10_000 - (Date.now() - started))).catch(() => null);
+    const summary = await webBrief(q, background, Math.min(3_000, 10_000 - (Date.now() - started))).catch(() => null);
+    const wb = summary && !(future && predicts(summary.brief) && !/^No (?:report|source|evidence)\b/i.test(summary.brief)) &&
+      !(summary.basis === "knowledge" && CURRENT.test(q)) &&
+      (summary.basis !== "found" || supportedFigures(summary.brief, background)) ? summary : null;
     return {
       articles, sources: page ? [page] : [], background, verdict: "answered", confidence: 0.5,
       ...(wb ? { direct_answer: wb.brief, ...basisOf(wb) } : {}),
       // A knowledge sentence leads too, labelled as the no-result answer below labels it: "Will Capivasertib deaths
       // exceed 100?" was answered "According to Wikipedia: Capivasertib … is an anti-cancer medication", which does
       // not address the question, while the model's answer to it sat unused in direct_answer (production, 2026-11-26).
-      reason: `${wb ? `${wb.brief} ${wb.basis === "found" ? "" : "That is from general knowledge, not from this search. "}` : ""}According to Wikipedia: ${background}${note}${caveat}`,
+      reason: `${dated && !statesDate(`${wb?.brief ?? ""} ${background}`) ? undated : ""}${wb ? `${wb.brief} ${wb.basis === "found" ? "" : "That is from general knowledge, not from this search. "}` : ""}According to Wikipedia: ${background}${note}${caveat}`,
     };
   }
 
@@ -488,7 +551,7 @@ export async function webSearch(question: string, topic = ""): Promise<WebSearch
    */
   // With nothing found, the scored brief was the outage or absence sentence. A knowledge answer is given instead,
   // labelled, and the reason still says what was and was not searched.
-  const known = await webBrief(q, "", Math.min(3_000, 10_000 - (Date.now() - started))).catch(() => null);
+  const known = CURRENT.test(q) || future ? null : await webBrief(q, "", Math.min(3_000, 10_000 - (Date.now() - started))).catch(() => null);
   const knownFields = known ? { direct_answer: known.brief, ...basisOf(known) } : {};
   const knownLead = known ? `${known.brief} That is from general knowledge, not from this search. ` : "";
 
@@ -506,6 +569,10 @@ export async function webSearch(question: string, topic = ""): Promise<WebSearch
     };
   }
 
+  if (acquisition) {
+    const reason = "I found no matching acquisition report in Google News.";
+    return { ...empty, verdict: "no_results", confidence: 0.4, reason, direct_answer: reason };
+  }
   const about = codes[0] ? ` about ${codes[0]}` : entity ? ` about ${entity}` : "";
   const read = entity && !wikiDown ? "Google News or Wikipedia" : "Google News";
   const wikiGap = entity && wikiDown ? " Wikipedia did not answer, so it was not checked." : "";

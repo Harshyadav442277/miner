@@ -1,0 +1,78 @@
+/** What a swap question asks for: the amount, the two tokens and the chain. Pure. */
+import { CHAINS } from "./swap-quotes";
+
+export interface SwapAsk { chain: string; from: string; to: string; /** Units of the sold token, as decimal text. */ amount: string; amountStated: boolean }
+export type SwapProblem = { problem: string; code: string };
+
+const NAMES: Record<string, string> = {
+  ETH: "WETH", ETHER: "WETH", ETHEREUM: "WETH", WETH: "WETH", USDC: "USDC", USDT: "USDT", TETHER: "USDT", DAI: "DAI", WBTC: "WBTC", BTC: "WBTC", BITCOIN: "WBTC",
+  CBBTC: "CBBTC", LINK: "LINK", CHAINLINK: "LINK", UNI: "UNI", AAVE: "AAVE", ARB: "ARB",
+};
+const CHAIN_NAMES: Record<string, string> = { ethereum: "ethereum", eth: "ethereum", mainnet: "ethereum", "1": "ethereum", base: "base", "8453": "base", arbitrum: "arbitrum", "arbitrum one": "arbitrum", arb: "arbitrum", "42161": "arbitrum" };
+const OTHER_CHAIN = /\b(?:solana|polygon|optimism|bsc|bnb chain|avalanche|gnosis|linea|scroll|zksync|unichain|sui)\b/i;
+const SCALE: Record<string, number> = { k: 3, thousand: 3, m: 6, mm: 6, million: 6 };
+
+/** "250,000", "1.5k" or "2 million" as plain decimal text, or null. Pure. */
+export function decimalText(digits: string, scale = ""): string | null {
+  const d = digits.replace(/[,_]/g, "");
+  if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(d)) return null;
+  const [whole = "", part = ""] = d.split(".");
+  const by = SCALE[scale.toLowerCase()] ?? 0;
+  const shifted = `${whole}${part.padEnd(by, "0").slice(0, by)}`.replace(/^0+(?=\d)/, "") || "0";
+  const rest = part.slice(by).replace(/0+$/, "");
+  return rest ? `${shifted}.${rest}` : shifted;
+}
+
+/** Decimal text in a token's smallest unit, or null when it has more decimals than the token. Pure. */
+export function baseUnits(amount: string, decimals: number): bigint | null {
+  const [whole = "0", part = ""] = amount.split(".");
+  return part.length > decimals ? null : BigInt(whole + part.padEnd(decimals, "0"));
+}
+
+const token = (s: string): string | undefined => NAMES[s.toUpperCase()];
+const WORD = "([A-Za-z]{2,10})";
+const AMOUNT = "\\$?((?:\\d[\\d,_]*)?\\.?\\d+)\\s*(k|m|mm|thousand|million)?";
+
+export function askedSwap(question: string, pairParam: string, fromParam: string, toParam: string, amountParam: string, chainParam: string): SwapAsk | SwapProblem {
+  const supported = (chain: string): string => Object.keys(CHAINS[chain]!.tokens).map((t) => (t === "WETH" ? "ETH" : t === "CBBTC" ? "cbBTC" : t)).join(", ");
+  const named = chainParam.trim() || (/\b(?:on|via|at)\s+(arbitrum one|arbitrum|base|ethereum|mainnet)\b/i.exec(question)?.[1] ?? "");
+  const chain = named ? CHAIN_NAMES[named.toLowerCase()] : "ethereum";
+  if (!chain || (!chainParam.trim() && OTHER_CHAIN.test(question))) {
+    return { code: "unsupported_chain", problem: `Routes are quoted on Ethereum, Base and Arbitrum only${named ? `, not ${named.slice(0, 30)}` : ""}. Name one of those.` };
+  }
+  let from = token(fromParam.trim()), to = token(toParam.trim());
+  let unknown = [fromParam, toParam].map((s) => s.trim()).find((s) => s && !token(s));
+  const pair = /^\s*([A-Za-z]{2,10})\s*(?:\/|-|_|>|→|\s+to\s+)+\s*([A-Za-z]{2,10})\s*$/i.exec(pairParam);
+  if (pair && !from && !to) {
+    [from, to] = [token(pair[1]!), token(pair[2]!)];
+    unknown = !from ? pair[1] : !to ? pair[2] : undefined;
+  }
+  const amountOnly = new RegExp(`^\\s*${AMOUNT}\\b`, "i").exec(amountParam);
+  let amount = amountOnly ? decimalText(amountOnly[1]!, amountOnly[2]) : null;
+  if (amountParam.trim() && !amount) return { code: "invalid_amount", problem: `"${amountParam.slice(0, 40)}" is not an amount. Send the number of units to sell, such as 1 or 250000.` };
+  // "250,000 USDC into WETH", "1.5k USDC for ETH", "10 ETH -> USDC"
+  const said = new RegExp(`${AMOUNT}\\s+(?:of\\s+|worth of\\s+)?${WORD}\\s*(?:to|into|for|in|->|→|/)\\s*(?:the\\s+)?${WORD}\\b`, "i").exec(question);
+  const buy = said ? null : new RegExp(`\\bbuy(?:ing)?\\s+${WORD}\\s+(?:with|using|for)\\s+${AMOUNT}\\s+${WORD}\\b`, "i").exec(question);
+  if (buy && !from && !to) {
+    from = token(buy[4]!); to = token(buy[1]!);
+    unknown ??= !from ? buy[4] : !to ? buy[1] : undefined;
+    amount ??= decimalText(buy[2]!, buy[3]);
+  } else if (said) {
+    if (!from && !to) { from = token(said[3]!); to = token(said[4]!); unknown ??= !from ? said[3] : !to ? said[4] : undefined; }
+    amount ??= decimalText(said[1]!, said[2]);
+  } else if (!from || !to) {
+    // "best route to swap ETH for USDC": a pair with no size.
+    const bare = new RegExp(`\\b(?:swap|sell|selling|trade|convert|exchange|exchanging|route)\\s+(?:for\\s+|from\\s+)?${WORD}\\s*(?:to|into|for|->|→|/)\\s*${WORD}\\b`, "i").exec(question);
+    if (bare && !from && !to) { from = token(bare[1]!); to = token(bare[2]!); if (!from || !to) unknown ??= !from ? bare[1] : bare[2]; }
+  }
+  if (!from || !to) {
+    return { code: unknown ? "unsupported_token" : "no_pair", problem: unknown
+      ? `${unknown.slice(0, 20)} is not one of the tokens quoted on ${chain} here: ${supported(chain)}.`
+      : `No token pair was found. Name what to sell, how much and what to buy, such as "swap 250,000 USDC into ETH on Base". Tokens on ${chain}: ${supported(chain)}.` };
+  }
+  if (from === to) return { code: "same_token", problem: "The two tokens are the same asset, so there is nothing to route: ETH and WETH convert one to one by wrapping." };
+  const missing = [from, to].find((t) => !CHAINS[chain]!.tokens[t]);
+  if (missing) return { code: "unsupported_token", problem: `${missing === "WETH" ? "ETH" : missing} is not one of the tokens quoted on ${chain} here: ${supported(chain)}.` };
+  if (amount !== null && !/[1-9]/.test(amount)) return { code: "invalid_amount", problem: "The amount to sell is zero. Send a positive amount." };
+  return { chain, from, to, amount: amount ?? "1", amountStated: amount !== null };
+}

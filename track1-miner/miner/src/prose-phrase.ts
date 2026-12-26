@@ -90,7 +90,7 @@ export function parsePhrased(line: string | null, labels: string[]): Phrased | n
  * headroom costs about 50 tokens a call against the 200K daily budget.
  */
 const ask = (system: string, user: string, deadlineMs: number): Promise<string | null> =>
-  phrase({ system, user, maxTokens: 320, deadlineMs, fast: true });
+  phrase({ system, user, maxTokens: 320, deadlineMs, fast: true, polish: true });
 
 /**
  * The model's share of the site's TEXT_CLASSIFICATION latency target, < 400 ms (G209). A reply later than this
@@ -193,7 +193,7 @@ export async function analyseSentimentPhrased(
   const text = String(textParam ?? "").trim() || suppliedText(q) || (asksSentiment(q) ? "" : q);
   const passage = dataValue(text, SENTIMENT_MAX_CHARS);
   if (!passage) return base;
-  const raw = await phrase({ system: SENTIMENT_JSON_SYSTEM, user: JSON.stringify({ passage }), maxTokens: JSON_REPLY_TOKENS, json: true,
+  const raw = await phrase({ system: SENTIMENT_JSON_SYSTEM, user: JSON.stringify({ passage }), maxTokens: JSON_REPLY_TOKENS, json: true, polish: true,
     deadlineMs, clean: (r) => (parseSentimentJson(r) ? r : null) });
   const got = parseSentimentJson(raw);
   if (!got) return base;

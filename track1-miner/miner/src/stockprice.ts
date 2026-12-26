@@ -19,8 +19,11 @@
  * questions. A rise is a forecast and none is made: the answer gives the price
  * the question can be grounded in and says plainly that it is not a prediction.
  */
+import { requestedDate as writtenDate } from "./cryptoprice";
 import { companyName, resolveTickerChecked } from "./financial";
 import { notLicensedReason, permitted } from "./sources";
+import { knownCompany } from "./fundamentals";
+import { comparedTickers, compareQuotes, movementAsked, movementText, withCap } from "./stock-extras";
 
 const TIMEOUT_MS = Number(process.env.STOCK_TIMEOUT_MS ?? 4_000);
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36";
@@ -135,13 +138,14 @@ export function companyMatches(named: string, listed: string): boolean {
   return tokens(named).every((w) => have.some((h) => h === w || (w.length >= 4 && h.length >= 4 && (h.startsWith(w) || w.startsWith(h)))));
 }
 
-export function requestedDate(text: string): string | null {
-  return String(text ?? "").match(/\b(20\d{2}-\d{2}-\d{2})\b/)?.[1] ?? null;
+/** The day asked about. "Apple's close on 1 December 2026" got the last trade: only ISO dates were read (production, 2026-12-25). */
+export function requestedDate(text: string, now = new Date()): string | null {
+  return writtenDate(String(text ?? ""), now);
 }
 
 export interface ChartMeta {
   symbol?: string; longName?: string; shortName?: string; currency?: string; instrumentType?: string;
-  exchangeName?: string; fullExchangeName?: string; exchangeTimezoneName?: string;
+  gmtoffset?: number; exchangeName?: string; fullExchangeName?: string; exchangeTimezoneName?: string;
   regularMarketPrice?: number; regularMarketTime?: number;
   currentTradingPeriod?: { regular?: { start?: number; end?: number } };
 }
@@ -226,7 +230,10 @@ async function resolve(question: string, symbolParam: string): Promise<{ ticker:
   // question is read for the class too.
   const cls = (full.match(/\b(?:class|series)\s+([A-C])\b/i) ?? question.match(/\b(?:class|series)\s+([A-C])\b/i))?.[1];
   const named = cls ? full.replace(/\s*\b(?:class|series)\b(?:\s+[A-C]\b)?/i, "").trim() : full;
-  const { ticker, outage } = await resolveTickerChecked(named);
+  const found = await resolveTickerChecked(named);
+  // The embedded table still knows the largest filers when the symbol search is down.
+  const ticker = found.ticker ?? (found.outage ? knownCompany(named) : null);
+  const outage = found.outage && !ticker;
   if (cls && ticker) return { ticker: withShareClass(ticker, cls), named: full, outage };
   return { ticker, named, outage };
 }
@@ -265,6 +272,9 @@ export async function lookupStockPrice(question: string, symbolParam = "", now =
     return { ticker: null, name: null, verdict: "unknown", confidence: 0, error: "not_licensed",
       reason: `No share price is given: ${notLicensedReason(YAHOO_CHART)} Nasdaq's terms bar it too, and no licensed source of share prices is available here.` };
   }
+  const pair = symbolParam.trim() ? null : comparedTickers(question);
+  const compared = pair && !requestedDate(question, now) ? await compareQuotes(question, pair, (t) => lookupStockPrice(`share price of (${t})`, t, now)) : null;
+  if (compared) return compared;
   const { ticker, named, outage } = await resolve(question, symbolParam);
   const forecast = asksForecast(question) ? " Whether the price will rise or fall is a forecast, and no forecast is made here." : "";
   if (!ticker && outage) {
@@ -278,8 +288,9 @@ export async function lookupStockPrice(question: string, symbolParam = "", now =
         ? `No listed equity matching ${named} was found, so no share price is reported for it rather than one for a similarly named company.${forecast}`
         : "No listed company or ticker was named in this request, so no share price could be quoted. Name one, for example: What is the current share price of Apple (AAPL)?" };
   }
-  const date = requestedDate(question);
-  if (date) return historical(ticker, date, now);
+  const date = requestedDate(question, now);
+  // Today has no close until the session ends, so today is the live quote.
+  if (date && date !== now.toISOString().slice(0, 10)) return historical(ticker, date, now);
 
   const [meta, nq] = await Promise.all([yahooQuote(ticker), nasdaqQuote(ticker)]);
   const nowSec = Math.floor(now.getTime() / 1000);
@@ -294,12 +305,18 @@ export async function lookupStockPrice(question: string, symbolParam = "", now =
   }
   const head = meta ? describeQuote(meta, nowSec) : null;
   if (head) {
-    return { ticker, name: meta?.longName ?? null, verdict: "price", confidence: 0.9,
+    const quoted: StockPriceResult = { ticker, name: meta?.longName ?? null, verdict: "price", confidence: 0.9,
       price: Number(meta!.regularMarketPrice), currency: meta!.currency ?? "USD",
       price_at: new Date(Number(meta!.regularMarketTime) * 1000).toISOString(),
       exchange: meta!.fullExchangeName ?? meta!.exchangeName ?? null,
       market_open: sessionOpen(meta!, nowSec) ?? null, source: "Yahoo Finance",
       reason: `${head}${forecast}` };
+    const moved = movementAsked(question);
+    if (moved) {
+      const from = await periodStart(ticker, moved.range);
+      if (from) return movementText(quoted, from, moved.words);
+    }
+    return withCap(question, quoted);
   }
   if (nq) {
     const closed = !/^open$/i.test(nq.status);
@@ -316,6 +333,17 @@ export async function lookupStockPrice(question: string, symbolParam = "", now =
     reason: `The share price of ${ticker} could not be retrieved because neither Yahoo Finance nor Nasdaq responded with a quote. This is an availability problem, not a statement about the company.` };
 }
 
+/** The close before a range: what a movement over it is measured from. */
+async function periodStart(ticker: string, range: string): Promise<number | null> {
+  try {
+    const j = (await getJson(`${YAHOO_CHART}/${encodeURIComponent(ticker)}?range=${range}&interval=1d`)) as { chart?: { result?: Array<{ meta?: { chartPreviousClose?: number } }> } };
+    const v = Number(j.chart?.result?.[0]?.meta?.chartPreviousClose);
+    return v > 0 ? v : null;
+  } catch {
+    return null;
+  }
+}
+
 async function historical(ticker: string, date: string, now: Date): Promise<StockPriceResult> {
   const start = Date.parse(`${date}T00:00:00Z`) / 1000;
   if (!Number.isFinite(start) || start * 1000 > now.getTime()) {
@@ -324,18 +352,26 @@ async function historical(ticker: string, date: string, now: Date): Promise<Stoc
   }
   let j: { chart?: { result?: Array<{ meta?: ChartMeta; timestamp?: number[]; indicators?: { quote?: Array<{ close?: Array<number | null> }> } }> } };
   try {
-    j = (await getJson(`${YAHOO_CHART}/${encodeURIComponent(ticker)}?period1=${start}&period2=${start + 86_400}&interval=1d`)) as typeof j;
+    j = (await getJson(`${YAHOO_CHART}/${encodeURIComponent(ticker)}?period1=${start - 7 * 86_400}&period2=${start + 86_400}&interval=1d`)) as typeof j;
   } catch {
     return { ticker, name: null, verdict: "unknown", confidence: 0, error: "upstream_unavailable",
       reason: `The ${date} closing price of ${ticker} could not be retrieved because the price history source did not respond.` };
   }
   const r = j.chart?.result?.[0];
-  const close = r?.indicators?.quote?.[0]?.close?.[0];
+  // Sessions carry the exchange's own date. On a weekend or holiday the last close before it is given and named as such.
+  const day = (t: number): string => new Date((t + (r?.meta?.gmtoffset ?? 0)) * 1000).toISOString().slice(0, 10);
+  const closes = r?.indicators?.quote?.[0]?.close ?? [];
+  const last = (r?.timestamp ?? []).map((t, i) => ({ on: day(t), close: closes[i] })).filter((x) => x.on <= date && typeof x.close === "number").at(-1);
+  const close = last?.close;
   const cur = r?.meta?.currency ?? "USD";
   const name = r?.meta?.longName ?? r?.meta?.shortName ?? ticker;
   if (typeof close !== "number" || !Number.isFinite(close)) {
     return { ticker, name, verdict: "not_found", confidence: 0.6,
       reason: `${name} (${ticker}) has no trading session recorded on ${date}, which is usually a weekend or exchange holiday, so there is no closing price for that date.` };
+  }
+  if (last!.on !== date) {
+    return { ticker, name, verdict: "historical_price", confidence: 0.8, date: last!.on, close, currency: cur, source: "Yahoo Finance",
+      reason: `${name} (${ticker}) did not trade on ${date}, a weekend or exchange holiday; its last close before that was ${close.toFixed(2)} ${cur} on ${last!.on}.` };
   }
   return { ticker, name, verdict: "historical_price", confidence: 0.85,
     date, close, currency: cur, source: "Yahoo Finance",

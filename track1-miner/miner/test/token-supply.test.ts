@@ -109,3 +109,22 @@ test("a named non-EVM chain is refused, not read as Ethereum", async () => {
   const viaParam = await verifyTokenSupply("What is the total supply of USDC?", "USDC", "solana");
   assert.equal(viaParam.error, "unsupported_chain");
 });
+
+test("supply: unsupported, conflicting and aggregate requests do not read a default contract", async () => {
+  await withChain("USDC", {}, async (_, hosts) => {
+    for (const t of ["USDC on Solana", "USDT (Tron)", "USDC on Ethereum Sepolia", "USDC on UnlistedNet"]) {
+      const r = await verifyTokenSupply("", t);
+      assert.equal(r.error, "unsupported_chain", t);
+      assert.equal(r.total_supply, null);
+    }
+    for (const s of ["USDC", "USDT", "PYUSD"]) {
+      const r = await verifyTokenSupply("", s + " total supply across all chains");
+      assert.equal(r.error, "multiple_chains");
+      assert.equal(r.symbol, s);
+      assert.equal(r.total_supply, null);
+      assert.match(r.reason, /bridged/);
+    }
+    assert.equal((await verifyTokenSupply("", "USDC on Base", "ethereum")).error, "multiple_chains");
+    assert.deepEqual(hosts, []);
+  });
+});

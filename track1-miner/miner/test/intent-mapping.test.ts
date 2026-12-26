@@ -7,17 +7,21 @@ import { ENDPOINTS } from "../src/handler";
 // The node reads each response field at the path miner.yaml's intent_mapping names, and a mapping is validated at
 // registration (anjoman.ai/docs/miners/yaml-config, Intent mapping). A path that is not in our answers is a field
 // the node reports missing; a field name the intent does not have is a rejection. Both must fail here, not
-// on-chain. The intents' response fields and the production answers they are checked against were recorded on
-// 2026-11-08 UTC in docs/evidence/intent-mapping-2026-11-08/.
+// on-chain. The intents' response fields were read on 2026-12-25 UTC; the production answers were recorded on
+// 2026-11-08 and 2026-12-25 UTC (docs/evidence/intent-mapping-*/).
 
-const EVIDENCE = "../docs/evidence/intent-mapping-2026-11-08";
+const EVIDENCE = ["../docs/evidence/intent-mapping-2026-11-08", "../docs/evidence/intent-mapping-2026-12-25"];
+/** Built on 2026-12-25 and not yet live: no production answer exists. Record one after the release, then empty this. */
+const NOT_LIVE = ["MINING_HASHPRICE_VERIFY_GENERAL", "OPTIMAL_EXECUTION_ROUTE_GENERAL", "VULNERABILITY_TRIAGE_GENERAL", "EMAIL_SECURITY_GENERAL"];
 type Field = { name: string; type: string; scored?: boolean; processed?: boolean };
 type Entry = { endpoint: string; output: Map<string, string> };
 type Answer = { intent: string; path: string; query: string; answer: Record<string, unknown> };
 
 const yaml = readFileSync(resolve(process.cwd(), "../miner.yaml"), "utf8").replace(/\r\n/g, "\n");
-const fields: Record<string, { fields: Field[] }> = JSON.parse(readFileSync(resolve(process.cwd(), EVIDENCE, "response-fields.json"), "utf8"));
-const answers: Answer[] = JSON.parse(readFileSync(resolve(process.cwd(), EVIDENCE, "answers.json"), "utf8"));
+const fields: Record<string, { fields: Field[] }> = JSON.parse(readFileSync(resolve(process.cwd(), EVIDENCE[1]!, "response-fields.json"), "utf8"));
+const answers: Answer[] = EVIDENCE.flatMap((e) => JSON.parse(readFileSync(resolve(process.cwd(), e, "answers.json"), "utf8")) as Answer[]);
+
+const live = JSON.parse(readFileSync(resolve(process.cwd(), EVIDENCE[1]!, "live-fields.json"), "utf8")) as { fields: Record<string, string[]>; added: Record<string, string[]> };
 
 /** The intent_mapping block, read strictly: any line that is not an intent, endpoint, output or field throws. */
 function readMapping(): Map<string, Entry> {
@@ -76,19 +80,17 @@ function at(answer: Record<string, unknown>, path: string): unknown {
   return answer[path];
 }
 
-// Only scored or processed fields are mapped: the full mapping put miner.yaml at 103 KB, and Anjoman's validator
-// answered "request entity too large" (owner, 2026-11-09). An intent whose schema scores nothing has no entry.
-test("every supported intent with a scored field has a mapping, and nothing else is mapped", () => {
-  assert.equal(supported.length, 44);
+// "A field the mapping does not list is reported missing" (docs, read 2026-12-25), so every response field we return is
+// mapped. An intent with no response format has nothing to map.
+test("every supported intent with a response format has a mapping, and nothing else is mapped", () => {
+  assert.equal(supported.length, 48);
   for (const intent of supported) {
     const f = fields[intent]?.fields;
     assert.ok(f, `${intent} has no recorded response fields; re-record docs/evidence/intent-mapping-*`);
-    const scored = f.some((x: { scored?: boolean; processed?: boolean }) => x.scored || x.processed);
-    if (scored) assert.ok(mapping.has(intent), `${intent} has a scored field but no intent_mapping entry`);
-    else assert.ok(!mapping.has(intent), `${intent} scores nothing, so it has nothing to map`);
+    assert.equal(mapping.has(intent), f.length > 0, `${intent} has ${f.length} response fields`);
   }
   for (const intent of mapping.keys()) assert.ok(supported.includes(intent), `${intent} is mapped but not in supported_intents`);
-  assert.equal(mapping.size, 37);
+  assert.equal(mapping.size, 45);
 });
 
 test("miner.yaml stays under the size Anjoman's validator accepted", () => {
@@ -115,13 +117,19 @@ test("each mapped field is one of the intent's response fields, and every scored
 
 test("each mapped path holds a value in a recorded production answer, of the scored field's type", () => {
   for (const [intent, e] of mapping) {
+    if (NOT_LIVE.includes(intent)) continue;
     const recorded = answers.filter((a) => a.intent === intent);
+    const known = [...(live.fields[intent] ?? []), ...(live.added[intent] ?? [])];
     assert.ok(recorded.length, `${intent}: no recorded answer`);
     for (const a of recorded) assert.equal(a.path, e.endpoint, `${intent}: recorded on ${a.path}, mapped to ${e.endpoint}`);
     for (const [name, path] of e.output) {
+      const spec = fields[intent]!.fields.find((x) => x.name === name)!;
+      if (!spec.scored && !spec.processed) {
+        assert.ok(known.includes(path) || recorded.some((a) => at(a.answer, path) !== undefined), `${intent}.${name}: ${path} is in no answer read`);
+        continue;
+      }
       const values = recorded.map((a) => at(a.answer, path)).filter((v) => v !== undefined);
       assert.ok(values.length, `${intent}.${name}: path ${path} is in none of the ${recorded.length} recorded answers`);
-      const spec = fields[intent]!.fields.find((x) => x.name === name)!;
       if (!spec.scored) continue;
       const js = spec.type === "bool" ? "boolean" : spec.type === "number" || spec.type === "integer" ? "number" : "";
       for (const v of values) if (js && v !== null) assert.equal(typeof v, js, `${intent}.${name} at ${path} is ${JSON.stringify(v)}`);

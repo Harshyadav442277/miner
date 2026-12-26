@@ -81,6 +81,8 @@ export interface CryptoPriceResult {
   /** A past day: Bitstamp's UTC-day open and close. */
   date?: string;
   open?: number;
+  high?: number;
+  low?: number;
   close?: number;
 }
 
@@ -504,6 +506,8 @@ export async function lookupCryptoPrice(question: string, symbolParam = "", now 
     : move !== null ? `${label} is ${move < 0 ? "down" : "up"} ${Math.abs(move).toFixed(2)}% over the past 24 hours on Bitstamp, at ${formatPrice(got.price, quote)}. `
       : peg && asksPeg(q) ? `${asset.symbol} is ${formatPrice(got.price, quote)}, ${(Math.abs(got.price - 1) * 100).toFixed(2)}% from its $1.00 peg. ` : "";
   const notCap = /\bmarket\s*cap(?:itali[sz]ation)?\b/i.test(q) ? "This is a price, not a market capitalisation. " : "";
+  const asksBoth = !!notCap && /\bprice\b/i.test(q);
+  const lead = asksBoth ? `${asset.symbol} is ${got.how === "direct" ? "" : "about "}${formatPrice(got.price, quote)}, with market cap unavailable. ` : notCap;
   return { asset: asset.name, symbol: asset.symbol, verdict: "price", confidence: got.how === "direct" ? 0.9 : 0.8,
     price: got.price, quote, price_at: new Date(t.at).toISOString(),
     ...(amount ? { amount, value: Number((amount * got.price).toPrecision(12)) } : {}),
@@ -513,7 +517,7 @@ export async function lookupCryptoPrice(question: string, symbolParam = "", now 
     ...(got.how === "direct" && Number.isFinite(t.volume) ? { volume_24h: t.volume } : {}),
     ...(got.how === "fiat" ? { usd_price: t.price, fx_rate: got.rate, fx_as_of: got.rateDate } : {}),
     ...(peg ? { peg_deviation_pct: Number((Math.abs(got.price - 1) * 100).toFixed(2)) } : {}),
-    reason: `${notCap}${total}${answered}${head}${peg}${pairNote} This is a live market quote from one exchange and moves between reads.${noForecast}` };
+    reason: `${lead}${total}${answered}${head}${peg}${pairNote} This is a live market quote from one exchange and moves between reads.${noForecast}` };
 }
 
 /** Coins named side by side ("BTC and ETH", "BTC, ETH or SOL"). A coin named as the quote currency is not one of them. */
@@ -544,7 +548,7 @@ const tickerUrl = (venue: Ticker["venue"], base: string, quote: string): string 
  * undefined when unavailable. A start with no candle returns the LATEST day
  * instead (seen 2026-10-24 for a future start), so the timestamp must match.
  */
-async function candle(base: string, quote: string, startMs: number): Promise<{ open: number; close: number } | null | undefined> {
+async function candle(base: string, quote: string, startMs: number): Promise<{ open: number; close: number; high?: number; low?: number } | null | undefined> {
   const start = startMs / 1000;
   let r: Response;
   try {
@@ -565,7 +569,8 @@ async function candle(base: string, quote: string, startMs: number): Promise<{ o
   const open = Number(row?.open);
   const close = Number(row?.close);
   if (Number(row?.timestamp) !== start || !(open > 0) || !(close > 0)) return undefined;
-  return { open, close };
+  const high = Number(row?.high), low = Number(row?.low);
+  return { open, close, ...(high > 0 && low > 0 ? { high, low } : {}) };
 }
 
 async function historical(asset: Asset, label: string, quote: string, date: string, now: Date): Promise<CryptoPriceResult> {
@@ -585,7 +590,7 @@ async function historical(asset: Asset, label: string, quote: string, date: stri
   }
   // `price` is the day's close, so a dated question fills price_usd too.
   return { asset: asset.name, symbol: asset.symbol, verdict: "historical_price", confidence: 0.85,
-    date, quote, price: c.close, open: c.open, close: c.close, source: "Bitstamp",
+    date, quote, price: c.close, open: c.open, close: c.close, ...(c.high ? { high: c.high, low: c.low } : {}), source: "Bitstamp",
     source_url: `${BITSTAMP}/ohlc/${(asset.symbol + quote).toLowerCase()}/?step=86400&limit=1&start=${start / 1000}`,
     reason: `On ${date}, ${label} opened at ${formatPrice(c.open, quote)} and closed at ${formatPrice(c.close, quote)} on Bitstamp for the UTC day. These are historical figures for that day, not a current price.` };
 }

@@ -107,6 +107,8 @@ export function notAnFxQuestion(question: string): string | null {
 
 /** Words people use for currencies, mapped to ISO 4217. */
 const NAMES: Record<string, string> = {
+  // A coin's code, so "0.5 BTC in dollars" converts from the coin: it was read as dollars into BTC.
+  btc: "BTC", eth: "ETH",
   dollar: "USD", dollars: "USD", "us dollar": "USD", "us dollars": "USD", usd: "USD", buck: "USD", bucks: "USD",
   euro: "EUR", euros: "EUR", eur: "EUR",
   pound: "GBP", pounds: "GBP", sterling: "GBP", "pound sterling": "GBP", gbp: "GBP",
@@ -183,7 +185,9 @@ export function parseQuery(text: string): { from: string | null; to: string | nu
   const q = String(text ?? "");
 
   // Amount: the first number that is not part of a currency code or a year.
-  const amountMatch = q.match(/(?:^|[^\w.])(\d{1,3}(?:,\d{3})*(?:\.\d+)?|\d+(?:\.\d+)?)(?=\s*(?:[A-Za-z$£€¥]|$))/);
+  // A date's day is not one either: "the EUR/USD rate on 15 November 2026" converted 15 EUR (production, 2026-12-25).
+  const undated = q.replace(new RegExp(String.raw`\b\d{1,2}(?:st|nd|rd|th)?\s+(?:${MONTH_RE})\b\.?(?:,?\s+\d{4})?|\b(?:${MONTH_RE})\.?\s+\d{1,2}(?:st|nd|rd|th)?\b(?:,?\s+\d{4})?|\b\d{4}-\d{2}-\d{2}\b`, "gi"), " ");
+  const amountMatch = undated.match(/(?:^|[^\w.])(\d{1,3}(?:,\d{3})*(?:\.\d+)?|\d+(?:\.\d+)?)(?=\s*(?:[A-Za-z$£€¥]|$))/);
   const amount = amountMatch?.[1] ? Number(amountMatch[1].replace(/,/g, "")) : null;
 
   const found: string[] = [];

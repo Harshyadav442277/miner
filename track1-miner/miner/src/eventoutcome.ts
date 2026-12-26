@@ -28,8 +28,9 @@
 import { permitted } from "./sources";
 import { priceKindConflict, resolveClose } from "./priceclose";
 import { resolveFomc } from "./fomc";
+import { resolveQuake, resolveRate } from "./eventrecords";
 import { andList, findEventWinner, type EventWinner } from "./eventwinner";
-import { findGame, gameUrl, subject, type Game } from "./scoreboard";
+import { askedDate, findGame, gameUrl, subject, type Game } from "./scoreboard";
 import { dataValue, JSON_REPLY_TOKENS, parseObject, phrase } from "./llm";
 
 const TIMEOUT_MS = Number(process.env.EVENT_TIMEOUT_MS ?? 5_000);
@@ -180,7 +181,7 @@ export function foldCountries(text: string): string {
 }
 
 /** Stages of a competition. A market about another stage is another event. */
-const STAGE = /\b(?:final|finals|semi-?finals?|quarter-?finals?|round\s+of\s+\d+|group\s+stage|knockout|playoffs?|advance|qualify|qualifies|relegat\w*|top\s+\d+)\b/gi;
+const STAGE = /\b(?:final|finals|semi-?finals?|quarter-?finals?|round\s+of\s+\d+|group\s+stage|group\s+[a-l]|knockout|playoffs?|advance|qualify|qualifies|relegat\w*|top\s+\d+)\b/gi;
 const stages = (text: string): Set<string> =>
   new Set((String(text ?? "").match(STAGE) ?? []).map((s) => s.toLowerCase().replace(/[-\s]+/g, "").replace(/s$/, "")));
 
@@ -196,6 +197,20 @@ export function stageConflict(question: string, marketText: string): boolean {
   return [...m].some((s) => !q.has(s) && !(s === "final" && q.size === 0));
 }
 
+/**
+ * A question about a whole year ("Did SpaceX launch Starship in 2026?") is not decided by a market on one flight or one
+ * month of it: that market's No says nothing about the rest of the year. True when the market names such an instance
+ * the question does not. Pure.
+ */
+export function instanceConflict(question: string, marketText: string): boolean {
+  if (!/\b(?:in|during)\s+20\d\d\b/i.test(question) || asksWho(question)) return false;
+  const q = question.toLowerCase();
+  const instance = marketText.match(/\b(?:flight(?:\s+test)?|test\s+flight|mission|ift)[\s#-]*\d+\b/i);
+  if (instance && !q.includes(instance[0].toLowerCase())) return true;
+  const month = /\b(?:january|february|march|april|june|july|august|september|october|november|december|may(?=\s+\d))\b/i;
+  return !month.test(question) && month.test(marketText.replace(/\b(?:by\s+)?december\s+31(?:st)?\b/gi, ""));
+}
+
 /** Share of the question's significant words present in a market's title, 0 when any number or name is missing. */
 export function coverage(questionText: string, marketTextRaw: string): number {
   const question = foldCountries(questionText);
@@ -206,6 +221,7 @@ export function coverage(questionText: string, marketTextRaw: string): number {
   // "Close above $100,000 on 31 December" is not "reach $100,000 by 31 December" (G423).
   if (priceKindConflict(question, marketText)) return 0;
   if (stageConflict(question, marketText)) return 0;
+  if (instanceConflict(question, marketText)) return 0;
   const have = new Set(keywords(marketText));
   const nums = numbers(marketText);
   if (numbers(question).some((n) => !nums.includes(n))) return 0;
@@ -364,6 +380,30 @@ export function namesEvent(text: string): boolean {
 }
 
 /**
+ * "Super Bowl LIX winner: did the Philadelphia Eagles win?" puts the event in front of the question. Rewritten to "Did
+ * the Philadelphia Eagles win Super Bowl LIX?" so it is read as one. Any other shape is returned as it was. Pure.
+ */
+export function restateEvent(question: string): string {
+  // "Resolve the UK General Election outcome held on July 4, 2024." asks who won: read as a proposition it was answered
+  // from a market about one candidate's seat (live, 2026-12-26).
+  const election = question.match(/^resolve\s+(?:the\s+)?([A-Z][\w ]{0,60}?election)\s+outcome\s+(?:held|announced|called)\s+on\s+[A-Za-z]+\s+\d{1,2},?\s+(20\d\d)\.?$/i);
+  if (election) return `Who won the ${election[2]} ${election[1]}?`;
+  const m = question.match(/^([^:?]{4,80}?)(?:\s+(?:winner|result|outcome))?\s*:\s*did\s+([^?]{2,80}?)\s+win(?:\s+it)?\s*\?\s*$/i);
+  return m && /\b(?:super\s+bowl|world\s+(?:cup|series)|stanley\s+cup|finals?|championships?|grand\s+prix|election|open|cup)\b/i.test(m[1]!)
+    ? `Did ${m[2]} win ${m[1]!.replace(/^the\s+/i, "the ")}?` : question;
+}
+
+/**
+ * Whether the question names an event that today's scoreboard cannot settle: a titled competition, or a year other than
+ * this one, with no date or "today" to say which game. Pure.
+ */
+export function namesOtherEvent(question: string, now: Date): boolean {
+  if (askedDate(question) || /\b(?:match|game|fixture|today|tonight|yesterday|tomorrow|last\s+night|this\s+week(?:end)?)\b/i.test(question)) return false;
+  if ((question.match(/\b20\d\d\b/g) ?? []).some((y) => Number(y) !== now.getUTCFullYear())) return true;
+  return /\b(?:super\s+bowl|world\s+(?:cup|series)|stanley\s+cup|nba\s+finals?)\b/i.test(question);
+}
+
+/**
  * "Did the Kansas City Chiefs win Super Bowl LIX?" → the party asked about and the event. Null for any other
  * shape. Pure.
  */
@@ -452,11 +492,19 @@ export function fromGame(question: string, g: Game): EventOutcomeResult {
   if (asksWho(question) || /\b(?:final )?score\b|\bresult\b/i.test(question)) {
     return { ...base, verdict: "resolved", confidence: 0.9, outcome: won ? won.name : "Draw", winner: won ? won.name : null, reason: `${result}${tail}` };
   }
-  const drawAsked = /\b(?:draw|tie|tied)\b/i.test(question);
   const who = subject(question, g);
-  const yes = drawAsked ? !won : Boolean(who && won && who === won);
+  const yes = conditionHolds(question, g, who, won);
   return { ...base, verdict: "resolved", confidence: 0.9, outcome: yes ? "Yes" : "No", winner: won ? won.name : null,
     reason: `${yes ? "Yes" : "No"}: ${result}${tail}` };
+}
+
+/** Whether what was asked of a finished game holds: a draw, a clean sheet, no defeat, a defeat, or a win. Pure. */
+export function conditionHolds(question: string, g: Game, who: Game["teams"][0] | null, won: Game["teams"][0] | null): boolean {
+  if (/\b(?:draw|tie|tied|(?:finish|end)(?:ed)?\s+level)\b/i.test(question)) return !won;
+  if (/\bclean\s+sheet\b/i.test(question)) return Boolean(who && g.teams.find((t) => t !== who)!.score === 0);
+  if (/\bavoids?(?:ed)?\s+defeat\b|\b(?:stay|remain)(?:ed)?\s+unbeaten\b|\b(?:not|n't)\s+lose\b/i.test(question)) return Boolean(who && (!won || won === who));
+  if (/\b(?:lose|loses|lost)\b/i.test(question)) return Boolean(who && won && won !== who);
+  return Boolean(who && won && who === won);
 }
 
 /** The recall prompt for the day of `now`: the date is what lets the model refuse a future event. Pure. */
@@ -493,7 +541,7 @@ const RECALL_BY_MS = 9_500;
 async function recall(q: string, now: Date, started: number): Promise<{ answer: "yes" | "no" | "unresolved"; basis: string | null } | null> {
   const question = dataValue(q, MAX_QUESTION);
   if (!question) return null;
-  const raw = await phrase({ system: recallSystem(now), user: JSON.stringify({ question }), maxTokens: JSON_REPLY_TOKENS, json: true,
+  const raw = await phrase({ system: recallSystem(now), user: JSON.stringify({ question }), maxTokens: JSON_REPLY_TOKENS, json: true, polish: true,
     deadlineMs: Math.min(RECALL_MS, RECALL_BY_MS - (Date.now() - started)), clean: (r) => (parseRecall(r) ? r : null) });
   return parseRecall(raw);
 }
@@ -511,7 +559,7 @@ export async function resolveEvent(question: string, now = new Date()): Promise<
   const started = Date.now();
   // Only the part of the question the handler's cache key covers is read, so two questions that share a key
   // cannot get different answers, nor one the other's.
-  const asked = stripVenueNote(String(question ?? "").trim().slice(0, MAX_QUESTION));
+  const asked = restateEvent(stripVenueNote(String(question ?? "").trim().slice(0, MAX_QUESTION)));
   const q = foldCountries(asked);
   const term = searchTerm(q);
   // A match is settled by its scoreboard before any market: EVENT_OUTCOME's leaders are scoreboard miners, and
@@ -519,8 +567,11 @@ export async function resolveEvent(question: string, now = new Date()): Promise<
   // in parallel, each within SCOREBOARD_TIMEOUT_MS (2.5 s), before the market search.
   // "Did the Chiefs win Super Bowl LX?" names a titled event, not a game: the scoreboard answered with an unrelated
   // Rams–Chiefs game on another date (2026-12-03 audit). Such a question goes to the event's recorded winner.
-  const game = titledEvent(q) ? null : await findGame(asked, now).catch(() => null);
+  const game = titledEvent(q) || namesOtherEvent(q, now) ? null : await findGame(asked, now).catch(() => null);
   if (game) return fromGame(q, game);
+  // An official reference rate or the USGS catalogue settles its own question.
+  const record = (await resolveRate(q, now).catch(() => null)) ?? (await resolveQuake(q, now).catch(() => null));
+  if (record) return record;
   // A day's closing price is read from the price series, not from a market about touching the level.
   const closed = await resolveClose(q, now).catch(() => null);
   if (closed) return closed;

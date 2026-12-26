@@ -101,3 +101,8 @@ test("the phrasings that name no coin still name none", async () => {
     assert.equal((await ask(q)).error, "no_subject", q);
   }
 });
+
+test("a combined price and market cap request leads with the available quote", async () => {
+  const r = await ask("What is the current spot price of Bitcoin in USD and its 24-hour market capitalization?");
+  assert.match(r.reason, /^BTC is .*46,000.*market cap unavailable\./);
+});

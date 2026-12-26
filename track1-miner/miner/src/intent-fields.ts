@@ -9,6 +9,7 @@
  * removes the guess. REGULATORY_FILING_MONITOR_GENERAL's `filing_count` is
  * built in filings.ts, which holds the whole filing window. Pure.
  */
+import { MODEL_HOST } from "./llm-quota";
 import { clauseBrief, DANGLING } from "./clause";
 import { leadSentence } from "./envelope";
 import type { RegistryResult } from "./registry";
@@ -30,12 +31,12 @@ export function sanctionsIntentFields(r: SanctionsResult): SanctionsResult & San
     matched,
     lists: r.lists_checked.map((e) => e.list),
     // The schema's match_score is a number from 0 to 1: a screen that found nothing close is 0, not null.
-    match_score: r.matches[0]?.score ?? r.closest?.score ?? (r.verdict === "no_match" ? 0 : null),
+    match_score: r.verdict === "unknown" ? null : r.matches[0]?.score ?? r.closest?.score ?? (r.verdict === "no_match" ? 0 : null),
   };
 }
 
 export interface RegistryIntentFields {
-  /** GLEIF's entity status; `null` when no register record was read. */
+  /** GLEIF's standing; `null` when no record was read or the record is lapsed or over a year old. */
   active: boolean | null;
   registration_id: string | null;
 }
@@ -43,7 +44,8 @@ export interface RegistryIntentFields {
 export function registryIntentFields(r: RegistryResult): RegistryResult & RegistryIntentFields {
   return {
     ...r,
-    active: r.entity_status ? r.entity_status === "ACTIVE" : null,
+    // Never a confident yes from a record that is not kept up; a recorded winding-up is a no.
+    active: !r.entity_status ? null : r.proceeding || r.entity_status !== "ACTIVE" ? false : r.record_current === false ? null : true,
     registration_id: r.company_number ?? r.lei ?? null,
   };
 }
@@ -272,7 +274,7 @@ const SCORED: Record<string, (b: Body) => Body> = {
   // reasoning is the explanation in short: the reason's lead sentence, not the whole reason with its caveats
   // A rating from general knowledge names the model first: the article consulted did not state it.
   "/fact-check": (b) => ({ reasoning: brief(b.reason, 240), sources: [
-    ...(b.rating_basis === "knowledge" ? ["Groq-hosted language model (general knowledge)"] : []),
+    ...(b.rating_basis === "knowledge" ? [`${MODEL_HOST}-hosted language model (general knowledge)`] : []),
     ...(typeof b.source_url === "string" ? [b.source_url] : []),
   ] }),
   // MACRO_ECONOMIC_INDICATOR_GENERAL: the first percentage reported

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { approvalAsk, approvalFact } from "../src/fda";
+import { approvalAsk, approvalFact, approvalParts } from "../src/fda";
 
 // Shapes as openFDA Drugs@FDA returned them on 2026-12-03, trimmed.
 const LURASIDONE = { application_number: "ANDA213248", sponsor_name: "ALEMBIC",
@@ -58,4 +58,36 @@ test("one short ordinary word is not a drug: a question about human lifespan is 
   assert.match(approvalFact([OZEMPIC], ["semaglutide"]) ?? "", /OZEMPIC by NOVO/);
   assert.equal(approvalFact([OZEMPIC], ["sema"]), null);
   assert.match(approvalFact([HUMULIN], ["humulin"]) ?? "", /HUMULIN R PEN by LILLY/, "a brand named by its first word still reads");
+});
+
+// Shapes as openFDA returned them on 2026-12-26, for questions the public feed asked that week.
+const GLAND = { application_number: "ANDA220918", sponsor_name: "GLAND",
+  submissions: [{ submission_type: "ORIG", submission_status: "AP", submission_status_date: "20261217" }],
+  products: [{ brand_name: "DIFELIKEFALIN ACETATE", marketing_status: "Prescription", active_ingredients: [{ name: "DIFELIKEFALIN ACETATE" }] }] };
+const XELJANZ = (no: string, brand: string, date: string, sponsor: string) => ({ application_number: no, sponsor_name: sponsor,
+  submissions: [{ submission_type: "ORIG", submission_status: "AP", submission_status_date: date }],
+  products: [{ brand_name: brand, marketing_status: "Prescription", active_ingredients: [{ name: "TOFACITINIB CITRATE" }] }] });
+
+test("the feed's shapes of an approval question are read; another regulator, form or an unnamed product is not", () => {
+  assert.deepEqual(approvalAsk("Will Qilu Pharm Hainan FIDAXOMICIN tablet approved?")?.words, ["qilu", "pharm", "hainan", "fidaxomicin"]);
+  assert.deepEqual(approvalAsk("Will Sandoz RIOCIGUAT tablet gain FDA approval?")?.words, ["sandoz", "riociguat"]);
+  assert.deepEqual(approvalAsk("Will Haleon's new pediatric pain medication be approved?")?.words, ["haleon"]);
+  for (const q of ["Will OPFOLDA be approved by EMA?", "Will DEXCEL launch NINTEDANIB ESYLATE in Europe by 2027?", "Will Novo launch Wegovy oral tablet?"]) assert.equal(approvalAsk(q), null, q);
+});
+
+test("a two-word brand written in full is its own application, whoever sponsors the other", () => {
+  const apps = [XELJANZ("NDA213082", "XELJANZ", "20200925", "PFIZER"), XELJANZ("NDA208246", "XELJANZ XR", "20160223", "PF PRISM CV")];
+  assert.match(approvalFact(apps, ["pfizer", "xeljanz"], "Pfizer's XELJANZ XR") ?? "", /XELJANZ XR by PF PRISM CV, application NDA208246/);
+  assert.match(approvalFact(apps, ["pfizer", "xeljanz"], "Pfizer's XELJANZ") ?? "", /XELJANZ by PFIZER, application NDA213082/);
+});
+
+test("a fact line gives its parts and the application's own page", () => {
+  assert.deepEqual(approvalParts(approvalFact([GLAND], ["gland", "difelikefalin"])!), { brand: "DIFELIKEFALIN ACETATE", sponsor: "GLAND", application: "ANDA220918", date: "2026-12-17",
+    status: "Prescription", url: "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=220918" });
+  assert.equal(approvalParts("Something else."), null);
+});
+
+test("an element's name is not read as a drug: Chromium is a browser and Selenium a test tool", () => {
+  assert.deepEqual(approvalAsk("Will Google release Chromium 150?")?.words, ["google"]);
+  assert.equal(approvalAsk("Will Selenium be released?"), null);
 });

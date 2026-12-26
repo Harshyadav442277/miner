@@ -69,6 +69,17 @@ async function getJson(url: string): Promise<unknown | null> {
 /** Words a registrant's title may add to a brand without becoming another name ("AMAZON COM INC" is the brand Amazon). */
 const BRAND_FILLER = new Set(["com", "dot", "company", "co", "the", "group", "holdings", "international", "intl", "corporation", "incorporated"]);
 
+/** Household names whose registrant is titled otherwise, to the ticker. */
+const EVERYDAY: Record<string, string> = {
+  jpmorgan: "JPM", jpmorganchase: "JPM", google: "GOOGL", facebook: "META", goldman: "GS", berkshire: "BRK-B", exxon: "XOM",
+};
+
+/**
+ * Words that make a longer title the same company only when one listed filer fits: "Coinbase" was read as COINBASE INC., whose
+ * last filing is a 2013 Form D, and not as Coinbase Global, Inc. (production, 2026-12-25).
+ */
+const WIDER_FILLER = new Set([...BRAND_FILLER, "global", "platforms", "technologies", "technology", "systems", "entertainment", "worldwide", "brands", "motors", "class"]);
+
 type TickerRow ={ cik: number; ticker: string; title: string; tokens: string[] };
 let tickers: Promise<TickerRow[]> | null = null;
 
@@ -146,6 +157,10 @@ export async function resolveCiks(subject: string, search = false): Promise<Arra
     const t = rows.find((r) => r.ticker === s.replace(".", "-"));
     if (t) return [{ cik: t.cik, title: t.title }];
   }
+  // Everyday names no filer title carries: "JPMorgan" found no registrant and was answered from the Federal Register.
+  const known = EVERYDAY[s.toLowerCase().replace(/[^a-z]/g, "")];
+  const row = known ? rows.find((r) => r.ticker === known) : undefined;
+  if (row) return [{ cik: row.cik, title: row.title }];
   const want = filerTokens(s);
   const best = (list: Array<{ cik: number; title: string; tokens: string[] }>): Array<{ cik: number; title: string }> => {
     const seen = new Set<number>();
@@ -160,9 +175,14 @@ export async function resolveCiks(subject: string, search = false): Promise<Arra
   // A brand name: "Amazon" for "AMAZON COM INC" (held-out H133, 2026-12-06). Taken only when the name matched nothing as written and the
   // title adds nothing but generic words, so "Ford" is still not "FORD MOTOR CO".
   if (!listed.length && want.length) {
-    const seen = new Set<number>();
-    const brand = rows.filter((r) => r.tokens.length > want.length && want.every((w, i) => r.tokens[i] === w)
-      && r.tokens.slice(want.length).every((t) => BRAND_FILLER.has(t)) && !seen.has(r.cik) && seen.add(r.cik));
+    const extended = (filler: Set<string>): TickerRow[] => {
+      const seen = new Set<number>();
+      return rows.filter((r) => r.tokens.length > want.length && want.every((w, i) => r.tokens[i] === w)
+        && r.tokens.slice(want.length).every((t) => filler.has(t)) && !seen.has(r.cik) && seen.add(r.cik));
+    };
+    const plain = extended(BRAND_FILLER);
+    const wider = plain.length ? [] : extended(WIDER_FILLER);
+    const brand = plain.length ? plain : wider.length === 1 ? wider : [];
     if (brand.length) return brand.slice(0, 3).map(({ cik, title }) => ({ cik, title }));
   }
   if (listed.length || !search || want.length === 0) return listed.length ? listed : null;

@@ -68,10 +68,11 @@ const canonical = (chain: string | null, symbol: string): string | null => KNOWN
 export function applyClaim(r: TxResult, claim: TransferClaim | null): Checked {
   const t = r.transaction;
   if (!claim || !t || (r.verdict !== "confirmed" && r.verdict !== "reverted")) return r;
+  const where = t.block_number === null ? "" : ` (block ${t.block_number} on ${r.chain})`;
   const claimedText = [claim.amount?.text, claim.from ? `from ${claim.from}` : "", claim.to ? `to ${claim.to}` : ""].filter(Boolean).join(" ");
   const done = (holds: boolean | null, actual: string, head: string): Checked =>
     ({ ...r, claim_holds: holds, claim_check: { claimed: claimedText, matches: holds, actual }, reason: `${head} ${r.reason}` });
-  if (r.verdict === "reverted") return done(false, "reverted: nothing moved", `No: the transaction reverted, so the claimed transfer (${claimedText}) did not happen.`);
+  if (r.verdict === "reverted") return done(false, "reverted: nothing moved", `No: the transaction reverted${where}, so the claimed transfer (${claimedText}) did not happen.`);
 
   const all = t.token_transfer_details ?? [];
   // Whether every Transfer event was read, with a symbol and an exact amount: only then can "no such transfer" be said.
@@ -133,7 +134,7 @@ export function applyClaim(r: TxResult, claim: TransferClaim | null): Checked {
     if (!claim.amount && seenOnly[side].includes(want)) unestablished.push(`${want} appears as ${side === "from" ? "sender" : "recipient"} only in a Transfer event of a token whose contract is not listed, and an event states only what its contract chooses to log`);
     else problems.push(`the ${side === "from" ? "sender" : "recipient"} was ${(side === "from" ? from : to) ?? "a new contract"}, not ${want}`);
   }
-  if (problems.length) return done(false, actual, `No: the claim does not hold (${claimedText}): ${problems.join("; ")}.`);
+  if (problems.length) return done(false, actual, `No: the claim does not hold (${claimedText}): ${problems.join("; ")}${where}.`);
   if (unestablished.length) return done(null, actual, `Not established (${claimedText}): ${unestablished.join("; ")}.`);
-  return done(true, actual, `Yes: the claim holds (${claimedText}): the chain shows ${actual} from ${from} to ${to ?? "a new contract"}.`);
+  return done(true, actual, `Yes: the claim holds (${claimedText}): the chain shows ${actual} from ${from} to ${to ?? "a new contract"}${where}.`);
 }

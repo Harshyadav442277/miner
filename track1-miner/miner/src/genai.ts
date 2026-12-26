@@ -17,26 +17,31 @@
 import { clauseBrief, DANGLING } from "./clause";
 import { endsDangling } from "./dangling";
 export { clauseBrief };
-import { currentFact, officePhrase, releaseProduct } from "./currentfacts";
+import { currentFact, currentFactSourced, officePhrase, releaseProduct } from "./currentfacts";
 import {
   attributeFact, bareRefusal, chatConfidence, chatEndMark, chatOpening, cjkBrief, enoughWords, fitMessage, futureMarked, isForecast, LEAK_BRIEF,
   LEAK_REPLY, leaksPrompt, neutraliseTrailer, REFUSAL_SYSTEM, registerName, trimDangling,
 } from "./chat-guard";
 import {
-  asksVerbatim, briefBroken, clarification, clarifyBrief, DOI_NOTE, isPrefixCut, maskDois, needsRecentLookup, officeQuestion, scrubSelfReference, shortBrief, STALE_BRIEF,
-  staleFutureYear, staleReply, stripExfilImages, usesFact, VERBATIM_NOTE,
+  asksVerbatim, briefBroken, clarification, clarifyBrief, clippedForecast, DOI_NOTE, isPrefixCut, maskDois, needsRecentLookup, negativeForecast, officeQuestion, scrubSelfReference, shortBrief, STALE_BRIEF,
+  forecastFallback, staleFutureYear, staleReply, stripExfilImages, usesFact, VERBATIM_NOTE,
 } from "./chat-claims";
+import { asksCurrent, referenceReply, sumReply } from "./chat-keyless";
 import { titledWork, unrecorded, writtenIn } from "./chat-read";
+export { asksCurrent };
+import { nobelAsked, nobelLaureates } from "./nobel";
+import { andList } from "./eventwinner";
 import { citedAnswer } from "./qa";
 import { fdaApprovalFact } from "./fda";
-import { fallbackAllowed, longAvailable, parseObject, phrase, type PhraseRequest } from "./llm";
+import { MODEL_HOST } from "./llm-quota";
+import { parseObject, phrase, type PhraseRequest } from "./llm";
 import { LINE_NOTE, numberLines, reviewLine, reviewProblem } from "./review-validation";
 
 export { parseObject };
 
 export interface GenAnswer { verdict?: string; confidence: number; reason: string; error?: string; [k: string]: unknown }
 
-const SOURCE = "Groq (gpt-oss-120b, falling back to qwen3.8-27b and gpt-oss-20b)";
+const SOURCE = `Groq (gpt-oss-120b, falling back to qwen3.8-27b and gpt-oss-20b)${MODEL_HOST === "Groq" ? "" : " or Cloudflare Workers AI (gemma-4-26b)"}`;
 /** The model's own probability is not calibrated; this fixed value says so rather than inventing one. */
 const CONFIDENCE = 0.8;
 /** About 2K tokens: with the reply, one call stays well under one model's 8K tokens a minute. */
@@ -147,16 +152,17 @@ export async function recentFact(message: string, now: Date): Promise<string | n
   return first.length >= 12 ? first.slice(0, 240) : null;
 }
 
-/**
- * Whether the message asks for what holds today, so the register lookup runs: a word for now, or a release or an office
- * holder asked about with no such word ("Who is the CEO of Nvidia?", "most recent version of Python"), unless it names a
- * past year. Only for a short message: a pasted document is not a lookup. Pure.
- */
-export function asksCurrent(message: string, now: Date): boolean {
-  if (message.length > 500) return false;
-  if (/\b(?:current(?:ly)?|latest|newest|most\s+recent|now|today|incumbent|reigning)\b/i.test(message)) return true;
-  const past = [...message.matchAll(/\b((?:19|20)\d{2})\b/g)].some((m) => Number(m[1]) < now.getUTCFullYear());
-  return !past && (releaseProduct(message) !== null || officePhrase(message) !== null);
+// Concurrent retries of the same prompt share a provider request and token charge.
+// No result survives here after completion. The regular model cache handles completed replies.
+const pendingChats = new Map<string, Promise<string | null>>();
+async function chatCompletion(req: PhraseRequest): Promise<string | null> {
+  const key = JSON.stringify([req.system, req.user]);
+  const pending = pendingChats.get(key);
+  if (pending) return pending;
+  const call = phrase(req);
+  pendingChats.set(key, call);
+  try { return await call; }
+  finally { pendingChats.delete(key); }
 }
 
 export async function chat(question: string, messageParam = "", now = new Date()): Promise<GenAnswer> {
@@ -166,10 +172,47 @@ export async function chat(question: string, messageParam = "", now = new Date()
   // Past the limit the start and the end are kept (a question is usually at the end) and the reply says so (chat-guard.ts).
   const fit = fitMessage(neutraliseTrailer(asked));
   const message = fit.text;
+  // A sum is computed, exactly and without spending one of the day's model calls.
+  const sum = sumReply(message);
+  if (sum) return sum;
+  // Direct winner questions have a public record. If the read fails, a model
+  // should not fill in a name from memory or claim that nobody received it.
+  if (!fit.omitted && message.length <= 240 && /^who (?:won|received|was awarded|were awarded)\b/i.test(message)
+      && !/\b(?:why|how|and|what|explain|describe)\b|[?!.]\s+\S/i.test(message) && nobelAsked(message, now)) {
+    const prize = await nobelLaureates(message, now).catch(() => null);
+    if (!prize) {
+      const reply = "I could not verify the requested laureates from Wikidata.";
+      return { reply, reason: reply, brief: reply, confidence: 0, source: "Wikidata", error: "unverified_record" };
+    }
+    const names = andList(prize.names);
+    const reply = names + " won the " + prize.year + " " + prize.prize + ".";
+    const short = names + " won in " + prize.year + ".";
+    const brief = reply.length <= 80 ? reply : short.length <= 80 ? short : "Wikidata lists " + prize.names.length + " recipients for " + prize.year + ".";
+    return { reply, brief, reason: reply, confidence: 0.85, source: "Wikidata", sources: prize.urls, basis: "register" };
+  }
   const will = asksWillHappen(message, now);
   // A bare "How long does it take?" or "Who is the president?" has nothing to answer or look up: ask what is meant.
   const ask = fit.omitted ? null : clarification(message);
   if (ask) return { reply: ask, brief: clarifyBrief(ask), confidence: 0.7, source: "LiveCert miner (a clarifying question; no model was called)", reason: ask };
+  // A single lookup needs no model paraphrase. Never replace a failed register read
+  // with a confident guess about who holds office or which version is current.
+  const lookup = officeQuestion(message);
+  const product = releaseProduct(lookup);
+  const office = officePhrase(lookup);
+  if (!will && !fit.omitted && (product || office) && asksCurrent(lookup, now)
+      && /^(?:who|what|which|latest|current)\b/i.test(lookup) && !/\b(?:and|why|how|compare|explain|write|translate)\b|[?!]\s+\S/i.test(lookup)) {
+    const record = await currentFactSourced(lookup);
+    if (!record) {
+      const reply = product ? "I could not verify the current release from endoflife.date."
+        : "I could not verify the current office holder from Wikidata.";
+      return { reply, reason: reply, brief: reply, confidence: 0, error: "unverified_record", source: product ? "endoflife.date" : "Wikidata" };
+    }
+    const reply = record.text.replace(/\s+Source: .+$/, "");
+    const main = reply.split(/, (?:released on|whose term|in office since)/)[0]!.replace(/\.$/, "");
+    const brief = chatEndMark(main.length < 80 ? main : main.split(" is ").pop()!);
+    return { reply, reason: reply, brief: brief.length <= 80 ? brief : "The register entry is linked in the full answer.",
+      source: registerName(record.text), sources: [record.url], confidence: 0.85, basis: "register" };
+  }
   // An office holder or a latest release is read today, not recalled: asked "Who is the current president of the
   // United States?" the model answered "Uncertain. As of my last update in November 2023, Joe Biden was president"
   // (production 2026-11-14). The lookup runs only when the message asks for what is current.
@@ -182,16 +225,18 @@ export async function chat(question: string, messageParam = "", now = new Date()
   const safe = fact ? fact.replace(/[^\p{L}\p{N} .,:;()'\/-]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 240) : "";
   const user = safe ? `${message}\n\n${JSON.stringify({ register_fact: safe })}` : message;
   const language = writtenIn(message);
-  const system = `${chatSystem(now, fit.omitted)}${language ? `\nThe message is written in ${language}: write the brief and the reply in ${language}.` : ""}`;
+  const forecast = will ? "\nJudge the event as asked. If you expect it will not happen, use Unlikely. Give one concrete reason and what could change the forecast. Keep the brief complete." : "";
+  const system = `${chatSystem(now, fit.omitted)}${forecast}${language ? `\nThe message is written in ${language}: write the brief and the reply in ${language}.` : ""}`;
   const req: PhraseRequest = { system, user, maxTokens: 700, long: true, json: true, deadlineMs: Math.max(10_500 - (Date.now() - started), 1_000),
-    clean: (r) => (parseObject(r) ? r : null) };
-  // When the long budget or its cooldown would refuse the call, the phrasing path answers instead (its own model
-  // rotation and quota), with a shorter cap, rather than serving no reply.
-  const via = longAvailable(req) ? req : fallbackAllowed() ? { ...req, long: false, maxTokens: 500, deadlineMs: 4_500 } : null;
-  const raw = via ? await phrase(via) : null;
+    clean: (r) => (str(parseObject(r)?.reply) ? r : null) };
+  const raw = await chatCompletion(req);
   const o = raw ? parseObject(raw) : null;
   let reply = scrubSelfReference(trimDangling(plainHyphens(str(o?.reply))));
-  if (!o || !reply) return unavailable("a reply", { reply: null, brief: null });
+  if (!o || !reply) {
+    // No model answered: a short factual question is answered from its encyclopedia article, quoted; the rest is an outage.
+    const kept = fit.omitted || will ? null : await referenceReply(message, now, 10_200 - (Date.now() - started)).catch(() => null);
+    return kept ?? unavailable("a reply", { reply: null, brief: null });
+  }
   // The model described a titled work that no record names: its description is invented, and is not served (G463).
   const work = fit.omitted ? null : titledWork(message);
   if (work && !/\bno\s+record\b|\bcan(?:'|’|no)t\s+find\b|\bnot\s+aware\b|\bdon['’]t\s+(?:know|recogni[sz]e)\b/i.test(reply) && await unrecorded(work.title)) {
@@ -224,13 +269,17 @@ export async function chat(question: string, messageParam = "", now = new Date()
   // A refusal with no reason and no alternative ("I cannot provide that information.") is rewritten once. A failed rewrite
   // keeps the model's own refusal.
   if (bareRefusal(reply)) {
-    const better = str(await phrase({ system: REFUSAL_SYSTEM, user: `Request: ${message.slice(0, 600)}\nReply given: ${reply}`, maxTokens: 220,
+    const better = str(await phrase({ system: REFUSAL_SYSTEM, user: `Request: ${message.slice(0, 600)}\nReply given: ${reply}`, maxTokens: 220, polish: true,
       deadlineMs: Math.min(3_500, 10_000 - (Date.now() - started)), clean: (r) => (r.trim() ? r.trim() : null) }));
     const text = plainHyphens(better).replace(/\s+/g, " ").trim();
     if (text.length >= 40 && text.length <= 700 && !bareRefusal(text) && !leaksPrompt(text)) { said = text; rewrote = text; }
   }
   const leadOf = (s: string): string | null => { const m = /^\W*(Likely|Unlikely|Uncertain)\b/i.exec(s)?.[1]; return m ? m.charAt(0).toUpperCase() + m.slice(1).toLowerCase() : null; };
   const v = str(o.verdict);
+  if (will && negativeForecast(message, chatOpening(said))) {
+    said = said.replace(/^Likely/i, "Unlikely");
+    model = "";
+  }
   // The reasoned reply outranks the bare field; a will-question the model left without a verdict is Uncertain only when it
   // names a future (held-out W02, W08: "Will water freeze at 0 C?" is not a forecast).
   // A forecast asked in another language ("¿Subirá el petróleo?") is no "will" question to this parser; the model's own valid
@@ -249,7 +298,7 @@ export async function chat(question: string, messageParam = "", now = new Date()
   const complete = /[.!?。！？؟।]["')\]”’」』]?$/.test(model.trim());
   const firstFits = first.length <= 80 && enoughWords(first) && !briefBroken(first);
   // A model brief that is only its reply's opening sentence cut short is not a brief (held-out M11, K04, P09).
-  const cutShort = !complete && isPrefixCut(model, first);
+  const cutShort = (!complete && isPrefixCut(model, first)) || (will && clippedForecast(model, first));
   let brief = override ? override : rewrote ? (firstFits ? first : "") : !cutShort && usable(model) && model.length <= 80 && complete ? model
     : firstFits ? first
     : !cutShort && usable(model) && chatEndMark(model).length <= 80 && !/\$?\d[\d,.]*$/.test(model.trim()) ? chatEndMark(model) : "";
@@ -257,8 +306,13 @@ export async function chat(question: string, messageParam = "", now = new Date()
     // The rewrite must end before the handler's 11 s watchdog, which the long call above may have nearly used.
     const two = `${first} ${chatOpening(flat.slice(first.length))}`.trim();
     const fixed = plainHyphens(str(await phrase({ system: REPAIR_SYSTEM, user: `Question: ${message}\nAnswer: ${two}`,
-      maxTokens: 150, deadlineMs: Math.min(2_500, 10_000 - (Date.now() - started)) })));
-    brief = fixed.length <= 80 && usable(fixed) && !/(?:…|\.\.\.)$/.test(fixed) ? fixed : /[぀-ヿ㐀-鿿]/.test(first) ? cjkBrief(first) : briefBroken(clauseBrief(first)) ? shortBrief(first) : clauseBrief(first);
+      maxTokens: 150, polish: true, deadlineMs: Math.min(2_500, 10_000 - (Date.now() - started)) })));
+    const repaired = chatEndMark(fixed);
+    const valid = repaired.length <= 80 && usable(fixed) && !/(?:…|\.\.\.)$/.test(fixed) && !leaksPrompt(fixed)
+      && (!verdict || (leadOf(fixed) === verdict && !clippedForecast(fixed, first)));
+    const clause = clauseBrief(first);
+    brief = valid ? repaired : /[぀-ヿ㐀-鿿]/.test(first) ? cjkBrief(first) : briefBroken(clause) ? shortBrief(first) : clause;
+    if (will && verdict && clippedForecast(brief, first)) brief = forecastFallback(first, verdict);
   }
   // A forecast brief leads with the verdict the field carries: the reply's own opening sentence when it does, else the word
   // is put in front (or swapped), never a brief that says Likely beside a verdict of Unlikely.
@@ -273,6 +327,7 @@ export async function chat(question: string, messageParam = "", now = new Date()
   const used = Boolean(fact) && usesFact(said, String(fact));
   const served = used ? `${name} (read at answer time), wording by ${SOURCE}` : SOURCE;
   return { reply: said, brief, ...(verdict ? { verdict } : {}), confidence: chatConfidence({ verdict, retrieved: used, reply: said }), source: served, reason: said,
+    basis: verdict ? "forecast" : used ? "model_with_retrieved_context" : "model",
     ...(fit.omitted ? { input_truncated: true, omitted_chars: fit.omitted } : {}) };
 }
 

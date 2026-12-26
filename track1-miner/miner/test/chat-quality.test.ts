@@ -30,6 +30,90 @@ async function withReplies(contents: string[], run: (calls: Call[]) => Promise<v
 const json = (o: Record<string, unknown>): string => JSON.stringify(o);
 const FILLER = "The harbour town kept its ledgers in order and its lamps lit at dusk. ";
 
+test("chat: a direct current release has an inspectable source and never falls back to a guessed version", async (t) => {
+  let up = true;
+  const hosts: string[] = [];
+  t.mock.method(globalThis, "fetch", async (u: string) => {
+    hosts.push(new URL(u).hostname);
+    return Response.json(up ? [{ cycle: "3.13", latest: "3.13.1", releaseDate: "2024-10-07", latestReleaseDate: "2024-12-03" }] : []);
+  });
+  const q = "What is the latest stable Python release?";
+  const a = await chat(q, "", NOW);
+  assert.equal(a.brief, "The latest stable Python release is 3.13.1.");
+  assert.deepEqual(a.sources, ["https://endoflife.date/python"]);
+  up = false;
+  const b = await chat(q, "", NOW);
+  assert.equal(b.error, "unverified_record");
+  assert.equal(b.confidence, 0);
+  assert.deepEqual(hosts, ["endoflife.date", "endoflife.date"]);
+});
+
+test("chat: direct Nobel winner questions use the requested year or abstain without model recall", async (t) => {
+  const urls: string[] = [];
+  let year = "2024";
+  t.mock.method(globalThis, "fetch", async (u: string) => {
+    urls.push(new URL(u).hostname);
+    return Response.json({ results: { bindings: [{
+      p: { value: "https://www.wikidata.org/entity/Q1" }, pLabel: { value: "Nihon Hidankyo" }, t: { value: year },
+    }] } });
+  });
+  const ask = () => chat("Who won the 2024 Nobel Peace Prize?", "", NOW);
+  const a = await ask();
+  assert.equal(a.brief, "Nihon Hidankyo won the 2024 Nobel Peace Prize.");
+  assert.equal(a.basis, "register");
+  assert.deepEqual(a.sources, ["https://www.wikidata.org/entity/Q1"]);
+  year = "2023";
+  const b = await ask();
+  assert.equal(b.confidence, 0);
+  assert.doesNotMatch(String(b.brief), /Nihon Hidankyo/);
+  assert.deepEqual(urls, ["query.wikidata.org", "query.wikidata.org"]);
+  year = "2025";
+  assert.equal((await chat("Who won this year's Nobel Peace Prize?", "", NOW)).error, "unverified_record");
+  assert.match(String((await chat("Who won the latest Nobel Peace Prize?", "", NOW)).reply), /2025/);
+});
+
+test("chat: a negative forecast about the question's subject cannot carry a positive verdict", async () => {
+  const negative = "Likely: the service will not cover every remote village soon.";
+  await withReplies([json({ brief: negative, reply: negative, verdict: "Likely" })], async () => {
+    const a = await chat("Will the service cover all remote villages?", "", NOW);
+    assert.equal(a.verdict, "Unlikely");
+    assert.equal(a.brief, "Unlikely: the service will not cover every remote village soon.");
+  });
+  const brief = "Likely: the project will not reach every school soon.";
+  await withReplies([json({ brief, reply: brief + " Funding remains limited.", verdict: "Likely" })], async (calls) => {
+    const a = await chat("Will the project reach all schools?", "", NOW);
+    assert.equal(a.verdict, "Unlikely");
+    assert.equal(a.brief, "Unlikely: the project will not reach every school soon.");
+    assert.ok(String(a.reply).startsWith(String(a.brief)));
+    assert.equal(a.reason, a.reply);
+    assert.equal(calls.length, 1);
+  });
+  for (const brief of ["Likely: the project will not only reach schools but also libraries.",
+    "Likely: the budget will not shrink.", "Likely: the project will not lose its funding."]) {
+    await withReplies([json({ brief, reply: brief, verdict: "Likely" })], async () => {
+      assert.equal((await chat("Will the project reach all schools?", "", NOW)).brief, brief);
+    });
+  }
+});
+
+test("chat: punctuation cannot disguise a forecast cut off midphrase", async () => {
+  const brief = "Uncertain: consumer preferences will decide whether netbooks.";
+  const reply = brief.slice(0, -1) + " experience a resurgence in the next few years.";
+  const fixed = "Uncertain: netbook demand depends on buyers' preferences.";
+  for (const rewrite of [fixed, brief, "Likely: netbooks will return to fashion."]) {
+    await withReplies([json({ brief, reply, verdict: "Uncertain" }), rewrite], async (calls) => {
+      const a = await chat("Will netbooks see a resurgence?", "", NOW);
+      assert.equal(calls.length, 2);
+      assert.equal(a.reply, reply);
+      assert.equal(a.verdict, "Uncertain");
+      if (rewrite === fixed) assert.equal(a.brief, fixed);
+      assert.notEqual(a.brief, brief);
+      assert.match(String(a.brief), /^Uncertain: .+\.$/);
+      assert.ok(String(a.brief).length <= 80);
+    });
+  }
+});
+
 test("chat: a message over the limit keeps its start and its end, and says what was left out (held-out T01/T04, P10)", async () => {
   const { fitMessage } = await import("../src/chat-guard");
   assert.deepEqual(fitMessage("short"), { text: "short", omitted: 0 });
@@ -193,4 +277,22 @@ test("chat: the prompt asks for the user's language, a safe alternative on refus
   assert.match(s, /safe, useful alternative/i);
   assert.match(s, /pasted (?:text|document)|inside a document/i);
   assert.match(s, /ask what is meant|state the assumption/i);
+});
+
+test("a valid JSON object without a usable reply yields to the next model", async () => {
+  const reply = "Recursion solves a problem by calling the same function on a smaller input.";
+  await withReplies(['{"reply":" "}', JSON.stringify({ brief: reply, reply })], async calls => {
+    const result = await chat("Explain recursion.", "", NOW);
+    assert.equal(result.reply, reply);
+    assert.equal(calls.length, 2);
+  });
+});
+
+test("concurrent duplicate chat requests spend one completion", async () => {
+  const reply = "Recursion solves a problem by calling the same function on a smaller input.";
+  await withReplies([JSON.stringify({ brief: reply, reply })], async calls => {
+    const results = await Promise.all(Array.from({ length: 8 }, () => chat("Explain recursion.", "", NOW)));
+    assert.ok(results.every(r => r.reply === reply));
+    assert.equal(calls.length, 1);
+  });
 });

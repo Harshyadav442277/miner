@@ -42,7 +42,7 @@ function result(over: Partial<NonNullable<Parameters<typeof applyClaim>[0]["tran
 test("5 ETH claimed, 0.44 ETH moved: the claim does not hold, and the answer says so first", () => {
   const r = applyClaim(result(), claimedTransfer(`Did transaction ${HASH} transfer 5 ETH?`));
   assert.equal(r.claim_check?.matches, false);
-  assert.match(r.reason, /^No: the claim does not hold \(5 ETH\): it moved 0\.444677692333635 ETH, not 5 ETH\. Transaction succeeded/);
+  assert.match(r.reason, /^No: the claim does not hold \(5 ETH\): it moved 0\.444677692333635 ETH, not 5 ETH \(block 1 on ethereum\)\. Transaction succeeded/);
   const ok = applyClaim(result(), claimedTransfer(`Verify that 0.444678 ETH was sent from ${ALICE} to ${BOB} in ${HASH}`));
   assert.equal(ok.claim_check?.matches, true);
   assert.match(ok.reason, /^Yes: the claim holds/);

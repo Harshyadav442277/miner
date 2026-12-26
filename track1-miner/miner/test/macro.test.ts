@@ -95,6 +95,7 @@ test("the year is read from the parameter or the question, and a future year is 
   const now = new Date("2026-11-08T00:00:00Z");
   assert.equal(yearAsked("", "2023", now), 2023);
   assert.equal(yearAsked("What was the inflation of United States in 2023?", "", now), 2023);
+  assert.equal(yearAsked("Confirm its 2016 unemployment rate in the World Bank dataset.", "", now), 2016);
   assert.equal(yearAsked("US unemployment for 2021", "", now), 2021);
   assert.equal(yearAsked("Will inflation fall in 2030?", "", now), null);
   assert.equal(yearAsked("What is the latest US CPI?", "", now), null);
@@ -155,4 +156,18 @@ test("the ONS monthly CPI rate is read: the latest month, or the month asked, ne
   assert.equal(onsReading(body, "2026-11"), null, "a month asked is that month or nothing");
   assert.equal(onsReading({ months: [{ date: "garbage", value: "1" }] }), null);
   assert.equal(onsReading({}), null);
+});
+
+test("a question naming the World Bank is answered from its series, not the monthly print", async () => {
+  const real = globalThis.fetch;
+  globalThis.fetch = (async (url: unknown) => {
+    assert.match(String(url), /api\.worldbank\.org/);
+    return new Response(JSON.stringify([{}, [{ date: "2025", value: 4.198 }]]), { status: 200 });
+  }) as typeof fetch;
+  try {
+    const r = await macroIndicators("What is the latest official World Bank unemployment rate for the United States?");
+    assert.equal(r.indicators[0]?.series, "SL.UEM.TOTL.ZS");
+  } finally {
+    globalThis.fetch = real;
+  }
 });

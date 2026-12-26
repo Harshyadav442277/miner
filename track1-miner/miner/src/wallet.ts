@@ -23,6 +23,11 @@
  * from the native-coin balance.
  */
 
+import { dayBlock } from "./date-block";
+import { pastRpcs } from "./archive-rpcs";
+import { askedBlock } from "./gas";
+import { knownToken, TOKEN_NAMES } from "./known-tokens";
+import { chainIdIn } from "./chains";
 import { walletQuantity } from "./wallet-rpc";
 import { erc20Balance, requestedTokens, tokenBalances, walletAndToken, type TokenBalance } from "./wallet-tokens";
 
@@ -35,7 +40,11 @@ export interface WalletResult {
   confidence: number;
   reason: string;
   checked_at: string;
+  /** When the balance was read; the same instant as checked_at. */
+  as_of?: string;
   token_balances?: TokenBalance[];
+  /** The block every figure here was read at; absent when only an unpinned latest-block read answered. */
+  block_number?: number;
   error?: string;
 }
 
@@ -146,7 +155,7 @@ export function ensName(text: string): string | null {
  * sits behind a Cloudflare challenge and is not usable. If it fails we fall
  * back to the honest refusal we already gave, so this is strictly additive.
  */
-async function resolveEns(name: string, timeoutMs: number): Promise<string | null> {
+export async function resolveEns(name: string, timeoutMs: number): Promise<string | null> {
   const ac = new AbortController();
   const t = setTimeout(() => ac.abort(), Math.min(timeoutMs, 4000));
   try {
@@ -218,9 +227,11 @@ export function walletChain(text: string, explicit = ""): string {
   if (ids[p]) return ids[p]!;
   // Select the structured parameter alone when present; prose must not override it.
   const s = (p || String(text ?? "")).toLowerCase();
+  const byId = p ? null : chainIdIn(s);
+  if (byId && RPCS[byId]) return byId;
   // Testnet names must be tested before the mainnet they embed.
   if (/\bbase\s+sepolia\b/.test(s)) return "base";
-  if (/\bbase\b/.test(s)) return "base";
+  if (/\bbase\b(?![\s-]+(?:gas\s+)?fee)/.test(s)) return "base";
   if (/\barbitrum\b|\barb\b/.test(s)) return "arbitrum";
   if (/\boptimism\b|\bop mainnet\b/.test(s)) return "optimism";
   if (/\bpolygon\b|\bmatic\b/.test(s)) return "polygon";
@@ -243,9 +254,26 @@ export function askedAsOf(text: string): string | null {
   return m?.[1]?.replace(/\s+/g, " ") ?? null;
 }
 
-async function rpcBalance(chain: string, address: string, timeoutMs: number): Promise<bigint | null> {
-  return walletQuantity(RPCS[chain] ?? [], "eth_getBalance", [address, "latest"], timeoutMs);
+async function rpcBalance(chain: string, address: string, timeoutMs: number, tag: string, urls: readonly string[] = RPCS[chain] ?? []): Promise<bigint | null> {
+  return walletQuantity(urls, "eth_getBalance", [address, tag], timeoutMs);
 }
+
+/**
+ * Runs `read` at one named block, so a caller can repeat it and two figures in one answer belong together. A public RPC is
+ * several nodes, and one of them may not have the head yet: when the named block gives nothing, the latest is read unnamed.
+ */
+async function atBlock<T>(chain: string, read: (tag: string) => Promise<T>, usable: (v: T) => boolean, past: number | null = null): Promise<{ value: T; block?: number }> {
+  // A block the question names is read at that block or not at all; the latest figure is a different one.
+  if (past !== null) return { value: await read(`0x${past.toString(16)}`), block: past };
+  const head = await walletQuantity(RPCS[chain] ?? [], "eth_blockNumber", [], 1_500);
+  if (head !== null) {
+    const value = await read(`0x${head.toString(16)}`);
+    if (usable(value)) return { value, block: Number(head) };
+  }
+  return { value: await read("latest") };
+}
+
+const atText = (block: number | undefined): string => (block ? ` at block ${block.toLocaleString("en-US")}` : "");
 
 /**
  * Wei to a decimal string, computed in bigint the whole way.
@@ -273,8 +301,19 @@ export async function checkBalance(
   question: string,
   timeoutMs = TIMEOUT_MS,
   explicitChain = "",
+  tokenParam = "",
 ): Promise<WalletResult> {
   const now = new Date().toISOString();
+  // A day is read at its first block, never answered with today's figure.
+  if (askedBlock(question) === null) {
+    const on = walletChain(question, explicitChain);
+    const day = await dayBlock(question, on, on);
+    if (day && "fail" in day) return { address: walletAddress(question), chain: on, balance_eth: null, symbol: SYMBOL[on] ?? "ETH", verdict: "unknown", confidence: 0, reason: day.fail, error: day.error, checked_at: now, as_of: now };
+    if (day) {
+      const r = await checkBalance(`${question.replace(day.text, " ")} at block ${day.block}`, timeoutMs, explicitChain, tokenParam);
+      return r.balance_eth === null && !r.token_balances ? r : { ...r, reason: `${day.lead}: ${r.reason} ${day.note}` };
+    }
+  }
   // A question may name the wallet by ENS rather than by address, and refusing
   // those scored zero on every one of them.
   const ens = walletAddress(question) ? null : ensName(question);
@@ -283,9 +322,20 @@ export async function checkBalance(
 
   const chain = walletChain(question, explicitChain);
   const symbol = SYMBOL[chain] ?? "ETH";
+  // The structured `token` was ignored: token=USDC was answered with the ETH balance (manifest audit, 2026-12-25).
+  const wanted = tokenParam.trim();
+  let unlisted = "";
+  if (/^0x[0-9a-fA-F]{40}$/.test(wanted) && !/^0x0{40}$/.test(wanted)) {
+    if (!question.toLowerCase().includes(wanted.toLowerCase()) || !walletAndToken(question).token) question = `${question.split(wanted).join(" ")} token ${wanted}`;
+  } else if (wanted && !/^(?:native|eth|ether)$/i.test(wanted) && wanted.toUpperCase() !== symbol) {
+    const name = TOKEN_NAMES[wanted.toUpperCase()] ?? wanted.toUpperCase();
+    const listed = knownToken(chain, name);
+    if (listed) question = `${question.replace(new RegExp(`\\b${name.replace(/[^A-Z0-9]/g, "")}\\b`, "gi"), " ")} ${name} (${listed})`;
+    else unlisted = wanted.slice(0, 40);
+  }
   const base: WalletResult = {
     address, chain, balance_eth: null, symbol,
-    verdict: "unknown", confidence: 0, reason: "", checked_at: now,
+    verdict: "unknown", confidence: 0, reason: "", checked_at: now, as_of: now,
   };
 
   // A chain we cannot read is NAMED rather than silently swapped for Ethereum.
@@ -316,6 +366,11 @@ export async function checkBalance(
     ? unsupportedChain(explicit) ?? (knownExplicit ? null : explicit)
     : unsupportedChain(question);
 
+  if (unlisted) return {
+    ...base, address, error: "unsupported_token",
+    reason: `The ${unlisted} balance was not read: ${unlisted} has no listed contract on ${chain}. Send the token's contract address as \`token\`. No balance, including zero, has been established.`,
+  };
+
   if (!address && malformed) {
     return {
       ...base,
@@ -342,6 +397,8 @@ export async function checkBalance(
     };
   }
 
+  const past = askedBlock(question);
+  const urls = past === null ? RPCS[chain] ?? [] : pastRpcs(chain);
   // A token named by its contract is read by that contract, whatever ticker the question also writes.
   const contract = walletAndToken(question).token;
   const tokens = contract ? [] : requestedTokens(question);
@@ -354,11 +411,11 @@ export async function checkBalance(
       reason: `The ${contract ? `token ${contract}` : tokens.join(" and ")} balance on ${unsupported} could not be read; this network is unsupported.`,
     };
     const hint = contract ? question.match(new RegExp(`\\b([A-Z][A-Z0-9]{1,9})\\s*\\(\\s*${contract}`))?.[1] ?? null : null;
-    const [balances, native] = await Promise.all([
-      contract ? erc20Balance(RPCS[chain] ?? [], contract, address, timeoutMs, hint).then((b) => [b])
-        : tokenBalances(tokens, chain, address, RPCS[chain] ?? [], timeoutMs),
-      nativeAsked ? rpcBalance(chain, address, timeoutMs) : Promise.resolve(null),
-    ]);
+    const { value: [balances, native], block } = await atBlock(chain, (tag) => Promise.all([
+      contract ? erc20Balance(urls, contract, address, timeoutMs, hint, tag).then((b) => [b])
+        : tokenBalances(tokens, chain, address, urls, timeoutMs, tag),
+      nativeAsked ? rpcBalance(chain, address, timeoutMs, tag, urls) : Promise.resolve(null),
+    ]), ([b, n]) => b.every((x) => x.amount !== null || x.error === "unsupported_token") && (!nativeAsked || n !== null), past);
     const values = balances.filter(b => b.amount !== null).map(b => `${b.amount} ${b.symbol}`);
     if (native !== null) values.unshift(`${formatEth(native)} ${symbol}`);
     const incomplete = balances.some(b => b.amount === null) || (nativeAsked && native === null);
@@ -374,21 +431,22 @@ export async function checkBalance(
     // symbol "ETH" (preview, 2026-11-26).
     const only = !nativeAsked && balances.length === 1 && balances[0]!.amount !== null ? balances[0]!.symbol : null;
     return {
-      ...base, ...(only ? { symbol: only } : {}), balance_eth: native === null ? null : Number(native) / 1e18, token_balances: balances,
+      ...base, ...(only ? { symbol: only } : {}), ...(block ? { block_number: block } : {}), balance_eth: native === null ? null : Number(native) / 1e18, token_balances: balances,
       verdict: values.length ? values.join("; ") : "unknown",
       confidence: values.length ? incomplete ? 0.5 : 0.98 : 0,
-      reason: `Current balances for ${ens ? `${ens} (${address})` : address} on ${chain}: ${details.join(" ")} ` +
-        `These are latest-block reads.` + (asOf ? ` They do not establish the historical balances as of ${asOf}; that requires the corresponding historical block.` : ""),
+      reason: `${past === null ? "Current balances" : "Balances"} for ${ens ? `${ens} (${address})` : address} on ${chain}${atText(block)}: ${details.join(" ")} ` +
+        (past === null ? `These are latest-block reads.` : `These were read at that block.`) + (asOf ? ` They do not establish the historical balances as of ${asOf}; that requires the corresponding historical block.` : ""),
       ...(incomplete ? { error: values.length ? "partial_balance" : "balance_unavailable" } : {}),
     };
   }
 
-  const wei = await rpcBalance(chain, address, timeoutMs);
+  const { value: wei, block } = await atBlock(chain, (tag) => rpcBalance(chain, address, timeoutMs, tag, urls), (v) => v !== null, past);
   if (wei === null) {
     return {
       ...base,
-      reason:
-        `The native-coin balance of ${address} on ${chain} could not be retrieved right now ` +
+      reason: past !== null
+        ? `The balance of ${address} on ${chain} at block ${past.toLocaleString("en-US")} could not be read: no node returned state for that block. The current balance is a different figure and is not given instead.`
+        : `The native-coin balance of ${address} on ${chain} could not be retrieved right now ` +
         `because the public RPC endpoints did not respond. This is a temporary availability ` +
         `problem and is not a statement that the balance is zero.`,
       error: "upstream_unavailable",
@@ -415,18 +473,20 @@ export async function checkBalance(
   const chainTitle = chain.charAt(0).toUpperCase() + chain.slice(1);
   const shownAddress = ens ? `${ens} (${address})` : address;
   return {
-    ...base,
+    ...base, ...(block ? { block_number: block } : {}),
     balance_eth: Number(wei) / 1e18,
     verdict: `${amount} ${symbol}`,
     confidence: 0.98,
-    reason: asOf
+    reason: past !== null
+      ? `The address ${shownAddress} held ${amount} ${symbol} on ${chain} at block ${past.toLocaleString("en-US")}, read with eth_getBalance at that block.${chainCaveat}`
+      : asOf
       ? `The exact native-coin balance of address ${shownAddress} on the ${chainTitle} chain as of ` +
         `${asOf} requires querying the corresponding historical block through a blockchain explorer ` +
         `or archive node. A current eth_getBalance at the latest block returns ${amount} ${symbol} ` +
         `on ${chain}; the figure at that past date is not recoverable from the latest block alone.` +
         chainCaveat
       : `The address ${shownAddress} currently has a native-coin balance of ${amount} ${symbol} on ` +
-        `${chain}. This was determined by querying the eth_getBalance RPC method against the ` +
+        `${chain}${atText(block)}. This was determined by querying the eth_getBalance RPC method against the ` +
         `${chain} network, which returns the account's balance in wei at the latest block.` +
         chainCaveat,
   };

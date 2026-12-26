@@ -10,7 +10,7 @@
  * when the leading SANCTIONS_SCREENING_MATCH miner screened it and we did not.
  * Measured 2026-10-13. The UK Sanctions List (22 MB XML on 2026-11-08) and the EU
  * financial sanctions file (18.6 MB, 60 s from here) are too large to read inside
- * a serverless request, so they reach the miner only through the prebuilt index
+ * a serverless request. The compact EU tracker supplements the prebuilt index
  * (sanctions-index.ts), one compact file holding all five lists, built daily by
  * track1-miner/tools/build-sanctions-index.mjs. The index is read first; when it
  * cannot be read, the three lists above are read directly as before and the UK
@@ -25,6 +25,7 @@ const STALE_MS = 54 * 3_600_000;
 const TIMEOUT_MS = Number(process.env.SANCTIONS_TIMEOUT_MS ?? 9_000);
 const OFAC = "https://sanctionslistservice.ofac.treas.gov/api/PublicationPreview/exports";
 
+import { addTracker, loadTracker } from "./eu-tracker";
 import { loadIndex } from "./sanctions-index";
 
 export type ListName = "OFAC SDN" | "OFAC Consolidated (non-SDN)" | "UN Security Council Consolidated"
@@ -59,7 +60,7 @@ export interface ListedParty {
   url: string | null;
 }
 
-export interface Edition { list: ListName; published: string | null; entries: number }
+export interface Edition { source?: string; list: ListName; published: string | null; entries: number }
 /**
  * `unavailable`: core lists that could not be read, so no clearance is given.
  * `not_screened`: optional lists this read did not include; named in the answer, not a failure.
@@ -248,6 +249,12 @@ export function toLists(reads: ListRead[], failed: ListName[], notScreened: List
 }
 
 async function download(): Promise<SanctionsLists> {
+  if (process.env.SANCTIONS_INDEX_URL) return primaryLists();
+  const [lists, eu] = await Promise.all([primaryLists(), loadTracker()]);
+  return addTracker(lists, eu);
+}
+
+async function primaryLists(): Promise<SanctionsLists> {
   // One fetch of the prebuilt index when it is usable; the direct read below, as before, when it is not.
   const indexed = await loadIndex();
   if (indexed) return indexed;
@@ -264,7 +271,10 @@ async function download(): Promise<SanctionsLists> {
  */
 export async function sanctionsLists(): Promise<SanctionsLists> {
   const age = cached ? Date.now() - cached.at : Infinity;
-  if (age < TTL_MS) return cached!.lists;
+  if (cached && age < TTL_MS) {
+    if (age >= 300_000 && cached.lists.not_screened.includes("EU Financial Sanctions Consolidated List")) return refresh();
+    return cached.lists;
+  }
   if (age < STALE_MS) {
     void refresh().catch(() => undefined);
     return cached!.lists;
@@ -278,7 +288,7 @@ async function refresh(): Promise<SanctionsLists> {
   try {
     const lists = await pending;
     if (lists.unavailable.length === 0) cached = { at: Date.now(), lists };
-    return lists.unavailable.length && cached ? cached.lists : lists;
+    return lists.unavailable.length && cached && Date.now() - cached.at < STALE_MS ? cached.lists : lists;
   } finally {
     pending = null;
   }

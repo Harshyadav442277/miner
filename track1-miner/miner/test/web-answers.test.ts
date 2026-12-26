@@ -38,7 +38,7 @@ const row = (q: string, name: string, year: number) => ({ p: { value: `http://ww
 
 test("a Nobel question is read for its prize and year, and nothing else is", () => {
   assert.deepEqual(nobelAsked("Who won the 2026 Nobel Prize in Physics?"), { item: "Q38104", prize: "Nobel Prize in Physics", year: 2026 });
-  assert.deepEqual(nobelAsked("Who got this year's Nobel prize for medicine?"), { item: "Q80061", prize: "Nobel Prize in Physiology or Medicine", year: null });
+  assert.deepEqual(nobelAsked("Who got this year's Nobel prize for medicine?", new Date("2026-03-01T00:00Z")), { item: "Q80061", prize: "Nobel Prize in Physiology or Medicine", year: 2026 });
   assert.equal(nobelAsked("2026 Nobel economics laureates")?.item, "Q47170");
   assert.equal(nobelAsked("Who won the Nobel Peace Prize in 2025?")?.year, 2025);
   assert.equal(nobelAsked("Who are the most recent Nobel laureates in chemistry?")?.item, "Q44585");

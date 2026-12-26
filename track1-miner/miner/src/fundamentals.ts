@@ -77,6 +77,7 @@ interface Metric { label: string; tags: string[]; unit: string; re: RegExp }
  */
 const METRICS: Metric[] = [
   { label: "diluted earnings per share", tags: ["EarningsPerShareDiluted"], unit: "USD/shares", re: /\beps\b|\bearnings per (?:diluted )?share\b/i },
+  { label: "dividends per share", tags: ["CommonStockDividendsPerShareDeclared", "CommonStockDividendsPerShareCashPaid"], unit: "USD/shares", re: /\bdividends? per share\b/i },
   { label: "operating income", tags: ["OperatingIncomeLoss"], unit: "USD", re: /\boperating (?:income|profit|loss)\b/i },
   { label: "gross profit", tags: ["GrossProfit"], unit: "USD", re: /\bgross profits?\b/i },
   { label: "net income", tags: ["NetIncomeLoss"], unit: "USD", re: /\bnet (?:income|profit|earnings|loss)\b|\bprofits?\b(?! margin)|(?<!to[- ])\bearnings\b(?! (?:call|date|report|release|season))|\bincome\b/i },
@@ -116,6 +117,16 @@ export function knownCompany(text: string): string | null {
     if (hit && (!best || hit.index < best.at)) best = { at: hit.index, ticker };
   }
   return best?.ticker ?? null;
+}
+
+/** Every embedded company named in the text, in the order first mentioned. */
+export function knownCompanies(text: string): string[] {
+  const at = new Map<string, number>();
+  for (const [re, ticker] of ALIASES) {
+    const hit = re.exec(String(text ?? ""));
+    if (hit && !(at.get(ticker)! <= hit.index)) at.set(ticker, hit.index);
+  }
+  return [...at].sort((a, b) => a[1] - b[1]).map(([t]) => t);
 }
 
 /** "fiscal year 2024", "fiscal 2025", "FY24", or a bare year. */

@@ -61,6 +61,17 @@ test("a forecast window is still a forecast", async () => {
     assert.match(r.reason, /A 24-hour hourly weather forecast/);
   });
 });
+test("short weather windows disclose UTC and cannot claim all requested days", async () => {
+  await withWeather(series(3), async () => {
+    const r = await getForecast("13,80", 48, undefined, 2);
+    assert.equal(r.requested_hours, 48);
+    assert.equal(r.coverage_complete, false);
+    assert.equal(r.span_days, null);
+    assert.equal(r.time_basis, "UTC");
+    assert.match(r.reason, /UTC/);
+  });
+});
+
 test("storm right now describes the current hourly interval", async () => {
   await withWeather(series(), async () => {
     const r = await checkStorm("storm risk at 13,80 right now");

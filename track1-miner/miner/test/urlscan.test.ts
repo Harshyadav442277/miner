@@ -1,3 +1,5 @@
+import { scoredFields } from "../src/intent-fields";
+import { listing } from "../src/urlsafe";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -53,7 +55,7 @@ const base = (over: Partial<Evidence>): Evidence => ({
   url: new URL("https://example.com/"),
   security: { status: 0, ips: ["93.184.215.14"], censored: false },
   open: { status: 0, ips: ["93.184.215.14"], censored: false },
-  hops: [{ url: "https://example.com/", status: 200 }],
+  hops: [{ url: over.url?.href ?? "https://example.com/", status: 200 }],
   tls: null,
   quad9: "passed",
   ...over,
@@ -119,18 +121,38 @@ test("a certificate-only question and a non-public host are refused without a ne
   }
 });
 
-test("a clean result says it is not proof, and names a redirect off the site", () => {
-  const r = classify(base({ hops: [{ url: "https://example.com/", status: 301 }, { url: "https://other.org/x", status: 200 }] }));
-  assert.equal(r.verdict, "safe");
-  assert.match(r.reason, /^Yes, https:\/\/example\.com\/ appears safe/);
-  assert.match(r.reason, /leaves example\.com for other\.org/);
-  assert.match(r.reason, /No blocklist can prove a site safe/);
+test("redirects require coverage of every host, including intermediate and sibling hosts", () => {
+  for (const host of ["other.org", "www.example.com"]) {
+    const hops = [{ url: "https://example.com/", status: 301 }, { url: `https://${host}/x`, status: 200 }];
+    for (const path of [hops, [hops[0]!, { ...hops[1]!, status: 302 }, { url: "https://example.com/back", status: 200 }]]) {
+      const r = classify(base({ hops: path }));
+      assert.equal(r.verdict, "unknown");
+      assert.equal(r.confidence, 0);
+      assert.ok(r.reason.includes(host));
+      assert.equal(r.checks?.route?.[1]?.original_host, false);
+    }
+  }
 });
 
-test("a host that resolves but never answers is not described as reached", () => {
-  const r = classify(base({ hops: [{ url: "https://example.com/", status: null, note: "timeout" }] }));
-  assert.equal(r.verdict, "safe");
-  assert.match(r.reason, /did not answer a live request \(timeout\)/);
+test("an incomplete walk or HTTPS downgrade cannot clear a link", () => {
+  const first = { url: "https://example.com/", status: 302 };
+  const timeout = { url: "https://example.com/next", status: null, note: "timeout" };
+  for (const hops of [[], [first], [timeout], [first, timeout], [first, { url: "http://example.com/", status: 200 }]]) {
+    assert.equal(classify(base({ hops })).verdict, "unknown");
+  }
+  const same = classify(base({ hops: [first, { url: "https://example.com/next", status: 200 }] }));
+  assert.equal(same.verdict, "safe");
+  assert.match(same.reason, /page itself was not read/);
+  assert.equal(classify(base({ hops: [], quad9: "blocked" })).verdict, "unsafe");
+});
+
+test("failed or empty DNS responses cannot count as clean answers", () => {
+  for (const status of [0, 2, 3, 5]) {
+    const security = { status, ips: [], censored: false };
+    const r = classify(base({ security }));
+    assert.equal(r.checks?.cloudflare_filter, "unavailable");
+    assert.equal(r.verdict, "unknown");
+  }
 });
 
 test("a name that does not resolve is unreachable, and a lookalike stays suspicious", () => {
@@ -165,16 +187,38 @@ test("a well-known site is judged safe with a valid certificate (live)", async (
 
 test("nothing reached: the answer claims only the blocklists, never 'appears safe' (2026-12-03 audit)", () => {
   const r = classify(base({ url: new URL("https://expired.badssl.com/"), hops: [{ url: "https://expired.badssl.com/", status: null, note: "timeout" }], tls: null }));
-  assert.equal(r.verdict, "safe");
-  assert.equal(r.confidence, 0.5);
-  assert.match(r.reason, /^https:\/\/expired\.badssl\.com\/? is not on any blocklist checked, but it could not be reached, so its certificate and content were not checked\./);
+  assert.equal(r.verdict, "unknown");
+  assert.equal(r.confidence, 0);
+  assert.match(r.reason, /did not establish a final response/);
   assert.doesNotMatch(r.reason, /appears safe/);
   const reached = classify(base({}));
-  assert.match(reached.reason, /^Yes, .* appears safe to visit\./, "a reached site keeps the plain answer");
+  assert.match(reached.reason, /^Yes, .* appears safe to visit: neither Cloudflare's malware filter nor Quad9's threat blocker blocks /, "a reached site keeps the plain answer");
 });
 
 test("a safe verdict on a page says the page itself was not read; on a bare domain it does not (2026-12-07)", () => {
   const page = classify(base({ url: new URL("http://testsafebrowsing.appspot.com/s/malware.html") }));
   assert.match(page.reason, /The page itself was not read/);
   assert.doesNotMatch(classify(base({ url: new URL("https://github.com/") })).reason, /was not read/);
+});
+
+test("Mission 10 replay keeps a clean initial host separate from an unchecked destination", () => {
+  const url = new URL("https://github.blog/changelog/");
+  const result = classify(base({ url, hops: [
+    { url: url.href, status: 301 }, { url: "https://blog.github.com/changelog/", status: 200 },
+  ] }));
+  assert.equal(scoredFields("/url-scan", result).safe, null);
+  const reputation = listing(result);
+  assert.equal(reputation.listed, false);
+  assert.equal(scoredFields("/url-reputation", reputation).verdict, "Unknown");
+  assert.match(reputation.reason, /blog\.github\.com/);
+  assert.equal(classify(base({ quad9: null })).verdict, "unknown");
+});
+
+test("the first sentence names the evidence and where the link ends up", () => {
+  const passed = { status: 0, ips: ["1.2.3.4"], censored: false };
+  const r = classify({ url: new URL("http://github.com/"), security: passed, open: passed, tls: null, quad9: "passed",
+    hops: [{ url: "http://github.com/", status: 301 }, { url: "https://github.com/?token=abc", status: 200 }] });
+  assert.match(r.reason, /^Yes, http:\/\/github\.com\/ appears safe to visit: .* blocks github\.com, it redirects on the same host to https:\/\/github\.com \(1 hop\)\./);
+  assert.doesNotMatch(r.reason, /token=abc/);
+  assert.match(listing(r).reason, /The link redirects on the same host to https:\/\/github\.com \(1 hop\)/);
 });

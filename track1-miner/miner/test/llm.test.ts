@@ -279,3 +279,24 @@ test("report: the model that answered, then cache, and salvaged when a 400 body 
     },
   );
 });
+
+test("a cached long answer survives cooldown without another provider call", async () => {
+  let limited = false;
+  await withGroq(async () => limited ? new Response("{}", { status: 429 }) : ok("One useful answer."), async calls => {
+    const req = { ...REQ, long: true };
+    assert.equal(await phrase(req), "One useful answer.");
+    limited = true;
+    assert.equal(await phrase({ ...req, user: "Different" }), null);
+    assert.equal(await phrase(req), "One useful answer.");
+    assert.equal(calls.length, 4);
+  });
+});
+
+test("provider retry-after suppresses another attempt on the same model", async () => {
+  await withGroq(async (_, __, c) => c.model === "openai/gpt-oss-120b"
+    ? new Response("{}", {status:429,headers:{"retry-after":"120"}}) : ok("Available."),
+  async calls => {
+    for (const user of ["one","two"]) assert.equal(await phrase({...REQ,user,long:true}), "Available.");
+    assert.equal(calls.filter(c => c.model === "openai/gpt-oss-120b").length, 1);
+  });
+});

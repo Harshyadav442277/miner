@@ -26,13 +26,25 @@
  * fetch, so a keyless run — every unit test, every local run, any deployment
  * without the variable — behaves exactly as it did before this file existed.
  *
- * THE KEY IS NEVER SPOKEN. It is read from the environment, sent only to
- * api.groq.com in an Authorization header, and never placed in a return value,
+ * THE KEYS ARE NEVER SPOKEN. Each is read from the environment, sent only to its own host
+ * (api.groq.com, or api.cloudflare.com for the spare) in an Authorization header, and never placed in a return value,
  * an error, a log line or a cache key.
  */
 import { createHash } from "node:crypto";
+import { blocked, noteReply, resetQuota, spareAccount, sparePolish } from "./llm-quota";
 
 const ENDPOINT = "https://api.groq.com/openai/v1/chat/completions";
+
+/**
+ * The spare: Gemma 4 on Cloudflare Workers AI, free to 10,000 Neurons a day, then refused until 00:00 UTC (pricing page, read
+ * 2026-12-25). At 1,500 tokens in and 700 out a call is about 33 Neurons, so about 300 calls a day beside Groq's 300. It is asked
+ * only when no Groq model answered and the caller has no answer of its own. Off unless both variables are set.
+ */
+const SPARE_MODEL = "@cf/google/gemma-4-26b-a4b-it";
+const spare = (): { url: string; key: string } | null => {
+  const a = spareAccount();
+  return a && { url: `https://api.cloudflare.com/client/v4/accounts/${a.id}/ai/v1/chat/completions`, key: a.key };
+};
 
 /**
  * The completion cap for a short JSON reply (a brief, a verdict, a few fields). Reasoning tokens count against
@@ -44,15 +56,13 @@ const ENDPOINT = "https://api.groq.com/openai/v1/chat/completions";
 export const JSON_REPLY_TOKENS = 900;
 
 /**
- * The free-plan text models, read on console.groq.com/docs/rate-limits and
- * confirmed against GET /openai/v1/models on 2026-09-19: each is active and
- * carries its own 30 RPM / 1K RPD / 8K TPM / 200K TPD allowance, so rotating the
- * starting model spreads one day's calls across three separate quotas.
+ * The free-plan text models. Each carries its own quota: 10 requests a minute, 100 a day, 8K tokens a minute and 200K
+ * a day since 2026-12-14 (it was 30 a minute and 1,000 a day). Requests are now the binding limit; llm-quota.ts says
+ * which calls may spend them.
  *
  * All three accept `reasoning_effort: "low"`; "none" is rejected by the gpt-oss
- * pair with a 400. Measured the same day, low cuts gpt-oss-20b from 126 to 49
- * completion tokens and holds the call at ~0.5 s, which is what keeps the daily
- * token budget (not the request count) from being the binding limit.
+ * pair with a 400. Measured 2026-09-19, low cuts gpt-oss-20b from 126 to 49
+ * completion tokens and holds the call at ~0.5 s.
  */
 const MODELS = ["openai/gpt-oss-20b", "openai/gpt-oss-120b", "qwen/qwen3.8-27b"];
 
@@ -87,70 +97,11 @@ const LONG_BUDGET_MS = 9_000;
 /** The order for a `long` request: the largest model writes the best review or text, then the other two. */
 const LONG_MODELS = ["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"];
 /**
- * Long requests share the free quota with the phrasing path that the ranked intents use: per model,
- * 8K tokens a minute and 200K a day, three models (read 2026-09-19). A count of calls does not bound
- * tokens (12 reviews a minute can be ~45K), so long calls are budgeted by estimated tokens, the prompt
- * at ~4 characters a token plus the completion cap, and hold at most half of the minute and of the day:
- * 12K a minute and 300K a day by default. Over budget is an `unknown` for the long route, never a
- * rate limit on the phrasing path; they also keep their own cooldown (commit security reviews,
- * 2026-11-07). Per instance: Vercel may run more than one.
+ * The key is the whole prompt, and a prompt that depends on the day carries the date, so a reply stays right for as long
+ * as it is kept. It was ten minutes when a day held ten times the calls.
  */
-const envNumber = (name: string, fallback: number): number => {
-  const v = Number(process.env[name]);
-  return Number.isFinite(v) && v > 0 ? v : fallback;
-};
-const longSpend: Array<{ at: number; tokens: number }> = [];
-/**
- * The tokens one attempt can cost at most. Pure. ASCII runs about four characters a token; any other code
- * point (CJK, emoji) is counted as a whole token, since dividing those by four underestimated them about
- * fourfold (security review, 2026-11-07).
- */
-export function estimateTokens(r: PhraseRequest): number {
-  let ascii = 0, other = 0;
-  for (const ch of r.system + r.user) (ch.codePointAt(0)! < 128 ? ascii++ : other++);
-  return Math.ceil(ascii / 4) + other + (r.maxTokens ?? 200);
-}
-/** Whether a long request of `tokens` fits the minute and day budgets now. */
-function longFits(tokens: number, now = Date.now()): boolean {
-  while (longSpend.length && now - longSpend[0]!.at > 86_400_000) longSpend.shift();
-  const minute = longSpend.reduce((a, s) => a + (now - s.at <= 60_000 ? s.tokens : 0), 0);
-  const day = longSpend.reduce((a, s) => a + s.tokens, 0);
-  return minute + tokens <= envNumber("LLM_LONG_TOKENS_PER_MIN", 12_000) && day + tokens <= envNumber("LLM_LONG_TOKENS_PER_DAY", 300_000);
-}
-/** Records a long attempt when it fits, and returns its entry so the charge can be lowered to what it used. */
-function spendLong(tokens: number, now = Date.now()): { at: number; tokens: number } | null {
-  if (!longFits(tokens, now)) return null;
-  const entry = { at: now, tokens };
-  longSpend.push(entry);
-  return entry;
-}
-/**
- * Whether a long request can be made now: its estimate fits the budgets and the long path is not cooling down.
- * Chat asks this first and answers through the phrasing path when it cannot (production 2026-11-16: the 13th
- * chat in a minute answered upstream_unavailable in 250 ms, refused by this budget before any model was asked).
- */
-export function longAvailable(r: PhraseRequest): boolean {
-  return Date.now() >= longCooldownUntil && longFits(estimateTokens(r));
-}
-
-const fallbacks: number[] = [];
-/**
- * Whether a long route may answer through the phrasing path now, and records it when it may. The phrasing path
- * serves sentiment, fact-check, news briefs and classification, so a burst of chat must not use its quota up: at
- * most LLM_FALLBACK_PER_MIN (6) such calls a minute, and none while the long path is cooling down after every
- * model refused (commit security review, 2026-11-16).
- */
-export function fallbackAllowed(now = Date.now()): boolean {
-  if (now < longCooldownUntil) return false;
-  while (fallbacks.length && now - fallbacks[0]! > 60_000) fallbacks.shift();
-  if (fallbacks.length >= envNumber("LLM_FALLBACK_PER_MIN", 6)) return false;
-  fallbacks.push(now);
-  return true;
-}
-/** After every model has refused for rate, stop asking for a minute. */
-const COOLDOWN_MS = 60_000;
-const CACHE_TTL_MS = 10 * 60_000;
-const CACHE_MAX = 200;
+const CACHE_TTL_MS = 12 * 60 * 60_000;
+const CACHE_MAX = 500;
 
 export interface PhraseRequest {
   system: string;
@@ -166,6 +117,8 @@ export interface PhraseRequest {
    * LONG_BUDGET_MS, still inside the 11 s watchdog, and gpt-oss-120b is tried first.
    */
   long?: boolean;
+  /** The caller has an answer without the model, so this call may not spend the day's last requests (llm-quota.ts). */
+  polish?: boolean;
   /** Sampling temperature; 0.2 when absent. A verdict should not change between two asks of the same claim. */
   temperature?: number;
   /** Ask for a JSON object (Groq `response_format: json_object`). */
@@ -181,21 +134,21 @@ export interface PhraseRequest {
 interface Entry { text: string; at: number }
 
 const cache = new Map<string, Entry>();
-let cooldownUntil = 0;
-let longCooldownUntil = 0;
+function freshEntry(id: string): Entry | undefined {
+  const hit = cache.get(id);
+  return hit && Date.now() - hit.at < CACHE_TTL_MS ? hit : undefined;
+}
+
 let nextModel = 0;
 
 /** Cache identity: the whole prompt, which carries both the intent and the input. */
 const cacheKey = (r: PhraseRequest): string =>
   createHash("sha256").update(`${r.system}\n<<>>\n${r.user}\n<<>>\n${r.maxTokens ?? 200}`).digest("hex");
 
-/** Test hook: the cache, the cooldown and the rotation are process-wide state. */
+/** Test hook: the cache, the quota and the rotation are process-wide state. */
 export function resetPhraseState(): void {
   cache.clear();
-  cooldownUntil = 0;
-  longCooldownUntil = 0;
-  longSpend.length = 0;
-  fallbacks.length = 0;
+  resetQuota();
   nextModel = 0;
 }
 
@@ -284,9 +237,10 @@ export function llmErrorLine(model: string, status: number, body: string, json: 
 }
 
 /** One model, one attempt. Null for every failure; the reason is never surfaced. */
-async function ask(model: string, r: PhraseRequest, key: string, ms: number, meter?: { used?: number; salvaged?: boolean }): Promise<string | "rate" | null> {
+async function ask(model: string, r: PhraseRequest, key: string, ms: number, meter?: { salvaged?: boolean }, url = ENDPOINT): Promise<string | "rate" | null> {
+  if (blocked(model) || (r.polish && !sparePolish(model))) return "rate";
   try {
-    const res = await fetch(ENDPOINT, {
+    const res = await fetch(url, {
       method: "POST",
       headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
       body: JSON.stringify({
@@ -294,12 +248,16 @@ async function ask(model: string, r: PhraseRequest, key: string, ms: number, met
         messages: [{ role: "system", content: r.system }, { role: "user", content: r.user }],
         temperature: r.temperature ?? 0.2,
         max_completion_tokens: r.maxTokens ?? 200,
-        // The gpt-oss pair rejects "none" with a 400, so a fast fallback to one of them runs at "low".
-        reasoning_effort: r.fast && !model.startsWith("openai/gpt-oss") ? "none" : "low",
-        ...(r.json ? { response_format: { type: "json_object" } } : {}),
+        // The spare's JSON mode is not documented for this model; every JSON prompt asks for JSON and `clean` checks it.
+        ...(url === ENDPOINT ? {
+          // The gpt-oss pair rejects "none" with a 400, so a fast fallback to one of them runs at "low".
+          reasoning_effort: r.fast && !model.startsWith("openai/gpt-oss") ? "none" : "low",
+          ...(r.json ? { response_format: { type: "json_object" } } : {}),
+        } : { chat_template_kwargs: { enable_thinking: false } }),
       }),
       signal: AbortSignal.timeout(ms),
     });
+    noteReply(model, res.status, res.headers);
     // Model and status only, never the key or the text: an invalid key (401) or a retired model (404) answered
     // every model-backed intent with "did not return in time" and nothing in the logs said why (2026-11-19).
     if (!res.ok) {
@@ -311,9 +269,7 @@ async function ask(model: string, r: PhraseRequest, key: string, ms: number, met
       if (kept && meter) meter.salvaged = true;
       return kept;
     }
-    const body = (await res.json()) as { choices?: Array<{ message?: { content?: string } }>; usage?: { total_tokens?: number } };
-    const used = body?.usage?.total_tokens;
-    if (meter && typeof used === "number" && Number.isFinite(used) && used > 0) meter.used = used;
+    const body = (await res.json()) as { choices?: Array<{ message?: { content?: string } }> };
     return (r.clean ?? sanitise)(plainHyphens(body?.choices?.[0]?.message?.content ?? ""));
   } catch {
     // A timeout, a DNS failure or a malformed body. The caller falls back.
@@ -326,17 +282,14 @@ async function ask(model: string, r: PhraseRequest, key: string, ms: number, met
  *
  * Models are tried in a rotating order so no single daily quota carries every
  * call, and the next one is only started when enough of the budget is left for
- * it to finish. A rate limit from every model parks the whole path for a minute
- * rather than spending the rest of the budget discovering the same 429 again.
+ * it to finish. A model that answered 429 is skipped until Groq says to retry.
  */
 export async function phrase(r: PhraseRequest): Promise<string | null> {
   const key = process.env.GROQ_API_KEY;
   if (!key) return null;
-  if (Date.now() < (r.long ? longCooldownUntil : cooldownUntil)) return null;
-
   const id = cacheKey(r);
-  const hit = cache.get(id);
-  if (hit && Date.now() - hit.at < CACHE_TTL_MS) {
+  const hit = freshEntry(id);
+  if (hit) {
     if (r.report) r.report.via = "cache";
     return hit.text;
   }
@@ -344,7 +297,7 @@ export async function phrase(r: PhraseRequest): Promise<string | null> {
   const cap = r.long ? Math.max(budgetMs(), LONG_BUDGET_MS) : budgetMs();
   const deadline = Date.now() + Math.min(r.deadlineMs ?? cap, cap);
   if (r.fast) {
-    // Outside the rotation and the cooldown. A 429 comes back fast and is one model's quota, so a second model
+    // Outside the rotation. A 429 comes back fast and is one model's quota, so a second model
     // with its own quota is tried while enough of the deadline is left; a timeout or a refusal is not retried.
     let out = await ask(FAST_MODEL, r, key, Math.max(1, deadline - Date.now()));
     const left = deadline - Date.now();
@@ -354,24 +307,16 @@ export async function phrase(r: PhraseRequest): Promise<string | null> {
     cache.set(id, { text: out, at: Date.now() });
     return out;
   }
-  let limited = 0;
   for (let i = 0; i < MODELS.length; i++) {
     const left = deadline - Date.now();
     if (left < MIN_ATTEMPT_MS) break;
     const model = r.long ? LONG_MODELS[i]! : MODELS[(nextModel + i) % MODELS.length] ?? MODELS[0]!;
-    // Every attempt is charged, the fallbacks included: a timed-out call may still have spent tokens. A call that
-    // answers is then charged what Groq says it used, not the completion cap it reserved: chat reserved ~1,000
-    // tokens a call and capped the route at about 12 calls a minute.
-    const entry = r.long ? spendLong(estimateTokens(r)) : null;
-    if (r.long && !entry) break;
-    const meter: { used?: number; salvaged?: boolean } = {};
+    const meter: { salvaged?: boolean } = {};
     // A model that accepts the connection and never answers used to take the whole remaining deadline, so the next one was
     // never tried. A long request gives each model but the last 60% of what is left (at least MIN_ATTEMPT_MS).
     const share = r.long && i < LONG_MODELS.length - 1 ? Math.max(MIN_ATTEMPT_MS, Math.floor(left * 0.6)) : left;
     const out = await ask(model, r, key, share, meter);
-    if (entry && meter.used !== undefined) entry.tokens = Math.min(entry.tokens, meter.used);
-    if (out === "rate") { limited++; continue; }
-    if (out) {
+    if (out && out !== "rate") {
       if (r.report) { r.report.via = model; r.report.salvaged = Boolean(meter.salvaged); }
       nextModel = (nextModel + i + 1) % MODELS.length;
       if (cache.size >= CACHE_MAX) cache.delete(cache.keys().next().value as string);
@@ -380,9 +325,13 @@ export async function phrase(r: PhraseRequest): Promise<string | null> {
     }
   }
   nextModel = (nextModel + 1) % MODELS.length;
-  if (limited >= MODELS.length) {
-    if (r.long) longCooldownUntil = Date.now() + COOLDOWN_MS;
-    else cooldownUntil = Date.now() + COOLDOWN_MS;
-  }
-  return null;
+  const other = r.polish ? null : spare();
+  const left = deadline - Date.now();
+  if (!other || left < MIN_ATTEMPT_MS) return null;
+  const out = await ask(SPARE_MODEL, r, other.key, left, undefined, other.url);
+  if (!out || out === "rate") return null;
+  if (r.report) { r.report.via = SPARE_MODEL; r.report.salvaged = false; }
+  if (cache.size >= CACHE_MAX) cache.delete(cache.keys().next().value as string);
+  cache.set(id, { text: out, at: Date.now() });
+  return out;
 }

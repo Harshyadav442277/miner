@@ -99,9 +99,14 @@ export function withOfficialAlerts(r: StormResult, alerts: OfficialAlert[] | nul
  * United States. A non-US response, an API outage, or an incomplete point
  * returns null so the forecast-based answer remains available.
  */
-export async function officialAlertAnswer(r: StormResult): Promise<AlertCheckResult | null> {
+export async function officialAlertAnswer(r: StormResult, question = ""): Promise<AlertCheckResult | null> {
   const active = await officialAlerts(r.latitude, r.longitude);
   if (active === null) return null;
+  const direct = hazardSentence(question, r.location ?? "", active);
+  if (direct?.startsWith("No")) {
+    const other = active.length ? ` Active there now: ${active.map((a) => a.event).join(", ")}.` : "";
+    return { verdict: "none", confidence: 0.95, reason: `${direct}${other} Source: the official weather.gov active-alert feed.` };
+  }
   if (active.length) {
     const p = active[0]!;
     const verdict = worst(active);
@@ -185,4 +190,17 @@ export function alertAnswer(r: StormResult): AlertCheckResult {
       `No. There is no active storm alert or severe weather warning for ${where} right now.` +
       `${detail}${storm}${graded}${source}`,
   };
+}
+
+/**
+ * "Is there a hurricane warning for Miami?": the yes or no for the hazard named, from the official feed. The answer led with an
+ * unrelated Rip Current Statement (production, 2026-12-25). Null when no hazard is named, when the feed was not read, or when a
+ * whole state was asked about, since the feed is read at one point. Pure.
+ */
+export function hazardSentence(question: string, location: string, alerts: OfficialAlert[] | null): string | null {
+  const m = String(question ?? "").match(/\b(hurricane|tornado|flash\s+flood|flood|tropical\s+storm|blizzard|winter\s+storm|(?:severe\s+)?thunderstorm|storm\s+surge)\s+(warning|watch|alert)s?\b/i);
+  if (!m || !alerts || !/^[^,]+,[^,]+,.*\bUnited States$/.test(location)) return null;
+  const hazard = m[1]!.toLowerCase().replace(/\s+/g, " "), kind = m[2]!.toLowerCase();
+  const hit = alerts.find((a) => a.event.toLowerCase().includes(hazard) && (kind === "alert" || a.event.toLowerCase().includes(kind)));
+  return hit ? `Yes: a ${hit.event} is active for ${location}.` : `No: the U.S. National Weather Service lists no active ${hazard} ${kind} for ${location}.`;
 }

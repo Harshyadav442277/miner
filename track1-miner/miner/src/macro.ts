@@ -17,7 +17,7 @@ const UA = "livecert-miner/1.0 (+https://miner-wine.vercel.app)";
 const TIMEOUT_MS = Number(process.env.MACRO_TIMEOUT_MS ?? 4_500);
 const TTL_MS = 3 * 3_600_000;
 
-export type Indicator = "cpi" | "core_cpi" | "unemployment" | "policy_rate" | "gdp_growth" | "gdp";
+export type Indicator = "cpi" | "core_cpi" | "unemployment" | "policy_rate" | "gdp_growth" | "gdp" | "population";
 
 export interface Reading {
   indicator: Indicator;
@@ -63,6 +63,21 @@ export function macroRegion(text: string): string | null {
   return null;
 }
 
+const ISO3 = new Map(("USA:US GBR:GB DEU:DE FRA:FR ITA:IT ESP:ES NLD:NL BEL:BE AUT:AT PRT:PT GRC:GR IRL:IE FIN:FI SWE:SE DNK:DK NOR:NO " +
+  "CHE:CH POL:PL CZE:CZ HUN:HU ROU:RO BGR:BG HRV:HR SVK:SK SVN:SI EST:EE LVA:LV LTU:LT LUX:LU CYP:CY MLT:MT ISL:IS JPN:JP CHN:CN IND:IN " +
+  "KOR:KR CAN:CA MEX:MX BRA:BR ARG:AR CHL:CL COL:CO PER:PE AUS:AU NZL:NZ ZAF:ZA NGA:NG EGY:EG KEN:KE TUR:TR RUS:RU UKR:UA SAU:SA ARE:AE " +
+  "ISR:IL IDN:ID THA:TH VNM:VN PHL:PH MYS:MY SGP:SG PAK:PK BGD:BD EMU:EA").split(" ").map((p) => p.split(":") as [string, string]));
+
+/** The structured `country` parameter: an ISO-2 or ISO-3 code in either case, or a name. Null when it is none. Pure. */
+export function countryCode(param: string): string | null {
+  const p = String(param ?? "").trim();
+  const u = p.toUpperCase();
+  if (u === "EA" || u === "UK") return u === "UK" ? "GB" : u;
+  if (u === "US") return u;
+  if (/^[A-Z]{2}$/.test(u) && NAMES.some(([, code]) => code === u)) return u;
+  return ISO3.get(u) ?? (p ? macroRegion(p) : null);
+}
+
 export function indicatorsAsked(text: string): Indicator[] {
   const s = String(text ?? "").slice(0, 600);
   const out: Indicator[] = [];
@@ -72,6 +87,8 @@ export function indicatorsAsked(text: string): Indicator[] {
   if (/\b(?:policy|interest|deposit(?:\s+facility)?|refinanc\w*|bank|repo|key|base|cash)\s+rates?\b|\b(?:fed(?:eral)?\s+funds|target\s+range|fomc)\b/i.test(s)) out.push("policy_rate");
   if (/\bgdp\b[^.?]*\b(?:growth|grew|grow|growing|expand\w*|contract\w*)\b|\b(?:growth|grew|grow)\b[^.?]*\bgdp\b|\beconomic\s+growth\b/i.test(s)) out.push("gdp_growth");
   else if (/\bgdp\b|\bgross\s+domestic\s+product\b/i.test(s)) out.push("gdp");
+  // "What share of the population is unemployed?" asks for the rate, so this is read only when nothing else is.
+  if (!out.length && /\bpopulation\b|\bhow many people live\b/i.test(s)) out.push("population");
   return out;
 }
 
@@ -215,6 +232,7 @@ async function ecbRate(key: string): Promise<{ value: number; period: string } |
 
 const WDI: Partial<Record<Indicator, [string, string]>> = {
   cpi: ["FP.CPI.TOTL.ZG", "%"], unemployment: ["SL.UEM.TOTL.ZS", "%"], gdp_growth: ["NY.GDP.MKTP.KD.ZG", "%"], gdp: ["NY.GDP.MKTP.CD", "USD"],
+  population: ["SP.POP.TOTL", "people"],
 };
 
 async function worldBank(indicator: Indicator, region: string): Promise<Reading | null> {
@@ -245,7 +263,9 @@ async function worldBankYear(indicator: Indicator, region: string, year: number)
 
 /** The year a question asks about: the `year` parameter, else "in 2023", "for 2022", "during 2021". Pure. */
 export function yearAsked(question: string, yearParam = "", now = new Date()): number | null {
-  const m = String(yearParam).trim().match(/^((?:19|20)\d{2})$/) ?? String(question ?? "").match(/\b(?:in|for|during|of|year)\s+((?:19|20)\d{2})\b/i);
+  const m = String(yearParam).trim().match(/^((?:19|20)\d{2})$/) ?? String(question ?? "").match(/\b(?:in|for|during|of|year)\s+((?:19|20)\d{2})\b/i)
+    // "confirm its 2016 unemployment rate" was answered with 2025's (live, 2026-12-26).
+    ?? String(question ?? "").match(/\b((?:19|20)\d{2})\s+(?:annual\s+)?(?:unemployment|jobless|inflation|gdp|cpi|hicp|consumer[- ]price)\b/i);
   const y = m ? Number(m[1]) : NaN;
   return Number.isInteger(y) && y >= 1960 && y <= now.getUTCFullYear() ? y : null;
 }
@@ -313,7 +333,7 @@ export async function readIndicator(indicator: Indicator, region: string, ym?: s
 
 const LABEL: Record<Indicator, string> = {
   cpi: "consumer price inflation", core_cpi: "core consumer price inflation", unemployment: "unemployment rate",
-  policy_rate: "policy rate", gdp_growth: "real GDP growth", gdp: "GDP",
+  policy_rate: "policy rate", gdp_growth: "real GDP growth", gdp: "GDP", population: "population",
 };
 
 export function describe(r: Reading): string {
@@ -325,6 +345,7 @@ export function describe(r: Reading): string {
   if (r.indicator === "policy_rate") {
     return `The ECB deposit facility rate is ${r.value!.toFixed(2)}%${r.value_high != null ? ` and its main refinancing rate ${r.value_high.toFixed(2)}%` : ""}, as of ${r.period} (${r.source}).`;
   }
+  if (r.indicator === "population") return `The population of ${where} was ${(r.value! / 1e6).toFixed(1)} million in ${when} (${r.source}, annual).`;
   if (r.indicator === "gdp") return `${where[0]!.toUpperCase()}${where.slice(1)}'s GDP was $${(r.value! / 1e12).toFixed(2)} trillion in ${when} (current US dollars; ${r.source}, annual).`;
   const v = r.value!.toFixed(1);
   const rate = r.indicator === "unemployment" || r.frequency === "annual" ? `${v}%` : `${v}% year on year`;
@@ -343,9 +364,39 @@ export interface MacroResult {
   year: number | null;
 }
 
+/** The regions a comparison names: "Germany or France", "the US and the UK". Pure. */
+export function comparedRegions(question: string): string[] {
+  const s = String(question ?? "");
+  if (!/\b(?:or|and|vs\.?|versus|than|compar\w+|between)\b/i.test(s)) return [];
+  const parts = s.split(/\b(?:or|and|vs\.?|versus|than|compared (?:to|with)|with)\b|,/i);
+  return [...new Set(parts.map((x) => macroRegion(` ${x.replace(/[?!.]+\s*$/, "").trim()} `)).filter((x): x is string => !!x))].slice(0, 3);
+}
+
+const shown = (r: Reading): string => r.unit === "people" ? `${(r.value! / 1e6).toFixed(1)} million` : r.unit === "USD" ? `$${(r.value! / 1e12).toFixed(2)} trillion` : `${r.value!.toFixed(1)}%`;
+const placed = (region: string): string => region === "EA" ? "the euro area" : region === "US" ? "the US" : region === "GB" ? "the United Kingdom" : regionNames.of(region) ?? region;
+
+/** "Which has higher unemployment, Germany or France?" got Germany's figure alone (production, 2026-12-25). Pure. */
+export function compareText(question: string, a: Reading, b: Reading): string {
+  const [hi, lo] = a.value! >= b.value! ? [a, b] : [b, a];
+  const low = /\b(?:lower|smaller|less)\b/i.test(question);
+  // "Is unemployment higher in Germany or France?" asks which, not whether.
+  const yesNo = /^\s*(?:is|are|was|were|does|did|do|has)\b/i.test(question) && (/\bthan\b/i.test(question) || !/\bor\b/i.test(question)) ? ((low ? lo : hi) === a ? "Yes: " : "No: ") : "";
+  const at = (r: Reading): string => `${shown(r)} (${r.period_label ?? (r.frequency === "monthly" && r.period ? monthName(r.period) : r.period)}, ${r.source})`;
+  const [first, second] = low ? [lo, hi] : [hi, lo];
+  const lead = hi.value === lo.value ? `${LABEL[a.indicator]} is the same in ${placed(a.region)} and ${placed(b.region)}: ${at(a)} and ${at(b)}`
+    : `${placed(first.region)} has the ${low ? "lower" : "higher"} ${LABEL[a.indicator]}: ${at(first)}, against ${at(second)} in ${placed(second.region)}`;
+  return `${yesNo}${lead.charAt(0).toUpperCase()}${lead.slice(1)}.`;
+}
+
 export async function macroIndicators(question: string, indicatorParam = "", countryParam = "", yearParam = ""): Promise<MacroResult> {
+  const pair = countryParam.trim() ? [] : comparedRegions(question);
+  if (pair.length === 2 && indicatorsAsked(`${indicatorParam} ${question}`).length === 1) {
+    const [a, b] = await Promise.all(pair.map((c) => macroIndicators(question, indicatorParam, c, yearParam)));
+    const [x, y] = [a!.indicators[0], b!.indicators[0]];
+    if (x && y) return { ...a!, confidence: Math.min(a!.confidence, b!.confidence), indicators: [x, y], reason: compareText(question, x, y) };
+  }
   const asked = indicatorsAsked(`${indicatorParam} ${question}`);
-  const region = macroRegion(countryParam) ?? macroRegion(question) ?? (asked.includes("policy_rate") && /\bfed\b/i.test(question) ? "US" : null);
+  const region = countryCode(countryParam) ?? macroRegion(question) ?? (asked.includes("policy_rate") && /\bfed\b/i.test(question) ? "US" : null);
   const year = yearAsked(question, yearParam);
   if (!asked.length || !region) {
     return { region, year, verdict: "unknown", confidence: 0, error: !asked.length ? "no_indicator" : "no_region", indicators: [], not_covered: [],
@@ -363,7 +414,12 @@ export async function macroIndicators(question: string, indicatorParam = "", cou
   }
   const month = per?.kind === "month" ? per.ym : undefined;
   const past = !month && year !== null && year < new Date().getUTCFullYear() ? year : null;
-  const read = (i: Indicator): Promise<Reading | null> => (month ? readIndicator(i, region, month) : past ? worldBankYear(i, region, past) : readIndicator(i, region));
+  // The intent's own request ("unemployment rate", a country, no question) names the World Bank series SL.UEM.TOTL.ZS.
+  const wdi = !question.trim() && /^unemployment rate$/i.test(indicatorParam.trim());
+  // A question that names the World Bank is answered from WDI, not from the national publisher's monthly print.
+  const named = /\bworld\s+bank\b|\bWDI\b/i.test(question);
+  const read = (i: Indicator): Promise<Reading | null> => (month ? readIndicator(i, region, month) : past ? worldBankYear(i, region, past)
+    : wdi ? worldBank(i, region) : named ? worldBank(i, region).then((r) => r ?? readIndicator(i, region)) : readIndicator(i, region));
   // A reading with no finite value counts as not retrieved: it printed "US CPI was NaN% year on year" (2026-11-25).
   const results = await Promise.all(asked.map((i) => read(i).then(
     (r) => ({ i, r: r && !Number.isFinite(r.value) ? undefined : r }), () => ({ i, r: undefined }))));

@@ -10,10 +10,11 @@
  * checked against the listed ones. The answer names every list screened and
  * its edition, and the lists that were not.
  */
+import { otherText } from "./sanctions-answer";
 import { CORE_LISTS, OPTIONAL_LISTS, sanctionsLists, type Edition, type ListedParty, type ListName, type SanctionsLists } from "./sanctions-lists";
 import { DESCRIPTORS, editDistance, hasInvisible, nameTokens, stripInvisible, TITLES } from "./sanctions-names";
 import { hasOtherScript, nativeHits } from "./sanctions-native";
-import { asksInSentence, carriesSentence, nameParts, proseNames, vesselNumberOnly } from "./sanctions-prose";
+import { asksInSentence, carriesSentence, describedName, nameParts, proseNames, vesselNumberOnly, LISTED, listedNames } from "./sanctions-prose";
 
 export { nameTokens };
 
@@ -29,6 +30,31 @@ export function jaroWinkler(a: string, b: string): number {
   if (a === b) return 1;
   if (!a || !b) return 0;
   const range = Math.max(0, Math.floor(Math.max(a.length, b.length) / 2) - 1);
+  // Most comparisons are short words. Two bit sets track the same matched
+  // positions without allocating two arrays for each word in each alias.
+  if (a.length <= 32 && b.length <= 32) {
+    let left = 0, right = 0, count = 0;
+    for (let i = 0; i < a.length; i++) {
+      const end = Math.min(b.length, i + range + 1);
+      for (let j = Math.max(0, i - range); j < end; j++) {
+        if ((right & (1 << j)) || a[i] !== b[j]) continue;
+        left |= 1 << i;
+        right |= 1 << j;
+        count++;
+        break;
+      }
+    }
+    if (!count) return 0;
+    let differences = 0;
+    while (left) {
+      const i = 31 - Math.clz32(left & -left);
+      const j = 31 - Math.clz32(right & -right);
+      if (a[i] !== b[j]) differences++;
+      left &= left - 1;
+      right &= right - 1;
+    }
+    return winklerScore(a, b, count, differences);
+  }
   const am = new Array<boolean>(a.length).fill(false);
   const bm = new Array<boolean>(b.length).fill(false);
   let matches = 0;
@@ -48,6 +74,10 @@ export function jaroWinkler(a: string, b: string): number {
     if (a[i] !== b[k]) t++;
     k++;
   }
+  return winklerScore(a, b, matches, t);
+}
+
+function winklerScore(a: string, b: string, matches: number, t: number): number {
   const jaro = (matches / a.length + matches / b.length + (matches - t / 2) / matches) / 3;
   let prefix = 0;
   while (prefix < 4 && a[prefix] === b[prefix]) prefix++;
@@ -279,7 +309,8 @@ export function screeningSubject(question: string, nameParam = "", whole = false
     if (wallet) name = name.replace(/\b(?:wallet|address|addr|account|pubkey|and|with|plus|for|crypto|bitcoin|ethereum)\b/gi, " ").replace(/[,;:()]+/g, " ");
     name = name.replace(/\s+/g, " ").trim();
   }
-  const dob = (q.match(/\b(?:DOB|born|date\s+of\s+birth)\D{0,15}?((?:19|20)\d{2})\b/i) ?? quoted.match(/\b((?:19|20)\d{2})\b/))?.[1];
+  // The name parameter may carry the birth date ("Viktor Bout, DOB 1990"), and the day may stand before the year.
+  const dob = (`${nameParam}\n${q}`.match(/\b(?:DOB|born|date\s+of\s+birth)[^\n]{0,25}?\b((?:19|20)\d{2})\b/i) ?? quoted.match(/\b((?:19|20)\d{2})\b/))?.[1];
   const kind = /\b(?:person|individual|man|woman|mr|mrs|ms|national|citizen)\b/i.test(q) ? "individual"
     : /\b(?:company|entity|corporation|firm|bank|organi[sz]ation|ltd|llc|inc|vessel)\b/i.test(q) ? "entity" : null;
   return { name, dob_year: dob ? Number(dob) : null, kind, wallet, ...(record?.ambiguous ? { ambiguous: true } : {}),
@@ -304,6 +335,10 @@ export interface Match {
 }
 
 export interface SanctionsResult {
+  /** The other names a question joined to the one reported. */
+  also_screened?: Array<{ name: string; verdict: string; listed_name: string | null; list: string | null }>;
+  requested_lists?: ListName[];
+  missing_requested_lists?: ListName[];
   subject: string | null;
   subject_type: string | null;
   dob_year: number | null;
@@ -318,6 +353,19 @@ export interface SanctionsResult {
 }
 
 let index: { lists: SanctionsLists; tokens: string[][][] } | null = null;
+
+/** One spelling for a given name's usual transliterations. Pure. */
+export function givenName(token: string): string {
+  return GIVEN_FORMS.find(([re]) => re.test(token))?.[1] ?? token;
+}
+const GIVEN_FORMS: Array<[RegExp, string]> = [
+  [/^(?:alexander|alexandr|aleksandr|aleksander|alyaksandr|aliaksandr|oleksandr)$/, "alexander"],
+  [/^(?:viktor|victor|viktar)$/, "viktor"],
+  [/^(?:dmitry|dmitri|dmitriy|dzmitry|dmytro)$/, "dmitry"],
+  [/^(?:sergey|sergei|serguei|siarhei|syarhey|serhiy)$/, "sergey"],
+  [/^(?:yuri|yuriy|yury|iurii)$/, "yuri"],
+  [/^(?:mohammed|muhammad|mohammad|mohamed|muhammed)$/, "muhammad"],
+];
 
 /** The scored candidates, best first. Pure given the lists. */
 export function screenParties(subject: Subject, lists: SanctionsLists): Match[] {
@@ -357,7 +405,18 @@ export function screenParties(subject: Subject, lists: SanctionsLists): Match[] 
       listed_on: p.listed_on, url: p.url,
     });
   });
-  return out.sort((a, b) => b.score - a.score || (a.dob_check === "differs" ? 1 : 0) - (b.dob_check === "differs" ? 1 : 0));
+  // "Aleksandr Lukashenko" led with Viktor, whose alias carries the patronymic "Aleksandrovich" (2026-12-25): among hits
+  // of the same standing, one that bears the given name asked comes first, in any of its transliterations.
+  const asked = nameTokens(subject.name);
+  const given = asked.length > 1 ? givenName(asked[0]!) : null;
+  const bears = new Set(given === null ? [] : out.filter((m) => {
+    const p = lists.parties.find((x) => x.id === m.id && x.list === m.list);
+    return !!p && [p.name, ...p.aliases].some((n) => nameTokens(n).some((t) => givenName(t) === given));
+  }));
+  const standing = (m: Match): number => (m.score >= MATCH ? 2 : m.score >= POSSIBLE ? 1 : 0);
+  // A listing whose birth year differs never leads one whose year fits: the first hit decides match or possible match.
+  const wrongYear = (m: Match): number => (m.dob_check === "differs" ? 1 : 0);
+  return out.sort((a, b) => standing(b) - standing(a) || wrongYear(a) - wrongYear(b) || Number(bears.has(b)) - Number(bears.has(a)) || b.score - a.score);
 }
 
 /**
@@ -492,15 +551,64 @@ const SERIOUS: Record<SanctionsResult["verdict"], number> = { match: 3, possible
  * name at a word no list has) and exactly as typed (so no word of a name is ever dropped unseen). The more serious verdict counts:
  * match, then possible match, then unknown, then no match.
  */
+/** A party's name (e.g. Kim Jong Un) must not select a list. */
+export function requestedLists(question: string): ListName[] {
+  const scope = question.replace(/\bKim\s+Jong[\s-]+Un\b/gi, "");
+  const wanted: ListName[] = [];
+  if (/\b(?:all|every)\s+(?:supported\s+)?(?:sanctions?\s+)?lists?\b/i.test(scope))
+    return [...CORE_LISTS, ...OPTIONAL_LISTS];
+  const non = /\b(?:non[- ]?SDN|OFAC\s+consolidated)\b/i;
+  const sdn = /\bSDN\b/i.test(scope.replace(/\bnon[- ]?SDN\b/gi, ""));
+  const both = /\bOFAC\b/i.test(scope) && !sdn && !non.test(scope);
+  if (both || sdn) wanted.push("OFAC SDN");
+  if (both || non.test(scope)) wanted.push("OFAC Consolidated (non-SDN)");
+  if (/\bUN\b/.test(scope) || /\b(?:United Nations|UNSC)\b|\bun\s+(?:sanctions|security council|list)\b/i.test(scope)) wanted.push("UN Security Council Consolidated");
+  if (/\b(?:EU|European Union)\b/i.test(scope)) wanted.push("EU Financial Sanctions Consolidated List");
+  if (/\b(?:UK|United Kingdom|OFSI)\b/i.test(scope)) wanted.push("UK Sanctions List");
+  return wanted;
+}
+
+export function withCoverage(result: SanctionsResult, requested: ListName[]): SanctionsResult {
+  if (!requested.length) return result;
+  const missing = requested.filter(list => !result.lists_checked.some(e => e.list === list && e.entries > 0)
+    || (result.subject_type === "wallet" && list !== "OFAC SDN"));
+  const coverage = { requested_lists: requested, missing_requested_lists: missing };
+  if (!missing.length || result.verdict !== "no_match") return { ...result, ...coverage };
+  return { ...result, ...coverage, verdict: "unknown", confidence: 0, error: "incomplete_coverage",
+    reason: "Incomplete screening for " + missing.join(", ") + ". No clearance can be given." };
+}
+
 export async function screenSanctions(question: string, nameParam = ""): Promise<SanctionsResult> {
-  const read = await screenRead(question, nameParam);
+  return withCoverage(await screenReadings(question, nameParam), requestedLists(question));
+}
+
+async function screenReadings(question: string, nameParam: string): Promise<SanctionsResult> {
+  let read = await screenRead(question, nameParam);
   const typed = (String(nameParam ?? "").trim() || String(question ?? "").trim()).slice(0, 500);
+  // A name with a note beside it ("Bashar al-Assad (Syria)") was cleared as one long name (2026-12-26). The name alone is
+  // screened too, and only a more serious verdict replaces the first one, so this reading clears nothing.
+  const named = read.subject_type === "wallet" || read.verdict === "match" ? null : describedName(typed);
+  if (named) {
+    const kind = kindOfName(named);
+    const r = await screenSubject({ name: named, dob_year: read.dob_year, kind: null, wallet: null, ...(kind ? { softKind: kind } : {}) }, "", "");
+    // One word with a letter off is noise beside a fuller name: "Kraken (Payward, Inc.)" is not a listed KRAKEM.
+    const words = nameTokens(named);
+    const stray = r.verdict === "possible_match" && words.length === 1 && !nameTokens(r.closest?.matched_name ?? "").includes(words[0]!);
+    if (r.verdict !== "unknown" && !stray && SERIOUS[r.verdict] >= SERIOUS[read.verdict]) read = r;
+  }
   const imo = vesselNumberOnly(typed);
   if (imo && read.verdict !== "match") {
     return { ...read, subject: `IMO ${imo}`, subject_type: "vessel", verdict: "unknown", confidence: 0, error: "vessel_number_not_screened", matches: [], closest: null,
       reason: `Nothing was screened: IMO ${imo} is a vessel number, and these lists are screened here by name, not by IMO number. Send the vessel's name; this is not a clearance.` };
   }
-  const result = asksInSentence(typed) ? await screenSentence(read, typed) : read;
+  // "Toyota Motor Corporation or Gazprombank" as the name was cleared as one long name (2026-12-25): "or" names two.
+  const either = typed.split(/\s+or\s+/i).map((n) => n.trim()).filter(Boolean);
+  const result = asksInSentence(typed) ? await screenSentence(read, typed)
+    : either.length > 1 && either.length <= 5 ? await screenSentence(read, typed, either) : read;
+  if (result.subject_type !== "wallet" && (result.verdict === "no_match" || result.verdict === "match" || result.error === "no_subject")) {
+    const listed = await screenList(result, typed);
+    if (listed) return listed;
+  }
   if (result.verdict !== "no_match" && result.error !== "no_subject") return result;
   // Names are read from the first 500 characters only: a name after them was never compared (security review, 2026-12-09).
   const whole = (String(nameParam ?? "").trim() || String(question ?? "").trim()).length;
@@ -509,6 +617,46 @@ export async function screenSanctions(question: string, nameParam = ""): Promise
       reason: `Not cleared: the request is ${whole} characters long and names are read from its first 500 only, so a name after them was not compared. Send the name alone in the name parameter.` };
   }
   return screenParts(result, typed);
+}
+
+/**
+ * Every name of a list is compared before the request is cleared, and a listed one beside a match is reported with it. Null
+ * when the list changes nothing. A single word counts only as an exact name of an organisation or vessel: "Ivanov, Sergey" is
+ * one person written surname first, not two parties.
+ */
+async function screenList(result: SanctionsResult, typed: string): Promise<SanctionsResult | null> {
+  const seen = new Set([result.subject, ...(result.also_screened ?? []).map((o) => o.name)].map((n) => (n ?? "").toLowerCase()));
+  const names = listedNames(typed);
+  const rest = names.filter((n) => !seen.has(n.toLowerCase()));
+  const hits: Array<{ name: string; r: SanctionsResult }> = [];
+  for (const name of rest.slice(0, LISTED)) {
+    const word = name.toLowerCase();
+    // One word beside a birth date is part of a person's name; "Trust" or "Bank" alone is no name.
+    if (!name.includes(" ") && (result.dob_year !== null || /\b(?:DOB|born|birth)\b/i.test(typed) || DESCRIPTORS.has(word) || GENERIC.has(word))) continue;
+    const r = await screenSubject({ name, dob_year: null, kind: null, wallet: null }, typed, "");
+    const counts = name.includes(" ") ? r.verdict === "match" || r.verdict === "possible_match" : r.verdict === "match" && r.closest?.type !== "individual";
+    if (counts) hits.push({ name, r });
+  }
+  hits.sort((a, b) => SERIOUS[b.r.verdict] - SERIOUS[a.r.verdict]);
+  const other = (h: { name: string; r: SanctionsResult }) => ({ name: h.name, verdict: h.r.verdict, listed_name: h.r.closest?.name ?? null, list: h.r.closest?.list ?? null });
+  if (result.verdict === "match") {
+    if (!hits.length) return null;
+    const also = hits.map(other);
+    return { ...result, also_screened: [...(result.also_screened ?? []), ...also], reason: `${result.reason} ${also.map(otherText).join(" ")}` };
+  }
+  const first = hits[0];
+  if (first) {
+    const also = hits.slice(1).map(other);
+    // "Smith and Jones" may be one firm: joined by "and" alone, outside a question, the hit is for review, not a match.
+    // So may two words with a comma between them: "Smith, John" and "Toyota, Gazprombank" have one shape.
+    const twoWords = names.length === 2 && names.every((n) => !n.includes(" "));
+    const sure = first.r.verdict === "match" && (asksInSentence(typed) || (!twoWords && /[,;\n]/.test(typed)) || /\sor\s/i.test(typed));
+    return { ...first.r, ...(sure ? {} : { verdict: "possible_match" as const, confidence: Math.min(first.r.confidence, 0.6) }), ...(also.length ? { also_screened: also } : {}),
+      reason: `${sure ? "" : "Possible match, not a clearance: "}"${first.name}", one of the names in "${typed.slice(0, 120)}", was screened on its own. ${first.r.reason}${also.length ? ` ${also.map(otherText).join(" ")}` : ""}` };
+  }
+  if (rest.length <= LISTED) return null;
+  return { ...result, verdict: "unknown", confidence: 0, error: "needs_review", matches: [], closest: null,
+    reason: `Not cleared: the request lists ${names.length} names and ${LISTED} are screened at a time, so not all of them were compared. Send fewer names.` };
 }
 
 /** A loose part's hit is a possible match only at this score: the listed name, near-exactly. */
@@ -548,18 +696,41 @@ async function screenParts(cleared: SanctionsResult, typed: string): Promise<San
  * on its own: it only renames a clearance already given for words that were not a name, and where no one run is that name, the
  * request is not cleared.
  */
-async function screenSentence(read: SanctionsResult, typed: string): Promise<SanctionsResult> {
-  const names = proseNames(typed);
+async function screenSentence(read: SanctionsResult, typed: string, names = proseNames(typed)): Promise<SanctionsResult> {
   const results: SanctionsResult[] = [];
   for (const name of names) results.push(await screenSubject({ name, dob_year: read.dob_year, kind: null, wallet: null }, typed, ""));
   // One word of a sentence finds a listing only as a full match: a "possible" one on a stray word is noise.
   const hits = results.filter((r, i) => r.verdict === "match" || (r.verdict === "possible_match" && names[i]!.includes(" ")));
   const hit = hits.sort((a, b) => SERIOUS[b.verdict] - SERIOUS[a.verdict])[0];
-  if (hit && SERIOUS[hit.verdict] >= SERIOUS[read.verdict]) return hit;
+  if (hit && SERIOUS[hit.verdict] >= SERIOUS[read.verdict]) return withOthers(hit, names, results, typed);
+  // Names asked side by side and all cleared are each reported as cleared.
+  if (read.verdict === "no_match" && read.subject_type !== "wallet" && results.length > 1 && results.every((r, i) => r.verdict === "no_match" && joinedIn(typed, names[i]!))) {
+    return withOthers(results[0]!, names, results, typed);
+  }
   if (read.verdict !== "no_match" || read.subject_type === "wallet" || !carriesSentence(read.subject ?? "")) return read;
   if (results.length === 1 && results[0]!.verdict === "no_match") return results[0]!;
   return { ...read, subject: null, verdict: "unknown", confidence: 0, error: "no_subject", matches: [], closest: null,
     reason: "Nothing was cleared: the name could not be told apart from the rest of the question. Send the party's name alone in the name parameter." };
+}
+
+/** Whether a name stands beside another, joined by "and", "or" or a comma. Pure. */
+function joinedIn(typed: string, n: string): boolean {
+  const e = n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(?:\\b(?:and|or)\\b|,)\\s*(?:the\\s+)?${e}|${e}\\s*(?:,|\\b(?:and|or)\\b)`, "i").test(typed);
+}
+
+/**
+ * "Are Gazprombank and Sberbank sanctioned?" answered for Gazprombank and dropped Sberbank (production, 2026-12-25). Each
+ * other name joined to the reported one by "and", "or" or a comma is reported beside it; the verdict stays the hit's. Pure.
+ */
+function withOthers(hit: SanctionsResult, names: string[], results: SanctionsResult[], typed: string): SanctionsResult {
+  const at = results.indexOf(hit);
+  if (at < 0 || !joinedIn(typed, names[at]!)) return hit;
+  const also = results.flatMap((r, i): Array<{ name: string; verdict: SanctionsResult["verdict"]; listed_name: string | null; list: string | null }> =>
+    i !== at && joinedIn(typed, names[i]!) && r.verdict !== "unknown"
+      ? [{ name: names[i]!, verdict: r.verdict, listed_name: r.closest && r.verdict !== "no_match" ? r.closest.name : null, list: r.closest && r.verdict !== "no_match" ? r.closest.list : null }] : []);
+  if (!also.length) return hit;
+  return { ...hit, also_screened: also, reason: `${hit.reason} ${also.map(otherText).join(" ")}` };
 }
 
 /** The request as read: the name without address-sized words, and exactly as typed, the more serious verdict counting. */

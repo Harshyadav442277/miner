@@ -66,3 +66,22 @@ export function thresholdSentence(
     ? `Yes: the forecast low for ${place} over ${span} is ${fmt(minC)}, below ${shown}.`
     : `No: the forecast low for ${place} over ${span} is ${fmt(minC)}, which stays at or above ${shown}.`;
 }
+
+const WET = /^\s*(?:(?:will|is|are|should|do|does|could|can)\b.*\b(?:rain(?:ing|y)?|snow(?:ing|y)?|umbrella|precipitation|showers?)\b)/i;
+
+/**
+ * "Will it rain in London tomorrow?", "Do I need an umbrella in Mumbai?": the yes or no, first. It was left to the reader to find
+ * in the condition and the millimetres (production, 2026-12-25). Null when the question is not one of these. Pure.
+ */
+export function wetSentence(question: string, place: string, span: string, condition: string, mm: number | null): string | null {
+  const q = String(question ?? "").slice(0, 300);
+  if (!WET.test(q) || mm === null) return null;
+  const wet = mm >= 0.1, snowy = /snow|sleet/i.test(condition);
+  const amount = `${mm} mm of precipitation`;
+  if (/\bsnow/i.test(q)) {
+    return snowy && wet ? `Yes: ${condition} is forecast for ${place} over ${span}, with ${amount}.`
+      : `No: no snow is the expected condition for ${place} over ${span}; ${wet ? `${condition} is, with ${amount}` : "no significant precipitation is forecast"}.`;
+  }
+  if (!wet) return `No: no significant precipitation is forecast for ${place} over ${span}.`;
+  return `Yes: ${snowy ? condition : /rain|shower|drizzle/i.test(condition) ? condition : "some rain"} is forecast for ${place} over ${span}, with ${amount}.`;
+}

@@ -1,0 +1,145 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { checkEmailSecurity, mailDomain, readDkim, readDmarc } from "../src/email-security";
+import { organisational, readMessage } from "../src/mail-headers";
+import { evaluateSpf, spfTerms } from "../src/spf";
+
+type Zone = Record<string, string[] | "NX">;
+/** Resolvers serving `zone`; a name not in it exists and is empty. `dead` names fail on both resolvers. */
+async function dns(zone: Zone, run: () => Promise<void>, dead: string[] = []): Promise<void> {
+  const real = globalThis.fetch;
+  globalThis.fetch = (async (input: string | URL | Request) => {
+    const u = new URL(String(input));
+    const name = u.searchParams.get("name")!, type = u.searchParams.get("type")!;
+    if (dead.includes("*") || dead.includes(name)) return Response.json({ Status: 2 });
+    const v = zone[`${type} ${name}`] ?? zone[name];
+    if (v === "NX") return Response.json({ Status: 3 });
+    const list = Array.isArray(v) && (type === "TXT" || zone[`${type} ${name}`]) ? v : [];
+    return Response.json({ Status: 0, Answer: list.map((data) => ({ type: type === "MX" ? 15 : 16, TTL: 60, data })) });
+  }) as typeof fetch;
+  try { await run(); } finally { globalThis.fetch = real; }
+}
+const ask = (zone: Record<string, string[] | null>) => async (n: string) => (zone[n] === null ? null : { status: "NOERROR", records: zone[n] ?? [] });
+
+test("SPF terms are read as the RFC reads them", () => {
+  assert.deepEqual(spfTerms("v=spf1 a mx include:x.com ip4:1.2.3.4 ~all include:late.com"), { all: "softfail", follow: ["x.com"], own: 2, redirect: null, bad: null });
+  assert.deepEqual(spfTerms("v=spf1 redirect=_spf.x.com"), { all: null, follow: [], own: 0, redirect: "_spf.x.com", bad: null });
+  assert.equal(spfTerms("v=spf1 redirect=x.com -all").redirect, null);
+  assert.equal(spfTerms("v=spf1 all").all, "pass");
+  assert.equal(spfTerms("v=spf1 ipv4:1.2.3.4 -all").bad, "ipv4:1.2.3.4");
+});
+
+test("the lookup limit is counted across the whole include tree", async () => {
+  const zone: Record<string, string[] | null> = { "a.com": ["v=spf1 include:b1.com include:b2.com include:b3.com ~all"], "b1.com": ["v=spf1 a mx ?all"], "b2.com": ["v=spf1 mx include:c.com"], "b3.com": ["v=spf1 a -all"], "c.com": ["v=spf1 ip4:1.1.1.1"] };
+  const ok = await evaluateSpf(zone["a.com"]!, ask(zone));
+  assert.deepEqual([ok.status, ok.dns_lookups, ok.all, ok.includes], ["valid", 8, "softfail", ["b1.com", "b2.com", "b3.com"]]);
+  zone["c.com"] = ["v=spf1 a mx exists:x.com -all"];
+  const over = await evaluateSpf(zone["a.com"]!, ask(zone));
+  assert.deepEqual([over.status, over.dns_lookups], ["permerror", 11]);
+  assert.match(over.problem!, /11 DNS lookups and the limit is 10/);
+});
+
+test("broken SPF records are errors, and an unread include is unknown", async () => {
+  assert.equal((await evaluateSpf(["v=spf1 -all", "v=spf1 ~all"], ask({}))).status, "permerror");
+  assert.equal((await evaluateSpf(["v=spf1 include:gone.com -all"], ask({}))).status, "permerror");
+  assert.match((await evaluateSpf(["v=spf1 include:l.com -all"], ask({ "l.com": ["v=spf1 include:l.com"] }))).problem!, /loop/);
+  const u = await evaluateSpf(["v=spf1 include:down.com -all"], ask({ "down.com": null }));
+  assert.deepEqual([u.status, u.dns_lookups], ["unknown", null]);
+  assert.equal((await evaluateSpf(["v=spf1 redirect=r.com"], ask({ "r.com": ["v=spf1 -all"] }))).all, "fail");
+  assert.equal((await evaluateSpf(["hello"], ask({}))).status, "none");
+});
+
+test("DMARC tags, inheritance and duplicates", () => {
+  const d = readDmarc(["v=DMARC1; p=reject; sp=none; pct=50; rua=mailto:a@x.com,mailto:b@y.com!10m; aspf=s"], "_dmarc.x.com", false)!;
+  assert.deepEqual([d.policy, d.pct, d.reports_to, d.strict_spf], ["reject", 50, ["a@x.com", "b@y.com"], true]);
+  assert.equal(readDmarc(["v=DMARC1; p=reject; sp=none"], "_dmarc.x.com", true)!.policy, "none");
+  assert.equal(readDmarc(["v=DMARC1; p=none", "v=DMARC1; p=reject"], "x", false)!.policy, null);
+  assert.equal(readDmarc(["v=DMARC1; p=rejct"], "x", false)!.policy, null);
+  assert.equal(readDmarc(["v=spf1 -all"], "x", false), null);
+});
+
+test("DKIM key sizes come from the key itself, and an empty key is revoked", () => {
+  const rsa = (bytes: number): string => `v=DKIM1; k=rsa; p=${Buffer.alloc(bytes, 48).toString("base64")}`;
+  assert.deepEqual([162, 294, 550].map((n) => readDkim("s", [rsa(n)])!.bits), [1024, 2048, 4096]);
+  assert.equal(readDkim("s", [rsa(94)])!.state, "weak");
+  assert.equal(readDkim("s", ["v=DKIM1; p="])!.state, "revoked");
+  assert.equal(readDkim("s", ["v=spf1 -all"]), null, "a wildcard TXT record is not a key");
+});
+
+test("the domain is read from an address, a host or a record name", () => {
+  assert.equal(mailDomain("", "Does paypal.com publish valid SPF, DKIM and DMARC records?"), "paypal.com");
+  assert.equal(mailDomain("_dmarc.github.com", ""), "github.com");
+  assert.equal(mailDomain("", "is ceo@mail.example.co.uk spoofable"), "mail.example.co.uk");
+  assert.equal(mailDomain("", "is my email safe?"), null);
+});
+
+test("an enforced domain, an unprotected one and one that only reports", async () => {
+  await dns({ "good.com": ["\"v=spf1 -all\""], "MX good.com": ["10 mx.good.com."], "_dmarc.good.com": ["\"v=DMARC1; p=reject\""], "_domainkey.good.com": "NX" }, async () => {
+    const r = await checkEmailSecurity("Does good.com publish valid SPF, DKIM and DMARC records?");
+    assert.deepEqual([r.verdict, r.lookup_ok, r.record_type, r.spf!.all, r.accepts_mail], ["enforced", true, "TXT", "fail", true]);
+    assert.match(r.dkim!.note, /probably no DKIM keys/);
+    assert.deepEqual(r.fixes, []);
+  });
+  await dns({ "MX bare.com": ["0 ."] }, async () => {
+    const r = await checkEmailSecurity("", "bare.com", "MX");
+    assert.deepEqual([r.verdict, r.record_type, r.accepts_mail, r.spf!.status], ["not_enforced", "MX", false, "none"]);
+    assert.match(r.reason, /does not show that DKIM is missing/);
+    assert.equal(r.fixes!.length, 2);
+  });
+  await dns({ "watch.com": ["v=spf1 +all"], "_dmarc.watch.com": ["v=DMARC1; p=none; rua=mailto:x@watch.com"] }, async () => {
+    const r = await checkEmailSecurity("can watch.com be spoofed?");
+    assert.equal(r.spoofing_protection, "none");
+    assert.ok(r.fixes!.some((f) => /\+all/.test(f)));
+  });
+});
+
+test("a wildcard of revoked keys is one statement, not sixteen keys", async () => {
+  const zone: Zone = { "sink.com": ["v=spf1 -all"], "_dmarc.sink.com": ["v=DMARC1;p=reject"], "MX sink.com": ["0 ."] };
+  const real = ["google", "selector1", "selector2", "default", "k1", "k2", "k3", "s1", "s2", "dkim", "mail", "mandrill", "fm1", "zoho", "protonmail", "smtp"];
+  for (const s of real) zone[`${s}._domainkey.sink.com`] = ["v=DKIM1; p="];
+  await dns(zone, async () => {
+    const r = await checkEmailSecurity("", "sink.com");
+    assert.match(r.dkim!.note, /signs no mail/);
+    assert.deepEqual([r.dkim!.keys, r.accepts_mail], [[], false]);
+  });
+});
+
+test("a subdomain inherits the parent's subdomain policy", async () => {
+  await dns({ "_dmarc.corp.com": ["v=DMARC1; p=reject; sp=quarantine; pct=20"] }, async () => {
+    const r = await checkEmailSecurity("", "news.corp.com");
+    assert.deepEqual([r.dmarc!.policy, r.dmarc!.found_at, r.verdict], ["quarantine", "_dmarc.corp.com", "partly_enforced"]);
+  });
+});
+
+test("no such domain, a dead resolver and a failed DMARC lookup are three different answers", async () => {
+  await dns({ "nope.com": "NX" }, async () => {
+    const r = await checkEmailSecurity("", "nope.com", "TXT");
+    assert.deepEqual([r.verdict, r.lookup_ok], ["nxdomain", false]);
+  });
+  await dns({}, async () => {
+    const r = await checkEmailSecurity("", "x.com");
+    assert.deepEqual([r.verdict, r.lookup_ok, r.error], ["unknown", null, "upstream_unavailable"]);
+  }, ["*"]);
+  await dns({ "x.com": ["v=spf1 -all"] }, async () => {
+    const r = await checkEmailSecurity("", "x.com");
+    assert.deepEqual([r.verdict, r.error, r.lookup_ok], ["unknown", "dmarc_unread", true]);
+  }, ["_dmarc.x.com"]);
+  assert.equal((await checkEmailSecurity("hello")).error, "no_domain");
+});
+
+test("pasted headers are judged for alignment, not only for a pass", async () => {
+  const text = "From: \"PayPal support@paypal.com\" <help@paypa1-secure.net>\nReply-To: x@gmail.com\nAuthentication-Results: mx.google.com;\n spf=pass smtp.mailfrom=bounce@mailer.io;\n dkim=pass header.d=mailer.io";
+  const m = readMessage(text)!;
+  assert.deepEqual([m.from_domain, m.spf_aligned, m.dkim_aligned, m.passes_dmarc], ["paypa1-secure.net", false, false, false]);
+  assert.equal(m.anomalies.length, 4);
+  const good = readMessage("From: a@news.shop.co.uk\nAuthentication-Results: mx; spf=fail smtp.mailfrom=x.com; dkim=fail header.d=x.com; dkim=pass header.d=shop.co.uk")!;
+  assert.deepEqual([good.passes_dmarc, good.dkim_domain], [true, "shop.co.uk"]);
+  assert.equal(readMessage("From: a@b.com")!.passes_dmarc, null);
+  assert.equal(readMessage("Does b.com publish SPF?"), null);
+  assert.equal(organisational("a.b.co.uk"), "b.co.uk");
+  await dns({ "_dmarc.paypa1-secure.net": ["v=DMARC1; p=none"] }, async () => {
+    const r = await checkEmailSecurity("", "", "", "", text);
+    assert.equal(r.domain, "paypa1-secure.net");
+    assert.match(r.reason, /did not pass for its From domain/);
+  });
+});

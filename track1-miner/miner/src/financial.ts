@@ -36,8 +36,9 @@
 
 import { dilutedCapValue, getFundamentals, knownCompany, lookupCik, marketCapValue, metricAsked } from "./fundamentals";
 import type { FundamentalFigures } from "./fundamentals";
-import { knownAsset, type Asset } from "./cryptoprice";
+import { knownAsset, lookupCryptoPrice, requestedDate, type Asset } from "./cryptoprice";
 import { notLicensedReason, permitted } from "./sources";
+import { compareAnswer, dividendAnswer, marginAnswer } from "./filed-ratios";
 import { leadSentence } from "./envelope";
 
 const TIMEOUT_MS = Number(process.env.FINANCIAL_TIMEOUT_MS ?? 5_000);
@@ -224,6 +225,7 @@ export function asksFundamentals(text: string): string[] {
   if (/\brevenue growth\b|\brevenue\b/i.test(s)) found.push("revenue growth");
   if (/\bmargin/i.test(s)) found.push("margins");
   if (/\beps\b|earnings per share/i.test(s)) found.push("earnings per share");
+  if (/\bdividend\s+yield\b/i.test(s)) found.push("dividend yield");
   return found;
 }
 
@@ -630,6 +632,26 @@ export async function resolveTicker(name: string, shorten = true): Promise<strin
   return null;
 }
 
+const DAY_FIGURE = /\b(?:daily\s+(high|low|open|close)|(high|low|open(?:ing)?|clos(?:e|ing))(?:\s+price)?\s+(?:of|for)\b)/i;
+
+/** One day's high, low, open or close of a listed coin, from Bitstamp's daily candle; null when that is not asked. */
+async function dayCandle(query: string): Promise<FinancialResult | null> {
+  const asked = DAY_FIGURE.exec(query);
+  const asset = asked && knownAsset(query);
+  const date = asked && requestedDate(query, new Date());
+  if (!asked || !asset || !date) return null;
+  const r = await lookupCryptoPrice(`${asset.name} price on ${date}`, asset.symbol);
+  const word = (asked[1] ?? asked[2]!).toLowerCase().replace("opening", "open").replace("closing", "close") as "high" | "low" | "open" | "close";
+  const value = r[word];
+  if (r.verdict !== "historical_price" || typeof value !== "number") {
+    return { subject: "coin", name: asset.name, chain: null, verdict: "unknown", confidence: 0, error: "upstream_unavailable",
+      reason: `The daily ${word} of ${asset.symbol}/USD on ${date} could not be read from Bitstamp, so no figure is given.` };
+  }
+  return { subject: "coin", name: asset.name, chain: null, verdict: "financial_data", confidence: 0.9,
+    data: { date, open: r.open ?? null, high: r.high ?? null, low: r.low ?? null, close: r.close ?? null },
+    reason: `The daily ${word} of ${asset.symbol}/USD on Bitstamp on ${date} (UTC) was ${value.toLocaleString("en-US", { maximumFractionDigits: value < 1 ? 6 : 2 })} US dollars.` };
+}
+
 export async function getFinancialData(query: string, addressParam = "", symbolParam = ""): Promise<FinancialResult> {
   const address = contractAddress(addressParam) ?? contractAddress(query);
   if (address) {
@@ -637,9 +659,25 @@ export async function getFinancialData(query: string, addressParam = "", symbolP
     return tokenData(address, net.gecko, net.label);
   }
 
+  // "the daily high of ETH-USD on Bitstamp on 2026-07-29" was answered with today's market capitalisation (2026-12-26).
+  const day = await dayCandle(query);
+  if (day) return day;
+
+  const compared = await compareAnswer(query);
+  if (compared) return compared;
+
   const named = companyName(query);
   const declared = declaredSymbol(symbolParam);
   const declaredOk = /^[A-Z][A-Z.-]{0,5}$/.test(declared);
+  // A margin or a dividend yield is computed from filed figures; the market statistics below answer neither.
+  const filer = knownCompany(query) ?? (declaredOk ? declared : null);
+  if (filer) {
+    const ratio = await marginAnswer(query, filer) ?? await dividendAnswer(query, filer, async () => {
+      const p = Number((await equityData("stock price", filer)).data?.["price"]);
+      return p > 0 ? p : null;
+    });
+    if (ratio) return ratio;
+  }
 
   // A coin named in words. The asset table also matches ordinary words ("etc" is
   // Ethereum Classic), so a company named in the question, or a different
@@ -839,7 +877,7 @@ export function productAsked(query: string): string | null {
 
 async function withUnfiledGaps(r: FinancialResult, query: string, ticker: string): Promise<FinancialResult> {
   const notes: string[] = [];
-  let unfiled = asksFundamentals(query).filter((f) => f === "price-to-earnings ratio" || f === "margins");
+  let unfiled = asksFundamentals(query).filter((f) => f === "price-to-earnings ratio" || f === "margins" || f === "dividend yield");
   if (unfiled.includes("price-to-earnings ratio") && r.verdict === "financial_data") {
     const pe = await trailingPE(ticker);
     if (pe) {

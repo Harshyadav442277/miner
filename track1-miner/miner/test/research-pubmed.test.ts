@@ -31,7 +31,7 @@ test("a failed Europe PMC read falls back to PubMed, and the answer names PubMed
     const r = await answerResearch("Will Sanofi's Riliprubart trial succeed?");
     assert.equal(r.verdict, "evidence");
     assert.equal(r.citations[0]?.source, "PubMed");
-    assert.match(r.reason, /"Riliprubart in chronic inflammatory demyelinating polyneuropathy: a phase 2 study" by Querol et al\. \(2025\) in PubMed\./);
+    assert.match(r.reason, /"Riliprubart in chronic inflammatory demyelinating polyneuropathy: a phase 2 study" by Querol et al\. \(2025\) in PubMed reports: Riliprubart improved disability/);
   } finally {
     restore();
   }

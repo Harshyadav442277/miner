@@ -33,6 +33,7 @@
  * So symbols resolve, concentration is answered, and a non-token identifier is
  * refused by name rather than guessed at.
  */
+import { chainIdIn } from "./chains";
 import { knownToken, TABLE_NOTE, TOKEN_NAMES } from "./known-tokens";
 
 import { permitted } from "./sources";
@@ -52,7 +53,7 @@ const GECKO = "https://api.geckoterminal.com/api/v2";
  */
 const CHAINS: Record<string, { host: string; gecko: string; label: string; words: RegExp }> = {
   ethereum: { host: "eth.blockscout.com", gecko: "eth", label: "Ethereum", words: /\bethereum\b|\bmainnet\b|\beth\b|\bl1\b/i },
-  base: { host: "base.blockscout.com", gecko: "base", label: "Base", words: /\bbase\b/i },
+  base: { host: "base.blockscout.com", gecko: "base", label: "Base", words: /\bbase\b(?![\s-]+(?:gas\s+)?fee)/i },
   arbitrum: { host: "arbitrum.blockscout.com", gecko: "arbitrum", label: "Arbitrum", words: /\barbitrum\b|\barb\b/i },
   optimism: { host: "optimism.blockscout.com", gecko: "optimism", label: "Optimism", words: /\boptimism\b|\bop mainnet\b/i },
   polygon: { host: "polygon.blockscout.com", gecko: "polygon_pos", label: "Polygon", words: /\bpolygon\b|\bmatic\b/i },
@@ -78,14 +79,20 @@ export function supportedChains(): string[] {
 }
 
 export function chainLabel(chain: string): string {
-  return CHAINS[chain]?.label ?? chain;
+  return CHAINS[chain]?.label ?? (chain === "bsc" ? "BNB Chain" : chain);
 }
 
 export function resolveChain(param: string, question: string): string | null {
   const p = String(param ?? "").trim().toLowerCase();
   if (p && CHAINS[p]) return p;
+  const byId = chainIdIn(`chain ${p.replace(/^eip155:/, "")}`) ?? chainIdIn(question);
+  if (byId && CHAINS[byId]) return byId;
   for (const [name, c] of Object.entries(CHAINS)) if (c.words.test(String(param ?? ""))) return name;
-  for (const [name, c] of Object.entries(CHAINS)) if (c.words.test(String(question ?? ""))) return name;
+  const q = String(question ?? "");
+  // "ETH balance ... on Base" was read on Ethereum: ETH is the coin, and "on <chain>" names the chain (2026-12-26).
+  const on = q.match(/\bon\s+(?:the\s+)?(ethereum|base|arbitrum|optimism|op mainnet|polygon)\b(?![\s-]+(?:gas\s+)?fee)/i)?.[1]?.toLowerCase();
+  if (on) return on === "op mainnet" ? "optimism" : on;
+  for (const [name, c] of Object.entries(CHAINS)) if (c.words.test(q)) return name;
   return null;
 }
 
@@ -449,6 +456,13 @@ export async function lookupHolders(question: string, requested?: HolderRequest)
         `distinct holder count can be returned. No token was guessed at.`,
       error: "no_token",
     };
+  }
+
+  // A chain with no index read here is said so: "on bsc" probed Ethereum and the others, then blamed an outage.
+  const unread = named ? null : `${requested?.chain ?? ""} ${text}`.match(/\b(?:on\s+)?(bsc|bnb(?:\s+(?:smart\s+)?chain)?|binance\s+smart\s+chain|avalanche|solana|tron)\b/i)?.[1];
+  if (unread) {
+    return { ...empty, address, chain: null, verdict: "unknown", confidence: 0, error: "unsupported_chain",
+      reason: `Holder counts are not read for ${/^(?:bsc|bnb|binance)/i.test(unread) ? "BNB Chain" : unread}: the holder index used here covers ${Object.values(CHAINS).map((c) => c.label).join(", ")}. No count is given, and another chain's count is not substituted.` };
   }
 
   /**

@@ -154,10 +154,12 @@ test("a news answer leads with a direct sentence from the titles and lists the a
   </channel></rss>`;
   let model: string | null = "The Fed held interest rates steady at 3.5%, and Powell signalled patience.";
   let groqBody = "";
+  let calls = 0;
   globalThis.fetch = (async (input: string | URL | Request, init?: { body?: string }) => {
     const url = String(input);
     if (url.includes("news.google.com")) return new Response(rss, { status: 200 });
     if (url.includes("api.groq.com")) {
+      calls++;
       groqBody = String(init?.body ?? "");
       return model === null ? new Response("{}", { status: 429 })
         : new Response(JSON.stringify({ choices: [{ message: { content: model } }] }), { status: 200 });
@@ -174,11 +176,17 @@ test("a news answer leads with a direct sentence from the titles and lists the a
     assert.deepEqual(r.sources, ["https://news.google.com/rss/articles/AAA?oc=5", "https://news.google.com/rss/articles/BBB?oc=5"]);
     assert.equal(r.articles[0]!.url, "https://news.google.com/rss/articles/AAA?oc=5");
     assert.match(groqBody, /Fed holds interest rates steady/, "the model is given the titles");
+    assert.equal(calls, 1, "one model call for the same headlines");
+    model = "The Fed raised interest rates to 7.5%.";
+    resetPhraseState();
+    const wrong = await webSearch("What's the latest news on the Fed's interest rate decision?");
+    assert.doesNotMatch(wrong.reason, /7\.5%/);
+    assert.equal(wrong.direct_answer, null);
     // No model answer: the dated digest sentence leads, as before.
     model = null;
     resetPhraseState();
     const d = await webSearch("What's the latest news on the Fed's interest rate decision?");
-    assert.match(d.reason, /^The most relevant current reports are "/);
+    assert.match(d.reason, /^"Fed holds interest rates steady at 3\.5%" \(Reuters, .* are the most relevant current reports\./);
     assert.equal(d.sources.length, 2);
   } finally {
     globalThis.fetch = original;
@@ -245,4 +253,40 @@ test("a documentation passage is picked by the question's predicate, not by the 
   assert.equal(bestPassage(passages, ["cancel"])?.index, 1);
   assert.equal(bestPassage(passages, ["taskgroup"], true)?.index, 1);
   assert.equal(bestPassage(passages, ["raises"])?.index, 3, "a task that raises is one that fails with an exception");
+});
+
+test("a price prediction is not evidence about an acquisition", async t => {
+  const original = globalThis.fetch;
+  t.after(() => { globalThis.fetch = original; });
+  const title = "Anthropic Stock Price Prediction 2027: Can ANT Reach $200?";
+  globalThis.fetch = async url => String(url).includes("news.google.com")
+    ? new Response(`<rss><channel><item><title>${title} - Coinpaper</title><link>https://news.google.com/rss/articles/A</link><pubDate>${new Date().toUTCString()}</pubDate></item></channel></rss>`)
+    : new Response("{}", { status: 404 });
+  const result = await webSearch("Will Anthropic be acquired in 2027?");
+  assert.equal(result.verdict, "no_results");
+  assert.equal(result.articles.length, 0);
+  assert.doesNotMatch(result.reason, /Stock Price Prediction/);
+});
+
+test("a missing live spot price never falls back to market headlines", async t => {
+  const { clearTickerCache } = await import("../src/cryptoprice");
+  clearTickerCache();
+  const original = globalThis.fetch;
+  t.after(() => { globalThis.fetch = original; clearTickerCache(); });
+  let requestedNews = false;
+  globalThis.fetch = async url => {
+    if (String(url).includes("news.google.com")) requestedNews = true;
+    return new Response("{}", { status: 503 });
+  };
+  const r = await webSearch("What is the current spot price of Bitcoin in USD and its 24-hour market capitalization?");
+  assert.equal(r.verdict, "unknown");
+  assert.equal(r.error, "upstream_unavailable");
+  assert.equal(requestedNews, false);
+});
+
+test("the merger and the target must appear in the same roundup item", async () => {
+  const { acquisitionReport } = await import("../src/websearch");
+  assert.equal(acquisitionReport("Potential Tesla-SpaceX Merger, Anthropic CEO’s Warning", "Anthropic"), false);
+  assert.equal(acquisitionReport("Anthropic staff discussed world takeover", "Anthropic"), false);
+  assert.equal(acquisitionReport("Anthropic CEO considers a merger", "Anthropic"), true);
 });

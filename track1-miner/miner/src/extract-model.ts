@@ -46,6 +46,6 @@ export async function modelFieldValues(names: string[], source: string, deadline
   const text = String(source ?? "").trim();
   if (!names.length || !text) return null;
   const raw = await phrase({ system: SYSTEM, user: JSON.stringify({ text: dataValue(text, 2_000), fields: names.map((n) => dataValue(n, 40)) }),
-    maxTokens: JSON_REPLY_TOKENS, json: true, deadlineMs, clean: (r) => (modelValuesFrom(r, names, text) ? r : null) });
+    maxTokens: JSON_REPLY_TOKENS, json: true, polish: true, deadlineMs, clean: (r) => (modelValuesFrom(r, names, text) ? r : null) });
   return modelValuesFrom(raw, names, text);
 }

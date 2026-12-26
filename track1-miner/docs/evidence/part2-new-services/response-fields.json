@@ -1,0 +1,7 @@
+{
+  "_read": "GET https://devnode.telegraphprotocol.com/engine/v1/intents/<ID>, 2026-12-25 UTC. Same shape as intent-mapping-2026-11-08/response-fields.json; only scored fields are kept.",
+  "MINING_HASHPRICE_VERIFY_GENERAL": { "fields": [{ "name": "hashprice_sats_per_ph_day", "type": "number", "scored": true }] },
+  "OPTIMAL_EXECUTION_ROUTE_GENERAL": { "fields": [{ "name": "amount_out", "type": "number", "scored": true }] },
+  "VULNERABILITY_TRIAGE_GENERAL": { "fields": [{ "name": "cvss_base_score", "type": "number", "scored": true }] },
+  "EMAIL_SECURITY_GENERAL": { "fields": [{ "name": "lookup_ok", "type": "bool", "scored": true }] }
+}
