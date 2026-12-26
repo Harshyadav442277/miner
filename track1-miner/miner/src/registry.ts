@@ -189,8 +189,10 @@ export function altNames(name: string): string[] {
 export function namesRecord(want: string, r: LeiRecord): boolean {
   const e = r.attributes.entity;
   const w = registryTokens(want);
+  // The same name is the same name: "H&P Holding Oy" leaves no word to score, and its own record was called the closest one (2026-12-26).
+  const same = (s: string): string => s.normalize("NFKC").toLowerCase().replace(/[\s.,]+/g, " ").trim();
   return [e.legalName, ...(e.otherNames ?? []), ...(e.transliteratedOtherNames ?? [])]
-    .some((x) => !!x?.name && nameScore(w, registryTokens(x.name)) >= 1);
+    .some((x) => !!x?.name && (same(x.name) === same(want) || nameScore(w, registryTokens(x.name)) >= 1));
 }
 
 /** Whether a legal entity in GLEIF carries this name ("OpenAI" does, "Ozempic" does not). False when it cannot be read. */
@@ -254,11 +256,11 @@ const US_STATES: Record<string, string> = {
 export function askedSentence(
   question: string, name: string, address: string | null, agent: string | null,
   jurisdiction: string | null, edgarState: string | null, number: string | null = null, register: string | null = null, lei: string | null = null,
-  headquarters: string | null = null,
+  headquarters: string | null = null, city: string | null = null,
 ): string {
   const parts: string[] = [];
   // "Give me its commercial register number" was answered with the address while HRB 6684 sat in a field (2026-12-09 feed).
-  if (number && /\b(?:commercial |company |trade )?regist(?:er|ry|ration) (?:number|no\b)|\bcompany (?:number|no\b)|\bHRB\b|\bcrn\b/i.test(question)) {
+  if (number && /\b(?:commercial |company |trade )?regist(?:er|ry|ration) (?:number|no\b)|\bcompany (?:number|no\b)|\bHRB\b|\bcrn\b|\b(?:corporate|company|official) registration\b/i.test(question)) {
     parts.push(`its company number is ${number}${register ? ` at ${register}` : ""}`);
   }
   if (lei && /\bLEI\b|\blegal entity identifier\b/i.test(question)) parts.push(`its LEI is ${lei}`);
@@ -266,6 +268,7 @@ export function askedSentence(
   if (/\baddress\b|\bregistered office\b/i.test(question) && !/\bheadquarter/i.test(question) && address) {
     parts.push(`its registered address is ${address}`);
   }
+  else if (/\b(?:registered )?(?:city|town)\b/i.test(question) && city) parts.push(`its registered address is in ${city}`);
   if (/\bheadquarter|\bhead office\b|\bbased\b/i.test(question) && headquarters) parts.push(`its headquarters address is ${headquarters}`);
   if (/\bregistered agent\b/i.test(question) && agent) parts.push(`its registered agent is ${agent.replace(/^c\/o\s+/i, "")}`);
   if (/\b(state|jurisdiction|country|place) of (incorporation|registration|formation)|\bincorporated (in|where)|\bwhere\b.*\bincorporated\b/i.test(question)) {
@@ -443,7 +446,7 @@ export async function lookupRegistry(question: string, companyParam = "", number
   // first; the status sentence used to come first and the address only third
   // (audit replay 2026-11-04 row 149, Tesla).
   const asked = askedSentence(question, e.legalName.name, registered, agent, e.jurisdiction ?? null, usState,
-    e.registeredAs ?? null, register, best.id, addressText(e.headquartersAddress));
+    e.registeredAs ?? null, register, best.id, addressText(e.headquartersAddress), e.legalAddress.city ?? null);
   // "Is it active, and what is its number?" is two questions; the number alone answered one.
   const both = asked.startsWith(`For ${e.legalName.name}, `) && /\b(?:active|status|standing|exists?|dissolved|operating|registered)\b/i.test(question)
     ? `${e.legalName.name} is ${status}, and ${asked.slice(`For ${e.legalName.name}, `.length)}` : asked;

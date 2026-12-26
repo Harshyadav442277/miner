@@ -49,7 +49,7 @@ test("the parts of a filing question", () => {
 test("a range of days is counted whole, with its filing dates, and the CIK names the filer", async () => {
   const r = await askFor("Which 8-K current reports did Apple Inc. (Nasdaq: AAPL, CIK 320193) file with the SEC between 1 July and 30 September 2026? List the filing dates.");
   assert.equal(r.filing_count, 2);
-  assert.match(r.reason, /Apple Inc\. has filed 2 8-Ks between 2026-07-01 and 2026-09-30; .*Filing dates: 2026-09-01, 2026-07-30\./);
+  assert.match(r.reason, /^Apple Inc\. has filed 2 8-Ks between 2026-07-01 and 2026-09-30: 2026-09-01, 2026-07-30\. The latest, an 8-K, was filed on 2026-09-01/);
   const latest = await askFor("What was the most recent 10-Q Apple (CIK 320193) had filed on SEC EDGAR as of 24 June 2026? Give the filing date and accession number.");
   assert.equal(latest.filing!.filed, "2026-05-01", "the 10-Q of 31 July came later");
 });
@@ -68,7 +68,7 @@ test("several forms are counted together, and an item asked beside them does not
   assert.match(r.reason, /has made 5 10-K, 10-Q or 8-K filings since 2026-06-26 \(1 10-K, 1 10-Q, 3 8-K\)/);
   const e = await askFor("Which SEC 8-K filings has Apple made in the last 6 months, including any Item 1.05 cybersecurity incident filing?");
   assert.equal(e.filing_count, 3);
-  assert.match(e.reason, /None of them reports item 1\.05/);
+  assert.match(e.reason, /none of them reports item 1\.05/);
 });
 
 test("which companies disclosed a cybersecurity incident is read from EDGAR's search, kept to item 1.05", async () => {

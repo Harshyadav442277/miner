@@ -488,7 +488,11 @@ export async function monitorFilings(question: string, companyParam = "", formPa
   const fiscal = ask.period_end ? ` for the period ended ${ask.period_end}` : ask.fiscal_year ? ` for fiscal ${ask.fiscal_year}` : "";
   const within = (f: Filing): boolean => (!ask.since || f.filed >= ask.since) && (!ask.until || f.filed <= ask.until);
   const inWindow = all.filter(within);
-  const span = ask.until ? `between ${ask.since} and ${ask.until}` : `since ${ask.since}`;
+  const span = ask.until ? (ask.until === ask.since ? `on ${ask.since}` : `between ${ask.since} and ${ask.until}`) : `since ${ask.since}`;
+  const asksCount = /\bhow\s+many\b|\bnumber\s+of\b/i.test(String(question ?? ""));
+  const asksDates = /\bdates\b|\b(?:which|list|what)\b[^?.]*\bfilings\b/i.test(String(question ?? ""));
+  // "No:" answers a yes-or-no question or a named form. "Qantas, last 24 months" asked neither (2026-12-26).
+  const no = ask.form || ask.forms || item || /^\s*(?:has|have|did|is|was|were|does)\b/i.test(String(question ?? "")) ? "No: " : "";
   // `filing_count` counts every form in the window unless a form was asked, as zk-filing does ("defaults to all
   // forms"). Counting material forms only, we scored 0.8145 and 0.8749 against zk-filing's 0.9975 (epochs 2019,
   // 2021; GAPS G263). The answer's own filing is still the latest material one.
@@ -520,7 +524,7 @@ export async function monitorFilings(question: string, companyParam = "", formPa
     const others = !ask.form && !ask.forms && counted.length
       ? `; it made ${counted.length} other EDGAR filing${counted.length === 1 ? "" : "s"}${ask.since ? " in that window" : " among its recent filings"}, the latest ${article(counted[0]!.form)} on ${counted[0]!.filed}` : "";
     return { ...base, ...ident, verdict: "not_filed", confidence: 0.85, filing: last ?? null,
-      reason: `${stoodIn}No: ${co.name} has filed no ${what === "material filing" ? "material filing" : what}${fiscal}${ask.since ? ` ${span}` : " among its recent EDGAR filings"}` +
+      reason: `${stoodIn}${no}${co.name} has filed no ${what === "material filing" ? "material filing" : what}${fiscal}${ask.since ? ` ${span}` : " among its recent EDGAR filings"}` +
         `${others}${last ? `; its last${ask.form || ask.forms ? "" : " material"} one was filed on ${last.filed}${last.period ? ` for the period ended ${last.period}` : ""}` : ""}.${covered}${notCovered ? ` ${notCovered}` : ""}` };
   }
   let figures: { current: Figures; prior: Figures | null } | null = null;
@@ -563,17 +567,23 @@ export async function monitorFilings(question: string, companyParam = "", formPa
     : ask.fiscal_year && !ask.since
     ? ask.form ? `${co.name}'s ${ask.form} for fiscal ${ask.fiscal_year} was filed`
       : `${co.name}'s ${ask.annual ? "annual report" : "latest filing"} for fiscal ${ask.fiscal_year} is ${article(f.form)}, filed`
+    : asksCount && ask.form && !windowed && oldest
+    ? `${co.name} has filed ${counted.length} ${formName(ask.form)}${counted.length === 1 ? "" : "s"} since ${oldest}, as far back as the EDGAR index read here goes; the latest was filed`
     : ask.latest
     ?`${co.name}'s latest ${ask.form ? `${formName(ask.form)} was filed` : `filing is ${article(f.form)}, filed`}`
     : ask.form
-      ? inWindow.length === 1 ? `${co.name} has filed ${article(f.form)} ${span}; the latest was filed`
+      ? inWindow.length === 1 && ask.since === ask.until ? `${co.name}'s ${formName(ask.form)} was filed`
+        : inWindow.length === 1 ? `${co.name} has filed ${asksCount ? `1 ${formName(ask.form)}` : article(f.form)} ${span}; ${asksCount ? "it" : "the latest"} was filed`
         : `${co.name} has filed ${inWindow.length} ${formName(ask.form)}s ${span}; the latest was filed`
       : `${co.name} has made ${counted.length} EDGAR filing${counted.length === 1 ? "" : "s"} ${span}, ` +
         `${inWindow.length} of them material (10-K, 10-Q, 8-K and the like); the latest material one, ${article(f.form)}, was filed`;
   // "List the filing dates": all of them, when they are few enough to read.
   const dates = (ask.form || ask.forms) && ask.since && inWindow.length > 1 && inWindow.length <= 20
     ? ` Filing dates: ${inWindow.map((x) => (ask.forms ? `${x.filed} (${x.form})` : x.filed)).join(", ")}.` : "";
-  const besides = beside ? ((n) => ` ${n ? `${n} of them report${n === 1 ? "s" : ""}` : "None of them reports"} item ${beside[0]} (${beside[1]}).`)(inWindow.filter((x) => x.items.some((i) => i.item === beside[0])).length) : "";
+  // "Which filings, on what dates?" got the latest one in its first sentence and the dates in a later one.
+  const dated1 = asksDates && dates ? `${co.name} has ${ask.forms ? `made ${inWindow.length} ${series(ask.forms, "or")} filings ${span} (${byForm.join(", ")})` : `filed ${inWindow.length} ${formName(ask.form!)}s ${span}`}: ${inWindow.map((x) => (ask.forms ? `${x.filed} (${x.form})` : x.filed)).join(", ")}` +
+    `${beside ? ((n) => `; ${n ? `${n} of them report${n === 1 ? "s" : ""}` : "none of them reports"} item ${beside[0]} (${beside[1]})`)(inWindow.filter((x) => x.items.some((i) => i.item === beside[0])).length) : ""}. ` : "";
+  const besides = beside && !dated1 ? ((n) => ` ${n ? `${n} of them report${n === 1 ? "s" : ""}` : "None of them reports"} item ${beside[0]} (${beside[1]}).`)(inWindow.filter((x) => x.items.some((i) => i.item === beside[0])).length) : "";
   // "What did Tesla report in its latest 10-Q?" got the filing record first and its figures third (2026-12-25).
   const reportLead = !figureLead && c && asksContents(question)
     ? `${co.name} reported ${result("revenue", c.revenue)} and ${result("net income", c.net_income)} for ${c.period_start} to ${c.period_end}, in its ${formName(f.form)} filed on ${f.filed}. `
@@ -585,7 +595,7 @@ export async function monitorFilings(question: string, companyParam = "", formPa
   return {
     ...base, ...ident, verdict: "filed", confidence: 0.95, filing: f, figures: c ?? null, prior_year_figures: p ?? null,
     ...(amendment !== undefined ? { amendment } : {}),
-    reason: `${stoodIn}${reportLead}${itemLead}${figureLead}${yes}${lead} on ${f.filed}${accepted}${ask.period_end && !ask.since ? "" : dated}, accession ${f.accession}.${besides}${dates}${items}${numbers}` +
+    reason: `${stoodIn}${dated1}${reportLead}${itemLead}${figureLead}${yes}${dated1 ? `The latest, ${article(f.form)}, was filed` : lead} on ${f.filed}${accepted}${ask.period_end && !ask.since ? "" : dated}, accession ${f.accession}.${besides}${dated1 ? "" : dates}${items}${numbers}` +
       comparison + `${covered} Filing: ${f.url}${notCovered ? ` ${notCovered}` : ""}`,
   };
 }

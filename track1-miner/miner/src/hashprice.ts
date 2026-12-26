@@ -81,6 +81,9 @@ const refuse = (verdict: HashpriceResult["verdict"], error: string, reason: stri
 export const withoutFees = (question: string): boolean =>
   /\b(?:exclud(?:e|es|ing)|without|ignoring|not\s+counting|minus)\s+(?:the\s+|any\s+)?(?:(?:transaction|tx|block|network|miner)\s+)?fees\b|\bsubsidy[\s-]only\b|\bfees\s+excluded\b/i.test(question);
 
+/** Sats per PH/s per day. Past 1e13 a double has no exact cents (block 1 printed 100,582,838,058,471,690,000.00). Pure. */
+export const rateText = (v: number): string => (v < 1e13 ? say(v, 2) : `about ${say(Number(v.toPrecision(10)))}`);
+
 /** Everything read, combined and stated. Pure. */
 export function stateHashprice(height: number, tip: number | null, reads: BlockRead[], mean: number | null, wantMean: boolean,
   price: { usd: number; at: number } | null, machine: Machine, ask: { noFees?: boolean; date?: string | null; reward?: boolean } = {}): HashpriceResult {
@@ -109,7 +112,7 @@ export function stateHashprice(height: number, tip: number | null, reads: BlockR
   const figure = ask.date
     ? `On ${ask.date} (UTC) the Bitcoin hashprice${avg !== null ? ` averaged ${say(avg, 2)} sats per PH/s per day over the 144 blocks ending at block ${say(height)}, the day's last; at that block alone it was ${say(value, 2)}.`
       : `${ask.noFees ? ", excluding transaction fees," : ""} was ${say(value, 2)} sats per PH/s per day at block ${say(height)}, the day's last.`}`
-    : `Bitcoin hashprice at block ${say(height)}${ask.noFees ? ", excluding transaction fees," : ""} is ${say(value, 2)} sats per PH/s per day${ask.noFees ? `; with that block's fees it is ${say(hashprice(main.reward_sats!, main.difficulty), 2)}` : ""}.`;
+    : `Bitcoin hashprice at block ${say(height)}${ask.noFees ? ", excluding transaction fees," : ""} is ${rateText(value)} sats per PH/s per day${ask.noFees ? `; with that block's fees it is ${rateText(hashprice(main.reward_sats!, main.difficulty))}` : ""}.`;
   const paid = `${ask.reward ? `Bitcoin block ${say(height)}` : "That block"} paid ${say(main.reward_sats!)} sats (${say(subsidy)} subsidy, ${say(fees)} fees) at difficulty ${say(main.difficulty)}, which implies about ${say((main.difficulty * 2 ** 32) / 600 / 1e18, 1)} EH/s.`;
   const parts = ask.reward ? [paid, figure] : [figure, paid];
   if (avg !== null && !ask.date) parts.push(`Over the 144 blocks ending there, about a day, it averages ${say(avg, 2)} sats.`);

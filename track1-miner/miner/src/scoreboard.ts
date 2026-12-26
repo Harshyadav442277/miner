@@ -26,11 +26,19 @@ export const LEAGUES = [
   "soccer/uefa.champions", "soccer/uefa.europa", "soccer/usa.1",
 ];
 
+/** Read only for a question that names the day: one request each, not two (checked to answer on 2026-12-26). */
+export const DATED_LEAGUES = [
+  "soccer/bel.1", "soccer/ned.1", "soccer/por.1", "soccer/sco.1", "soccer/tur.1", "soccer/eng.2", "soccer/eng.fa", "soccer/ger.dfb_pokal",
+  "soccer/esp.copa_del_rey", "soccer/bra.1", "soccer/arg.1", "soccer/mex.1", "soccer/uefa.europa.conf", "soccer/uefa.nations", "soccer/fifa.world",
+];
+
 export interface Team { name: string; short: string; abbreviation: string; score: number | null; winner: boolean }
 export interface Game { league: string; id: string; date: string; status: string; completed: boolean; teams: Team[] }
 
 // Not "real": "Real Madrid" must need both words, or a question about Atlético Madrid would match it on "madrid".
 const STOP = new Set(["fc", "cf", "club", "de", "the", "afc", "sc", "ac", "cd", "ud", "rc"]);
+/** Club prefixes a question leaves out ("Seraing" for RFC Seraing). What is left must still name both teams. */
+const PREFIX = new Set(["rfc", "kv", "sv", "vfl", "vfb", "tsg", "fk", "sk", "kaa", "krc", "ogc", "ssc", "as", "gd", "oh", "psv", "nec", "az", "ca"]);
 const fold = (s: string): string => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const words = (s: string): string[] => fold(s).split(/[^a-z0-9]+/).filter(Boolean);
 
@@ -58,6 +66,8 @@ export function named(question: string, t: Team): "full" | "short" | null {
   const q = words(question);
   if (words(t.name).length > 1 && names(q, t.name)) return "full";
   if (t.short && names(q, t.short)) return words(t.short).length > 1 ? "full" : "short";
+  const bare = words(t.name).filter((w) => !PREFIX.has(w));
+  if (bare.length && bare.length < words(t.name).length && names(q, bare.join(" "))) return "short";
   return null;
 }
 
@@ -117,15 +127,35 @@ async function scoreboard(league: string, date: string | null): Promise<Game[]> 
 export async function findGame(question: string, now = new Date()): Promise<Game | null> {
   const asked = askedDate(question);
   const days = asked ? [asked] : [null, ymd(new Date(now.getTime() - 86_400_000))];
-  const all = (await Promise.all(LEAGUES.flatMap((l) => days.map((d) => scoreboard(l, d))))).flat();
+  const all = (await Promise.all((asked ? [...LEAGUES, ...DATED_LEAGUES] : LEAGUES).flatMap((l) => days.map((d) => scoreboard(l, d))))).flat();
   const seen = new Set<string>();
   const unique = all.filter((g) => !seen.has(g.id) && seen.add(g.id));
   const target = asked ? `${asked.slice(0, 4)}-${asked.slice(4, 6)}-${asked.slice(6, 8)}` : now.toISOString().slice(0, 10);
   return pickGame(question, unique, target);
 }
 
-/** The team the question is about: the first one it names. Pure. */
+/**
+ * The team the question is about: the first one it names. "Was the game between Werder Bremen and Bayern München a case
+ * where Bayern München wins" names the fixture and then the side: the first team was taken, and a 4–0 Bayern win was
+ * answered No (production, 2026-12-26). So a team named again after both, before the verb, is the subject. Pure.
+ */
 export function subject(question: string, g: Game): Team | null {
+  const verb = question.search(/\b(?:wins?|won|beats?|defeats?|loses?|lost|avoid(?:s|ed)?|keeps?|kept)\b(?![\s\S]*\b(?:wins?|won|beats?|defeats?|loses?|lost|avoid(?:s|ed)?|keeps?|kept)\b)/i);
+  if (verb > 0) {
+    const q = words(question.slice(0, verb));
+    const hits = g.teams.map((t) => {
+      const other = g.teams.find((x) => x !== t)!;
+      const shared = new Set(words(`${other.name} ${other.short}`));
+      const own = words(`${t.name} ${t.short}`).filter((w) => !STOP.has(w) && !PREFIX.has(w) && !shared.has(w));
+      return { t, at: q.flatMap((w, i) => (own.some((y) => near(w, y)) ? [i] : [])) };
+    });
+    const [x, y] = hits as [typeof hits[0], typeof hits[0]];
+    if (x.at.length && y.at.length) {
+      const both = Math.max(x.at[0]!, y.at[0]!);
+      const later = hits.map((h) => ({ t: h.t, i: h.at.filter((i) => i > both + 1).at(-1) ?? -1 })).sort((a, b) => b.i - a.i)[0]!;
+      if (later.i > 0) return later.t;
+    }
+  }
   const at = g.teams.map((t) => {
     const w = words(t.name).filter((x) => !STOP.has(x));
     const q = words(question);

@@ -490,6 +490,11 @@ export function fromGame(question: string, g: Game): EventOutcomeResult {
   const score = `${a.name} ${a.score ?? "?"}, ${b.name} ${b.score ?? "?"}`;
   const result = won ? `${won.name} beat ${lost!.name} ${won.score ?? "?"}–${lost!.score ?? "?"}` : `${a.name} and ${b.name} drew ${a.score ?? "?"}–${b.score ?? "?"}`;
   const tail = ` on ${day} (final: ${score}), according to ESPN's scoreboard (${gameUrl(g)}).`;
+  const goals = goalsCondition(question, g);
+  if (goals) {
+    return { ...base, verdict: "resolved", confidence: 0.9, outcome: goals.yes ? "Yes" : "No", winner: won ? won.name : null,
+      reason: `${goals.yes ? "Yes" : "No"}, ${goals.said}: ${result}${tail}` };
+  }
   if (asksWho(question) || /\b(?:final )?score\b|\bresult\b/i.test(question)) {
     return { ...base, verdict: "resolved", confidence: 0.9, outcome: won ? won.name : "Draw", winner: won ? won.name : null, reason: `${result}${tail}` };
   }
@@ -497,6 +502,23 @@ export function fromGame(question: string, g: Game): EventOutcomeResult {
   const yes = conditionHolds(question, g, who, won);
   return { ...base, verdict: "resolved", confidence: 0.9, outcome: yes ? "Yes" : "No", winner: won ? won.name : null,
     reason: `${yes ? "Yes" : "No"}: ${result}${tail}` };
+}
+
+/**
+ * "Both teams score" and "over 2.5 goals" are about the goals, not the winner: the word "score" had them answered with
+ * who won. Null when neither is asked or a score is missing. Pure.
+ */
+export function goalsCondition(question: string, g: Game): { yes: boolean; said: string } | null {
+  const [a, b] = g.teams.map((t) => t.score);
+  if (a == null || b == null) return null;
+  if (/\bboth\s+(?:teams|sides|clubs)\s+(?:to\s+)?scor(?:e|es|ed|ing)\b|\bBTTS\b/i.test(question)) {
+    const yes = a > 0 && b > 0;
+    return { yes, said: yes ? "both teams scored" : "not both teams scored" };
+  }
+  const line = /\b(over|under|more\s+than|fewer\s+than|less\s+than)\s+(\d+(?:\.5)?)\s+(?:total\s+)?(?:goals|points|runs)\b/i.exec(question);
+  if (!line || /\bby\s+(?:over|under|more|fewer|less)\b/i.test(question)) return null;
+  const over = /^(?:over|more)/i.test(line[1]!), n = Number(line[2]), total = a + b;
+  return { yes: over ? total > n : total < n, said: `the two sides scored ${total} in all` };
 }
 
 /** Whether what was asked of a finished game holds: a draw, a clean sheet, no defeat, a defeat, or a win. Pure. */
