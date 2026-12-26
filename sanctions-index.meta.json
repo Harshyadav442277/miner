@@ -1,0 +1,41 @@
+{
+ "built_at": "2026-12-26T11:09:59.642Z",
+ "build_ms": 6947,
+ "bytes": 4747807,
+ "gzip_bytes": 1363354,
+ "sha256": "6059740d69fdcf6e62cb6b562373813757357b04a7588ed76ba51b0cdfa393a3",
+ "parties": 35616,
+ "lists": [
+  {
+   "list": "OFAC SDN",
+   "published": "2026-12-17",
+   "entries": 19635,
+   "source": "https://sanctionslistservice.ofac.treas.gov/api/PublicationPreview/exports/SDN.CSV"
+  },
+  {
+   "list": "OFAC Consolidated (non-SDN)",
+   "published": "2026-12-17",
+   "entries": 486,
+   "source": "https://sanctionslistservice.ofac.treas.gov/api/PublicationPreview/exports/CONS_PRIM.CSV"
+  },
+  {
+   "list": "UN Security Council Consolidated",
+   "published": "2026-12-26",
+   "entries": 1008,
+   "source": "https://scsanctions.un.org/resources/xml/en/consolidated.xml"
+  },
+  {
+   "list": "UK Sanctions List",
+   "published": "2026-12-23",
+   "entries": 6478,
+   "source": "https://sanctionslist.fcdo.gov.uk/docs/UK-Sanctions-List.xml"
+  },
+  {
+   "list": "EU Financial Sanctions Consolidated List",
+   "published": "2026-12-16",
+   "entries": 8009,
+   "source": "https://webgate.ec.europa.eu/fsd/fsf/public/files/xmlFullSanctionsList_1_1/content?token=dG9rZW4tMjAxNw"
+  }
+ ],
+ "failed": []
+}
