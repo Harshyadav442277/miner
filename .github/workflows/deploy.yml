@@ -27,7 +27,7 @@ jobs:
       - run: npm install -g vercel@59.5.0 --no-audit --no-fund
       - name: Name the Vercel project
         working-directory: track1-miner/miner
-        run: vercel link --yes --project miner --scope wukong4 --token "$VERCEL_TOKEN" && test -f .vercel/project.json
+        run: vercel link --yes --project miner --scope wukong4 && test -f .vercel/project.json
       - name: Release
         run: node track1-miner/tools/release.mjs "$GITHUB_SHA"
       - uses: actions/upload-artifact@v4

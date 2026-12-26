@@ -11,8 +11,8 @@ import { fileURLToPath } from "node:url";
 
 // TG_REPO: deploy-miner.cmd runs a copy of this file taken from the commit, so the repo is named to it.
 const REPO = process.env.TG_REPO ?? resolve(dirname(fileURLToPath(import.meta.url)), "../..");
-// On GitHub (deploy.yml) there is no signed-in CLI: the shell expands the variable, so the log never holds the token.
-const SCOPE = `--scope wukong4${process.env.VERCEL_TOKEN ? ' --token "$VERCEL_TOKEN"' : ""}`;
+// On GitHub (deploy.yml) the CLI reads VERCEL_TOKEN itself. Given as --token it reached curl in `vercel curl`, and every answer was empty.
+const SCOPE = "--scope wukong4";
 const PROD = "https://miner-wine.vercel.app";
 const arg = process.argv[2] ?? "";
 const log = [];
@@ -55,7 +55,8 @@ function probe(read) {
   let hard = 0, soft = 0;
   for (const [path, want, must] of PROBES) {
     const body = read(path);
-    const ok = want.test(body);
+    // An empty answer passes nothing: a "must not say" pattern matches it.
+    const ok = body.trim() !== "" && want.test(body);
     if (!ok && must) hard++;
     if (!ok && !must) soft++;
     say(`  ${ok ? "ok  " : must ? "FAIL" : "look"}  ${path}${ok ? "" : `\n        ${body.trim().slice(0, 260)}`}`);
@@ -90,7 +91,7 @@ say("2/6 Install and unit tests (about two minutes)");
 if (!sh("npm ci", app).ok || !sh("npm run test:unit", app).ok) finish(1, "Stopped: the tests did not pass here. Nothing was deployed.");
 
 say("3/6 Vercel account and the build live now");
-say(`  signed in as ${sh(`npx --yes vercel whoami${process.env.VERCEL_TOKEN ? ' --token "$VERCEL_TOKEN"' : ""}`, app).stdout.trim() || "nobody"}`);
+say(`  signed in as ${sh("npx --yes vercel whoami", app).stdout.trim() || "nobody"}`);
 const urlOf = (s) => s.match(/https:\/\/miner-[a-z0-9]+-wukong4\.vercel\.app/)?.[0] ?? null;
 const before = urlOf(sh(`npx --yes vercel inspect ${PROD} ${SCOPE}`, app).out);
 if (!before) finish(1, "Stopped: Vercel did not name the live build, so there would be nothing to roll back to. If it says you are signed out, run `npx vercel login` and start again. Nothing was deployed.");
@@ -100,7 +101,7 @@ say("4/6 Preview");
 const preview = urlOf(sh(`npx --yes vercel ${SCOPE} --yes`, app).out);
 if (!preview) finish(1, "Stopped: the preview did not build. Production is unchanged.");
 say(`  ${preview}`);
-if (probe((p) => sh(`npx --yes vercel curl "${preview}${p}" ${SCOPE}`, app, false).stdout)) finish(1, "Stopped: the preview did not pass its probes. Production is unchanged.");
+if (probe((p) => { const r = sh(`npx --yes vercel curl "${preview}${p}" ${SCOPE}`, app, false); if (!r.stdout.trim()) say(`  no answer: ${r.out.trim().slice(-300)}`); return r.stdout; })) finish(1, "Stopped: the preview did not pass its probes. Production is unchanged.");
 if (process.argv.includes("--preview-only")) finish(0, "Preview only. Production is unchanged.");
 
 say("5/6 Production");
