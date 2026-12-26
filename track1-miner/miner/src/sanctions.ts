@@ -639,6 +639,46 @@ export async function screenSanctions(question: string, nameParam = ""): Promise
   return future ? { ...result, future: FUTURE } : result;
 }
 
+/**
+ * Short names in common use that the lists print only in full. The full name is screened, so a party taken off the lists is
+ * not flagged; a hit is a possible match, since the short name is ours and not the list's (cleared until 2026-12-26).
+ */
+const SHORT_NAMES: Record<string, string> = {
+  "el chapo": "Joaquin Guzman Loera", "el mencho": "Nemesio Oseguera Cervantes", smic: "Semiconductor Manufacturing International Corporation",
+  dji: "SZ DJI Technology Co., Ltd.",
+};
+
+async function shortName(name: string, dob_year: number | null): Promise<SanctionsResult | null> {
+  const full = SHORT_NAMES[name.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, "").replace(/\s+/g, " ").trim()];
+  if (!full) return null;
+  const r = await screenSubject({ name: full, dob_year, kind: null, wallet: null }, "", "");
+  if (r.verdict !== "match" && r.verdict !== "possible_match") return null;
+  return { ...r, subject: name, verdict: "possible_match", confidence: Math.min(r.confidence, 0.6),
+    reason: `Possible match: "${name}" is a short name commonly used for ${full}, which is listed. ${r.reason}` };
+}
+
+let loneNames: { lists: SanctionsLists; names: Map<string, ListedParty> } | null = null;
+
+/** A listed organisation whose whole printed name is one distinctive word of this text ("Gazprombank Moscow Branch"), or null. */
+async function loneListedWord(text: string): Promise<{ word: string; party: ListedParty } | null> {
+  const lists = await sanctionsLists();
+  if (loneNames?.lists !== lists) {
+    const names = new Map<string, ListedParty>();
+    for (const p of lists.parties) {
+      if (p.type === "individual" || p.type === "vessel") continue;
+      for (const n of [p.name, ...p.aliases]) if (/^\p{L}{6,}$/u.test(n.trim()) && !names.has(n.trim().toLowerCase())) names.set(n.trim().toLowerCase(), p);
+    }
+    loneNames = { lists, names };
+  }
+  for (const word of text.match(/\p{Lu}\p{L}{5,}/gu) ?? []) {
+    const w = word.toLowerCase();
+    if (DESCRIPTORS.has(w) || GENERIC.has(w)) continue;
+    const party = loneNames.names.get(w);
+    if (party) return { word, party };
+  }
+  return null;
+}
+
 async function screenReadings(question: string, nameParam: string): Promise<SanctionsResult> {
   let read = await screenRead(question, nameParam);
   const typed = (String(nameParam ?? "").trim() || String(question ?? "").trim()).slice(0, 500);
@@ -659,6 +699,10 @@ async function screenReadings(question: string, nameParam: string): Promise<Sanc
   if (asked && asked.toLowerCase() !== (read.subject ?? "").toLowerCase()) {
     const r = await screenSubject({ name: asked, dob_year: read.dob_year, kind: null, wallet: null }, typed, "");
     if (r.verdict !== "unknown" && (SERIOUS[r.verdict] >= SERIOUS[read.verdict] || read.verdict === "no_match" || read.verdict === "unknown")) read = r;
+  }
+  if (read.verdict === "no_match" || read.verdict === "unknown") {
+    const short = (await shortName(read.subject ?? "", read.dob_year)) ?? (await shortName(asked ?? typed, read.dob_year));
+    if (short) return short;
   }
   const imo = vesselNumberOnly(typed);
   if (imo && read.verdict !== "match") {
@@ -756,8 +800,6 @@ async function screenParts(cleared: SanctionsResult, typed: string): Promise<San
     // "Can we pay Gazprombank tomorrow?" sent as the name was cleared as "Gazprombank tomorrow". Without a word about sanctions
     // the listed organisation may not be what is asked, so it is left for review: never a match, and never a clearance.
     if (stray && !SANCTIONS_WORDS.test(typed)) {
-      // "Rust Foundation" is another company's own name, compared whole above.
-      if (isWholeName(typed, typed.trim().split(/\s+/).at(-1)!) && /^\p{Lu}/u.test(typed.trim().split(/\s+/).at(-1)!)) continue;
       review ??= { ...r, verdict: "unknown", confidence: 0, error: "needs_review",
         reason: `Not cleared: "${part.name}" in "${typed.slice(0, 120)}" is the full name of a listed party, and this text does not say whether that party is meant. ` +
           `Review it, or send the name alone in the name parameter. ${r.reason}` };
@@ -773,6 +815,14 @@ async function screenParts(cleared: SanctionsResult, typed: string): Promise<San
     review ??= { ...r, verdict: "unknown", confidence: 0, error: "needs_review",
       reason: `Not cleared: "${part.name}", the end of "${typed.slice(0, 120)}", is close to a listed party, and where the name starts ` +
         `cannot be told from this text. Review it, or send the name alone in the name parameter. ${r.reason}` };
+  }
+  if (!review && cleared.verdict === "no_match" && cleared.dob_year === null) {
+    const lone = await loneListedWord(typed);
+    if (lone) {
+      const p = lone.party;
+      review = { ...cleared, verdict: "unknown", confidence: 0, error: "needs_review", matches: [],
+        reason: `Not cleared: "${lone.word}" in "${typed.slice(0, 120)}" is the full name of a party on the ${p.list} list (${p.name}; reference ${p.id}), and this text may name that party or part of it. Review it, or send the name alone in the name parameter.` };
+    }
   }
   if (review || !dropped) return review ?? cleared;
   return { ...cleared, verdict: "unknown", confidence: 0, error: "needs_review", matches: [], closest: null,

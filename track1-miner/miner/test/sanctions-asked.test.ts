@@ -19,6 +19,7 @@ const reads = fiveReads();
 reads[0]!.parties.push(party("17016", "GAZPROMBANK JOINT STOCK COMPANY", { aliases: ["GAZPROMBANK"] }),
   party("33151", "SUEX OTC, S.R.O.", { aliases: ["suex.io"] }));
 reads[0]!.parties.push(party("py", "PYTHON", { type: "vessel" }), party("ru", "RUST CLOSED JOINT-STOCK COMPANY", { aliases: ["RUST"] }));
+reads[1]!.parties.push(party("30951", "SEMICONDUCTOR MANUFACTURING INTERNATIONAL CORPORATION", { list: "OFAC Consolidated (non-SDN)" }));
 reads[1]!.parties.push(party("30947", "HUAWEI TECHNOLOGIES CO., LTD.", { list: "OFAC Consolidated (non-SDN)" }));
 const body = JSON.stringify(encodeIndex(reads, [], new Date().toISOString()));
 const original = globalThis.fetch;
@@ -42,8 +43,20 @@ test("a listed organisation named in wording that is not about sanctions is left
     assert.deepEqual([r.verdict, r.error], ["unknown", "needs_review"], q);
     assert.match(r.reason, /^Not cleared: "Gazprombank" in /, q);
   }
-  assert.equal((await screenSanctions("", "Rust Foundation")).verdict, "no_match", "another company's own name");
+  for (const q of ["Gazprombank Moscow Branch", "Gazprombank's Moscow Branch", "Gazprombank. Moscow"]) {
+    assert.deepEqual([(await screenSanctions("", q)).verdict, (await screenSanctions("", q)).error], ["unknown", "needs_review"], q);
+  }
+  assert.equal((await screenSanctions("", "Rust Foundation")).verdict, "no_match", "a short ordinary word is not enough");
   assert.notEqual((await screenSanctions("Are Python developers in Iran affected by sanctions?")).verdict, "possible_match", "a ship's name with no ship in the question");
+});
+
+test("a short name in common use is screened as the party's full name, and only while that is listed", async () => {
+  for (const q of ["SMIC", "Is SMIC sanctioned?"]) {
+    const r = await screenSanctions(q.endsWith("?") ? q : "", q.endsWith("?") ? "" : q);
+    assert.deepEqual([r.verdict, r.closest?.id], ["possible_match", "30951"], q);
+    assert.match(r.reason, /short name commonly used for Semiconductor Manufacturing International Corporation, which is listed/);
+  }
+  assert.equal((await screenSanctions("", "El Chapo")).verdict, "no_match", "not in this fixture's lists, so not flagged");
 });
 
 test("a programming language that is also a listed name is not flagged in a request that is not about sanctions", async () => {
