@@ -9,6 +9,7 @@ import { gamesFrom, pickGame, subject } from "../src/scoreboard";
 import { fromGame, goalsCondition } from "../src/eventoutcome";
 import { askedSentence, namesRecord } from "../src/registry";
 import { rateText } from "../src/hashprice";
+import { eventContext } from "../src/event-context";
 import { monitorFilings } from "../src/filings";
 
 const game = (league: string, date: string, a: [string, string, number], b: [string, string, number]) => gamesFrom(league, { events: [{
@@ -72,6 +73,16 @@ test("a register record with the very name asked is that company, whatever words
   assert.equal(namesRecord("H&P Holding Oy", record("H&P Holding Oy")), true);
   assert.equal(namesRecord("H&P Holding Oy", record("H&M Holding Oy")), false);
   assert.equal(namesRecord("H&P Holding Oy", record("H&P Holding AB")), false);
+});
+
+test("a trial question that several registered studies fit says how many and where they stand", async (t) => {
+  const study = (nctId: string, overallStatus: string) => ({ protocolSection: { identificationModule: { nctId, briefTitle: `Study ${nctId}` }, statusModule: { overallStatus } } });
+  const original = globalThis.fetch;
+  globalThis.fetch = (async () => Response.json({ totalCount: 3, studies: [study("NCT01946204", "ACTIVE_NOT_RECRUITING"), study("NCT02031666", "COMPLETED"), study("NCT01790126", "COMPLETED")] })) as unknown as typeof globalThis.fetch;
+  t.after(() => { globalThis.fetch = original; });
+  const c = await eventContext("Will Aragon Pharmaceuticals' apalutamide trial conclude?", new Date("2026-12-26T00:00:00Z"));
+  assert.equal(c?.yes, undefined, "two completed studies out of three do not settle the one asked");
+  assert.match(c!.reason, /^Not settled here: ClinicalTrials\.gov lists 3 studies sponsored by or with Aragon Pharmaceuticals for "apalutamide": 2 completed, 1 active not recruiting, and the question does not say which one\./);
 });
 
 test("a hashprice past a double's precision is not printed to the cent", () => {

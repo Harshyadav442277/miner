@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { Inflight } from "./inflight";
 import { checkCertificate, normalizeTarget, type SslResult } from "./ssl";
 import { checkStorm, type StormResult } from "./storm";
-import { alertAnswer, asksAlert, hazardSentence, officialAlertAnswer, officialAlerts, withOfficialAlerts, type AlertCheckResult } from "./alertcheck";
+import { alertAnswer, alertsFor, asksAlert, hazardSentence, officialAlertAnswer, wholeArea, withOfficialAlerts, type AlertCheckResult } from "./alertcheck";
 import { translate, type TranslationResult } from "./translate";
 import { academicAnswer, findPapers, type PaperResult } from "./papers";
 import { envelope, leadSentence, served } from "./envelope";
@@ -709,7 +709,7 @@ function route(req: IncomingMessage, res: ServerResponse): void {
       checkStorm(q)
         .then(async (storm) => {
           const answer = await officialAlertAnswer(storm, q).then((official) => official ?? alertAnswer(storm));
-          if (storm.verdict !== "unknown") toCache(alertKey, answer);
+          if (storm.verdict !== "unknown" && answer.verdict !== "unknown") toCache(alertKey, answer);
           sendAnswer(res, q, answer);
         })
         .catch(() => upstreamUnavailable(res, "A weather alert check", q.slice(0, 80), q));
@@ -853,11 +853,12 @@ function route(req: IncomingMessage, res: ServerResponse): void {
     checkStorm(q, undefined, stormHours)
       .then(async (forecast) => {
         // A US point is raised to what the National Weather Service has issued there (audit 2026-12-05).
-        const alerts = await officialAlerts(forecast.latitude, forecast.longitude);
-        const raised = withOfficialAlerts(forecast, alerts);
+        const alerts = await alertsFor(forecast, q);
+        const raised = withOfficialAlerts(forecast, alerts, q);
         const direct = hazardSentence(q, forecast.location ?? "", alerts);
         const result = direct ? { ...raised, reason: `${direct} ${raised.reason}` } : raised;
-        toCache(key, result);
+        // A state whose alerts were not read is asked again next time.
+        if (!(alerts === null && wholeArea(forecast.location ?? "", q))) toCache(key, result);
         sendAnswer(res, q, result);
       })
       .catch(() => upstreamUnavailable(res, "A storm risk forecast", q.slice(0, 80), q));

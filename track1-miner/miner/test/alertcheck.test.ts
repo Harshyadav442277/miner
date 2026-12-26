@@ -55,7 +55,7 @@ const base: StormResult = {
 
 test("the answer opens with the answer, not with a temperature range", () => {
   const none = alertAnswer(base);
-  assert.match(none.reason, /^No\. There is no active storm alert or severe weather warning/);
+  assert.match(none.reason, /^No alert-level conditions are in the forecast/);
   const high = alertAnswer({ ...base, verdict: "high", risk_score: 0.82 });
   assert.match(high.reason, /^Yes\. Alert-level weather is affecting/);
   const mid = alertAnswer({ ...base, verdict: "moderate", risk_score: 0.5 });
@@ -129,7 +129,11 @@ test("a storm-risk answer is raised to an active official warning, never lowered
   assert.equal(withOfficialAlerts({ ...calm, verdict: "severe", risk_score: 0.9 }, [{ event: "Dense Fog Advisory", severity: "Minor", headline: null, ends: null }]).risk_score, 0.9);
   assert.equal(alertGrade({ event: "Dense Fog Advisory", severity: "Minor", headline: null, ends: null }), "low");
   assert.equal(alertGrade({ event: "Tornado Warning", severity: "Extreme", headline: null, ends: null }), "severe");
-  assert.equal(withOfficialAlerts(calm, []), calm);
+  // A read that lists nothing is said first; the grade is not moved.
+  const quiet = withOfficialAlerts(calm, []);
+  assert.match(quiet.reason, /^No active U\.S\. National Weather Service alert is listed for Monument, Colorado, United States; no storm conditions/);
+  assert.equal(quiet.verdict, calm.verdict);
+  assert.equal(quiet.risk_score, calm.risk_score);
   assert.equal(withOfficialAlerts(calm, null), calm);
 });
 

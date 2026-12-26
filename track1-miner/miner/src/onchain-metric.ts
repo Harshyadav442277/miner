@@ -233,7 +233,7 @@ export function metricAlias(metricParam: string): string {
   return m;
 }
 
-/** "What was the ETH balance in gwei of 0x…": five such questions on 23-26 December 2026 were answered in ETH. Pure. */
+/** "What was the ETH balance in gwei of 0x…": six such questions on 23-26 December 2026 were answered in ETH. Pure. */
 export function askedSubunit(question: string): "gwei" | "wei" | null {
   const m = /\b(?:in|as)\s+(gwei|wei)\b|\bhow\s+(?:many|much)\s+(gwei|wei)\b|\b(gwei|wei)\s+balance\b/i.exec(question);
   return m ? (m[1] ?? m[2] ?? m[3])!.toLowerCase() as "gwei" | "wei" : null;

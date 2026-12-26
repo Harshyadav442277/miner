@@ -58,17 +58,30 @@ export function deadlineAhead(question: string, now = new Date()): string | null
   return end > now.getTime() ? `${m[2] ? `${m[2][0]!.toUpperCase()}${m[2].slice(1).toLowerCase()} ` : ""}${year}` : null;
 }
 
-/** The registry record of the one trial a question names, by its NCT number or by its owner and subject. */
-async function trialNamed(question: string): Promise<Trial | null> {
+/** Several studies fit what was named: how many, and where each stands. "No market found" said nothing about them (2026-12-26). Pure. */
+export function severalTrials(label: string, total: number, trials: Trial[]): string {
+  const by = new Map<string, number>();
+  for (const t of trials) by.set(t.status, (by.get(t.status) ?? 0) + 1);
+  const counts = total === trials.length ? `: ${[...by].sort((a, b) => b[1] - a[1]).map(([s, n]) => `${n} ${s}`).join(", ")}` : "";
+  return `Not settled here: ClinicalTrials.gov lists ${total} studies ${label}${counts}, and the question does not say which one. ` +
+    `They include ${trials.slice(0, 3).map((t) => `${t.id} (${t.status})`).join(", ")}; name the NCT number to have one settled.`;
+}
+
+/** The registry record of the one trial a question names, by its NCT number or by its owner and subject, or the several that fit. */
+async function trialNamed(question: string): Promise<Trial | { several: string; source: string } | null> {
   if (!/\btrials?\b|\bstudy\b|\benroll?\b/i.test(question)) return null;
   const nct = /\bNCT\d{8}\b/i.exec(question)?.[0].toUpperCase();
   const owner = nct ? null : ownerAsk(question);
   const code = /\b(?=[A-Z0-9-]*\d)(?=[A-Z0-9-]*[A-Z])[A-Z0-9-]{4,}\b/.exec(question)?.[0];
   const about = (owner?.about ?? "").replace(/\b(?:trials?|stud(?:y|ies)|advance|conclude|enroll?\w*|start|finish|end|the|system|by|in|patients?|succeed)\b/gi, " ").replace(/\s+/g, " ").trim();
   if (!nct && !(owner && about) && !code) return null;
-  const got = await readTrials(nct ? `query.term=${nct}&pageSize=3` : owner && about ? `query.spons=${encodeURIComponent(owner.sponsor)}&query.term=${encodeURIComponent(about)}&pageSize=3`
-    : `query.term=${encodeURIComponent(code!)}&pageSize=3`, TRIAL_MS);
+  const got = await readTrials(nct ? `query.term=${nct}&pageSize=3` : owner && about ? `query.spons=${encodeURIComponent(owner.sponsor)}&query.term=${encodeURIComponent(about)}&pageSize=20`
+    : `query.term=${encodeURIComponent(code!)}&pageSize=20`, TRIAL_MS);
   if (got === "unavailable") return null;
+  if (!nct && got.total > 1 && got.trials.length > 1) {
+    const about2 = owner && about ? `sponsored by or with ${owner.sponsor} for "${about}"` : `naming ${code}`;
+    return { several: severalTrials(about2, got.total, got.trials), source: `https://clinicaltrials.gov/search?${owner && about ? `spons=${encodeURIComponent(owner.sponsor)}&term=${encodeURIComponent(about)}` : `term=${encodeURIComponent(code!)}`}` };
+  }
   const hits = nct ? got.trials.filter((t) => t.id === nct) : got.total === 1 ? got.trials : [];
   return hits.length === 1 ? hits[0]! : null;
 }
@@ -80,6 +93,7 @@ export async function eventContext(question: string, now = new Date()): Promise<
   const ahead = deadlineAhead(question, now);
   const launch = /\b(?:launch|release|market|introduce)\b/i.test(question) ? question.match(/\b[A-Z]{5,}\b/g)?.find((w) => !/^(?:TRIAL|LAUNCH)$/.test(w)) ?? null : null;
   const [trial, fact] = await Promise.all([trialNamed(question), launch ? fdaFactFor([launch], launch) : null]);
+  if (trial && "several" in trial) return { source: trial.source, reason: trial.several };
   if (trial) {
     const source = `https://clinicaltrials.gov/study/${trial.id}`;
     const said = trialSentence(trial, now);

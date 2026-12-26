@@ -130,7 +130,7 @@ test("a named warning gets a yes or a no", async () => {
   assert.match(hazardSentence("Is there a hurricane warning for Miami?", miami, [rip])!, /^No: .*no active hurricane warning for Miami/);
   assert.match(hazardSentence("Is there a hurricane warning for Miami?", miami, [{ ...rip, event: "Hurricane Warning" }])!, /^Yes: a Hurricane Warning/);
   assert.equal(hazardSentence("Is there a hurricane warning for Miami?", miami, null), null, "an unread feed is not a no");
-  assert.equal(hazardSentence("Any tornado warnings in Texas?", "Texas, United States", []), null, "one point does not speak for a state");
+  assert.match(hazardSentence("Any tornado warnings in Texas?", "Texas, United States", [])!, /^No: .*anywhere in Texas\.$/, "read across the state");
   assert.equal(hazardSentence("Is there a flood warning for Chennai?", "Chennai, Tamil Nadu, India", []), null);
   await withFetch(() => Response.json({ features: [{ properties: rip }] }), async () => {
     const r = await officialAlertAnswer({ location: miami, latitude: 25.8, longitude: -80.2 } as StormResult, "Is there a hurricane warning for Miami?");
