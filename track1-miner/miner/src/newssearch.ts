@@ -571,7 +571,9 @@ export async function searchNews(
   const bool = topic.trim() ? null : booleanQuery(text);
   const subject = bool ? bool.entity : extractSubject(text, topic);
   const search = bool ? bool.query : subject;
-  const asked = bool && bool.terms.length ? `${subject} (${bool.terms.join(", ")})` : subject;
+  // "Will Lupin's rivaroxaban tablet be approved?" leaves "… tablet be approved", which no sentence can carry.
+  const plain = subject.replace(/\s+(?:be|get|gain|receive)\s+(?:approved|approval|launched|released|published|completed|cleared)$/i, "") || subject;
+  const asked = bool && bool.terms.length ? `${plain} (${bool.terms.join(", ")})` : plain;
   const stated = declaredDays ?? extractWindowDays(question);
   const soft = stated === null && isSoftRecency(question);
 

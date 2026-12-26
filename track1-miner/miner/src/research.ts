@@ -36,6 +36,7 @@ import { approvalParts, fdaFactFor } from "./fda";
 import { ownerAsk, sponsorOnly, sponsorReason } from "./research-sponsor";
 import { clauseBrief } from "./clause";
 import { otherTrials, outcomeLead, trialBrief, trialSentence, unfinished, type Trial } from "./trial-record";
+import { trialListAnswer, trialListAsked } from "./trial-list";
 import { readTrials as registryTrials } from "./trial-search";
 export type { Trial } from "./trial-record";
 const TIMEOUT_MS = Number(process.env.RESEARCH_TIMEOUT_MS ?? 6_000);
@@ -625,6 +626,12 @@ export async function answerResearch(question: string): Promise<ResearchResult> 
    * subject puts the drug at position zero and the sentence-opening rule then
    * discards it.
    */
+  // "Find clinical trials for CRISPR" asks the registry for a list; read as a topic it cited one study of blood disorders.
+  const list = trialListAsked(question);
+  if (list) {
+    const got = await registryTrials(`query.term=${encodeURIComponent(list.about)}${list.recruiting ? "&filter.overallStatus=RECRUITING" : ""}&pageSize=20`, TIMEOUT_MS);
+    if (got !== "unavailable") return trialListAnswer(subject, list, got.total, got.trials);
+  }
   if (isTechnicalQuestion(question)) {
     const sides = comparedSubjects(question);
     if (sides) {

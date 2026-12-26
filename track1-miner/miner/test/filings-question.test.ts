@@ -83,7 +83,7 @@ test("a name that files under another says which filer was read; an exchange not
   assert.match(k.reason, /^Kraken \(Payward, Inc\.\) files as Payward, Inc\. /);
   assert.equal(k.filing_count, 1);
   const c = await askFor("", "Circle Internet Financial, LLC", "last 30 days");
-  assert.match(c.reason, /^No registrant is named Circle Internet Financial, LLC; Circle Internet Group, Inc\. is the only listed one/);
+  assert.match(c.reason, /^No registrant is named Circle Internet Financial, LLC; Circle Internet Group, Inc\. is the only listed one whose name begins the same, and its filings are counted: \S/);
   const a = await askFor("", "Coles Group (ASX:COL) ASX announcements", "2026-12-01 to 2026-12-24");
   assert.deepEqual([a.verdict, a.filing_count, a.error], ["unknown", null, "register_not_covered"]);
 });

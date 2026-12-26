@@ -72,3 +72,12 @@ test("the request sent again as the topic is read as the request", async () => {
     assert.equal(booleanQuery("Circle Internet Financial, LLC lawsuit OR fine")?.key, "Circle Internet");
   } finally { globalThis.fetch = real; }
 });
+
+test("the answer to a yes-or-no question about an approval names the subject, not its verb", async () => {
+  const real = globalThis.fetch;
+  globalThis.fetch = (async () => new Response(`<rss><channel>${item("Lupin Launches Rivaroxaban Tablets USP in the United States - Lupin", "Mon, 31 Mar 2025 10:00:00 GMT")}</channel></rss>`)) as typeof fetch;
+  try {
+    const r = await searchNews("Will Lupin's RIVAROXABAN tablet be approved?", "");
+    assert.match(r.answer ?? "", /^Recent coverage of Lupin's RIVAROXABAN tablet includes: /);
+  } finally { globalThis.fetch = real; }
+});

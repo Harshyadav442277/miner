@@ -29,12 +29,26 @@ const ABBREVIATION = /(?:^|[\s(])(?:e\.g|i\.e|etc|vs|approx|est|cf|al|Fig|No|Nos
  * are scanned and each stop tests the ten characters before it, which is
  * longer than any abbreviation above.
  */
+/** Is a stop at `at` inside a double-quoted title or phrase that closes within 200 characters? */
+function insideQuote(s: string, at: number, stop: string): boolean {
+  const before = s.slice(0, at);
+  const straight = (before.split('"').length - 1) % 2 === 1, curly = before.lastIndexOf("“") > before.lastIndexOf("”");
+  if (!straight && !curly) return false;
+  const close = straight ? '"' : "”";
+  // The quote ends with the sentence, unless the source follows in brackets: "Was Kmart hacked?" (Nacionale, 18 December).
+  if (stop.includes(close)) return /^\s*\(/.test(s.slice(at + stop.trimEnd().length));
+  const end = s.indexOf(close, at);
+  return end !== -1 && end - at <= 200;
+}
+
 export function leadSentence(text: string): string {
   const s = String(text ?? "").trim();
   const end = /[.!?]["'”’)\]]*\s+(?=["'“‘(\[]?[A-Z0-9])/g;
   for (let m = end.exec(s); m && m.index < 2_000; m = end.exec(s)) {
     const before = s.slice(Math.max(0, m.index - 10), m.index);
     if (m[0][0] === "." && ABBREVIATION.test(before)) continue;
+    // A headline of two sentences: "Was Kmart hacked? Customer names … exposed" was answered with its first three words (2026-12-26).
+    if (insideQuote(s, m.index, m[0])) continue;
     // "Here are 5 papers on X: 1) … 2) …": a numbered item continues the sentence that introduced the list.
     // Breaking there answered "Here are 5 papers" with one paper (audit replay 2026-11-04, rows 25 and 27).
     if (/^\d{1,2}[).]\s/.test(s.slice(end.lastIndex))) continue;

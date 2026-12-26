@@ -271,3 +271,13 @@ test("AAVE and Uniswap read their real contracts, never a look-alike from the po
     globalThis.fetch = real;
   }
 });
+
+test("a holder index that refuses for its rate limit is asked once more", async () => {
+  const seen = new Map<string, number>();
+  const count = (u: string): number => { const n = (seen.get(u) ?? 0) + 1; seen.set(u, n); return n; };
+  await withUpstreams((url) => (count(url) === 1 ? json({}, 429) : record(ETH_USDC, 4_000_000)), async () => {
+    const r = await lookupHolders(`How many addresses hold ${ETH_USDC} on ethereum?`);
+    assert.equal(r.holders, 4_000_000);
+  });
+  assert.ok([...seen.values()].every((n) => n <= 2));
+});

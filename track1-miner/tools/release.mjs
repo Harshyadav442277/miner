@@ -57,6 +57,8 @@ const PROBES = [
   ["/sanctions-screen?name=Microsoft+Corporation", /"matched":false/, true],
   ["/sanctions-screen?query=Are+Toyota+and+Honda+and+Gazprombank+sanctioned", /^(?!.*"matched":false)/s, true],
   ["/storm-alert?query=Is+there+a+hurricane+warning+for+Miami", /(?:No|Yes): /, false],
+  ["/research?query=Find+clinical+trials+for+CRISPR", /lists [\d,]+ registered studies/, false],
+  ["/token-holders?query=How+many+holders+does+CAKE+have+on+BNB+Chain", /"holders":\d+/, false],
 ];
 
 function probe(read) {

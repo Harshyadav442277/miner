@@ -161,12 +161,18 @@ export function tokenSymbol(text: string): string | null {
   return w && ok(w) ? w.toUpperCase() : null;
 }
 
+const RETRY_PAUSE_MS = Number(process.env.HOLDERS_RETRY_PAUSE_MS ?? 1_200);
+
 async function getJson(url: string, timeout = TIMEOUT_MS): Promise<unknown> {
-  const r = await fetch(url, {
+  const read = (): Promise<Response> => fetch(url, {
     redirect: "follow",
     headers: { accept: "application/json", "user-agent": UA },
     signal: AbortSignal.timeout(timeout),
   });
+  let r = await read();
+  // GeckoTerminal allows a few calls at once and is the only index that answers from the deployment: eight of fourteen
+  // questions sent together failed on its refusal (2026-12-26). Asked once more after a pause.
+  if (r.status === 429) { await new Promise((done) => setTimeout(done, RETRY_PAUSE_MS)); r = await read(); }
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   return r.json();
 }

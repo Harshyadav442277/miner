@@ -36,3 +36,10 @@ test("a registrant known by its everyday name is read from EDGAR, and a company 
   assert.equal(ai.filing_count, 0, "EDGAR was read and holds none of its filings");
   assert.match(ai.reason, /not its filings/);
 });
+
+test("announcements on another exchange are said to be uncovered, not a question with no company", async () => {
+  const { monitorFilings } = await import("../src/filings");
+  const r = await monitorFilings("Woolworths ASX announcements December 2026");
+  assert.equal(r.error, "register_not_covered");
+  assert.match(r.reason, /ASX disclosures are not covered/);
+});

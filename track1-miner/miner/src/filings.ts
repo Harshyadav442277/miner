@@ -398,6 +398,10 @@ export async function monitorFilings(question: string, companyParam = "", formPa
     entity: ask.company || null, filing_count: null,
   };
   if (!companyParam.trim() && !given && asksCyberFilers(question)) return cyberAnswer(base, ask, now);
+  if (!ask.company && other) {
+    return { ...base, verdict: "unknown", confidence: 0, error: "register_not_covered",
+      reason: `${other} disclosures are not covered: only SEC EDGAR and the US Federal Register are read, so no count is given.` };
+  }
   if (!ask.company) {
     return { ...base, verdict: "unknown", confidence: 0, error: "no_subject",
       reason: "No issuer was named, so no filing was looked up. Name the company or ticker, for example: Has Tesla filed its latest 10-Q on SEC EDGAR?" };
@@ -419,7 +423,7 @@ export async function monitorFilings(question: string, companyParam = "", formPa
   }
   if (ciks === null && !other) {
     const parent = await relatedFiler(ask.company);
-    if (parent) { ciks = [parent]; stoodIn = `No registrant is named ${ask.company}; ${parent.title} is the only listed one whose name begins the same, and its filings are counted. `; }
+    if (parent) { ciks = [parent]; stoodIn = `No registrant is named ${ask.company}; ${parent.title} is the only listed one whose name begins the same, and its filings are counted: `; }
   }
   if (ciks === undefined) {
     return { ...base, verdict: "unknown", confidence: 0, error: "upstream_unavailable",
