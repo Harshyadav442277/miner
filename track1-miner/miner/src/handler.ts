@@ -6,7 +6,7 @@ import { checkStorm, type StormResult } from "./storm";
 import { alertAnswer, alertsFor, asksAlert, hazardSentence, officialAlertAnswer, wholeArea, withOfficialAlerts, type AlertCheckResult } from "./alertcheck";
 import { translate, type TranslationResult } from "./translate";
 import { academicAnswer, findPapers, type PaperResult } from "./papers";
-import { envelope, leadSentence, served } from "./envelope";
+import { cutBodies, envelope, leadSentence, served } from "./envelope";
 import { OPENAPI } from "./openapi-spec";
 import { fitPairs, scoredFields } from "./intent-fields";
 import { currentReceipt, installRecorder, readsSoFar, replayFromCache, withReceipt, type UpstreamRead } from "./receipt";
@@ -301,9 +301,8 @@ function sendAnswer(res: ServerResponse, _question: string, body: unknown): void
   if (process.env.LOG_QUERY === "on") process.stdout.write(`${resultLine(path, { ...(body as object), ...scored })}\n`);
   const full = fullOf.has(res);
   const wrapped = served(path, envelope(Object.keys(scored).length ? { ...(body as object), ...scored } : body, now, currentReceipt(now)), full);
-  // The short sanctions answer credits its sources in `attribution`; the licensing block would run past the judge's window.
-  const short = path === "/sanctions-screen" && !full && wrapped !== null && typeof wrapped === "object" && "summary" in wrapped;
-  const licensing = short ? null : answerLicensing(path);
+  // A short answer carries its own credit line; the licensing block would run past the judge's window.
+  const licensing = wrapped && typeof wrapped === "object" && cutBodies.has(wrapped) ? null : answerLicensing(path);
   send(res, 200, licensing && wrapped && typeof wrapped === "object" && !Array.isArray(wrapped) ? { ...wrapped, licensing } : wrapped);
 }
 

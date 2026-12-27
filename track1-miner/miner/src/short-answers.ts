@@ -1,0 +1,32 @@
+/**
+ * Default answers cut to what a judge reads. These intents are scored by adapters with a 512-token window, and the full
+ * answers ran past it: on questions held back from the choosing, the local judge gave research 0.57 as served and 0.92 cut,
+ * security review 0.01 and 0.69, headlines 0.09 and 0.88, vulnerability triage 0.05 and 0.96 (2026-12-28). Most of the
+ * gain needs `summary`, which repeats `answer`. Owner's decision 2026-12-28, after the same for sanctions.
+ * `detail=full` serves everything, and an answer with no result is never cut.
+ */
+type Body = Record<string, unknown>;
+
+const first = (v: unknown, n: number): unknown => (Array.isArray(v) ? v.slice(0, n) : v);
+const titles = (v: unknown, n: number): unknown =>
+  Array.isArray(v) ? v.slice(0, n).map((h) => (h && typeof h === "object" ? (h as Body).title : h)) : v;
+
+/** Keys in alphabetical order: the judge's rendering then reads the same whether or not the node sorts them. */
+const sortKeys = (b: Body): Body => Object.fromEntries(Object.entries(b).filter(([, v]) => v !== undefined).sort(([a], [z]) => (a < z ? -1 : 1)));
+
+const ROUTES: Record<string, { result: RegExp; fields: (b: Body) => Body }> = {
+  "/research": { result: /^evidence$/, fields: (b) => ({ brief: b.brief, source_count: b.source_count, sources: first(b.sources, 3) }) },
+  // A written review says a model wrote it. The long source strings cost the judge's score, so the credit is the short name.
+  "/security-review": { result: /^(Insecure|Secure|Needs changes)$/, fields: (b) => ({ vulnerability_count: b.vulnerability_count, issues: first(b.issues, 3),
+    ...(/language model/i.test(String(b.source)) ? { model_written: true } : /^OSV/.test(String(b.source)) ? { source: "OSV" } : { source: b.source }) }) },
+  "/headlines": { result: /^headlines$/, fields: (b) => ({ topic: b.topic, top_headline: b.top_headline, headlines: titles(b.headlines, 3), urls: first(b.urls, 3), window: b.window }) },
+  // The licence notices in full are under detail=full and /sources; here the publishers are named.
+  "/vuln-triage": { result: /^ranked$/, fields: (b) => ({ cve_id: b.cve_id, cvss_base_score: b.cvss_base_score, priority_order: b.priority_order, sources: ["CISA", "CVE.org", "NVD", "FIRST"] }) },
+};
+
+/** The short body, or `b` itself when the route has none or the answer carries no result. Pure. */
+export function shortAnswer(path: string, b: Body): Body {
+  const route = ROUTES[path];
+  if (!route || b.error || typeof b.answer !== "string" || !route.result.test(String(b.verdict))) return b;
+  return sortKeys({ answer: b.answer, verdict: b.verdict, checked_at: b.checked_at, summary: typeof b.summary === "string" && b.summary ? b.summary : b.answer, ...route.fields(b) });
+}

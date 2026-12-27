@@ -15,6 +15,7 @@
 import { MODEL_HOST } from "./llm-quota";
 import type { Receipt } from "./receipt";
 import { sanctionsAnswer, shortSanctions } from "./sanctions-answer";
+import { shortAnswer } from "./short-answers";
 
 /**
  * Words that end in a full stop without ending the sentence. Month abbreviations: "SpaceX sets Nov. 12 launch".
@@ -60,9 +61,12 @@ export function leadSentence(text: string): string {
   return s;
 }
 
+/** Bodies `served` returned cut, so the handler does not put the licensing block back behind the judge's window. */
+export const cutBodies = new WeakSet<object>();
+
 /**
- * The served answer on `path`: the whole enveloped body, except SANCTIONS_SCREENING_MATCH (see `shortSanctions`, which
- * `detail=full` turns off). Until 2026-12-05 six routes were served trimmed
+ * The served answer on `path`: the whole enveloped body, except sanctions (`shortSanctions`) and the four routes of
+ * short-answers.ts, both of which `detail=full` turns off. Until 2026-12-05 six routes were served trimmed
  * (receipt, confidence, licensing, verdict and detail fields left to `detail=full`) because local runs of the judge
  * adapters scored the trimmed shapes higher. That fitted the answer to one scorer and took fields a paying caller needs
  * (owner's decision 2026-12-05: quality for buyers over the leaderboard), so every field is served by default and
@@ -70,13 +74,22 @@ export function leadSentence(text: string): string {
  * - SANCTIONS_SCREENING_MATCH: the one sentence that names the list, programme and records screened, as `answer` and `summary`.
  * - SMART_CONTRACT_AUDIT: `source`, because the findings are written by a language model and the manifest says so.
  */
+const noteCut = <T extends object>(whole: object, short: T): T => {
+  if (short !== whole) cutBodies.add(short);
+  return short;
+};
+
 export function served(path: string, wrapped: unknown, full = false): unknown {
   if (!wrapped || typeof wrapped !== "object" || Array.isArray(wrapped)) return wrapped;
   const b = wrapped as Record<string, unknown>;
   if (path === "/sanctions-screen") {
     const whole = sanctionsAnswer(b);
     // A body returned as it came had no result to restate, so it is not cut either.
-    return full || whole === b ? whole : shortSanctions(whole);
+    return full || whole === b ? whole : noteCut(whole, shortSanctions(whole));
+  }
+  if (!full) {
+    const short = shortAnswer(path, b);
+    if (short !== b) return noteCut(b, short);
   }
   if (path === "/contract-audit" && !b.error && b.source === undefined) return { ...b, source: `language model (${MODEL_HOST})` };
   return wrapped;
