@@ -24,3 +24,16 @@ test("a request for trials is a list from the registry, those that name the subj
   assert.deepEqual(r.trials.map((x) => x.id), ["NCT2"]);
   assert.match(r.answer!, /^ClinicalTrials\.gov lists 141 registered studies for "CRISPR", including NCT2 \(Phase 1, recruiting\)\.$/);
 });
+
+test("a question counting the trials of a subject asks the registry, and a filtered count does not", () => {
+  assert.deepEqual(trialListAsked("How many clinical trials study semaglutide for obesity?"), { about: "semaglutide for obesity", recruiting: false });
+  assert.deepEqual(trialListAsked("How many recruiting trials are there for sickle cell disease?"), { about: "sickle cell disease", recruiting: true });
+  assert.equal(trialListAsked("How many phase 3 trials study semaglutide?"), null);
+  assert.equal(trialListAsked("How many trials of semaglutide were completed in 2024?"), null);
+});
+
+test("other wordings of a trial count and of a DOI question are read", async () => {
+  assert.deepEqual(trialListAsked("How many clinical trials are studying CAR-T therapy?"), { about: "CAR-T therapy", recruiting: false });
+  const { paperTitle } = await import("../src/papers");
+  assert.equal(paperTitle("What's the DOI for \"Array programming with NumPy\"?"), "Array programming with NumPy");
+});

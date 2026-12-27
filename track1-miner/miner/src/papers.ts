@@ -278,7 +278,7 @@ export function paperTitle(text: string): string | null {
  * capitalised words counts, so "Who wrote about graph networks?" stays a topic. Pure.
  */
 function askedTitle(s: string): string | null {
-  const m = s.match(/^\s*(?:who\s+(?:wrote|authored|published)|who\s+(?:are|were)\s+the\s+(?:(?:first|last|lead|senior)(?:\s+and\s+(?:first|last|senior))?\s+)?authors?\s+of|when\s+was)\s+(?:the\s+)?((?:(?:\d{4}\s+)?(?:research\s+)?(?:paper|article|study|preprint)\s+)?)(?:(?:titled|called|entitled)\s+)?(.+?)(?:\s+(?:paper|article))?(?:\s*,?\s+and\s+(?:when|in\s+what|what\s+year|where|who)\b.*|\s+(?:first\s+)?(?:published|released|written))?\s*\?*\s*$/i);
+  const m = s.match(/^\s*(?:who\s+(?:wrote|authored|published)|who\s+(?:are|were)\s+the\s+(?:(?:first|last|lead|senior)(?:\s+and\s+(?:first|last|senior))?\s+)?authors?\s+of|when\s+was|what(?:\s+is|'s)\s+the\s+doi\s+(?:of|for))\s+(?:the\s+)?((?:(?:\d{4}\s+)?(?:research\s+)?(?:paper|article|study|preprint)\s+)?)(?:(?:titled|called|entitled)\s+)?(.+?)(?:\s+(?:paper|article))?(?:\s*,?\s+and\s+(?:when|in\s+what|what\s+year|where|who)\b.*|\s+(?:first\s+)?(?:published|released|written))?\s*\?*\s*$/i);
   const title = m?.[2]?.replace(/^["'‘“]|["'’”]$/g, "").trim();
   if (!title || title.length < 6) return null;
   // In quotation marks it is a title however it is capitalised: "Highly accurate protein structure prediction with AlphaFold"
@@ -640,6 +640,14 @@ export async function findPapers(query: string, limit?: number, timeoutMs = DEFA
     return { ...base, verdict: "papers", papers: [notice, ...papers.filter((p) => p !== notice)], count: papers.length, confidence: 0.85,
       brief: own ? "Yes, the paper is marked retracted by its publisher." : `Yes, retracted${notice.year ? `; the notice was published in ${notice.year}` : ""}.`,
       reason: `Yes, it has been retracted: ${own ? `the publisher's record is titled "${notice.title}"` : `the notice "${notice.title}"${notice.venue ? ` appeared in ${notice.venue}` : ""}${notice.year ? ` in ${notice.year}` : ""}`}${notice.doi ? ` (${notice.doi})` : ""}, according to OpenAlex. Send the paper's DOI for the dated notices Crossref holds.` };
+  }
+
+  // "What is the DOI of …?" was answered by searching the question itself as a subject (production, 2026-12-27).
+  const asked = exact.length && /\bdoi\s+(?:of|for)\b/i.test(query) && papers[0]!.doi ? papers[0]! : null;
+  if (asked) {
+    const doi = asked.doi!.replace(/^https?:\/\/(?:dx\.)?doi\.org\//, "");
+    return { ...base, verdict: "papers", papers, count: papers.length, confidence: 1, brief: `DOI ${doi}.`,
+      reason: `The DOI of "${asked.title}"${asked.year ? ` (${asked.year})` : ""} is ${doi}, according to OpenAlex.` };
   }
 
   const ends = exact.length && ENDS.test(query) ? papers[0]!.authors : [];
