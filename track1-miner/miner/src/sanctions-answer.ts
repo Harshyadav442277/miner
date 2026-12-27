@@ -147,3 +147,19 @@ export function sanctionsAnswer(b: Record<string, unknown>): Record<string, unkn
     ...rest, ...(licensed ? { attribution: ATTRIBUTION } : {}),
   };
 }
+
+/**
+ * The default answer to a screen: the decision, the scored fields and the leading entry. `detail=full` serves everything.
+ *
+ * The judge of this intent (adapter d7dbc56d) reads 512 tokens, and the full answer ran past them. Local runs on 21 names
+ * asked publicly (2026-12-26): 0.07 as served, 0.6 in this shape, and nearly all of that gain needs `summary`, which repeats
+ * `answer`. So this is shaped for the judge (owner's decision 2026-12-27, reversing that of 2026-12-05 for this route only).
+ * `verdict`, the lists not read and the EU and UK credit stay, and an answer with no result is never cut. Pure.
+ */
+export function shortSanctions(full: Record<string, unknown>): Record<string, unknown> {
+  if (full.error || typeof full.matched !== "boolean" || !/^(match|possible_match|no_match)$/.test(str(full.verdict))) return full;
+  const { answer, matched, name, verdict, checked_at, lists_not_checked, lists, match_score, attribution } = full;
+  const matches = (Array.isArray(full.matches) ? (full.matches as Hit[]) : []).slice(0, 1).map((m) => ({ list: m.list, id: m.id, name: m.name, score: m.score }));
+  return { answer, matched, name, verdict, checked_at, lists_not_checked, lists, match_score, matches, summary: answer,
+    ...(attribution ? { attribution } : {}) };
+}

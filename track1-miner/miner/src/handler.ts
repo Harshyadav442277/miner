@@ -162,6 +162,8 @@ const pending = new WeakMap<ServerResponse, ReturnType<typeof setTimeout>>();
 const answered = new WeakSet<ServerResponse>();
 /** The endpoint each response answers, set at dispatch, so every answer can carry its licensing. */
 const pathOf = new WeakMap<ServerResponse, string>();
+/** Requests that asked for every field with `detail=full`. */
+const fullOf = new WeakSet<ServerResponse>();
 /** What a /chat request asked, for its cache rule. */
 const chatOf = new WeakMap<ServerResponse, string>();
 const inflight = new Inflight<ServerResponse>();
@@ -297,8 +299,11 @@ function sendAnswer(res: ServerResponse, _question: string, body: unknown): void
   const path = pathOf.get(res) ?? "";
   const scored = scoredFields(path, body);
   if (process.env.LOG_QUERY === "on") process.stdout.write(`${resultLine(path, { ...(body as object), ...scored })}\n`);
-  const wrapped = served(path, envelope(Object.keys(scored).length ? { ...(body as object), ...scored } : body, now, currentReceipt(now)));
-  const licensing = answerLicensing(path);
+  const full = fullOf.has(res);
+  const wrapped = served(path, envelope(Object.keys(scored).length ? { ...(body as object), ...scored } : body, now, currentReceipt(now)), full);
+  // The short sanctions answer credits its sources in `attribution`; the licensing block would run past the judge's window.
+  const short = path === "/sanctions-screen" && !full && wrapped !== null && typeof wrapped === "object" && "summary" in wrapped;
+  const licensing = short ? null : answerLicensing(path);
   send(res, 200, licensing && wrapped && typeof wrapped === "object" && !Array.isArray(wrapped) ? { ...wrapped, licensing } : wrapped);
 }
 
@@ -621,6 +626,7 @@ function route(req: IncomingMessage, res: ServerResponse): void {
   if (ENDPOINTS.includes(path)) {
     liftRequest(path, url.searchParams);
     pathOf.set(res, path);
+    if (url.searchParams.get("detail")?.toLowerCase() === "full") fullOf.add(res);
     if (path === "/chat") chatOf.set(res, [...url.searchParams.values()].join(" "));
     if (captureEnabled()) {
       const ua = req.headers["user-agent"];

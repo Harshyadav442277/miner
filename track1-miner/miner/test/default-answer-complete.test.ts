@@ -4,6 +4,7 @@ import { served } from "../src/envelope";
 
 // Until 2026-12-05 six routes were served with fields cut to fit a judge adapter's reading window. The owner's decision:
 // quality for buyers over the leaderboard. These tests pin the reverse: the default answer is the whole answer.
+// One exception since 2026-12-27, also the owner's: /sanctions-screen is short unless `detail=full` (sanctions-answer.test.ts).
 
 const receipt = { id: "r", upstream: [{ url: "https://example.org", status: 200 }] };
 
@@ -52,7 +53,7 @@ test("no route is served with a key removed (a guard against trimming a reply to
   const body = { answer: "a", verdict: "v", confidence: 0.5, reason: "r", source: "s", sources: ["u"], licensing: { x: 1 }, receipt,
     matched: true, name: "n", subject: "n", matches: [{ list: "OFAC SDN" }], lists_checked: [{ list: "OFAC SDN", entries: 1 }],
     lists_not_checked: [], checked_at: "t" };
-  for (const path of ["/chat", "/web-search", "/fact-check", "/company-registry", "/contract-audit", "/sanctions-screen", "/ssl-check", "/cve", "/macro"]) {
+  for (const path of ["/chat", "/web-search", "/fact-check", "/company-registry", "/contract-audit", "/ssl-check", "/cve", "/macro"]) {
     const out = served(path, body) as Record<string, unknown>;
     for (const k of Object.keys(body)) assert.ok(k in out, `${path} dropped ${k}`);
   }

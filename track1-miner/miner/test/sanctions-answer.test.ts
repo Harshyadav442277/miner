@@ -12,7 +12,7 @@ const LONG = 'No match: "Kraken" does not closely match any name or alias on the
 test("a name that is not listed: the decision first, each list named once, no fact said twice", () => {
   const near = { list: "UK Sanctions List", id: "1", name: "KRAKEM", matched_name: "KRAKEM", type: "entity", programs: [], score: 0.85, dob_years: [], dob_check: "not_given", nationalities: [], listed_on: null, url: null };
   const b = { ...base, reason: LONG, lists_checked: LISTS.map((l, i) => ({ ...l, published: ["2026-12-17", "2026-12-23"][i] })), answer: "No match: ...", matched: false, match_score: 0, name: "Kraken", subject: "Kraken", subject_type: null, dob_year: null, verdict: "no_match", matches: [], closest: near };
-  const out = served("/sanctions-screen", b) as Served;
+  const out = served("/sanctions-screen", b, true) as Served;
   assert.equal(out.answer, 'No match: "Kraken" was not found on the US Treasury OFAC SDN or UK lists (26,105 records, lists dated 2026-12-17 to 2026-12-23). No other list was screened.');
   assert.deepEqual(Object.keys(out).slice(0, 5), ["answer", "matched", "verdict", "confidence", "match_score"]);
   assert.deepEqual(out.closest, { name: "KRAKEM", list: "UK Sanctions List", score: 0.85 });
@@ -33,14 +33,14 @@ test("the sentence says match or possible match as the verdict does, with the id
 
 test("on a hit the first match is not repeated as closest, and empty fields of a listing are left out", () => {
   const hit = { list: "OFAC SDN", id: "8279", name: "BOUT, Viktor", matched_name: "BOUT, Viktor", type: "individual", programs: ["DRCONGO"], score: 0.95, dob_years: [1967], dob_check: "not_given", nationalities: [], listed_on: null, url: "u" };
-  const out = served("/sanctions-screen", { ...base, matched: true, name: "Viktor Bout", subject: "Viktor Bout", verdict: "match", matches: [hit], closest: hit }) as Served;
+  const out = served("/sanctions-screen", { ...base, matched: true, name: "Viktor Bout", subject: "Viktor Bout", verdict: "match", matches: [hit], closest: hit }, true) as Served;
   assert.ok(!("closest" in out));
   assert.deepEqual(out.matches, [{ list: "OFAC SDN", id: "8279", name: "BOUT, Viktor", type: "individual", programs: ["DRCONGO"], score: 0.95, dob_years: [1967], url: "u" }]);
 });
 
 test("a wallet match keeps its own sentence and a clear wallet gets the OFAC wording", () => {
   const w = { ...base, answer: "Match: wallet 0xabc is listed by OFAC as a digital currency address of LAZARUS GROUP.", matched: true, name: "0xabc", subject: "0xabc", subject_type: "wallet", verdict: "match", matches: [{ list: "OFAC SDN" }] };
-  assert.equal((served("/sanctions-screen", w) as { answer: string }).answer, w.answer);
+  assert.equal((served("/sanctions-screen", w, true) as { answer: string }).answer, w.answer);
   assert.match(sanctionsSentence({ ...w, matched: false, verdict: "no_match", matches: [] }) ?? "", /^No match: wallet 0xabc is not among the digital currency addresses on the OFAC SDN list\. An unlisted wallet can still belong/);
 });
 
@@ -63,10 +63,10 @@ test("a possible match says why: a differing birth year, or a partial name; seve
 
 test("a name screen over the UK and EU lists carries their licence notices; a wallet screen does not", () => {
   const b = { ...base, answer: "x", matched: false, name: "Kraken", subject: "Kraken", subject_type: "company", verdict: "no_match", matches: [], lists_checked: [...LISTS, { list: "EU Financial Sanctions Consolidated List", entries: 8009 }] };
-  const lean = served("/sanctions-screen", b) as { attribution?: string };
+  const lean = served("/sanctions-screen", b, true) as { attribution?: string };
   assert.match(lean.attribution ?? "", /Open Government Licence v3\.0.*CC BY 4\.0/);
   const w = { ...b, subject_type: "wallet", name: "0xabc", subject: "0xabc" };
-  assert.equal((served("/sanctions-screen", w) as { attribution?: string }).attribution, undefined);
+  assert.equal((served("/sanctions-screen", w, true) as { attribution?: string }).attribution, undefined);
 });
 
 test("a match on several lists names each of them; one whose birth year differs is left out", () => {
@@ -74,4 +74,21 @@ test("a match on several lists names each of them; one whose birth year differs 
   const s = sanctionsSentence({ ...base, matched: true, name: "Vladimir Putin", subject: "Vladimir Putin", verdict: "match",
     matches: [hit, { ...hit, list: "UK Sanctions List" }, { ...hit, list: "EU Financial Sanctions Consolidated List", dob_check: "differs" }] }) ?? "";
   assert.match(s, /, and the UK list\. A name match alone/);
+});
+
+test("the default answer is short: the decision, the scored fields, one entry, the credit and `summary`; detail=full is whole", () => {
+  const hits = [1, 2].map((i) => ({ list: "EU Financial Sanctions Consolidated List", id: `EU.${i}`, name: "Zorvexa Trading", type: "entity", programs: ["X"], score: 1 }));
+  const b = { ...base, matched: true, match_score: 1, name: "Zorvexa Trading", subject: "Zorvexa Trading", verdict: "match", matches: hits, lists_not_checked: [],
+    lists_checked: [...LISTS, { list: "EU Financial Sanctions Consolidated List", entries: 8009 }] };
+  const out = served("/sanctions-screen", b) as Record<string, unknown>;
+  assert.deepEqual(Object.keys(out), ["answer", "matched", "name", "verdict", "checked_at", "lists_not_checked", "lists", "match_score", "matches", "summary", "attribution"]);
+  assert.equal(out.summary, out.answer);
+  assert.deepEqual(out.matches, [{ list: hits[0]!.list, id: "EU.1", name: "Zorvexa Trading", score: 1 }]);
+  const full = served("/sanctions-screen", b, true) as Record<string, unknown>;
+  assert.ok("lists_checked" in full && "reason" in full && "receipt" in full);
+});
+
+test("an unknown screen is never cut", () => {
+  const b = { ...base, matched: null, verdict: "unknown", name: "Kraken", answer: "x" };
+  assert.deepEqual(served("/sanctions-screen", b), b);
 });
