@@ -48,3 +48,18 @@ test("guard: a public address in 192.0.0.0/16 is allowed, its two reserved block
   assert.equal((await assertPublicHost("192.0.66.161")).allowed, true);
   for (const ip of ["192.0.0.8", "192.0.2.1", "192.168.1.1", "10.0.0.1", "169.254.169.254"]) assert.equal((await assertPublicHost(ip)).allowed, false, ip);
 });
+
+test("a call held to one model never spends the other two", async () => {
+  const { phrase, resetPhraseState, SIDE_MODEL } = await import("../src/llm");
+  const original = globalThis.fetch, key = process.env.GROQ_API_KEY, asked: string[] = [];
+  process.env.GROQ_API_KEY = "test";
+  globalThis.fetch = (async (_u: unknown, o?: { body?: string }) => { asked.push(JSON.parse(o!.body!).model); return new Response("", { status: 429 }); }) as typeof globalThis.fetch;
+  try {
+    for (let i = 0; i < 3; i++) { resetPhraseState(); assert.equal(await phrase({ system: "s", user: `u${i}`, only: SIDE_MODEL }), null); }
+    assert.deepEqual([...new Set(asked)], [SIDE_MODEL]);
+  } finally { globalThis.fetch = original; process.env.GROQ_API_KEY = key; resetPhraseState(); }
+});
+
+test("a date abbreviated with a full stop is not cut from its sentence", () => {
+  assert.match(passages("Intro. Nothing. It was due. The launch was Oct. 14, 2024 from Florida.", "launch date"), /Oct\. 14, 2024/);
+});

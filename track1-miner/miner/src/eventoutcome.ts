@@ -32,7 +32,7 @@ import { resolveFomc } from "./fomc";
 import { resolveQuake, resolveRate } from "./eventrecords";
 import { andList, findEventWinner, type EventWinner } from "./eventwinner";
 import { askedDate, findGame, gameUrl, subject, type Game } from "./scoreboard";
-import { dataValue, JSON_REPLY_TOKENS, parseObject, phrase } from "./llm";
+import { dataValue, JSON_REPLY_TOKENS, parseObject, phrase, SIDE_MODEL } from "./llm";
 
 const TIMEOUT_MS = Number(process.env.EVENT_TIMEOUT_MS ?? 5_000);
 const GAMMA = "https://gamma-api.polymarket.com/public-search";
@@ -565,7 +565,8 @@ async function recall(q: string, now: Date, started: number): Promise<{ answer: 
   const question = dataValue(q, MAX_QUESTION);
   if (!question) return null;
   const raw = await phrase({ system: recallSystem(now), user: JSON.stringify({ question }), maxTokens: JSON_REPLY_TOKENS, json: true,
-    // Asked only when no market or record settles the question, so it is the answer and may spend the day's quota.
+    // Asked only when no market or record settles the question, so it is the answer and may spend quota, one model's only.
+    only: SIDE_MODEL,
     deadlineMs: Math.min(RECALL_MS, RECALL_BY_MS - (Date.now() - started)), clean: (r) => (parseRecall(r) ? r : null) });
   return parseRecall(raw);
 }

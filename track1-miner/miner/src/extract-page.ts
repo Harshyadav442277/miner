@@ -7,7 +7,7 @@ import { request as httpRequest, type IncomingMessage } from "node:http";
 import { request as httpsRequest } from "node:https";
 import { assertPublicHost } from "./guard";
 import { noteRead } from "./receipt";
-import { dataValue, JSON_REPLY_TOKENS, parseObject, phrase, plainHyphens } from "./llm";
+import { dataValue, JSON_REPLY_TOKENS, parseObject, phrase, plainHyphens, SIDE_MODEL } from "./llm";
 
 const UA = "livecert-miner/1.0 (+https://miner-wine.vercel.app)";
 const PAGE_MS = 4_000;
@@ -74,7 +74,7 @@ export function pageText(body: string): string {
 /** The opening and the sentences that share most words with what was asked, in page order, up to `n` characters. Pure. */
 export function passages(text: string, fields: string, n = 3_600): string {
   const want = [...new Set(String(fields).toLowerCase().match(/[a-z]{4,}/g) ?? [])].map((w) => w.slice(0, 6));
-  const all = text.split(/(?<=[.!?])\s+/).map((s, i) => ({ s: s.slice(0, 600), i, hits: want.filter((w) => s.toLowerCase().includes(w)).length }));
+  const all = text.split(/(?<=[.!?])(?<!\b(?:Jan|Feb|Mar|Apr|Aug|Sept?|Oct|Nov|Dec|No|Dr|Mr|Mrs|St|vs)\.)\s+/).map((s, i) => ({ s: s.slice(0, 600), i, hits: want.filter((w) => s.toLowerCase().includes(w)).length }));
   const keep = new Set<number>();
   let used = 0;
   for (const x of [...all.slice(0, 3), ...all.filter((x) => x.hits).sort((a, b) => b.hits - a.hits || a.i - b.i)]) {
@@ -125,7 +125,7 @@ export async function extractFromPage(url: URL, fields: string): Promise<Record<
   const page = passages(record ?? (/json/i.test(got.type) ? got.body : pageText(got.body)), fields);
   if (page.length < 80) return { ...base, verdict: "not_found", confidence: 0.5, reason: "The page was read but carries no readable text, so none of the fields could be extracted." };
   const raw = await phrase({ system: SYSTEM, user: JSON.stringify({ fields: dataValue(fields, 400), page: dataValue(page, 3_600) }),
-    maxTokens: JSON_REPLY_TOKENS, json: true, deadlineMs: 4_000, clean: (r) => (pageAnswerFrom(r, page) ? r : null) }).catch(() => null);
+    maxTokens: JSON_REPLY_TOKENS, json: true, only: SIDE_MODEL, deadlineMs: 4_000, clean: (r) => (pageAnswerFrom(r, page) ? r : null) }).catch(() => null);
   const answer = pageAnswerFrom(raw, page);
   if (!answer) return { ...base, verdict: "unknown", confidence: 0, error: "upstream_unavailable", reason: "The page was read, but the language model that extracts from it did not answer in time." };
   return { ...base, answer, verdict: "extracted", confidence: 0.8, reason: answer };

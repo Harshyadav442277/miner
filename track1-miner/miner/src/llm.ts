@@ -103,6 +103,9 @@ const LONG_MODELS = ["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-
 const CACHE_TTL_MS = 12 * 60 * 60_000;
 const CACHE_MAX = 500;
 
+/** The model the added calls (research, page and field extraction, event recall) are held to. */
+export const SIDE_MODEL = "openai/gpt-oss-20b";
+
 export interface PhraseRequest {
   system: string;
   user: string;
@@ -117,6 +120,12 @@ export interface PhraseRequest {
    * LONG_BUDGET_MS, still inside the 11 s watchdog, and gpt-oss-120b is tried first.
    */
   long?: boolean;
+  /**
+   * The one model this call may use. The free plan's requests are shared by every route, and on 2026-12-28 all three models
+   * were spent: chat, the intent that scores, answered "why is the sky blue" from a Wikipedia page on copulas. The routes
+   * that gained a model call that day are held to SIDE_MODEL, so the other two models are left to the rest.
+   */
+  only?: string;
   /** The caller has an answer without the model, so this call may not spend the day's last requests (llm-quota.ts). */
   polish?: boolean;
   /** Sampling temperature; 0.2 when absent. A verdict should not change between two asks of the same claim. */
@@ -311,6 +320,7 @@ export async function phrase(r: PhraseRequest): Promise<string | null> {
     const left = deadline - Date.now();
     if (left < MIN_ATTEMPT_MS) break;
     const model = r.long ? LONG_MODELS[i]! : MODELS[(nextModel + i) % MODELS.length] ?? MODELS[0]!;
+    if (r.only && model !== r.only) continue;
     const meter: { salvaged?: boolean } = {};
     // A model that accepts the connection and never answers used to take the whole remaining deadline, so the next one was
     // never tried. A long request gives each model but the last 60% of what is left (at least MIN_ATTEMPT_MS).
