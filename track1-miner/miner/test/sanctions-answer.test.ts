@@ -92,3 +92,15 @@ test("an unknown screen is never cut", () => {
   const b = { ...base, matched: null, verdict: "unknown", name: "Kraken", answer: "x" };
   assert.deepEqual(served("/sanctions-screen", b), b);
 });
+
+test("the short entry carries the alias that matched beside the entry's primary name", () => {
+  // "Mohammed Ali" matched an alias of the entry headed "ALI KONY", and the default answer showed only that (2026-12-28).
+  const hit = { list: "UN Security Council Consolidated", id: "CFi.010", name: "ALI KONY", matched_name: "Ali Mohammed", type: "individual", programs: ["CAR"], score: 1 };
+  const b = { ...base, matched: true, match_score: 1, name: "Mohammed Ali", subject: "Mohammed Ali", verdict: "possible_match", matches: [hit], lists_not_checked: [] };
+  const out = served("/sanctions-screen", b) as { matches: unknown };
+  assert.deepEqual(out.matches, [{ list: hit.list, id: "CFi.010", name: "ALI KONY", matched_name: "Ali Mohammed", score: 1 }]);
+  // A wallet's matched "name" is the address, which the answer already gives as `name`.
+  const address = `0x${"7f".repeat(20)}`;
+  const wallet = { ...b, verdict: "match", name: address, subject: address, subject_type: "wallet", answer: "Match: wallet ...", matches: [{ ...hit, matched_name: address }] };
+  assert.equal("matched_name" in (served("/sanctions-screen", wallet) as { matches: object[] }).matches[0]!, false);
+});

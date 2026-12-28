@@ -159,7 +159,10 @@ export function sanctionsAnswer(b: Record<string, unknown>): Record<string, unkn
 export function shortSanctions(full: Record<string, unknown>): Record<string, unknown> {
   if (full.error || typeof full.matched !== "boolean" || !/^(match|possible_match|no_match)$/.test(str(full.verdict))) return full;
   const { answer, matched, name, verdict, checked_at, lists_not_checked, lists, match_score, attribution } = full;
-  const matches = (Array.isArray(full.matches) ? (full.matches as Hit[]) : []).slice(0, 1).map((m) => ({ list: m.list, id: m.id, name: m.name, score: m.score }));
+  // `name` is the entry's primary name, which can be another one than the name that matched: "Mohammed Ali" matched an alias of
+  // the entry headed "ALI KONY", and "Bank Melli Iran" one headed "MB BANK" (production, 2026-12-28). Both are served.
+  const matches = (Array.isArray(full.matches) ? (full.matches as Hit[]) : []).slice(0, 1).map((m) => ({ list: m.list, id: m.id, name: m.name,
+    ...(m.matched_name && full.subject_type !== "wallet" ? { matched_name: m.matched_name } : {}), score: m.score }));
   return { answer, matched, name, verdict, checked_at, lists_not_checked, lists, match_score, matches, summary: answer,
     ...(attribution ? { attribution } : {}) };
 }

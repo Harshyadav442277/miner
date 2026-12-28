@@ -313,7 +313,7 @@ export async function chat(question: string, messageParam = "", now = new Date()
       && (!verdict || (leadOf(fixed) === verdict && !clippedForecast(fixed, first)));
     const clause = clauseBrief(first);
     brief = valid ? repaired : /[぀-ヿ㐀-鿿]/.test(first) ? cjkBrief(first) : briefBroken(clause) ? shortBrief(first) : clause;
-    if (will && verdict && clippedForecast(brief, first)) brief = forecastFallback(first, verdict);
+    if (will && verdict && clippedForecast(brief, first)) brief = forecastFallback(first, verdict, message);
   }
   // A forecast brief leads with the verdict the field carries: the reply's own opening sentence when it does, else the word
   // is put in front (or swapped), never a brief that says Likely beside a verdict of Unlikely.

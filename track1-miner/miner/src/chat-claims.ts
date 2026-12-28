@@ -56,7 +56,13 @@ export function isPrefixCut(model: string, first: string): boolean {
 // A complete clause before a comma or a separate explanation can stand alone.
 export function clippedForecast(brief: string, first: string): boolean {
   const head = brief.trim().replace(/[.!?…]+$/, "").toLowerCase();
-  if (!head || !first.toLowerCase().startsWith(head + " ")) return false;
+  if (!head) return false;
+  // "no space agency has a funded." was served, cut inside "a funded, confirmed plan" (production, 2026-12-28).
+  // Both words of the pair must read as adjectives: "a deal, ...", "the Fed, ..." and "a trial, ..." end a whole clause.
+  const rest = first.slice(head.length).toLowerCase();
+  if (first.toLowerCase().startsWith(head) && /\b(?:a|an|the|no|any)\s+\w{3,}(?:ed|ful|less|ive|ous|able|ible)$/.test(head)
+    && /^, \w{3,}(?:ed|ful|less|ive|ous|able|ible|al|ic|ing)\s+\w/.test(rest)) return true;
+  if (!first.toLowerCase().startsWith(head + " ")) return false;
   return !/^(?:because|although|though|since|but|while|if|unless|when)\b/i.test(first.slice(head.length + 1));
 }
 
@@ -73,7 +79,7 @@ export function negativeForecast(message: string, first: string): boolean {
 }
 
 /** Keep the model's actual condition when a forecast's opening is too long for the brief. */
-export function forecastFallback(first: string, verdict: string): string {
+export function forecastFallback(first: string, verdict: string, asked = ""): string {
   const lead = verdict + ": ";
   const body = first.replace(/^(?:Likely|Unlikely|Uncertain):\s*/i, "");
   const condition = body.match(/\bdepends on (.+?)(?:, |[.!?]$)/i)?.[1];
@@ -87,6 +93,12 @@ export function forecastFallback(first: string, verdict: string): string {
   ];
   for (const text of options) {
     if (text && text.split(/\s+/).length >= 3 && !briefBroken(text) && lead.length + text.length < 80) return lead + text + ".";
+  }
+  // A short yes-or-no question is named back: "the forecast favors this outcome" did not say which outcome.
+  const question = asked.replace(/\s+/g, " ").trim();
+  if (verdict !== "Uncertain" && /^will\s[^.?!"]+\?$/i.test(question) && !/\bor\b/i.test(question)) {
+    const named = `${lead}${verdict === "Likely" ? "yes" : "no"} to "${question}"`;
+    if (named.length <= 80) return named;
   }
   return lead + (verdict === "Uncertain" ? "there is too little evidence for a firm prediction."
     : verdict === "Likely" ? "the forecast favors this outcome." : "the forecast weighs against this outcome.");

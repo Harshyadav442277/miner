@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { chat } from "../src/genai";
-import { briefBroken, clarification, shortBrief } from "../src/chat-claims";
+import { briefBroken, clarification, clippedForecast, forecastFallback, shortBrief } from "../src/chat-claims";
 import { resetPhraseState } from "../src/llm";
 
 const NOW = new Date("2026-12-06T12:00:00Z");
@@ -42,4 +42,36 @@ test("chat: a brief the model ended with a full stop is a brief, not a cut-off (
     const a = await chat("Is 391 a prime number?", "", NOW);
     assert.equal(a.brief, "No, 391 is not a prime number.");
   });
+});
+
+// The three replies production served broken or empty briefs for on 2026-12-28 (basis "forecast").
+const MARS = "Unlikely: no space agency has a funded, confirmed plan to land humans on Mars by 2030. NASA's Artemis program is still focused on returning to the Moon.";
+const FOLDABLE = "Likely: Apple has been widely reported to be actively developing foldable display technology, with multiple supply-chain reports pointing to a foldable iPhone.";
+
+test("chat: a forecast brief is not cut inside a pair of adjectives, and names the question when no clause fits", async () => {
+  await withReply(JSON.stringify({ brief: "Unlikely: no space agency has a funded.", reply: MARS, verdict: "Unlikely" }), async () => {
+    const a = await chat("Will humans land on Mars by 2030?", "", NOW);
+    assert.equal(a.brief, 'Unlikely: no to "Will humans land on Mars by 2030?"');
+    assert.equal(a.reply, MARS);
+  });
+  await withReply(JSON.stringify({ brief: "Likely: Apple has been widely reported to be actively.", reply: FOLDABLE, verdict: "Likely" }), async () => {
+    const a = await chat("Will Apple release a foldable iPhone?", "", NOW);
+    assert.equal(a.brief, 'Likely: yes to "Will Apple release a foldable iPhone?"');
+    assert.ok(String(a.brief).length <= 80);
+  });
+});
+
+test("chat: the question is named only when it is short and has a yes or a no", () => {
+  const body = "Likely: Apple has been widely reported to be actively developing foldable display technology for a phone of its own.";
+  const generic = "Likely: the forecast favors this outcome.";
+  assert.equal(forecastFallback(body, "Likely", "Will Apple or Samsung ship more phones?"), generic);
+  assert.equal(forecastFallback(body, "Likely", `Will Apple release a foldable iPhone ${"very ".repeat(12)}soon?`), generic);
+  assert.equal(forecastFallback(body, "Likely"), generic);
+  assert.equal(forecastFallback(body, "Uncertain", "Will Apple release a foldable iPhone?"), "Uncertain: there is too little evidence for a firm prediction.");
+  // A noun before a comma ends a whole clause, whatever its ending.
+  for (const [end, after] of [["a myth", "and no study supports it"], ["a deal", "reached last week"], ["the Fed", "worried about prices"],
+    ["a trial", "scheduled for May"], ["no need", "given current supply"], ["a ruling", "expected in June"], ["the public", "including voters"]]) {
+    assert.equal(clippedForecast(`Unlikely: there is ${end}.`, `Unlikely: there is ${end}, ${after}.`), false, end);
+  }
+  assert.equal(clippedForecast("Unlikely: no agency has a funded.", "Unlikely: no agency has a funded, confirmed plan."), true);
 });
