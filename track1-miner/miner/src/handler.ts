@@ -48,6 +48,7 @@ import {
   type HolderResult,
 } from "./holders";
 import { answerResearch, type ResearchResult } from "./research";
+import { directResearch } from "./research-direct";
 import { researchBrief } from "./answer-brief";
 import { lookupCryptoPrice, type CryptoPriceResult } from "./cryptoprice";
 import { lookupStockPrice, type StockPriceResult } from "./stockprice";
@@ -1348,7 +1349,7 @@ function route(req: IncomingMessage, res: ServerResponse): void {
       return;
     }
     answerResearch(q)
-      .then(withResearchBrief(q, true))
+      .then((r) => directResearch(q, r))
       .then((r) => {
         if (r.verdict === "evidence" || r.verdict === "no_evidence") toCache(key, r);
         sendAnswer(res, q, r);

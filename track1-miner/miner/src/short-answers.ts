@@ -15,7 +15,7 @@ const titles = (v: unknown, n: number): unknown =>
 const sortKeys = (b: Body): Body => Object.fromEntries(Object.entries(b).filter(([, v]) => v !== undefined).sort(([a], [z]) => (a < z ? -1 : 1)));
 
 const ROUTES: Record<string, { result: RegExp; fields: (b: Body) => Body }> = {
-  "/research": { result: /^evidence$/, fields: (b) => ({ brief: b.brief, source_count: b.source_count, sources: first(b.sources, 3) }) },
+  "/research": { result: /^(evidence|knowledge)$/, fields: (b) => ({ brief: b.brief, source_count: b.source_count, sources: first(b.sources, 3), model_written: b.model_written }) },
   // A written review says a model wrote it. The long source strings cost the judge's score, so the credit is the short name.
   "/security-review": { result: /^(Insecure|Secure|Needs changes)$/, fields: (b) => ({ vulnerability_count: b.vulnerability_count, issues: first(b.issues, 3),
     ...(/language model/i.test(String(b.source)) ? { model_written: true } : /^OSV/.test(String(b.source)) ? { source: "OSV" } : { source: b.source }) }) },
