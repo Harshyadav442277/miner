@@ -64,6 +64,30 @@ const LEADING =
 const TRAILING =
   /[\s,]*\b(?:over the next \d+ (?:hours?|days?)|in the next \d+ (?:hours?|days?)|next \d+ (?:hours?|days?)|for the next \d+ (?:hours?|days?)|\d+ ?(?:h|hr|hrs|hours?|days?)|today|tomorrow|tonight|this (?:week|weekend|evening|morning|afternoon)|right now|currently|now|please|thanks?( you)?)\b[\s,.!?]*$/i;
 
+/** A time phrase after a place ("Hobart in 24 hours", "Hobart by Friday"), and words left hanging when one was cut ("Hobart in the"). */
+const TIME_AFTER = /\s+(?:in|at|by|on|before|after|until|till|within|for)\s+(?:\d|noon\b|midnight\b|(?:the\s+)?(?:coming|following|next|morning|afternoon|evening|weekend)\b|(?:mon|tues|wednes|thurs|fri|satur|sun)day\b).*$/i;
+const HANGING = /(?:\s+(?:in|at|by|on|for|to|of|until|till|within|before|after|and|or|the|a|an))+$/i;
+const placeOnly = (tail: string): string => {
+  let t = tail.replace(TIME_AFTER, "").trim();
+  let was = "";
+  while (t !== was) {
+    was = t;
+    t = t.replace(TRAILING, "").replace(HANGING, "").trim();
+  }
+  return t;
+};
+
+/**
+ * The declared place with the qualifier the question gives it: "Paris" and "Will it rain in Paris, Texas?" is Paris, Texas.
+ * Null when the question adds none. Pure.
+ */
+export function qualifiedPlace(question: string, declared: string): string | null {
+  const at = declared.includes(",") ? -1 : question.toLowerCase().indexOf(`${declared.trim().toLowerCase()},`);
+  if (at < 0) return null;
+  const after = /^,\s*([A-Z][\w.'-]+(?:\s+[A-Z][\w.'-]+){0,2})/.exec(question.slice(at + declared.trim().length))?.[1];
+  return after ? `${declared.trim()}, ${after}` : null;
+}
+
 /**
  * Best-effort place name from free text.
  *
@@ -88,7 +112,8 @@ export function placeCandidates(text: string): string[] {
     prev = s;
     s = s.replace(LEADING, "").replace(TRAILING, "").trim();
   }
-  if (s && s !== raw) out.push(s);
+  // What still opens as a question is a sentence, not a place.
+  if (s && s !== raw && !/^(?:will|is|are|does|do|did|should|can|could|would|how|when)\s|\b(?:will|is|are|does)\s+(?:it|there)\b/i.test(s)) out.push(s);
 
   // The tail after a locative preposition. Proper-noun matching only sees
   // capitalised names, so "hows weather in lahore" and "HI whats the weather in
@@ -102,18 +127,13 @@ export function placeCandidates(text: string): string[] {
     // trailing the place: "…for New York City starting next Monday" would hand
     // the geocoder the weekday too, and "next Monday" resolves to Munday, Texas.
     let tail = after[1].replace(/\b(?:starting|beginning|start(?:s|ing)? on|from|over|during|next|this|later)\b.*$/i, "").trim();
-    let t = "";
-    while (tail !== t) {
-      t = tail;
-      // Deliberately only TRAILING here. Peeling clock times as well ("in
-      // bangalore tomorrow 9 am" -> "bangalore") was tried and reverted: the
-      // Open-Meteo gazetteer indexes the Indian city as "Bengaluru", so bare
-      // "bangalore" resolves to Bangalore Town, Sindh, Pakistan — a place with
-      // no population record. It turned two honest refusals into two confident
-      // answers about the wrong country, which is the failure this miner
-      // refuses everywhere else.
-      tail = tail.replace(TRAILING, "").trim();
-    }
+    // Deliberately no bare clock times. Peeling them ("in bangalore tomorrow
+    // 9 am" -> "bangalore") was tried and reverted: the Open-Meteo gazetteer
+    // indexes the Indian city as "Bengaluru", so bare "bangalore" resolved to
+    // Bangalore Town, Sindh, Pakistan. It turned two honest refusals into two
+    // confident answers about the wrong country, which is the failure this
+    // miner refuses everywhere else.
+    tail = placeOnly(tail);
     // A measurement is not a place: "…extreme heat over 40°C" handed the
     // geocoder "40°C". Neither is a question word left dangling by "karachi in
     // which city". Each candidate costs a round-trip, and latency is scored.
@@ -132,14 +152,9 @@ export function placeCandidates(text: string): string[] {
   // between commas is scanned here, cleaned exactly the way the end-anchored
   // tail is, and appended after it.
   for (const m of raw.matchAll(/\b(?:in|at|near|around|for)\s+([^,?.!]{2,40})(?=[,?.!]|$)/gi)) {
-    let clause = (m[1] ?? "")
+    const clause = placeOnly((m[1] ?? "")
       .replace(/\b(?:starting|beginning|start(?:s|ing)? on|from|over|during|next|this|later|including)\b.*$/i, "")
-      .trim();
-    let seen = "";
-    while (clause !== seen) {
-      seen = clause;
-      clause = clause.replace(TRAILING, "").trim();
-    }
+      .trim());
     const head = clause.split(/\s+/)[0]?.toLowerCase() ?? "";
     const unusable = /^\d/.test(clause) || !/[a-z]{2}/i.test(clause) ||
       ["which", "the", "a", "an", "what", "how", "that", "this"].includes(head);

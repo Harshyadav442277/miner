@@ -111,6 +111,23 @@ test("a subdomain inherits the parent's subdomain policy", async () => {
   });
 });
 
+test("a name that is not in DNS is judged by the parent's policy for it", async () => {
+  const parent = async (record: string | null, check: (r: Awaited<ReturnType<typeof checkEmailSecurity>>) => void, dead: string[] = []): Promise<void> =>
+    dns({ "gone.org.com": "NX", "_dmarc.gone.org.com": "NX", ...(record ? { "_dmarc.org.com": [record] } : {}) }, async () => check(await checkEmailSecurity("Can someone forge mail from gone.org.com?")), dead);
+  await parent("v=DMARC1; p=reject; sp=none", (r) => {
+    assert.deepEqual([r.verdict, r.spoofing_protection, r.dmarc!.policy, r.dmarc!.found_at], ["nxdomain", "none", "none", "_dmarc.org.com"]);
+    assert.match(r.answer!, /^Mail can be forged in its name: org\.com's DMARC policy for it is sp=none/);
+    assert.doesNotMatch(r.reason, /cannot be genuine/);
+  });
+  await parent("v=DMARC1; p=none; sp=reject", (r) => { assert.equal(r.spoofing_protection, "enforced"); assert.match(r.reason, /org\.com: that DMARC policy \(sp=reject\) tells receivers to refuse/); });
+  await parent("v=DMARC1; p=quarantine", (r) => { assert.equal(r.spoofing_protection, "enforced"); assert.match(r.reason, /\(p=quarantine\) tells receivers to quarantine/); });
+  await parent("v=DMARC1; p=reject; pct=10", (r) => assert.equal(r.spoofing_protection, "partial"));
+  await parent("v=DMARC1; p=none; sp=none; np=reject", (r) => { assert.equal(r.spoofing_protection, "enforced"); assert.match(r.reason, /np=reject.*does not read it applies sp or p/); });
+  await parent(null, (r) => { assert.equal(r.spoofing_protection, "none"); assert.match(r.reason, /no parent domain publishes a DMARC record either/); });
+  await parent("v=DMARC1; p=reject", (r) => assert.deepEqual([r.verdict, r.error, r.spoofing_protection], ["unknown", "dmarc_unread", null]), ["_dmarc.org.com"]);
+  assert.equal(readDmarc(["v=DMARC1; p=none; sp=quarantine; np=reject"], "x", true)!.policy, "quarantine", "np is only for names that do not exist");
+});
+
 test("no such domain, a dead resolver and a failed DMARC lookup are three different answers", async () => {
   await dns({ "nope.com": "NX" }, async () => {
     const r = await checkEmailSecurity("", "nope.com", "TXT");

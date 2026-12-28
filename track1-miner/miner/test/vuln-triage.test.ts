@@ -77,6 +77,21 @@ async function live(down: string[], run: () => Promise<void>): Promise<void> {
   try { await run(); } finally { globalThis.fetch = real; clearKevCache(); }
 }
 
+test("the answer gives every deadline and names every identifier left out", async () => {
+  await live([], async () => {
+    const r = await triageVulnerabilities("Rank CVE-2023-50387, CVE-2020-0001, CVE-2019-0880, CVE-2026-9999999 and CVE-2021-44228 on an internal server");
+    assert.match(r.answer!, /^Fix CVE-2021-44228 first, within 3 days/);
+    assert.match(r.answer!, /Then CVE-2019-0880 within 14 days; CVE-2023-50387 within 60 days\./);
+    assert.match(r.answer!, /Left out: CVE-2020-0001, the CVE was rejected \(withdrawn\); CVE-2026-9999999, no published record/);
+    assert.doesNotMatch(r.answer!, /was not stated/);
+    const one = await triageVulnerabilities("When must CVE-2019-0880 be fixed on an internal server?");
+    assert.doesNotMatch(one.answer!, /Then|Left out/);
+    const own = await triageVulnerabilities("We triage on score multiplied by what an hour of downtime costs: CVE-2019-0880 CVSS 7.8, $9,000; CVE-2021-44228 CVSS 10, $100");
+    assert.equal(own.priority_order[0], "CVE-2019-0880");
+    assert.equal(own.answer, undefined, "CISA's order is not served as the caller's");
+  });
+});
+
 test("a list is ordered by the directive's timeline, not by CVSS or EPSS alone", async () => {
   await live([], async () => {
     const r = await triageVulnerabilities("Rank CVE-2023-50387, CVE-2019-0880 and CVE-2021-44228 on an internal server");

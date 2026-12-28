@@ -174,6 +174,10 @@ export async function geocode(
   // Paraguay, a hamlet matched on the question's own first word (G423 audit, 2026-12-05). When the hit is named after
   // such a word and the query says more than that, the place asked for was not found.
   if (/^(?:weather|forecast|temperature|climate|rain|snow|wind|storm|today|tomorrow|tonight|current|conditions?)$/i.test(parts[0] ?? "") && query.trim().split(/\s+/).length > 1) return null;
+  // A church, shop or office found by its address, not its name, when no house number was given, is not the place asked for ("Hobart in the" gave a church in
+  // Hobart, Indiana, 2026-12-28).
+  const wordsOf = (s: string): string[] => s.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 2 && w !== "the");
+  if (/^(?:amenity|shop|office|building)$/.test(String(hit["class"] ?? "")) && !/\d/.test(query) && !wordsOf(parts[0] ?? "").some((w) => wordsOf(query).includes(w))) return null;
   const named = parts.length > 2 ? [parts[0], ...parts.slice(-2)] : parts;
   const name = [...new Set(named)].join(", ");
   return { name: name || query, latitude, longitude, credit: OSM_ATTRIBUTION };

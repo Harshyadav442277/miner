@@ -47,8 +47,23 @@ export function withoutShipPrefix(name: string): string | null {
   return bare && bare !== name.trim() && /[\p{L}\p{N}]{2}/u.test(bare) ? bare : null;
 }
 
+/** "STATE CORPORATION ROSTEC": the two words together, in front, are a Russian legal form. "State" anywhere else is a word of the name. */
+const STATE_CORPORATION = /^\s*(?:the\s+)?(?:russian\s+)?state\s+corporation\s+["“”„«»'‘’]*(?=\S)/i;
+
+/**
+ * The one distinctive word that names the corporation, or null. More words are left as they are: "State Corporation Deposit
+ * Insurance Agency" without its form is the name of agencies in other countries. Pure.
+ */
+export function withoutStateForm(name: string): string | null {
+  const bare = name.replace(STATE_CORPORATION, "").trim();
+  if (bare === name.trim()) return null;
+  const words = nameTokens(bare);
+  return words.length === 1 && words[0]!.length >= 4 && !DESCRIPTORS.has(words[0]!) ? bare : null;
+}
+
 /** The names of one set of lists as words: `names[p][k]` are the words of party p's name k (0 is the primary name). */
-export interface WordIndex { lists: SanctionsLists; names: string[][][]; vocabulary: string[]; ids: Int32Array[][] }
+export interface WordIndex { lists: SanctionsLists; names: string[][][]; vocabulary: string[]; ids: Int32Array[][];
+  /** Party to its names less the state-corporation form, as words, beside the number of the name they come from. */ stateForms: Map<number, Array<{ k: number; tokens: string[] }>> }
 let index: WordIndex | null = null;
 let candidates = new Map<string, Uint8Array>();
 
@@ -67,7 +82,12 @@ export function wordIndexOf(lists: SanctionsLists): WordIndex {
     if (i === undefined) { i = at.size; at.set(t, i); }
     return i;
   })));
-  index = { lists, names, vocabulary: [...at.keys()], ids };
+  const stateForms: WordIndex["stateForms"] = new Map();
+  lists.parties.forEach((p, i) => {
+    const bare = [p.name, ...p.aliases].flatMap((n, k) => { const b = withoutStateForm(n); return b ? [{ k, tokens: nameTokens(b) }] : []; });
+    if (bare.length) stateForms.set(i, bare);
+  });
+  index = { lists, names, vocabulary: [...at.keys()], ids, stateForms };
   candidates = new Map();
   return index;
 }

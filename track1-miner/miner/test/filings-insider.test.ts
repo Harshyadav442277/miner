@@ -22,6 +22,7 @@ test("a registrant known by its everyday name is read from EDGAR, and a company 
     if (u.includes("/submissions/")) return Response.json({ name: "JPMORGAN CHASE & CO", tickers: ["JPM"], filings: { recent: {
       form: ["424B2", "4"], filingDate: ["2026-12-22", "2026-11-13"], acceptanceDateTime: ["", ""], accessionNumber: ["a-1", "a-2"],
       reportDate: ["", "2026-11-11"], items: ["", ""], primaryDocument: ["a.htm", "b.htm"] } } });
+    if (u.includes("browse-edgar")) return new Response("<p>No matching companies.</p>");
     if (u.includes("federalregister.gov")) return Response.json({ count: 5, results: [] });
     if (u.includes("api.gleif.org")) return Response.json({ data: [{ id: "x", attributes: { entity: { legalName: { name: "OAI International, Inc." },
       otherNames: [{ name: "OPENAI, L.L.C." }], status: "ACTIVE" }, registration: { status: "ISSUED" } } }] });

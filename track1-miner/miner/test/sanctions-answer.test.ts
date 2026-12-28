@@ -69,11 +69,11 @@ test("a name screen over the UK and EU lists carries their licence notices; a wa
   assert.equal((served("/sanctions-screen", w, true) as { attribution?: string }).attribution, undefined);
 });
 
-test("a match on several lists names each of them; one whose birth year differs is left out", () => {
+test("a match on several lists names each of them; one whose birth year differs is named for review only", () => {
   const hit = { list: "OFAC SDN", name: "PUTIN, Vladimir", matched_name: "PUTIN, Vladimir", type: "individual", programs: ["X"], score: 1, dob_check: "not_given" };
   const s = sanctionsSentence({ ...base, matched: true, name: "Vladimir Putin", subject: "Vladimir Putin", verdict: "match",
     matches: [hit, { ...hit, list: "UK Sanctions List" }, { ...hit, list: "EU Financial Sanctions Consolidated List", dob_check: "differs" }] }) ?? "";
-  assert.match(s, /, and the UK list\. A name match alone/);
+  assert.match(s, /, and the UK list\. To review: "PUTIN, Vladimir" on the EU financial sanctions list \(its birth year differs\)\. A name match alone/);
 });
 
 test("the default answer is short: the decision, the scored fields, one entry, the credit and `summary`; detail=full is whole", () => {

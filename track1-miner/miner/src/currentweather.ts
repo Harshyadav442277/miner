@@ -61,7 +61,7 @@ export function asksTemperatureNow(text: string): boolean {
 
 const r1 = (n: number): number => Math.round(n * 10) / 10;
 
-export async function getCurrentConditions(query: string, timeoutMs = DEFAULT_TIMEOUT_MS): Promise<ForecastResult> {
+export async function getCurrentConditions(query: string, timeoutMs = DEFAULT_TIMEOUT_MS, declared = ""): Promise<ForecastResult> {
   const now = new Date().toISOString();
   const base: ForecastResult = {
     location: query, verdict: "unknown", window_hours: 0,
@@ -70,7 +70,7 @@ export async function getCurrentConditions(query: string, timeoutMs = DEFAULT_TI
     latitude: null, longitude: null, confidence: 1, reason: "", checked_at: now,
   };
 
-  const place = await resolvePlace(query, timeoutMs);
+  const place = await resolvePlace(query, timeoutMs, declared);
   if (!place) return { ...base, reason: `No resolvable location found for ${JSON.stringify(query)}.` };
 
   // A failed read throws, and the route answers that as an outage — the same

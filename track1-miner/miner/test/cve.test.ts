@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { affectedVersions, askedCvssVersion, cveId, lookupCve, malformedCveId, pickSeverity } from "../src/cve";
+import { affectedVersions } from "../src/cve-affected";
+import { askedCvssVersion, cveId, lookupCve, malformedCveId, pickSeverity } from "../src/cve";
 
 test("cveId reads an identifier from prose and normalises case", () => {
   assert.equal(cveId("what about cve-2024-3094?"), "CVE-2024-3094");

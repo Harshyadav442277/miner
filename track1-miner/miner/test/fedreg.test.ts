@@ -66,6 +66,7 @@ test("a non-registrant falls back to the Federal Register; when it is down the a
     const u = String(url);
     if (u.includes("company_tickers.json")) return new Response(JSON.stringify(Object.fromEntries(
       Array.from({ length: 1_200 }, (_, i) => [i, { cik_str: 1_000 + i, ticker: `T${i}`, title: `Filer Number ${i} Inc` }]))));
+    if (u.includes("browse-edgar")) return new Response("<p>No matching companies.</p>");
     if (u.includes("federalregister.gov")) return frUp ? new Response(JSON.stringify(BODY)) : new Response("", { status: 503 });
     throw new Error(`unexpected ${u}`);
   }) as typeof globalThis.fetch;

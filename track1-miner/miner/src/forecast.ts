@@ -58,6 +58,7 @@ export async function getForecast(
   hours = 24,
   timeoutMs = DEFAULT_TIMEOUT_MS,
   daysRequested: number | null = null,
+  declared = "",
 ): Promise<ForecastResult> {
   const now = new Date().toISOString();
   const window = Math.max(1, Math.min(168, Math.floor(hours)));
@@ -81,7 +82,7 @@ export async function getForecast(
     checked_at: now,
   };
 
-  const place = await resolvePlace(query, timeoutMs);
+  const place = await resolvePlace(query, timeoutMs, declared);
   if (!place) {
     return { ...base, reason: `No resolvable location found for ${JSON.stringify(query)}.` };
   }

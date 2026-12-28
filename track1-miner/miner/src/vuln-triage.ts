@@ -67,6 +67,8 @@ export interface TriageResult {
   method_url?: string;
   verdict: "ranked" | "partial" | "no_valid_cve" | "insufficient_input" | "unknown";
   confidence: number;
+  /** The order, every deadline and every identifier left out: what the short default answer serves. */
+  answer?: string;
   reason: string;
   error?: string;
 }
@@ -161,13 +163,17 @@ export function rankFindings(evidence: Evidence[], kev: Kev | null, dropped: str
     ? `${top.cve_id}${top.cvss_base_score === null ? "" : ` has a CVSS ${top.cvss_version} base score of ${top.cvss_base_score.toFixed(1)} and`} should be fixed ${when(top)} by CISA's BOD 26-04 timelines: ${say(top)}.`
     : `Fix ${top.cve_id} first, ${when(top)} by CISA's BOD 26-04 timelines: ${say(top)}.`;
   const rest = rows.slice(1).map((r) => `${r.rank}) ${r.cve_id}, ${when(r)}: ${say(r)}`);
+  const answer = [lead,
+    ...(rows.length > 1 ? [`Then ${rows.slice(1).map((r) => `${r.cve_id} ${when(r)}`).join("; ")}.`] : []),
+    ...(excluded.length ? [`Left out: ${excluded.map((x) => `${x.cve_id}, ${x.why}`).join("; ")}.`] : []),
+    ...(unstated ? ["The order assumes the assets face the internet, which was not stated."] : [])].join(" ");
   const parts = [lead, ...(rest.length ? [`Then ${rest.join(". ")}.`] : []),
     ...(excluded.length ? [`Left out: ${excluded.map((x) => `${x.cve_id}, ${x.why}`).join("; ")}.`] : []),
     ...(unstated ? ["Whether the asset faces the internet was not stated, so the order assumes it does."] : []),
     ...(gaps.length ? [`Not read this time: ${gaps.join(", ")}; the order may change once it is.`] : []),
     "The timelines bind US federal agencies and are a yardstick for others; confirm that the affected version is installed."];
   return { cve_id: top.cve_id, cvss_base_score: top.cvss_base_score, priority_order: rows.map((r) => r.cve_id), findings: rows, ...(excluded.length ? { excluded } : {}), ...dates,
-    method: METHOD, method_url: DIRECTIVE_URL, verdict: gaps.length || dropped.length ? "partial" : "ranked", confidence: gaps.length ? 0.6 : unstated ? 0.85 : 0.95, reason: parts.join(" ") };
+    method: METHOD, method_url: DIRECTIVE_URL, verdict: gaps.length || dropped.length ? "partial" : "ranked", confidence: gaps.length ? 0.6 : unstated ? 0.85 : 0.95, answer, reason: parts.join(" ") };
 }
 
 export async function triageVulnerabilities(question: string, cveParam = "", exposedParam = ""): Promise<TriageResult> {

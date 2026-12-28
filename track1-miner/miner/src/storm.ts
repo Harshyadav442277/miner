@@ -15,7 +15,7 @@
  * same number mean different things by region. Gusts are reported when published, never estimated.
  */
 
-import { placeCandidates, shortPlaceName, extractCoords, extractHours, extractTimeRequest, extractWindThreshold, asksForKnots, toKmh, summarisePeriods } from "./extract";
+import { placeCandidates, qualifiedPlace, shortPlaceName, extractCoords, extractHours, extractTimeRequest, extractWindThreshold, asksForKnots, toKmh, summarisePeriods } from "./extract";
 import { OSM_ATTRIBUTION, geocode, placeCredit, reverseGeocode } from "./weather-upstream";
 import { lookupPlace } from "./places";
 import { MET_ATTRIBUTION, isThunder, metForecast, stepAt, stepsFrom } from "./metno";
@@ -81,8 +81,16 @@ const PROPER_NAME = /^\p{Lu}[\p{L}'’.-]*(?:\s+(?:of|the|de|del|la|le|el|al|da|
 /**
  * Geocode the query, falling back to candidates extracted from a natural-language
  * question. The geocoder is the arbiter — we just give it better strings to try.
+ *
+ * `declared` is the request's own location parameter and wins: the question is read for a place only when the declared one is
+ * not found. "Will it rain in Hobart in the next 24 hours?" with location=Hobart was answered for Indiana (2026-12-28).
  */
-export async function resolvePlace(query: string, timeoutMs = DEFAULT_TIMEOUT_MS): Promise<Place | null> {
+export async function resolvePlace(query: string, timeoutMs = DEFAULT_TIMEOUT_MS, declared = ""): Promise<Place | null> {
+  if (declared.trim()) {
+    const fuller = qualifiedPlace(query, declared);
+    const hit = (fuller ? await resolvePlace(fuller, timeoutMs) : null) ?? await resolvePlace(declared, timeoutMs);
+    if (hit) return hit;
+  }
   // Coordinates stated in prose ("at latitude 12.97 and longitude 77.59") are an
   // exact answer to "where" — no geocoder round-trip, and no chance of it
   // resolving the surrounding words to somewhere else.
@@ -203,6 +211,7 @@ export async function checkStorm(
   query: string,
   timeoutMs = DEFAULT_TIMEOUT_MS,
   requestedHours?: number,
+  declared = "",
 ): Promise<StormResult> {
   // "over the next 44 hours" is part of the question. Reporting a 48-hour
   // maximum answers about six hours the caller did not ask about.
@@ -236,7 +245,7 @@ export async function checkStorm(
     checked_at: now,
   };
 
-  const place = await resolvePlace(query, timeoutMs);
+  const place = await resolvePlace(query, timeoutMs, declared);
   if (!place) {
     return { ...base, reason: `No resolvable location found for ${JSON.stringify(query)}.` };
   }

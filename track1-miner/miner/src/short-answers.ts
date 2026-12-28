@@ -21,7 +21,8 @@ const ROUTES: Record<string, { result: RegExp; fields: (b: Body) => Body }> = {
     ...(/language model/i.test(String(b.source)) ? { model_written: true } : /^OSV/.test(String(b.source)) ? { source: "OSV" } : { source: b.source }) }) },
   "/headlines": { result: /^headlines$/, fields: (b) => ({ topic: b.topic, top_headline: b.top_headline, headlines: titles(b.headlines, 3), urls: first(b.urls, 3), window: b.window }) },
   // The licence notices in full are under detail=full and /sources; here the publishers are named.
-  "/vuln-triage": { result: /^ranked$/, fields: (b) => ({ cve_id: b.cve_id, cvss_base_score: b.cvss_base_score, priority_order: b.priority_order, sources: ["CISA", "CVE.org", "NVD", "FIRST"] }) },
+  "/vuln-triage": { result: /^ranked$/, fields: (b) => ({ cve_id: b.cve_id, cvss_base_score: b.cvss_base_score, priority_order: b.priority_order,
+    excluded: b.excluded, sources: ["CISA", "CVE.org", "NVD", "FIRST"] }) },
 };
 
 /** The short body, or `b` itself when the route has none or the answer carries no result. Pure. */

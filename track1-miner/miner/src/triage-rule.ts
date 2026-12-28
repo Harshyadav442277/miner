@@ -56,5 +56,7 @@ export function byCallerRule(result: TriageResult, rule: RuleRow[]): TriageResul
     ...(exploited.length ? [`The rule leaves out exploitation: ${exploited.join(", ")} ${exploited.length > 1 ? "are" : "is"} in CISA's exploited catalogue.`] : []),
     ...(theirs[0] !== order[0] ? [`CISA's BOD 26-04 timelines would put ${theirs[0]} first.`] : []),
   ].join(" ");
-  return { ...result, cve_id: order[0]!, cvss_base_score: findings[0]!.cvss_base_score, priority_order: order, findings, method: "the caller's rule: stated score x stated downtime cost an hour", reason };
+  // The answer written for CISA's order is not the answer to the caller's.
+  const { answer: _cisa, ...rest } = result;
+  return { ...rest, cve_id: order[0]!, cvss_base_score: findings[0]!.cvss_base_score, priority_order: order, findings, method: "the caller's rule: stated score x stated downtime cost an hour", reason };
 }

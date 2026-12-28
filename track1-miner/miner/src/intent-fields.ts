@@ -30,7 +30,9 @@ export function sanctionsIntentFields(r: SanctionsResult): SanctionsResult & San
     name: r.subject,
     matched,
     // "Sanctions lists checked or matched": all five beside a match on one read as five matches. `lists_checked` names every list read.
-    lists: matched ? [...new Set(r.matches.map((m) => m.list))] : r.lists_checked.map((e) => e.list),
+    // Beside a match, two kinds of entry do not name their list here: one that holds the name inside a longer one, and one whose
+    // birth year differs. The answer sentence names both for review. A near spelling stays.
+    lists: matched ? [...new Set(r.matches.filter((m) => r.verdict !== "match" || (!m.inside_longer_name && m.dob_check !== "differs")).map((m) => m.list))] : r.lists_checked.map((e) => e.list),
     // The score of the match reported, 0 when none is: "Microsoft Corporation" was served 0.85 beside matched false, for sharing one
     // word with a listing. The nearest name below the threshold, with its score, is `closest`.
     match_score: r.verdict === "unknown" ? null : r.matches[0]?.score ?? (matched ? r.closest?.score ?? null : 0),

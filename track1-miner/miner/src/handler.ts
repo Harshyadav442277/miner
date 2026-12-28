@@ -472,6 +472,9 @@ function coordsFromParams(url: URL): string {
   return `${a},${b}`;
 }
 
+/** The place a weather request declares: its location parameter, else its coordinates. 0,0 is an unfilled pair, not a place. */
+const declaredPlace = (url: URL): string => firstRealValue(url, "location", "place", "city").trim() || coordsFromParams(url).replace(/^0,0$/, "");
+
 /**
  * The last line between a bug and a scored zero.
  *
@@ -643,11 +646,8 @@ function route(req: IncomingMessage, res: ServerResponse): void {
 
   if (path === "/weather-forecast") {
     const asked = firstValue(url, "query", "q", "question", "text", "input");
-    const q =
-      withSubject(
-        asked,
-        firstRealValue(url, "location", "place", "city"),
-      ) || coordsFromParams(url);
+    const place = declaredPlace(url);
+    const q = withSubject(asked, place);
     if (!q.trim()) {
       // The engine sometimes fills `location` with an empty string and sends no
       // coordinates and no question — that is what happened in epoch 288, on a
@@ -707,13 +707,13 @@ function route(req: IncomingMessage, res: ServerResponse): void {
        * thirty-two words Telegraph converts before the answer begins. It is the
        * same budget effect the IP special-range answers were measured on.
        */
-      const alertKey = `wcalert:${q.trim().toLowerCase()}`;
+      const alertKey = `wcalert:${place.toLowerCase()}:${q.trim().toLowerCase()}`;
       const alertHit = fromCache(alertKey);
       if (alertHit) {
         sendAnswer(res, q, alertHit);
         return;
       }
-      checkStorm(q)
+      checkStorm(q, undefined, undefined, place)
         .then(async (storm) => {
           const answer = await officialAlertAnswer(storm, q).then((official) => official ?? alertAnswer(storm));
           if (storm.verdict !== "unknown" && answer.verdict !== "unknown") toCache(alertKey, answer);
@@ -738,13 +738,13 @@ function route(req: IncomingMessage, res: ServerResponse): void {
     // 24-hour range, so temperature_c was null (2026-11-08).
     const placeOnly = !asked.trim() && hoursRaw === "" && !daysRequested;
     if (hoursRaw === "0" || placeOnly || (hoursRaw === "" && !daysRequested && (asksCurrentConditions(q) || asksTemperatureNow(q)))) {
-      const nowKey = `wcnow:${q.trim().toLowerCase()}`;
+      const nowKey = `wcnow:${place.toLowerCase()}:${q.trim().toLowerCase()}`;
       const nowHit = fromCache(nowKey);
       if (nowHit) {
         sendAnswer(res, q, nowHit);
         return;
       }
-      getCurrentConditions(q)
+      getCurrentConditions(q, undefined, place)
         .then((read) => {
           // A location alone gives the reading now, and says so.
           const current = placeOnly && read.verdict !== "unknown"
@@ -756,13 +756,13 @@ function route(req: IncomingMessage, res: ServerResponse): void {
       return;
     }
 
-    const key = `fc:${q.trim().toLowerCase()}:${Math.floor(window)}:${daysRequested ?? ""}`;
+    const key = `fc:${place.toLowerCase()}:${q.trim().toLowerCase()}:${Math.floor(window)}:${daysRequested ?? ""}`;
     const hit = fromCache(key);
     if (hit) {
       sendAnswer(res, q, hit);
       return;
     }
-    getForecast(q, window, undefined, daysRequested)
+    getForecast(q, window, undefined, daysRequested, place)
       .then((result) => {
         // A yes/no threshold question gets yes or no first (audit replay row 14).
         const t = temperatureThreshold(q);
@@ -823,11 +823,8 @@ function route(req: IncomingMessage, res: ServerResponse): void {
   }
 
   if (path === "/storm-alert") {
-    const q =
-      withSubject(
-        firstValue(url, "query", "q", "question", "text", "input"),
-        firstValue(url, "location", "place", "city"),
-      ) || coordsFromParams(url);
+    const place = declaredPlace(url);
+    const q = withSubject(firstValue(url, "query", "q", "question", "text", "input"), place);
     if (!q.trim()) {
       sendAnswer(res, q, {
         location: null,
@@ -850,14 +847,14 @@ function route(req: IncomingMessage, res: ServerResponse): void {
     const stormHours = stormHoursRaw !== "" && Number.isFinite(Number(stormHoursRaw))
       ? Number(stormHoursRaw)
       : Number.isFinite(stormDays) && stormDays > 0 ? stormDays * 24 : undefined;
-    const key = `storm:${q.trim().toLowerCase()}:${stormHours ?? "auto"}`;
+    const key = `storm:${place.toLowerCase()}:${q.trim().toLowerCase()}:${stormHours ?? "auto"}`;
     const hit = fromCache(key);
     if (hit) {
       sendAnswer(res, q, hit);
       return;
     }
     // Positive explicit hours force a window; zero names the current hour.
-    checkStorm(q, undefined, stormHours)
+    checkStorm(q, undefined, stormHours, place)
       .then(async (forecast) => {
         // A US point is raised to what the National Weather Service has issued there (audit 2026-12-05).
         const alerts = await alertsFor(forecast, q);
@@ -1171,13 +1168,13 @@ function route(req: IncomingMessage, res: ServerResponse): void {
     // other; an unavailable upstream is not cached, so a rate-limit window does
     // not pin a non-answer for the rest of the TTL.
     const wanted = askedCvssVersion(q);
-    const key = `cve:${id}:${wanted ?? ""}`;
+    const key = `cve:${id}:${wanted ?? ""}:${q.trim().toLowerCase()}`;
     const hit = fromCache(key);
     if (hit) {
       sendAnswer(res, q, forQuestion(hit as CveResult, q));
       return;
     }
-    lookupCve(id, wanted)
+    lookupCve(id, wanted, q)
       .then((r) => {
         // Only a real record is cached long. An unavailable answer keeps the
         // default TTL so a rate-limit window does not pin a non-answer for six

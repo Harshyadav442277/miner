@@ -37,6 +37,7 @@ import { ownerAsk, sponsorOnly, sponsorReason } from "./research-sponsor";
 import { clauseBrief } from "./clause";
 import { otherTrials, outcomeLead, trialBrief, trialSentence, unfinished, type Trial } from "./trial-record";
 import { trialListAnswer, trialListAsked } from "./trial-list";
+import { phaseQuery, phaseTrialsAnswer, phaseTrialsAsked } from "./phase-trials";
 import { readTrials as registryTrials } from "./trial-search";
 export type { Trial } from "./trial-record";
 const TIMEOUT_MS = Number(process.env.RESEARCH_TIMEOUT_MS ?? 6_000);
@@ -161,6 +162,8 @@ const TOPIC_STOP = new Set([
   "show", "shows", "succeed", "treat", "treats", "reduce", "reduces", "approved", "approval",
   "positive", "successful", "success", "more", "plus", "trial", "trials", "phase", "cite",
   "sources", "source", "your", "there", "any", "with", "from", "that", "this", "into", "research",
+  // How a trial was run is no word of its record: "tested" kept a completed Phase 3 trial out of the search (2026-12-28).
+  "been", "tested", "testing", "evaluated", "evaluating", "investigated", "investigating", "examined", "examining", "studied", "studying", "assessed", "assessing", "conducted",
 ]);
 
 /** The searchable topic inside a research question. */
@@ -201,7 +204,7 @@ export function qualifierOf(subject: string, names: string[]): string[] {
   return qualifier.length <= 4 ? qualifier : [];
 }
 
-const BIOMEDICAL = /\b(?:trials?|drugs?|vaccin\w*|patients?|diseases?|cancers?|tumou?rs?|therap\w*|treat\w*|clinical|efficacy|dos(?:e|age|ing)|syndromes?|health\w*|diets?|dietary|fasting|exercise|sleep|medical|medicines?|medications?|proteins?|genes?|genetic\w*|gene|crispr\w*|cells?|brain|cogniti\w*|alertness|blood|heart|cardi\w*|fibrillation|infection\w*|virus\w*|bacteri\w*|antibiotic\w*|diabet\w*|obes\w*|supplement\w*|nutri\w*|caffeine|creatine|mortality|symptoms?|depress\w*|anxiety|autis\w*|fda|ema|biolog\w*|[a-z]{4,}(?:mab|nib|tide|statin|vir|cept|gene|cel|mycin|zole|pril|sartan))\b/i;
+export const BIOMEDICAL = /\b(?:trials?|drugs?|vaccin\w*|patients?|diseases?|cancers?|tumou?rs?|therap\w*|treat\w*|clinical|efficacy|dos(?:e|age|ing)|syndromes?|health\w*|diets?|dietary|fasting|exercise|sleep|medical|medicines?|medications?|proteins?|genes?|genetic\w*|gene|crispr\w*|cells?|brain|cogniti\w*|alertness|blood|heart|cardi\w*|fibrillation|infection\w*|virus\w*|bacteri\w*|antibiotic\w*|diabet\w*|obes\w*|supplement\w*|nutri\w*|caffeine|creatine|mortality|symptoms?|depress\w*|anxiety|autis\w*|fda|ema|biolog\w*|[a-z]{4,}(?:mab|nib|tide|statin|vir|cept|gene|cel|mycin|zole|pril|sartan))\b/i;
 
 /** Too broad to tell one study from another: "disease" matched diabetic kidney disease for an eye question. */
 const GENERIC_QUALIFIER = new Set([
@@ -626,6 +629,11 @@ export async function answerResearch(question: string): Promise<ResearchResult> 
    * subject puts the drug at position zero and the sentence-opening rule then
    * discards it.
    */
+  const phased = phaseTrialsAsked(question);
+  if (phased) {
+    const got = await registryTrials(phaseQuery(phased), TIMEOUT_MS);
+    if (got !== "unavailable") return phaseTrialsAnswer(subject, phased, got.total, got.trials);
+  }
   // "Find clinical trials for CRISPR" asks the registry for a list; read as a topic it cited one study of blood disorders.
   const list = trialListAsked(question);
   if (list) {
@@ -877,11 +885,13 @@ export async function answerResearch(question: string): Promise<ResearchResult> 
   // pharmacokinetics study, which lists the same condition. Then, for a question about what will happen, a trial still
   // running before a finished one, and a later phase before an earlier: "Will Venglustat show efficacy?" led with a trial
   // stopped in 2024 because its title holds the word "efficacy" (2026-12-26).
+  const phaseAsked = /\bphase\s+([1-4])\b/i.exec(question)?.[1];
   const overlap = (trial: Trial): number => {
     const title = `${trial.title} ${trial.acronym ?? ""}`.toLowerCase();
     const conditions = trial.conditions.join(" ").toLowerCase();
     return [...asked].reduce((s, w) => s + (title.includes(w) ? 2 : conditions.includes(w) ? 1 : 0), 0)
       + (owner && trial.sponsor?.toLowerCase().includes(owner.sponsor.toLowerCase().split(" ")[0]!) ? 2 : 0)
+      + (phaseAsked && trial.phase === `Phase ${phaseAsked}` ? 2 : 0)
       + (forward && unfinished(trial) ? 2 : 0) + Number(trial.phase?.match(/[1-4](?=$)/)?.[0] ?? 0) / 2;
   };
   const ranked = [...gotTrials].sort((a, b) => overlap(b) - overlap(a));

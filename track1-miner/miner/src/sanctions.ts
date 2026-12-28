@@ -15,7 +15,7 @@ import { askedName, asksFuture } from "./sanctions-asked";
 import { CORE_LISTS, OPTIONAL_LISTS, sanctionsLists, type Edition, type ListedParty, type ListName, type SanctionsLists } from "./sanctions-lists";
 import { DESCRIPTORS, editDistance, hasInvisible, nameTokens, stripInvisible, TITLES } from "./sanctions-names";
 import { hasOtherScript, nativeHits } from "./sanctions-native";
-import { closeWords, cutShort, numbersDiffer, soundsAlike, spelledAlike, telling, withoutShipPrefix, wordIndexOf } from "./sanctions-words";
+import { closeWords, cutShort, numbersDiffer, soundsAlike, spelledAlike, telling, withoutShipPrefix, withoutStateForm, wordIndexOf } from "./sanctions-words";
 import { asksInSentence, carriesSentence, describedName, isWholeName, nameParts, proseNames, vesselNumberOnly, LISTED, listedNames } from "./sanctions-prose";
 
 export { nameTokens };
@@ -351,6 +351,8 @@ export interface Match {
   list: string; id: string; name: string; matched_name: string; type: string; programs: string[];
   score: number; dob_years: number[]; dob_check: "agrees" | "differs" | "not_given" | "not_listed";
   nationalities: string[]; listed_on: string | null; url: string | null;
+  /** The entry holds the one-word name inside a longer one; shown for review beside a match on another list. */
+  inside_longer_name?: true;
 }
 
 export interface SanctionsResult {
@@ -395,8 +397,7 @@ export function screenParties(subject: Subject, lists: SanctionsLists): Match[] 
   // reading that misses. screenSanctions refuses a subject over MAX_WORDS;
   // the cap here only bounds direct callers.
   const readings = hasInvisible(subject.name) ? [false, true] : [false];
-  const bareShip = withoutShipPrefix(subject.name);
-  const texts = bareShip ? [subject.name, bareShip] : [subject.name];
+  const texts = [subject.name, withoutShipPrefix(subject.name), withoutStateForm(subject.name)].filter((t): t is string => t !== null);
   const wants = [...new Map((["auto", "phonetic", "lookalike"] as const).flatMap((f) => readings.flatMap((gap) => texts.map((text) => {
     const t = nameTokens(text, f, gap).slice(0, MAX_WORDS);
     return [t.join(" "), t] as const;
@@ -418,6 +419,12 @@ export function screenParties(subject: Subject, lists: SanctionsLists): Match[] 
         if (v > score) { score = v; matched = k === 0 ? p.name : p.aliases[k - 1]!; }
       });
     });
+    for (const { k, tokens } of ix.stateForms.get(i) ?? []) {
+      for (const want of wants) {
+        const v = nameScore(want, tokens, true);
+        if (v > score) { score = v; matched = k === 0 ? p.name : p.aliases[k - 1]!; }
+      }
+    }
     // A title or legal form is typed by the caller, so it must not hide a listing (security review, 2026-12-05): a hit of the
     // other type stays, capped below MATCH, and is reported as a possible match.
     if (crossType) score = Math.min(score, MATCH - 0.01);
@@ -964,6 +971,8 @@ async function screenSubject(subject: Subject, question: string, nameParam: stri
   // The five best, and the best of each list they leave out: a question about one list needs that list's entry.
   const matches = hits.slice(0, 5);
   for (const m of hits.slice(5)) if (!matches.some((x) => x.list === m.list)) matches.push(m);
+  // A list that carries the name only inside a longer one is shown beside the lists that carry it whole.
+  if ((matches[0]?.score ?? 0) >= MATCH) for (const m of wordHits(subject, lists).matches) if (!matches.some((x) => x.list === m.list)) matches.push({ ...m, inside_longer_name: true });
   const best = matches[0];
   // Several different people of one list matching equally, and nothing (a birth year) to tell them apart: naming one of them
   // as "the match" would be a guess. Copies of one person on other lists are other lists, not other people.

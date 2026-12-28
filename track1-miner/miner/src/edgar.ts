@@ -7,7 +7,7 @@
  * SEC refuses anonymous clients; this descriptive user agent, with no email in
  * it, was answered 200 on 2026-09-15 and 2026-10-13 (fundamentals.ts).
  */
-import { nameScore, nameTokens } from "./sanctions";
+import { filerTokens, isFiller, listedAlike, listedFilers, sameWords, type Filer, type TickerRow } from "./filer-names";
 
 const UA = "livecert-miner/1.0 (+https://miner-wine.vercel.app)";
 const TIMEOUT_MS = Number(process.env.EDGAR_TIMEOUT_MS ?? 5_000);
@@ -66,25 +66,7 @@ async function getJson(url: string): Promise<unknown | null> {
   return r.json();
 }
 
-/** Words a registrant's title may add to a brand without becoming another name ("AMAZON COM INC" is the brand Amazon). */
-const BRAND_FILLER = new Set(["com", "dot", "company", "co", "the", "group", "holdings", "international", "intl", "corporation", "incorporated"]);
-
-/** Household names whose registrant is titled otherwise, to the ticker. */
-const EVERYDAY: Record<string, string> = {
-  jpmorgan: "JPM", jpmorganchase: "JPM", google: "GOOGL", facebook: "META", goldman: "GS", berkshire: "BRK-B", exxon: "XOM",
-};
-
-/**
- * Words that make a longer title the same company only when one listed filer fits: "Coinbase" was read as COINBASE INC., whose
- * last filing is a 2013 Form D, and not as Coinbase Global, Inc. (production, 2026-12-25).
- */
-const WIDER_FILLER = new Set([...BRAND_FILLER, "global", "platforms", "technologies", "technology", "systems", "entertainment", "worldwide", "brands", "motors", "class"]);
-
-type TickerRow ={ cik: number; ticker: string; title: string; tokens: string[] };
 let tickers: Promise<TickerRow[]> | null = null;
-
-/** A filer's name as tokens; German "Aktiengesellschaft" is the legal form "AG" (SIEMENS AG and SIEMENS AKTIENGESELLSCHAFT). */
-const filerTokens = (name: string): string[] => nameTokens(name.replace(/\baktiengesellschaft\b/gi, "AG"));
 
 const decode =(t: string): string => t.replace(/<[^>]*>/g, " ").replace(/&amp;/g, "&").replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim();
 
@@ -118,19 +100,8 @@ export function parseFilerSearch(html: string): Array<{ cik: number; title: stri
   return one ? [{ cik: Number(one[2]), title: decode(one[1]!) }] : [];
 }
 
-/**
- * A ticker or a company name to its CIK. A ticker is taken as given; a name
- * must match a filer's title closely (0.92, legal forms ignored). `undefined`
- * is an outage, `null` is no such filer. With `search`, a name the ticker file does not hold is looked up on EDGAR's
- * company search, so non-ticker filers resolve.
- */
-export async function resolveCik(subject: string, search = false): Promise<{ cik: number; title: string } | null | undefined> {
-  const all = await resolveCiks(subject, search);
-  return all === undefined ? undefined : all?.[0] ?? null;
-}
-
-/** Every filer the subject names, best match first (at most three): "Siemens AG" is two EDGAR registrants. */
-export async function resolveCiks(subject: string, search = false): Promise<Array<{ cik: number; title: string }> | null | undefined> {
+/** SEC's ticker file in its own order, read once per instance. `undefined` is an outage. */
+async function listed(): Promise<TickerRow[] | undefined> {
   tickers ??= getJson("https://www.sec.gov/files/company_tickers.json").then((j) => {
     const rows = Object.values((j ?? {}) as Record<string, { cik_str?: number; ticker?: string; title?: string }>)
       .filter((r) => r.ticker && Number.isFinite(r.cik_str))
@@ -138,13 +109,28 @@ export async function resolveCiks(subject: string, search = false): Promise<Arra
     if (rows.length < 1_000) throw new Error("ticker file unreadable");
     return rows;
   });
-  let rows: TickerRow[];
   try {
-    rows = await tickers;
+    return await tickers;
   } catch {
     tickers = null;
     return undefined;
   }
+}
+
+/** A ticker or a company name to its CIK, or null when no filer has that name. See `resolveCiks`. */
+export async function resolveCik(subject: string, search = false): Promise<Filer | null | undefined> {
+  const all = await resolveCiks(subject, search);
+  return all === undefined ? undefined : all?.[0] ?? null;
+}
+
+/**
+ * Every filer the subject names (at most three): "Siemens AG" is two EDGAR registrants. `undefined` is an outage, `null` is no
+ * such filer. A listed company comes first (filer-names.ts). With `search`, a brand may stand for a longer title, and a name the
+ * ticker file does not hold is looked up on EDGAR's company search, where only the same words count.
+ */
+export async function resolveCiks(subject: string, search = false): Promise<Filer[] | null | undefined> {
+  const rows = await listed();
+  if (!rows) return undefined;
   const s = subject.trim();
   // A CIK as given ("CIK 0002013810", "0002013810"): Form D filers (funds, LLCs) are not in the ticker file, and the
   // network asks for them by CIK every hour (2026-12-03 audit). EDGAR's own index names the filer.
@@ -153,47 +139,19 @@ export async function resolveCiks(subject: string, search = false): Promise<Arra
     const cik = Number(ck[1] ?? ck[2]);
     if (cik > 0) return [{ cik, title: rows.find((r) => r.cik === cik)?.title ?? `CIK ${String(cik).padStart(10, "0")}` }];
   }
-  if (/^[A-Z]{1,5}(?:[.-][A-Z])?$/.test(s)) {
-    const t = rows.find((r) => r.ticker === s.replace(".", "-"));
-    if (t) return [{ cik: t.cik, title: t.title }];
-  }
-  // Everyday names no filer title carries: "JPMorgan" found no registrant and was answered from the Federal Register.
-  const known = EVERYDAY[s.toLowerCase().replace(/[^a-z]/g, "")];
-  const row = known ? rows.find((r) => r.ticker === known) : undefined;
-  if (row) return [{ cik: row.cik, title: row.title }];
+  const hit = listedFilers(rows, s, search);
   const want = filerTokens(s);
-  const best = (list: Array<{ cik: number; title: string; tokens: string[] }>): Array<{ cik: number; title: string }> => {
-    const seen = new Set<number>();
-    const ranked = list.map((r) => ({ cik: r.cik, title: r.title, score: nameScore(want, r.tokens) }))
-      .filter((r) => r.score >= 0.92 && !seen.has(r.cik) && seen.add(r.cik))
-      .sort((a, b) => b.score - a.score);
-    // Only names that match as well as the best one are candidates: a worse match is another company, and is not used
-    // in place of the best one because it happens to have filed the form asked.
-    return ranked.filter((r) => r.score >= (ranked[0]?.score ?? 0) - 1e-9).slice(0, 3).map(({ cik, title }) => ({ cik, title }));
-  };
-  const listed = best(rows);
-  // A brand name: "Amazon" for "AMAZON COM INC" (held-out H133, 2026-12-06). Taken only when the name matched nothing as written and the
-  // title adds nothing but generic words, so "Ford" is still not "FORD MOTOR CO".
-  if (!listed.length && want.length) {
-    const extended = (filler: Set<string>): TickerRow[] => {
-      const seen = new Set<number>();
-      return rows.filter((r) => r.tokens.length > want.length && want.every((w, i) => r.tokens[i] === w)
-        && r.tokens.slice(want.length).every((t) => filler.has(t)) && !seen.has(r.cik) && seen.add(r.cik));
-    };
-    const plain = extended(BRAND_FILLER);
-    const wider = plain.length ? [] : extended(WIDER_FILLER);
-    const brand = plain.length ? plain : wider.length === 1 ? wider : [];
-    if (brand.length) return brand.slice(0, 3).map(({ cik, title }) => ({ cik, title }));
-  }
-  if (listed.length || !search || want.length === 0) return listed.length ? listed : null;
+  if (hit.length || !search || !want.length) return hit.length ? hit : null;
   // Searched without the legal form: EDGAR matches the text, and "siemens ag" misses SIEMENS AKTIENGESELLSCHAFT.
-  const found = await searchFilers(want.join(" "));
-  // The search being down leaves the ticker file's answer (no match), as before this fallback existed: a product or
-  // drug name still reaches the Federal Register, and the SEC outage case is the ticker file's own.
-  if (found === undefined) return null;
-  const hit = best(found.map((r) => ({ ...r, tokens: filerTokens(r.title) })));
-  return hit.length ? hit : null;
+  // A search that did not answer, twice, is an outage: "No SEC registrant matching Nordstrom" was said of a failed read (2026-12-29).
+  const answered = await searchFilers(want.join(" ")) ?? await searchFilers(want.join(" "));
+  if (!answered) return undefined;
+  const found = answered.filter((r) => sameWords(filerTokens(r.title), want)).slice(0, 3);
+  return found.length ? found : null;
 }
+
+/** Listed companies whose titles begin with a name that settles on none of them. */
+export const alikeFilers = async (subject: string): Promise<Filer[]> => listedAlike((await listed()) ?? [], subject);
 
 /**
  * The one listed filer whose name begins with the subject's first two words, for a subsidiary that files nothing itself: "Circle
@@ -202,7 +160,7 @@ export async function resolveCiks(subject: string, search = false): Promise<Arra
 export async function relatedFiler(subject: string): Promise<{ cik: number; title: string } | null> {
   const want = filerTokens(subject);
   const rows = await (tickers ?? Promise.resolve([])).catch(() => [] as TickerRow[]);
-  if (want.length < 2 || want.slice(0, 2).some((w) => w.length < 4 || BRAND_FILLER.has(w) || WIDER_FILLER.has(w))) return null;
+  if (want.length < 2 || want.slice(0, 2).some((w) => w.length < 4 || isFiller(w))) return null;
   const found = new Map(rows.filter((r) => r.tokens[0] === want[0] && r.tokens[1] === want[1]).map((r) => [r.cik, r.title]));
   return found.size === 1 ? { cik: [...found.keys()][0]!, title: [...found.values()][0]! } : null;
 }

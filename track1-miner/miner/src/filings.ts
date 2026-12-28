@@ -10,7 +10,7 @@
  * Only EDGAR is read; exchange disclosures elsewhere are named as not covered.
  */
 import { cyberFilings } from "./cyber-filings";
-import { olderFilings, relatedFiler, resolveCiks, submissions, type EdgarCompany, type Filing } from "./edgar";
+import { alikeFilers, olderFilings, relatedFiler, resolveCiks, submissions, type EdgarCompany, type Filing } from "./edgar";
 import { federalRegisterFilings } from "./fedreg-filings";
 import { alsoAsked, asOf, asksCyberFilers, cikGiven, dayRange, formsListed, periodEnded, withoutDates } from "./filings-question";
 import { isLegalEntityName } from "./registry";
@@ -26,6 +26,7 @@ const OTHER_REGULATOR = /\b(?:FCA|RNS|SEDAR|SEBI|BSE|NSE|LSE|ASX|HKEX|ESMA|Compa
  */
 export interface FilingAsk { company: string; form: string | null; since: string | null; until?: string; latest: boolean; fiscal_year?: number;
   /** A figure was asked for a year ("total revenue in fiscal 2024"): the annual report is the filing. */ annual?: boolean;
+  /** "Annual report" in words: a 10-K, or the 20-F or 40-F a foreign issuer files instead. */ annual_report?: boolean;
   /** Several forms asked together; `form` is then null. */ forms?: string[];
   /** The day the period a filing covers ended. */ period_end?: string;
   /** Nothing filed after this day counts, and no window starts there. */ as_of?: string }
@@ -83,7 +84,7 @@ const METRIC = /\b(?:revenues?|net\s+sales|net\s+income|profit|earnings|operatin
 const METRIC_WORD = /^(?:the|a|total|net|annual|operating|gross|reported|quarterly|diluted)$/i;
 const PERIODISH = /^(?:(?:the\s+)?(?:fiscal|FY|year|quarter|last|past|period|calendar|first|second|third|fourth)\b|\d{4}\b|Q[1-4]\b)/i;
 
-const FORM = /\b(10-K|10-Q|8-K|20-F|6-K|40-F|S-1|S-3|S-4|F-1|DEF\s?14A|13F-HR|11-K|10-KT|SCHEDULE\s+13[DG])(\/A)?\b/i;
+const FORM = /\b(10-K|10-Q|8-K|20-F|6-K|40-F|S-1|S-3|S-4|F-1|DEF\s?14A|13F-HR|11-K|10-KT|SCHEDULE\s+13[DG])(\/A)?s?\b/i;
 const FORM_D = /\bform\s+D(\/A)?(?![\w-])/i;
 /** Forms 3, 4 and 5 (insider holdings and trades), filed under the issuer as well. A digit, so read only as "Form 4". */
 const FORM_INSIDER = /\bform\s+([345])(\/A)?(?![\w-])/i;
@@ -159,7 +160,9 @@ export function filingAsk(question: string, companyParam = "", formParam = "", n
   // Form D (exempt offerings) is a single letter, so it is read only as "form D" or a bare "D" parameter.
   const dm = fm ? null : formParam.match(/^\s*D(\/A)?\s*$/i) ?? `${companyParam} ${q}`.match(FORM_D);
   const insider = fm ? null : formParam.match(/^\s*([345])(\/A)?\s*$/i) ?? `${companyParam} ${q}`.match(FORM_INSIDER);
-  const form = named ?? (insider ? `${insider[1]}${insider[2] ? "/A" : ""}` : null) ?? (dm ? `D${dm[1] ? "/A" : ""}` : null) ?? (/\bannual report\b/i.test(q) ? "10-K" : /\bquarterly report\b/i.test(q) ? "10-Q"
+  const spelled = named ?? (insider ? `${insider[1]}${insider[2] ? "/A" : ""}` : null) ?? (dm ? `D${dm[1] ? "/A" : ""}` : null);
+  const annualReport = !spelled && !forms.length && /\bannual\s+reports?\b/i.test(`${formParam} ${q}`);
+  const form = spelled ?? (annualReport ? "10-K" : /\bquarterly report\b/i.test(q) ? "10-Q"
     : /\bcurrent report\b/i.test(q) ? "8-K" : /\bproxy\b/i.test(q) ? "DEF 14A" : null);
   const period = periodParam.trim().slice(0, 200);
   const periodRel = period ? windowStart(`in the ${period.replace(/^(?:(?:in|over|during|within|for)\s+)?(?:the\s+)?/i, "")}`, now) : null;
@@ -187,7 +190,7 @@ export function filingAsk(question: string, companyParam = "", formParam = "", n
     .replace(/^(?:please\s+)?(?:summari[sz]e|show(?:\s+me)?|give\s+me|get|find|list|describe|explain|check|review|tell\s+me\s+about)\s+(?=\S)/i, "")
     .replace(/\s+(?:last|recently|just|already|ever|most\s+recently)$/i, "").trim();
   return { company, form: forms.length ? null : form, since, ...(until ? { until } : {}), latest: !since && !fy && !ended, ...(forms.length ? { forms } : {}),
-    ...(ended ? { period_end: ended } : {}), ...(until_day ? { as_of: until_day } : {}), ...(fy ? { fiscal_year: fy } : {}), ...(annual && fy ? { annual: true } : {}) };
+    ...(ended ? { period_end: ended } : {}), ...(until_day ? { as_of: until_day } : {}), ...(fy ? { fiscal_year: fy } : {}), ...(annual && fy ? { annual: true } : {}), ...(annualReport ? { annual_report: true } : {}) };
 }
 
 /**
@@ -338,6 +341,11 @@ export interface FilingResult {
 /** EDGAR's submissions index returns at least a year of filings, or the newest 1,000. */
 const INDEX_CAP = 1_000;
 const LISTED = 100;
+/** The forms an annual report is filed on, by US and foreign issuers. */
+const ANNUAL = ["10-K", "20-F", "40-F", "10-KT"];
+/** A filer with nothing in the years before the day asked about is not taken for the company named. */
+const SILENT_YEARS = 2;
+const yearsBefore = (day: string, n: number): string => `${Number(day.slice(0, 4)) - n}${day.slice(4)}`;
 
 /** "10-Q filed 2026-10-31 for the period ended 2026-09-27", "8-K filed 2026-10-30, items 2.02, 9.01". Pure. */
 export function filingTitle(f: Filing): string {
@@ -444,6 +452,11 @@ export async function monitorFilings(question: string, companyParam = "", formPa
       reason: `${other} disclosures are not covered: only SEC EDGAR and the US Federal Register are read, and no SEC registrant matching ${ask.company} was found, so no count is given.` };
   }
   if (ciks === null) {
+    const alike = await alikeFilers(ask.company);
+    if (alike.length > 1 || (alike.length && (ask.form || ask.forms))) {
+      return { ...base, verdict: "unknown", confidence: 0, error: "ambiguous_company",
+        reason: `No SEC registrant is named just ${ask.company}, and listed companies whose names begin with it include ${series(alike.map((a) => a.title.replace(/\.$/, "")), "and")}. None was assumed: ask with the full name, the ticker or the CIK.` };
+    }
     // A product, drug or concern rather than an SEC registrant: count the Federal Register documents that name it.
     // A company that is no registrant has no filings; documents that merely name it are not its own ("OpenAI"
     // was answered "filed", 5, from Federal Register mentions, 2026-12-25). A question about mentions still gets them.
@@ -458,7 +471,6 @@ export async function monitorFilings(question: string, companyParam = "", formPa
     return { ...base, verdict: "not_found", confidence: 0.6, filings: [], urls: [], counted_since: ask.since,
       reason: `No SEC registrant matching ${ask.company} was found, so it has no EDGAR filings to report.${notCovered ? ` ${notCovered}` : " Issuers that file only with regulators outside the US are not covered."}` };
   }
-  const ANNUAL = ["10-K", "20-F", "40-F", "10-KT"];
   // "Did Intel file an 8-K about a CEO change?" was a yes on its count of every 8-K (2026-12-25).
   const named = ask.form === null || ask.form === "8-K" ? askedItem(question) : null;
   // "8-Ks in the last 12 months, including any Item 1.05": every 8-K is asked for, and which of them carry the item.
@@ -466,7 +478,7 @@ export async function monitorFilings(question: string, companyParam = "", formPa
   const item = beside ? null : named;
   const hasItem = (f: Filing): boolean => !item || (f.form.startsWith("8-K") && f.items.some((i) => i.item === item[0]));
   const ofForm = (f: Filing): boolean => hasItem(f) &&
-    (ask.forms ? ask.forms.includes(f.form) : ask.form ? isForm(f.form, ask.form) : item ? true : ask.annual ? ANNUAL.includes(f.form) : MATERIAL.has(f.form));
+    (ask.forms ? ask.forms.includes(f.form) : ask.annual_report ? ANNUAL.includes(f.form) : ask.form ? isForm(f.form, ask.form) : item ? true : ask.annual ? ANNUAL.includes(f.form) : MATERIAL.has(f.form));
   // A name can be two registrants ("Siemens AG": an investor filing 13Fs, and the issuer that filed 20-Fs until it
   // deregistered): the one with the newest filing of the form asked is the answer.
   const read = await Promise.all(ciks.map(async (c) => ({ c, co: await submissions(c.cik) })));
@@ -478,6 +490,16 @@ export async function monitorFilings(question: string, companyParam = "", formPa
     return { ...base, verdict: "unknown", confidence: 0, error: "upstream_unavailable",
       reason: `${ciks[0]!.title}'s filing index could not be read from SEC EDGAR. This is an availability problem, not a finding that nothing was filed.` };
   }
+  const newest = co.filings[0]?.filed ?? "";
+  const asOfDay = ask.until ?? ask.period_end ?? ask.as_of ?? (ask.fiscal_year ? `${ask.fiscal_year}-12-31` : now.toISOString().slice(0, 10));
+  // COSTCO CO INC last filed in 1999 and is not the Costco asked about today: a namesake long silent is named, not answered for.
+  if (!given && !readable.some((r) => (r.co.filings[0]?.filed ?? "") >= yearsBefore(asOfDay, SILENT_YEARS))) {
+    return { ...base, verdict: "not_found", confidence: 0.6, filings: [], urls: [], counted_since: ask.since,
+      reason: `No registrant named ${ask.company} files with the SEC now. EDGAR's only match, ${co.name} (CIK ${co.cik}), ${newest ? `made its last filing of any kind on ${newest}` : "lists no filings"}; it may be another company of that name, so nothing is reported for it. To read it all the same, ask with CIK ${co.cik}.` };
+  }
+  // "Annual report" is the form this issuer files: ASML's is a 20-F (it was answered "has filed no 10-K", 2026-12-28).
+  if (ask.annual_report) { ask.form = co.filings.find((f) => ANNUAL.includes(f.form))?.form ?? "10-K"; base.form_asked = ask.form; }
+  const readAs = chosen?.c.read_as ? ` "${ask.company}" was read as ${co.name}, the large listed company whose name contains it.` : "";
   // The recent index holds at least a year or 1,000 filings; a fiscal year or window older than its oldest entry is
   // read from the older index files, so an old year is not "not filed" for being out of range.
   const windowStart = ask.since ?? (ask.fiscal_year ? `${ask.fiscal_year}-01-01` : null);
@@ -530,12 +552,14 @@ export async function monitorFilings(question: string, companyParam = "", formPa
   }
   if (!f) {
     const last = co.filings.find(ofForm);
+    const foreign = ask.form === "10-K" || ask.form === "10-Q" ? co.filings.find((x) => x.form === "20-F" || x.form === "40-F") : undefined;
+    const instead = foreign && !last ? ` It is a foreign issuer: its annual report is ${article(foreign.form)}, the latest filed on ${foreign.filed}, and its interim reports are 6-Ks.` : "";
     // Without a window too: Siemens AG has no 10-K or 8-K but filed a 13F-HR on 2026-11-10, and "filed anything" is yes (audit 2026-12-05).
     const others = !ask.form && !ask.forms && counted.length
       ? `; it made ${counted.length} other EDGAR filing${counted.length === 1 ? "" : "s"}${ask.since ? " in that window" : " among its recent filings"}, the latest ${article(counted[0]!.form)} on ${counted[0]!.filed}` : "";
     return { ...base, ...ident, verdict: "not_filed", confidence: 0.85, filing: last ?? null,
       reason: `${stoodIn}${no}${co.name} has filed no ${what === "material filing" ? "material filing" : what}${fiscal}${ask.since ? ` ${span}` : " among its recent EDGAR filings"}` +
-        `${others}${last ? `; its last${ask.form || ask.forms ? "" : " material"} one was filed on ${last.filed}${last.period ? ` for the period ended ${last.period}` : ""}` : ""}.${covered}${notCovered ? ` ${notCovered}` : ""}` };
+        `${others}${last ? `; its last${ask.form || ask.forms ? "" : " material"} one was filed on ${last.filed}${last.period ? ` for the period ended ${last.period}` : ""}` : ""}.${instead}${covered}${readAs}${notCovered ? ` ${notCovered}` : ""}` };
   }
   let figures: { current: Figures; prior: Figures | null } | null = null;
   const amended = f.form.endsWith("/A");
@@ -606,6 +630,6 @@ export async function monitorFilings(question: string, companyParam = "", formPa
     ...base, ...ident, verdict: "filed", confidence: 0.95, filing: f, figures: c ?? null, prior_year_figures: p ?? null,
     ...(amendment !== undefined ? { amendment } : {}),
     reason: `${stoodIn}${dated1}${reportLead}${itemLead}${figureLead}${yes}${dated1 ? `The latest, ${article(f.form)}, was filed` : lead} on ${f.filed}${accepted}${ask.period_end && !ask.since ? "" : dated}, accession ${f.accession}.${besides}${dated1 ? "" : dates}${items}${numbers}` +
-      comparison + `${covered} Filing: ${f.url}${notCovered ? ` ${notCovered}` : ""}`,
+      comparison + `${covered}${readAs} Filing: ${f.url}${notCovered ? ` ${notCovered}` : ""}`,
   };
 }

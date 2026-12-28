@@ -4,7 +4,7 @@ import { resolveCik } from "../src/edgar";
 
 // Held-out H133 (2026-12-06): "What is Amazon's most recent 10-Q filing?" answered "No SEC registrant matching Amazon was found".
 // The registrant's title is "AMAZON COM INC": the brand name is the title less the legal form and ".com". A brand matches a title only when
-// every other word of the title is generic; "Ford" is still not "FORD MOTOR CO" (a different brand reading, recorded in G424).
+// every other word of the title is generic.
 
 function stubTickers(): () => void {
   const original = globalThis.fetch;
@@ -33,7 +33,8 @@ test("a brand name resolves to its registrant when the title adds only generic w
 
 test("a brand match never takes a registrant whose title adds a distinguishing word", async (t) => {
   t.after(stubTickers());
-  // "FORD MOTOR CO" and "Amazon Wireless Holdings Of Texas" carry words that make them other names than the brand asked for.
+  // Without `search` (the company register's lookup of a legal name) a brand is not stretched to "FORD MOTOR CO"; with it, it is.
   assert.equal(await resolveCik("Ford"), null);
+  assert.equal((await resolveCik("Ford", true))?.cik, 37996);
   assert.equal(await resolveCik("Wireless"), null);
 });

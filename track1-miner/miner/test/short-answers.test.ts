@@ -13,8 +13,8 @@ const CASES: [string, Record<string, unknown>, string[]][] = [
     ["answer", "checked_at", "issues", "source", "summary", "verdict", "vulnerability_count"]],
   ["/headlines", { ...base, verdict: "headlines", topic: "x", top_headline: "h1", headlines: [1, 2, 3, 4].map((i) => ({ title: `h${i}`, source: "s" })), urls: ["1", "2", "3", "4"], window: "w" },
     ["answer", "checked_at", "headlines", "summary", "top_headline", "topic", "urls", "verdict", "window"]],
-  ["/vuln-triage", { ...base, verdict: "ranked", cve_id: "CVE-1", cvss_base_score: 10, priority_order: ["CVE-1"], findings: [] },
-    ["answer", "checked_at", "cve_id", "cvss_base_score", "priority_order", "sources", "summary", "verdict"]],
+  ["/vuln-triage", { ...base, excluded: [{ cve_id: "CVE-2", why: "rejected" }], verdict: "ranked", cve_id: "CVE-1", cvss_base_score: 10, priority_order: ["CVE-1"], findings: [] },
+    ["answer", "checked_at", "cve_id", "cvss_base_score", "excluded", "priority_order", "sources", "summary", "verdict"]],
 ];
 
 for (const [path, body, keys] of CASES) {

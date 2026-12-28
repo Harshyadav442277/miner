@@ -14,6 +14,8 @@ export interface Trial {
   completion: string | null;
   /** The registry's condition list: where a trial names its disease when the title does not (G200). */
   conditions: string[];
+  /** What is tested, under every name the record gives it: a title may hold only a code. */
+  interventions?: string[];
   acronym?: string | null;
   sponsor?: string | null;
   enrollment?: number | null;
@@ -30,6 +32,7 @@ export interface CtStudy {
     sponsorCollaboratorsModule?: { leadSponsor?: { name?: string } };
     designModule?: { phases?: string[]; enrollmentInfo?: { count?: number } };
     conditionsModule?: { conditions?: string[] };
+    armsInterventionsModule?: { interventions?: Array<{ name?: string; otherNames?: string[] }> };
   };
 }
 
@@ -50,6 +53,7 @@ export function readTrial(s: CtStudy): Trial | null {
     phase: humanPhase(p?.designModule?.phases ?? []),
     completion: p?.statusModule?.primaryCompletionDateStruct?.date ?? null,
     conditions: p?.conditionsModule?.conditions ?? [],
+    ...(p?.armsInterventionsModule?.interventions?.length ? { interventions: p.armsInterventionsModule.interventions.flatMap((x) => [x.name ?? "", ...(x.otherNames ?? [])]).filter(Boolean) } : {}),
     acronym: p?.identificationModule?.acronym ?? null,
     sponsor: p?.sponsorCollaboratorsModule?.leadSponsor?.name ?? null,
     enrollment: p?.designModule?.enrollmentInfo?.count ?? null,

@@ -30,6 +30,7 @@
  * the differentiator, and it is what the question asks for.
  */
 
+import { affectedVersions } from "./cve-affected";
 import { lookupCveProgram } from "./cve-program";
 import type { VersionRange } from "./cve-question";
 
@@ -51,6 +52,8 @@ export interface CveResult {
   affected_versions?: string | null;
   affected_ranges?: VersionRange[];
   other_products_affected?: number;
+  /** When the question's word fits several products of the record, each with its versions. */
+  matching_products?: string[];
   cwe?: string[];
   status?: string | null;
   published?: string | null;
@@ -78,107 +81,6 @@ export function malformedCveId(text: string): string | null {
   const s = String(text ?? "");
   if (cveId(s)) return null;
   return s.match(/\bCVE[-\s]?\d{0,4}(?:-\d{0,3})?\b/i)?.[0] ?? null;
-}
-
-interface CpeMatch {
-  vulnerable?: boolean; criteria: string;
-  versionStartIncluding?: string; versionStartExcluding?: string;
-  versionEndIncluding?: string; versionEndExcluding?: string;
-}
-
-/**
- * Turn NVD's CPE configuration into the affected versions a person asked for.
- *
- * Two problems make this more than a field read, and they are why the
- * incumbents leave it null. First, a widely-affecting CVE lists hundreds of
- * entries: CVE-2021-44228 has 373 across 143 vendor:product pairs, nearly all
- * of them Siemens and Cisco appliances that merely bundle Log4j. Naming those
- * would be true and useless, and would consume the whole conversion budget.
- * Second, versions appear both as exact strings and as half-open ranges.
- *
- * The product is chosen by the CVE's own description: the description names the
- * software the record is about, so a vendor:product mentioned there is ranked
- * above one that is not. On CVE-2021-44228 that scores `apache:log4j` at 15 and
- * all 142 other products at 0.
- */
-export function affectedVersions(configurations: unknown, description: string):
-  { product: string | null; versions: string; otherProducts: number; allVersions?: string; ranges?: VersionRange[] } {
-  const desc = String(description ?? "").toLowerCase();
-  const matches: CpeMatch[] = [];
-  for (const cfg of (configurations as Array<{ nodes?: Array<{ cpeMatch?: CpeMatch[] }> }> | undefined) ?? []) {
-    for (const node of cfg.nodes ?? []) {
-      for (const m of node.cpeMatch ?? []) if (m.vulnerable !== false) matches.push(m);
-    }
-  }
-  if (matches.length === 0) return { product: null, versions: "", otherProducts: 0 };
-
-  const byProduct = new Map<string, CpeMatch[]>();
-  for (const m of matches) {
-    const parts = m.criteria.split(":");
-    const key = `${parts[3]}:${parts[4]}`;
-    if (!byProduct.has(key)) byProduct.set(key, []);
-    byProduct.get(key)!.push(m);
-  }
-
-  const rank = (key: string): number => {
-    const [vendor, product] = key.split(":");
-    const name = (product ?? "").replace(/_/g, " ");
-    return (name && desc.includes(name) ? 10 : 0) + (vendor && desc.includes(vendor) ? 5 : 0);
-  };
-  const ordered = [...byProduct.keys()]
-    .map((k) => [k, rank(k), byProduct.get(k)!.length] as const)
-    .sort((a, b) => b[1] - a[1] || b[2] - a[2]);
-  const [best] = ordered;
-  if (!best) return { product: null, versions: "", otherProducts: 0 };
-
-  const [vendor, product] = best[0].split(":");
-  const label = `${vendor} ${product}`.replace(/_/g, " ");
-
-  // Exact versions and ranges are rendered separately: "5.6.0 and 5.6.1" reads
-  // as a list, "2.0.1 up to but not including 2.3.1" reads as a bound, and
-  // collapsing the two loses which one the record actually states.
-  const exact = new Set<string>();
-  const ranges: string[] = [];
-  const bounds: VersionRange[] = [];
-  for (const m of byProduct.get(best[0])!) {
-    const cpe = m.criteria.split(":");
-    // The update field names a pre-release: four 2.0 entries read as one "2.0".
-    const v = cpe[6] && cpe[6] !== "*" && cpe[6] !== "-" && cpe[5] !== "*" && cpe[5] !== "-" ? `${cpe[5]}-${cpe[6]}` : cpe[5];
-    const lo = m.versionStartIncluding ?? m.versionStartExcluding;
-    const hi = m.versionEndIncluding ?? m.versionEndExcluding;
-    if (lo || hi) {
-      const from = m.versionStartIncluding ? `from ${lo}`
-        : m.versionStartExcluding ? `after ${lo}` : "";
-      const to = m.versionEndIncluding ? `up to and including ${hi}`
-        : m.versionEndExcluding ? `up to but not including ${hi}` : "";
-      const text = [from, to].filter(Boolean).join(" ");
-      if (text && !ranges.includes(text)) {
-        ranges.push(text);
-        bounds.push({ ...(lo ? { from: lo, fromIncluded: !!m.versionStartIncluding } : {}), ...(hi ? { to: hi, toIncluded: !!m.versionEndIncluding } : {}) });
-      }
-    } else if (v && v !== "*" && v !== "-") {
-      exact.add(v);
-    }
-  }
-  const sortedExact = [...exact].sort((a, b) =>
-    a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" }));
-  const parts: string[] = [];
-  if (sortedExact.length) {
-    parts.push(sortedExact.length === 1 ? sortedExact[0]!
-      : `${sortedExact.slice(0, -1).join(", ")} and ${sortedExact.at(-1)}`);
-  }
-  // Two ranges characterise a record; beyond that the sentence stops being an
-  // answer and becomes a changelog. CVE-2021-44228 has three, and listing all
-  // of them pushed the answer to 96 words against a ~32-word scoring budget.
-  const allVersions = [...parts, ...(ranges.length ? [ranges.slice(0, 6).join(", and ") + (ranges.length > 6 ? `, and ${ranges.length - 6} more` : "")] : [])].join(", plus ");
-  if (ranges.length) {
-    const shown = ranges.slice(0, 2).join(", and ");
-    const rest = ranges.length - 2;
-    parts.push(rest > 0 ? `${shown}, and ${rest} further range${rest === 1 ? "" : "s"}` : shown);
-  }
-
-  return { product: label, versions: parts.join(", plus "), otherProducts: byProduct.size - 1, allVersions,
-    ranges: [...sortedExact.map((e) => ({ exact: e })), ...bounds] };
 }
 
 interface Metric { type?: string; source?: string; cvssData?: { baseScore?: number; baseSeverity?: string; version?: string }; baseSeverity?: string }
@@ -281,7 +183,7 @@ export async function nvdMirror(id: string): Promise<Record<string, unknown> | n
   }
 }
 
-export async function lookupCve(id: string, wanted: string | null = null): Promise<CveResult> {
+export async function lookupCve(id: string, wanted: string | null = null, question = ""): Promise<CveResult> {
   let body: { vulnerabilities?: Array<{ cve: Record<string, unknown> }> };
   let mirrored = false;
   // Without a key the NVD nearly always refuses, so the mirror is read alongside it rather than after it.
@@ -372,7 +274,7 @@ export async function lookupCve(id: string, wanted: string | null = null): Promi
   const sev = pickSeverity(entry.metrics, wanted);
   const missing = wanted && sev && !sev.version.startsWith(wanted)
     ? ` No CVSS v${wanted} score is published for it, so the CVSS ${sev.version} score is given.` : "";
-  const { product, versions, otherProducts, allVersions, ranges } = affectedVersions(entry.configurations, description);
+  const { product, versions, otherProducts, allVersions, ranges, among } = affectedVersions(entry.configurations, description, question);
 
   // Severity clause. A record awaiting analysis genuinely has no score yet, and
   // saying so is the answer — inventing one, or implying the flaw is harmless,
@@ -404,7 +306,7 @@ export async function lookupCve(id: string, wanted: string | null = null): Promi
     severity: sev?.severity ?? null, cvss_score: sev?.score ?? null, cvss_version: sev?.version ?? null,
     scored_by: sev?.source ?? null,
     affected_product: product, affected_versions: allVersions || versions || null, affected_ranges: ranges,
-    other_products_affected: otherProducts,
+    other_products_affected: otherProducts, ...(among ? { matching_products: among } : {}),
     cwe, status: entry.vulnStatus ?? null, published: entry.published ?? null,
     description,
     source: mirrored ? "National Vulnerability Database (fkie-cad mirror, synchronised every two hours)" : "National Vulnerability Database",

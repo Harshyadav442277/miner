@@ -27,6 +27,8 @@ export interface DmarcReport {
   record: string | null;
   found_at: string | null;
   policy: "none" | "quarantine" | "reject" | null;
+  /** The tag `policy` was read from, when it is not p. */
+  policy_tag?: "sp" | "np";
   pct: number | null;
   testing: boolean;
   strict_spf: boolean;
@@ -71,29 +73,33 @@ export function mailDomain(param: string, text: string): string | null {
   return null;
 }
 
-/** A DMARC record's tags, read as the RFC reads them: an unknown or missing p with a report address counts as none. Pure. */
-export function readDmarc(txt: string[], at: string, inherited: boolean): DmarcReport | null {
+/**
+ * A DMARC record's tags, read as the RFC reads them: an unknown or missing p with a report address counts as none. A subdomain
+ * inherits sp before p, and a name that is not in DNS (`missing`) np before both. Pure.
+ */
+export function readDmarc(txt: string[], at: string, inherited: boolean, missing = false): DmarcReport | null {
   const found = txt.filter((t) => /^v\s*=\s*DMARC1\s*(?:;|$)/i.test(t.trim()));
   if (!found.length) return null;
   const tags = new Map(found[0]!.split(";").map((t) => t.split("=")).filter((t) => t.length >= 2).map(([k, ...v]) => [k!.trim().toLowerCase(), v.join("=").trim()] as const));
   const valid = (v?: string): DmarcReport["policy"] => { const p = v?.toLowerCase(); return p === "none" || p === "quarantine" || p === "reject" ? p : null; };
   const reports = (tags.get("rua") ?? "").split(",").map((r) => r.trim().replace(/!.*$/, "")).filter((r) => /^mailto:/i.test(r)).map((r) => r.slice(7));
-  const policy = (inherited ? valid(tags.get("sp")) : null) ?? valid(tags.get("p")) ?? (reports.length ? "none" : null);
+  const tag = (inherited && missing ? ["np", "sp", "p"] : inherited ? ["sp", "p"] : ["p"]).find((k) => valid(tags.get(k)));
+  const policy = (tag ? valid(tags.get(tag)) : null) ?? (reports.length ? "none" : null);
   const pct = tags.has("pct") && /^\d{1,3}$/.test(tags.get("pct")!) ? Math.min(100, Number(tags.get("pct"))) : 100;
   const base = { record: found[0]!, found_at: at, pct, testing: tags.get("t")?.toLowerCase() === "y", strict_spf: tags.get("aspf")?.toLowerCase() === "s", strict_dkim: tags.get("adkim")?.toLowerCase() === "s", reports_to: reports };
   if (found.length > 1) return { ...base, policy: null, problem: `${found.length} DMARC records are published, so receivers ignore them all` };
-  return { ...base, policy, problem: policy ? null : "its p tag is missing or not none, quarantine or reject, so receivers ignore it" };
+  return { ...base, policy, ...(tag && tag !== "p" ? { policy_tag: tag as "sp" | "np" } : {}), problem: policy ? null : "its p tag is missing or not none, quarantine or reject, so receivers ignore it" };
 }
 
 /** The DMARC record that applies: the domain's own, else the nearest parent's. "unread" when a lookup on the way failed. */
-async function dmarcOf(domain: string): Promise<DmarcReport | null | "unread"> {
+async function dmarcOf(domain: string, missing = false): Promise<DmarcReport | null | "unread"> {
   const labels = domain.split(".");
   // Eight names is the walk's own limit; the top-level label alone is never asked.
   const names = labels.slice(0, -1).map((_, i) => labels.slice(i).join(".")).slice(0, 8);
   const answers = await Promise.all(names.map((n) => lookup(`_dmarc.${n}`, "TXT")));
   for (let i = 0; i < names.length; i++) {
     if (!answers[i]) return "unread";
-    const d = readDmarc(answers[i]!.records, `_dmarc.${names[i]}`, i > 0);
+    const d = readDmarc(answers[i]!.records, `_dmarc.${names[i]}`, i > 0, missing);
     if (d) return d;
   }
   return null;
@@ -111,9 +117,35 @@ export function readDkim(selector: string, txt: string[]): DkimKey | null {
   return { selector, type, bits, state: bits < 1024 ? "weak" : "ok" };
 }
 
-const flat = (d: DmarcReport): string => `p=${d.policy}${d.pct !== null && d.pct < 100 ? `, applied to ${d.pct}% of mail` : ""}${d.testing ? ", in test mode" : ""}`;
+const flat = (d: DmarcReport): string => `${d.policy_tag ?? "p"}=${d.policy}${d.pct !== null && d.pct < 100 ? `, applied to ${d.pct}% of mail` : ""}${d.testing ? ", in test mode" : ""}`;
 const refuse = (verdict: EmailSecurityResult["verdict"], error: string, reason: string, domain: string | null = null): EmailSecurityResult =>
   ({ domain, record_type: null, lookup_ok: null, verdict, confidence: 0, error, reason });
+
+const protectionOf = (d: DmarcReport | null): "enforced" | "partial" | "none" =>
+  d?.policy !== "quarantine" && d?.policy !== "reject" ? "none" : d.testing || d.pct! < 100 ? "partial" : "enforced";
+
+/**
+ * A name that is not in DNS. Anyone can still write it as a sender, and what stops that is the parent's DMARC policy for
+ * subdomains: "cannot be genuine" was said of a name whose parent publishes sp=none (production, 2026-12-28). A real message can
+ * also carry it, signed by the parent.
+ */
+function missingName(base: Pick<EmailSecurityResult, "domain" | "lookup_name" | "record_type" | "lookup_ok" | "dns_status" | "records">, domain: string, said: string, dmarc: DmarcReport | null | "unread"): EmailSecurityResult {
+  const gone = `${domain} does not exist in DNS (NXDOMAIN), so it has no SPF, DKIM or DMARC records of its own`;
+  if (dmarc === "unread") {
+    return { ...base, spoofing_protection: null, dmarc: null, verdict: "unknown", confidence: 0, error: "dmarc_unread", reason: `${said}${gone}. Whether its parent domain tells receivers to stop mail forged in its name is unknown: that DMARC lookup failed.` };
+  }
+  const protection = protectionOf(dmarc);
+  const parent = dmarc?.found_at?.replace(/^_dmarc\./, "");
+  const act = dmarc?.policy === "reject" ? "refuse" : "quarantine";
+  const forged = !dmarc ? `Mail can still be forged in its name: ${domain.split(".").length > 2 ? "no parent domain publishes a DMARC record either" : "no DMARC record covers it"}, so receivers are not told to refuse it, though some refuse senders that do not exist.`
+    : protection === "enforced" ? `Mail forged in its name is covered by ${parent}: that DMARC policy (${flat(dmarc)}) tells receivers to ${act} mail from its subdomains that fails the checks.`
+    : protection === "partial" ? `Mail forged in its name is only partly covered by ${parent}, whose DMARC policy for it is ${flat(dmarc)}.`
+    : `Mail can be forged in its name: ${dmarc.policy === "none" ? `${parent}'s DMARC policy for it is ${flat(dmarc)}, so receivers are not told to stop such mail` : `${parent} publishes DMARC but ${dmarc.problem}`}, though some refuse senders that do not exist.`;
+  const older = dmarc?.policy_tag === "np" ? " The np tag is for names that do not exist; a receiver that does not read it applies sp or p instead." : "";
+  const lead = `${said}${protection === "none" ? `${forged} ${gone}.` : `${gone}. ${forged}`}`;
+  return { ...base, spoofing_protection: protection, dmarc, verdict: "nxdomain", confidence: 0.95, answer: lead, reason: `${lead}${older}`,
+    ...(protection !== "none" ? {} : { fixes: [dmarc ? `Set sp=reject (or np=reject for names that do not exist) in the record at ${dmarc.found_at}.` : `Publish a DMARC record on the organisation's domain with p=reject.`] }) };
+}
 
 export async function checkEmailSecurity(question: string, domainParam = "", typeParam = "", selectorParam = "", headersParam = ""): Promise<EmailSecurityResult> {
   const pasted = (headersParam || question).slice(0, 12_000).replace(/\\n/g, "\n");
@@ -130,7 +162,7 @@ export async function checkEmailSecurity(question: string, domainParam = "", typ
   const said = want.named ? `${lookupSentence(want, asked, failed)} ` : "";
   if (!txt && !mx) return { ...base, verdict: "unknown", confidence: 0, error: "upstream_unavailable", reason: `${said}Unknown: neither DNS resolver gave a usable answer for ${domain}, which does not show a domain without protection.` };
   if ((txt ?? mx)!.status === "NXDOMAIN") {
-    return { ...base, verdict: "nxdomain", confidence: 0.95, reason: `${said}${domain} does not exist in DNS (NXDOMAIN), so it has no SPF, DKIM or DMARC records. Mail claiming to come from it cannot be genuine.` };
+    return missingName(base, domain, said, await dmarcOf(domain, true));
   }
   const selectors = [...new Set([...(/^[a-z0-9][a-z0-9._-]{0,62}$/i.test(wanted) ? [wanted.toLowerCase()] : []), ...SELECTORS])];
   const [dmarc, spf, keyAnswers, keyZone, sts, tls] = await Promise.all([
@@ -155,12 +187,11 @@ export async function checkEmailSecurity(question: string, domainParam = "", typ
     return { ...found, spoofing_protection: null, dmarc: null, verdict: "unknown", confidence: 0, error: "dmarc_unread", reason: `${said}Unknown: the DMARC lookup for ${domain} failed, so whether receivers are told to stop forged mail was not established.` };
   }
 
-  const enforcing = dmarc?.policy === "quarantine" || dmarc?.policy === "reject";
-  const protection = !enforcing ? "none" : dmarc.testing || dmarc.pct! < 100 ? "partial" : "enforced";
+  const protection = protectionOf(dmarc);
   const lead = {
     enforced: `${domain} is protected against direct spoofing: its DMARC policy (${dmarc ? flat(dmarc) : ""}) tells receivers to ${dmarc?.policy === "reject" ? "refuse" : "quarantine"} mail that fails its checks.`,
     partial: `${domain} is only partly protected against spoofing: its DMARC policy is ${dmarc ? flat(dmarc) : ""}.`,
-    none: dmarc?.policy === "none" ? `${domain} can be spoofed: its DMARC policy is p=none, which only asks for reports, so receivers are not told to stop forged mail.`
+    none: dmarc?.policy === "none" ? `${domain} can be spoofed: its DMARC policy is ${flat(dmarc)}, which only asks for reports, so receivers are not told to stop forged mail.`
       : dmarc ? `${domain} can be spoofed: it publishes DMARC but ${dmarc.problem}.` : `${domain} can be spoofed: it publishes no DMARC record, so receivers are not told what to do with forged mail.`,
   }[protection];
   const spfSays = !spf ? "SPF could not be read." : spf.status === "none" ? "There is no SPF record." : spf.status === "valid"

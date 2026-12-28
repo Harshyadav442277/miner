@@ -63,7 +63,13 @@ export function sanctionsSentence(b: Record<string, unknown>): string | null {
   if (verdict === "match") {
     // Every other list that carries as close an entry: a caller who screens for the UK or the EU needs more than the first.
     const also = [...new Set(hits.filter((m) => typeof m.score === "number" && m.score >= 0.95 && m.dob_check !== "differs").map((m) => str(m.list)))].filter((l) => l && l !== list);
-    return `Match: "${subject}" matches ${entry}${also.length ? `, and the ${series(also.map(spoken), "and")} list${also.length > 1 ? "s" : ""}` : ""}. A name match alone does not establish identity.`;
+    // Every other list with a hit is named for review: a near spelling, the name inside a longer one, or another birth year.
+    const rest = [...new Set(hits.map((m) => str(m.list)))].filter((l) => l && l !== list && !also.includes(l)).map((l) => {
+      const near = hits.find((m) => str(m.list) === l)!;
+      return `"${str(near.matched_name) || str(near.name)}" on the ${spoken(l)} list${near.dob_check === "differs" ? " (its birth year differs)" : ""}`;
+    });
+    const review = rest.length ? ` To review: ${series(rest, "and")}.` : "";
+    return `Match: "${subject}" matches ${entry}${also.length ? `, and the ${series(also.map(spoken), "and")} list${also.length > 1 ? "s" : ""}` : ""}.${review} A name match alone does not establish identity.`;
   }
   // Why a hit is only possible: the birth year given differs from the listed one, or only part of a listed name matched.
   const years = Array.isArray(hit.dob_years) ? hit.dob_years.join(" or ") : "";
