@@ -178,7 +178,7 @@ export function filingAsk(question: string, companyParam = "", formParam = "", n
   if (annual && !fy && since && until && since.endsWith("-01-01") && until === `${since.slice(0, 4)}-12-31`) { fy = Number(since.slice(0, 4)); since = null; until = undefined; }
   let m: RegExpMatchArray | null = null;
   for (const re of ISSUER) { const hit = q.match(re); if (hit && !PERIODISH.test((hit[1] ?? "").trim()) && !METRIC_WORD.test((hit[1] ?? "").trim())) { m = hit; break; } }
-  const company = (companyParam.trim() || (m?.[1] ?? "")).replace(/\s*\bform\s+(?:D|[345]|10-K|10-Q|8-K|20-F|6-K|40-F|S-[134]|F-1|DEF\s?14A|13F-HR|11-K|10-KT)(?:\/A)?(?![\w-])/i, "")
+  const company = (companyParam.trim() || (m?.[1] ?? forecastSubject(asked))).replace(/\s*\bform\s+(?:D|[345]|10-K|10-Q|8-K|20-F|6-K|40-F|S-[134]|F-1|DEF\s?14A|13F-HR|11-K|10-KT)(?:\/A)?(?![\w-])/i, "")
     // "When was Alphabet's last proxy statement filed?" searched for a registrant of that whole phrase.
     .replace(/(?:'s|’s)\s+(?:(?:latest|last|most\s+recent|recent|newest)\s+)?(?:(?:SEC|EDGAR)\s+)?(?:proxy(?:\s+statement)?|10-K|10-Q|8-K|20-F|6-K|annual\s+report|quarterly\s+report|filing)s?$/i, "")
     .replace(/^(?:the|a)\s+/i, "").replace(/(?:'s|’s)$/, "")
@@ -188,6 +188,16 @@ export function filingAsk(question: string, companyParam = "", formParam = "", n
     .replace(/\s+(?:last|recently|just|already|ever|most\s+recently)$/i, "").trim();
   return { company, form: forms.length ? null : form, since, ...(until ? { until } : {}), latest: !since && !fy && !ended, ...(forms.length ? { forms } : {}),
     ...(ended ? { period_end: ended } : {}), ...(until_day ? { as_of: until_day } : {}), ...(fy ? { fiscal_year: fy } : {}), ...(annual && fy ? { annual: true } : {}) };
+}
+
+/**
+ * The company in a forecast about its own act: "Will Bristol-Myers Squibb launch CAMZYOS in Japan by 2027?", "Will Dizal
+ * Pharmaceuticals' DZD9008 trial complete by 2027?". Both were answered "No issuer was named" (production, 2026-12-28). Pure.
+ */
+export function forecastSubject(question: string): string {
+  const m = /^\s*(?:Will|Did|Has|Does)\s+((?:[A-Z][\w&.-]*(?:\s+(?:of|and|&))?\s+){0,4}?[A-Z][\w&.-]*)(?:['’]s?\s+|\s+(?:launch|release|complete|announce|file|report|receive|obtain|acquire|merge|approve|start|begin|publish|restate|pay|cut|raise|close|submit)e?s?\b)/.exec(question);
+  const name = m?.[1]?.trim() ?? "";
+  return /^(?:The|A|An|It|They|He|She|This|That|FDA|SEC)$/i.test(name) ? "" : name;
 }
 
 /** The 8-K item an event is reported under, when the question is about such an event. */

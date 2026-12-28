@@ -40,7 +40,7 @@ function reachable(entry: string): Set<string> {
 /** Each declared endpoint's entry module(s), from the dispatch in handler.ts and mission-routes.ts. */
 const ENTRY: Record<string, string[]> = {
   "/ssl-check": ["ssl"], "/storm-alert": ["storm"], "/weather-forecast": ["storm", "alertcheck", "forecast", "currentweather"],
-  "/ip-geolocate": ["geo"], "/translate": ["translate"], "/papers": ["papers", "answer-brief"], "/extract": ["content", "extract-model"], "/headlines": ["news"],
+  "/ip-geolocate": ["geo"], "/translate": ["translate"], "/papers": ["papers", "answer-brief"], "/extract": ["content", "extract-model", "extract-page"], "/headlines": ["news"],
   "/wallet-balance": ["wallet"], "/fact-check": ["factcheck"], "/tx-lookup": ["onchain", "contractactivity"],
   "/transfer-verify": ["onchain", "contractactivity"], "/cve": ["cve", "cvesurvey", "cvekeyword"], "/news-search": ["newssearch"],
   "/convert": ["currency", "convert-crypto"], "/gas-price": ["gas"], "/financial": ["financial"], "/fraud-check": ["fraud"], "/token-holders": ["holders"],
@@ -48,7 +48,7 @@ const ENTRY: Record<string, string[]> = {
   "/event-outcome": ["eventoutcome"], "/url-scan": ["urlscan"], "/web-search": ["websearch"], "/sentiment": ["sentiment", "prose-phrase"],
   "/classify": ["classify"], "/research-synthesis": ["synthesis", "answer-brief"], "/sanctions-screen": ["sanctions"], "/company-registry": ["registry"],
   "/sec-filings": ["filings"], "/macro": ["macro"], "/url-reputation": ["urlsafe"], "/answer": ["qa"],
-  "/dns": ["dns"], "/token-supply": ["token-supply"], "/onchain-metric": ["onchain-metric"], "/hashprice": ["hashprice"], "/swap-route": ["swap-route"], "/vuln-triage": ["vuln-triage"], "/email-security": ["email-security"], "/chat": ["genai"], "/code-review": ["genai"], "/contract-audit": ["genai"],"/generate": ["genai"], "/security-review": ["securityreview"],
+  "/dns": ["dns"], "/token-supply": ["token-supply"], "/onchain-metric": ["onchain-metric"], "/hashprice": ["hashprice"], "/swap-route": ["swap-route"], "/vuln-triage": ["vuln-triage"], "/email-security": ["email-security"], "/chat": ["genai"], "/code-review": ["genai"], "/contract-audit": ["genai", "token-audit"],"/generate": ["genai"], "/security-review": ["securityreview"],
 };
 
 test("every declared endpoint has an entry module here", () => {

@@ -15,10 +15,12 @@ import { lookup } from "node:dns/promises";
 
 export type GuardResult = { allowed: true; address: string } | { allowed: false; reason: string };
 
+// 192.0.0.0/16 was refused whole, which took public hosts with it: science.nasa.gov is 192.0.66.161 (2026-12-28).
+// Only 192.0.0.0/24 (IETF protocol assignments) and 192.0.2.0/24 (documentation) in it are reserved.
 function isBlockedIpv4(ip: string): string | null {
   const p = ip.split(".").map(Number);
   if (p.length !== 4 || p.some((n) => !Number.isInteger(n) || n < 0 || n > 255)) return "malformed address";
-  const [a, b] = p as [number, number, number, number];
+  const [a, b, c] = p as [number, number, number, number];
   if (a === 0) return "unspecified range";
   if (a === 10) return "private range (10/8)";
   if (a === 127) return "loopback";
@@ -26,7 +28,7 @@ function isBlockedIpv4(ip: string): string | null {
   if (a === 172 && b >= 16 && b <= 31) return "private range (172.16/12)";
   if (a === 192 && b === 168) return "private range (192.168/16)";
   if (a === 100 && b >= 64 && b <= 127) return "carrier-grade NAT";
-  if (a === 192 && b === 0) return "IETF protocol assignments";
+  if (a === 192 && b === 0 && (c === 0 || c === 2)) return "IETF protocol assignments";
   if (a >= 224) return "multicast or reserved";
   return null;
 }

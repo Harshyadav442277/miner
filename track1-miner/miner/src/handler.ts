@@ -49,6 +49,7 @@ import {
 } from "./holders";
 import { answerResearch, type ResearchResult } from "./research";
 import { directResearch } from "./research-direct";
+import { extractFromPage, pageUrl } from "./extract-page";
 import { researchBrief } from "./answer-brief";
 import { lookupCryptoPrice, type CryptoPriceResult } from "./cryptoprice";
 import { lookupStockPrice, type StockPriceResult } from "./stockprice";
@@ -1608,7 +1609,7 @@ function route(req: IncomingMessage, res: ServerResponse): void {
       return;
     }
     synthesise(q, firstValue(url, "topic", "subject"))
-      .then(withResearchBrief(q, true))
+      .then((r) => (r.verdict === "no_sources" ? directResearch(q, r) : withResearchBrief(q, true)(r)))
       .then((r) => {
         // An outage is never cached; an honest "nothing quotable" is.
         if (!r.error) toCache(key, r);
@@ -1755,6 +1756,11 @@ function route(req: IncomingMessage, res: ServerResponse): void {
     // brief, as the schema asks: the values asked for as name: value pairs, at most 80 characters in all. The
     // names are the `fields` parameter as sent. A model value the text bears out comes first (extract-model.ts);
     // else the extraction's, else the field's own pattern.
+    const page = pageUrl(suppliedText);
+    if (page && fieldList) {
+      extractFromPage(page, fieldList).then((r) => sendAnswer(res, q, r), () => sendAnswer(res, q, { verdict: "unknown", confidence: 0, error: "upstream_unavailable", reason: "The page could not be read." }));
+      return;
+    }
     const names = fieldList ? fieldNames(fieldList) : [];
     const source = suppliedText || quotedPayload(q);
     const byPattern = namedFieldValues(names, source);
@@ -1780,7 +1786,8 @@ function route(req: IncomingMessage, res: ServerResponse): void {
           extracted: Object.fromEntries(names.map((n) => [n.toLowerCase().replace(/\s+/g, "_"), []])) });
         return;
       }
-      const summary = modelled && named ? named : e.summary;
+      // Every asked field was found: the values are the answer. "Amount on the line TAX" was answered with the whole receipt.
+      const summary = named && (modelled || pairs.length === names.length) ? named : e.summary;
       sendAnswer(res, q, {
         // The whole extraction is the answer. Its lead sentence alone dropped the dates and amounts that came
         // after "Organization: … Place: …" (audit replay 2026-11-04, row 30).
@@ -1795,7 +1802,7 @@ function route(req: IncomingMessage, res: ServerResponse): void {
       });
     };
     if (!names.length) { finish(null); return; }
-    modelFieldValues(names, source).then(finish, () => finish(null));
+    modelFieldValues(names, source, undefined, byPattern.some((v) => !v)).then(finish, () => finish(null));
     return;
   }
 

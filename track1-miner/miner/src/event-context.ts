@@ -52,8 +52,11 @@ export function deadlineAhead(question: string, now = new Date()): string | null
   const m = /\b(?:by|before)\s+(?:the\s+end\s+of\s+)?((?:(january|february|march|april|may|june|july|august|september|october|november|december)\s*)?(?:\d{1,2},?\s+)?(20\d\d)?)\b/i.exec(question);
   if (!m || (!m[2] && !m[3])) return null;
   const month = m[2] ? MONTHS.indexOf(m[2].toLowerCase()) : 11;
+  // A rule writes the year once further on: "by September 30? … between June 24, 2025, and September 30, 2025" was read as
+  // September 2027 and answered as not yet due (production, 2026-12-28).
+  const later = !m[3] && m[2] ? new RegExp(`\\b${m[2]}\\s+(?:\\d{1,2}(?:st|nd|rd|th)?\\s*,?\\s*)?(20\\d\\d)\\b`, "i").exec(question)?.[1] : undefined;
   // A month with no year is the next one to come.
-  const year = m[3] ? Number(m[3]) : now.getUTCFullYear() + (month < now.getUTCMonth() ? 1 : 0);
+  const year = m[3] ? Number(m[3]) : later ? Number(later) : now.getUTCFullYear() + (month < now.getUTCMonth() ? 1 : 0);
   const end = Date.UTC(year, month + 1, 1);
   return end > now.getTime() ? `${m[2] ? `${m[2][0]!.toUpperCase()}${m[2].slice(1).toLowerCase()} ` : ""}${year}` : null;
 }
@@ -86,7 +89,8 @@ async function trialNamed(question: string): Promise<Trial | { several: string; 
   return hits.length === 1 ? hits[0]! : null;
 }
 
-export interface EventContext { yes?: true; reason: string; source: string; at?: string | null }
+/** `open`: the record says only that nothing here settles it yet, so what is already known may still answer. */
+export interface EventContext { yes?: true; open?: true; reason: string; source: string; at?: string | null }
 
 /** A record that bears on the event, or null. Only a trial the registry marks completed settles anything. */
 export async function eventContext(question: string, now = new Date()): Promise<EventContext | null> {
@@ -102,9 +106,9 @@ export async function eventContext(question: string, now = new Date()): Promise<
   }
   const a = fact ? approvalParts(fact) : null;
   if (a && a.brand.toUpperCase().includes(launch!)) {
-    return { source: a.url, reason: `Not settled here: the FDA approved ${a.brand} by ${a.sponsor} on ${a.date} (${a.application}), and no record read here says whether it has gone on sale.${ahead ? ` The deadline asked, ${ahead}, has not passed.` : ""}` };
+    return { open: true, source: a.url, reason: `Not settled here: the FDA approved ${a.brand} by ${a.sponsor} on ${a.date} (${a.application}), and no record read here says whether it has gone on sale.${ahead ? ` The deadline asked, ${ahead}, has not passed.` : ""}` };
   }
-  return ahead ? { source: "the question's own deadline", reason: `Not settled yet: the deadline asked, ${ahead}, has not passed, and no market or record read here settles it earlier.` } : null;
+  return ahead ? { open: true, source: "the question's own deadline", reason: `Not settled yet: the deadline asked, ${ahead}, has not passed, and no market or record read here settles it earlier.` } : null;
 }
 
 /** "Bitcoin Up or Down" names a daily series of markets, not one: any single settlement would be another day's. Pure. */

@@ -28,7 +28,7 @@ export async function directResearch<T extends Researched>(question: string, r: 
   const q = String(question ?? "").trim();
   // A trial count, a registry record named by number and a failed request already answer what was asked.
   if (!q || trialListAsked(q) || /\bNCT\d{8}\b/i.test(q)) return r;
-  if (!/^(evidence|no_evidence|unavailable)$/.test(r.verdict) || (r.error && r.error !== "upstream_unavailable")) return r;
+  if (!/^(evidence|no_evidence|no_sources|unavailable)$/.test(r.verdict) || (r.error && r.error !== "upstream_unavailable")) return r;
   const raw = await phrase({ system: system(now), user: JSON.stringify({ question: dataValue(q, 500), evidence: dataValue(r.reason, 1_800) }),
     maxTokens: JSON_REPLY_TOKENS, json: true, deadlineMs: DEADLINE_MS, clean: (x) => (directFrom(x) ? x : null) }).catch(() => null);
   const said = directFrom(raw);

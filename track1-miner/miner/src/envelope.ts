@@ -91,8 +91,19 @@ export function served(path: string, wrapped: unknown, full = false): unknown {
     const short = shortAnswer(path, b);
     if (short !== b) return noteCut(b, short);
   }
+  // "Fraudulent: the second use is not covered." dropped the reason from the answer; the leaders give it (2026-12-28).
+  if (path === "/fraud-check" && !b.error && typeof b.reason === "string" && b.reason) return { ...b, answer: wholeSentences(b.reason, 500) };
   if (path === "/contract-audit" && !b.error && b.source === undefined) return { ...b, source: `language model (${MODEL_HOST})` };
   return wrapped;
+}
+
+/** At most `n` characters of whole sentences. Pure. */
+export function wholeSentences(text: string, n: number): string {
+  const s = String(text ?? "").replace(/\s+/g, " ").trim();
+  if (s.length <= n) return s;
+  const cut = s.slice(0, n);
+  const end = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("? "), cut.lastIndexOf("! "));
+  return end > 0 ? cut.slice(0, end + 1) : leadSentence(s);
 }
 
 export function envelope(body: unknown, now = new Date(), receipt?: Receipt): unknown {

@@ -106,7 +106,9 @@ export async function resolvePlace(query: string, timeoutMs = DEFAULT_TIMEOUT_MS
   // The pass stops at the first short candidate the table cannot name that is a qualified name or
   // shaped like one, so "Paris, Texas" and "Strait of Malacca" go to Nominatim and never reach a
   // later "Paris" or "Malacca" here.
-  for (const candidate of placeCandidates(query)) {
+  // "Storm risk check for the North Snowy Range Foothills …" was answered for a place called STORM (production, 2026-12-28).
+  const candidates = placeCandidates(query).filter((c) => !/^(?:storm|severe|weather|risk|flood|wind|official)$/i.test(c.trim()));
+  for (const candidate of candidates) {
     if (candidate.includes("?") || candidate.trim().split(/\s+/).length > 6) continue;
     const local = lookupPlace(candidate);
     if (local) return local;
@@ -122,7 +124,7 @@ export async function resolvePlace(query: string, timeoutMs = DEFAULT_TIMEOUT_MS
   // request it cannot finish.
   const deadline = Date.now() + timeoutMs;
   let firstTry = true;
-  for (const candidate of placeCandidates(query)) {
+  for (const candidate of candidates) {
     const remaining = deadline - Date.now();
     if (!firstTry && remaining < 500) break;
     const hit = await geocodeOnce(candidate, firstTry ? timeoutMs : Math.min(timeoutMs, remaining));

@@ -42,10 +42,11 @@ export function modelValuesFrom(raw: string | null, names: string[], source: str
 }
 
 /** Null when no model answers (no key, rate limit, timeout); the patterns' values then stand alone. */
-export async function modelFieldValues(names: string[], source: string, deadlineMs = MODEL_MS): Promise<Array<string | null> | null> {
+/** `needed`: a field no pattern read, so the call is the answer and may spend the day's quota. */
+export async function modelFieldValues(names: string[], source: string, deadlineMs = MODEL_MS, needed = false): Promise<Array<string | null> | null> {
   const text = String(source ?? "").trim();
   if (!names.length || !text) return null;
   const raw = await phrase({ system: SYSTEM, user: JSON.stringify({ text: dataValue(text, 2_000), fields: names.map((n) => dataValue(n, 40)) }),
-    maxTokens: JSON_REPLY_TOKENS, json: true, polish: true, deadlineMs, clean: (r) => (modelValuesFrom(r, names, text) ? r : null) });
+    maxTokens: JSON_REPLY_TOKENS, json: true, polish: !needed, deadlineMs, clean: (r) => (modelValuesFrom(r, names, text) ? r : null) });
   return modelValuesFrom(raw, names, text);
 }

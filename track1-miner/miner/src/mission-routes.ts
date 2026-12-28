@@ -12,6 +12,7 @@ import { mineHashprice } from "./hashprice";
 import { monitorFilings } from "./filings";
 import { registryIntentFields, sanctionsIntentFields } from "./intent-fields";
 import { auditContract, chat, generateText, reviewCode } from "./genai";
+import { auditTarget, auditToken } from "./token-audit";
 import { verifyOnchainMetric } from "./onchain-metric";
 import { answerQuestion } from "./qa";
 import { macroIndicators } from "./macro";
@@ -90,7 +91,12 @@ export const MISSION_ROUTES: Record<string, MissionRoute> = {
   "/contract-audit": {
     what: "A smart-contract audit",
     params: ["contract", "code", "source", "solidity"],
-    run: (q, p) => auditContract(q, p("contract", "code", "source", "solidity")),
+    run: (q, p) => {
+      const code = p("contract", "code", "source", "solidity");
+      // A request that names a contract by address is read from its verified source (token-audit.ts).
+      const target = !code && q.length <= 600 ? auditTarget(q) : null;
+      return target ? auditToken(target) : auditContract(q, code);
+    },
   },
   "/generate": {
     what: "The requested text",

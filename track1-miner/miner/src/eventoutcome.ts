@@ -564,7 +564,8 @@ const RECALL_BY_MS = 9_500;
 async function recall(q: string, now: Date, started: number): Promise<{ answer: "yes" | "no" | "unresolved"; basis: string | null } | null> {
   const question = dataValue(q, MAX_QUESTION);
   if (!question) return null;
-  const raw = await phrase({ system: recallSystem(now), user: JSON.stringify({ question }), maxTokens: JSON_REPLY_TOKENS, json: true, polish: true,
+  const raw = await phrase({ system: recallSystem(now), user: JSON.stringify({ question }), maxTokens: JSON_REPLY_TOKENS, json: true,
+    // Asked only when no market or record settles the question, so it is the answer and may spend the day's quota.
     deadlineMs: Math.min(RECALL_MS, RECALL_BY_MS - (Date.now() - started)), clean: (r) => (parseRecall(r) ? r : null) });
   return parseRecall(raw);
 }
@@ -680,8 +681,13 @@ export async function resolveEvent(question: string, now = new Date()): Promise<
       return { verdict: "resolved", confidence: 0.85, outcome: "Yes", market: null, event: q, venue: "ClinicalTrials.gov", play_money: false, source: context.source,
         ...(context.at ? { resolved_at: context.at } : {}), reason: `${context.reason}${marketNote}` };
     }
-    if (context) return { verdict: "unresolved", confidence: 0.7, outcome: null, market: null, event: q, source: context.source, reason: `${context.reason}${marketNote}` };
-    const recalled = who || namesFutureYear(q, now) ? null : await recall(q, now, started);
+    if (context && !context.open) return { verdict: "unresolved", confidence: 0.7, outcome: null, market: null, event: q, source: context.source, reason: `${context.reason}${marketNote}` };
+    // A deadline still ahead can already be met ("complete by 2027" of a trial that finished), but not yet be missed.
+    const ahead = namesFutureYear(q, now) || Boolean(context);
+    // A year still to come is asked about only for a "by …" deadline, never for an event dated then.
+    const said = who || (namesFutureYear(q, now) && !context) ? null : await recall(q, now, started);
+    const recalled = said && ahead && said.answer === "no" ? null : said;
+    if (context && recalled?.answer !== "yes") return { verdict: "unresolved", confidence: 0.7, outcome: null, market: null, event: q, source: context.source, reason: `${context.reason}${marketNote}` };
     if (recalled && recalled.answer !== "unresolved") {
       const word = recalled.answer === "yes" ? "Yes" : "No";
       return { verdict: "recalled", confidence: 0.6, outcome: word, market: null, event: null, venue: "model recall",
