@@ -64,11 +64,14 @@ export interface EmailSecurityResult {
   error?: string;
 }
 
-/** The mail domain a request names: the parameter, else the first address or host in the text. Pure. */
+/**
+ * The mail domain a request names: the parameter, else the first address or host in the text. "www." stays: that name inherits
+ * the parent's policy for subdomains, which can differ from the parent's own. Pure.
+ */
 export function mailDomain(param: string, text: string): string | null {
   for (const s of [param, text]) {
     const m = /(?:^|[\s@/"'(<=])((?:[a-z0-9_](?:[a-z0-9_-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{1,62})\.?(?=$|[\s/:?#,;)>"'!.])/i.exec(s)?.[1];
-    if (m && m.length <= 253) return m.toLowerCase().replace(/^(?:_dmarc|(?:[a-z0-9-]+\.)?_domainkey|_mta-sts|_smtp\._tls)\./, "").replace(/^www\.(?=[^.]+\.)/, "");
+    if (m && m.length <= 253) return m.toLowerCase().replace(/^(?:_dmarc|(?:[a-z0-9-]+\.)?_domainkey|_mta-sts|_smtp\._tls)\./, "");
   }
   return null;
 }
@@ -200,14 +203,16 @@ export async function checkEmailSecurity(question: string, domainParam = "", typ
   const fixes = [
     ...(!dmarc ? [`Publish a TXT record at _dmarc.${domain}, starting with "v=DMARC1; p=none; rua=mailto:<your address>", and move to quarantine then reject once reports are clean.`] : []),
     ...(dmarc?.problem ? ["Publish exactly one DMARC record with p=quarantine or p=reject."] : []),
-    ...(dmarc?.policy === "none" ? [`Move DMARC to p=quarantine, then p=reject${dmarc.reports_to.length ? "" : ", after adding a rua address to receive reports"}.`] : []),
+    ...(dmarc?.policy === "none" ? [`${dmarc.policy_tag ? `In the record at ${dmarc.found_at}, move ${dmarc.policy_tag} to quarantine, then reject` : "Move DMARC to p=quarantine, then p=reject"}${dmarc.reports_to.length ? "" : ", after adding a rua address to receive reports"}.`] : []),
     ...(protection === "partial" ? ["Raise pct to 100 and remove t=y."] : []),
     ...(spf?.status === "none" ? [`Publish an SPF record; "v=spf1 -all" if the domain sends no mail.`] : []),
     ...(spf?.status === "permerror" ? [`Repair SPF: ${spf.problem}.`] : []),
     ...(spf?.all === "pass" ? ["SPF ends in +all, which authorises every server: change it to -all."] : []),
     ...(keys.some((k) => k.state === "weak") ? ["Replace DKIM keys shorter than 1024 bits."] : []),
   ];
-  const where = dmarc && dmarc.found_at !== `_dmarc.${domain}` ? ` The record is inherited from ${dmarc.found_at}.` : "";
+  const parent = dmarc?.found_at?.replace(/^_dmarc\./, "");
+  const atParent = dmarc?.record && parent !== domain ? readDmarc([dmarc.record], dmarc.found_at!, false) : null;
+  const where = atParent ? ` The record is inherited from ${atParent.found_at}${atParent.policy ? `, where it sets ${flat(atParent)} for ${parent} itself` : ""}.` : "";
   const letter = message ? ` The pasted message ${message.passes_dmarc ? `passed for its From domain ${message.from_domain}` : message.passes_dmarc === false ? `did not pass for its From domain ${message.from_domain}` : "does not carry enough results to judge"}${message.anomalies.length ? `: ${message.anomalies.join("; ")}` : ""}.` : "";
   const mail = accepts === false ? ` The domain accepts no mail${mx!.records.length ? " (null MX)" : " through MX records"}.` : "";
   const about = mechanismsAsked(question);

@@ -222,3 +222,16 @@ export function vesselNumberOnly(text: string): string | null {
   const rest = text.replace(found[0], " ").split(/[^\p{L}\p{N}.]+/u).filter((w) => w && !AROUND.has(bare(w)));
   return rest.length ? null : found[1]!;
 }
+
+/** A company's legal form at the end of its name. */
+const LEGAL_END = /(?:^|\s)(?:ltd|limited|inc|incorporated|llc|llp|plc|corp|corporation|company|gmbh|ag|kg|se|ab|oyj?|a\/?s|s\.?a|n\.?v|b\.?v|s\.?p\.?a|pjsc|p?jsc|ooo|oao|pao|zao|pte|bhd)\.?$/i;
+
+/**
+ * Do the names of `text` stand for several parties, not for one firm called "Smith and Jones"? Yes when a legal form ends a name
+ * before the last one, or when the question beside them speaks of more than one party. Pure.
+ */
+export function severalParties(names: string[], question: string): boolean {
+  if (names.length < 2) return false;
+  return names.slice(0, -1).some((n) => n.includes(" ") && LEGAL_END.test(n))
+    || /\b(?:both|each|either|neither|(?:which|any|all|one|none|some)\s+of\s+(?:them|these|those|the\s+(?:two|three|parties|companies)))\b/i.test(question);
+}

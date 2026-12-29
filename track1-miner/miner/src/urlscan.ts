@@ -265,6 +265,15 @@ export function redirectClause(start: URL, hops: Hop[]): string {
   return `, ${start.hostname === u.hostname ? "it redirects on the same host" : "it redirects off that host"} to ${shown.length > 90 ? `${shown.slice(0, 87)}...` : shown} (${hops.length - 1} hop${hops.length > 2 ? "s" : ""})`;
 }
 
+/** The host of another URL carried in the link's own query, as redirectors take it, or null. Pure. */
+function embeddedTarget(u: URL): string | null {
+  for (const v of u.searchParams.values()) {
+    if (!/^https?:\/\//i.test(v)) continue;
+    try { const h = new URL(v).hostname; if (h !== u.hostname) return h; } catch { /* not a URL */ }
+  }
+  return null;
+}
+
 function verdictOf(e: Evidence, checks: UrlScanChecks): UrlScanResult {
   const shown = e.url.href.length > 90 ? `${e.url.href.slice(0, 87)}...` : e.url.href;
   const host = e.url.hostname;
@@ -338,8 +347,8 @@ function verdictOf(e: Evidence, checks: UrlScanChecks): UrlScanResult {
   const other = checks.route?.find(hop => !hop.original_host && (hop.reputation?.cloudflare !== "passed" ||
     hop.reputation.quad9 !== "passed" || hop.reputation.markers.length > 0));
   const last = e.hops[e.hops.length - 1];
-  // A refusal (403 to an unknown client, 404) is still an answer from the host. Only a page that never answered, or a redirect
-  // that was not followed to its end, leaves the route unknown.
+  // A page that never answered, or a redirect that was not followed to its end, leaves the route unknown. So does an error
+  // status, handled below: a redirector that refuses this client shows nothing of where it sends a person.
   const incomplete = !last || last.status === null || (last.status >= 300 && last.status < 400);
   const downgrade = e.hops.some((hop, i) => i > 0 && new URL(hop.url).protocol === "http:"
     && new URL(e.hops[i - 1]!.url).protocol === "https:");
@@ -360,6 +369,14 @@ function verdictOf(e: Evidence, checks: UrlScanChecks): UrlScanResult {
     return { url: e.url.href, verdict: "unknown", confidence: 0,
       reason: `Cannot confirm this link is safe. ${gaps.join(" ")} ${notListed}.` };
   }
+  if (last!.status! >= 400) {
+    const at = new URL(last!.url).hostname, status = last!.status!;
+    const target = embeddedTarget(e.url);
+    const found = status === 404 || status === 410 ? "says there is no page there" : status >= 500 ? "failed" : "refused this check";
+    return { url: e.url.href, verdict: "unknown", confidence: 0,
+      reason: `The destination of ${shown} could not be verified: ${e.hops.length > 1 ? `it redirects to ${at}, and that server` : "the server"} ${found} (HTTP ${status}), so what a visitor would get, or be sent on to, is not known.` +
+        `${target ? ` The address names ${target} as a target, which was not reached.` : ""} ${notListed}, for ${e.hops.length > 1 ? `${host} or ${at}` : host}, and no lookalike markers were found; that covers the host only and is not a clearance of the link.` };
+  }
   const moved = e.hops.length > 1 ? " Both filters answered for every redirect host." : "";
   const transport = e.url.protocol === "http:"
     ? " It uses plain HTTP, so anything sent to it is unencrypted."
@@ -369,11 +386,10 @@ function verdictOf(e: Evidence, checks: UrlScanChecks): UrlScanResult {
   const unread = e.url.pathname !== "/" || e.url.search || moved ? " The page itself was not read: only its address and host were checked." : "";
   // The first sentence carries the evidence: what was asked of whom, and where the link ends up.
   const tls = e.url.protocol === "https:" && e.tls?.verdict === "valid" ? ", and its TLS certificate is valid" : "";
-  const status = last!.status! >= 400 ? ` However, the link currently returns HTTP ${last!.status}, so there may be no page behind it.` : "";
   return {
     url: e.url.href, verdict: "safe", confidence: 0.8,
     reason: `Yes, ${shown} appears safe to visit: neither Cloudflare's malware filter nor Quad9's threat blocker blocks ${host}${redirectClause(e.url, e.hops)}${tls}.` +
-      ` ${notListed}, and no lookalike markers were found.${transport}${moved}${status}${unread} No blocklist can prove a site safe.`,
+      ` ${notListed}, and no lookalike markers were found.${transport}${moved}${unread} No blocklist can prove a site safe.`,
   };
 }
 

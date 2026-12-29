@@ -121,6 +121,13 @@ const UNREAD: Array<[RegExp, string]> = [
   [/\bbitcoin\b|\bbtc\b/i, "Bitcoin"],
   // Fantom Opera's public RPCs answered nothing or asked for a key on 2026-11-16; its successor Sonic is read.
   [/\bfantom\b|\bftm\b/i, "Fantom"],
+  [/\btron\b|\btrx\b/i, "Tron"],
+  [/\bcardano\b/i, "Cardano"],
+  [/\bsui\b/i, "Sui"],
+  [/\baptos\b/i, "Aptos"],
+  [/\bmantle\b/i, "Mantle"],
+  [/\bunichain\b/i, "Unichain"],
+  [/\bberachain\b/i, "Berachain"],
 ];
 
 export type GasVerdict = "gas_price" | "unsupported_chain" | "unknown";
@@ -370,26 +377,51 @@ export async function getGasPrice(chain: string | null, unread: string | null = 
   };
 }
 
-/** The chains a question compares, in the order named; empty for a question about one. "ETH" alone names a coin here, not a chain. Pure. */
-export function comparedChains(question: string): string[] {
-  const q = String(question ?? "");
-  if (!/\bcompar|\bvs\b|\bversus\b|\bcheap|\blow|\bhigh|\band\b|\bor\b|\bbetween\b/i.test(q)) return [];
+const COMPARES = /\bcompar|\bvs\b|\bversus\b|\bcheap|\blow|\bhigh|\band\b|\bor\b|\bthan\b|\bbetween\b|\bboth\b|\beach\b|&/i;
+
+/** The chains a text names, in order: those read here by id, the others by name. "ETH" alone names a coin here, not a chain. Pure. */
+export function chainsNamed(text: string): { read: string[]; unread: string[] } {
+  const q = String(text ?? "");
   const words = CHAIN_WORDS.map(([re, chain]) => ({ chain, i: q.search(chain === "ethereum" ? /\bethereum\b(?!\s+(?:l2|layer|rollup))/i : re) })).filter((x) => x.i >= 0);
-  const at = [...words, ...chainIdsIn(q).filter((x) => !words.some((w) => w.chain === x.chain))];
-  return at.length < 2 ? [] : at.sort((a, b) => a.i - b.i).slice(0, 4).map((x) => x.chain);
+  const at = [...words, ...chainIdsIn(q).filter((x) => !words.some((w) => w.chain === x.chain))].sort((a, b) => a.i - b.i);
+  return { read: [...new Set(at.map((x) => x.chain))], unread: UNREAD.filter(([re]) => re.test(q)).map(([, name]) => name) };
 }
 
-/** Each chain's fee read now, cheapest named: "Compare gas prices on Base and Arbitrum" was answered for Base alone (2026-12-25). */
-export async function compareGas(chains: string[]): Promise<GasResult & { chains?: Array<Pick<GasResult, "chain" | "gwei" | "block">> }> {
+/** The chains a question compares, in the order named; empty for a question about one. Pure. */
+export function comparedChains(question: string): string[] {
+  const { read } = COMPARES.test(String(question ?? "")) ? chainsNamed(question) : { read: [] };
+  return read.length < 2 ? [] : read;
+}
+
+/**
+ * Every chain asked about when there is more than one, else null. "Is gas cheaper on Base or on Avalanche?" sent with chain=base got
+ * Base alone (2026-12-29): the parameter holds one chain, so it does not end what the question asks. Pure.
+ */
+export function severalChains(param: string, question: string): { read: string[]; unread: string[] } | null {
+  const given = chainsNamed(param), asked = COMPARES.test(question) ? chainsNamed(question) : { read: [], unread: [] };
+  const several = (x: { read: string[]; unread: string[] }): boolean => x.read.length + x.unread.length > 1;
+  if (several(given)) return given;
+  if (!several(asked)) return null;
+  const one = param.trim() ? resolveChain(param, "").chain : null;
+  return { read: [...new Set([...(one ? [one] : []), ...asked.read])], unread: asked.unread };
+}
+
+/** Each chain's fee read now, cheapest named, and every chain asked about that has no figure named too. */
+export async function compareGas(chains: string[], unread: string[] = []): Promise<GasResult & { chains?: Array<Pick<GasResult, "chain" | "gwei" | "block">> }> {
+  const label = (c: string | null): string => LABEL[c!] ?? c![0]!.toUpperCase() + c!.slice(1);
+  if (!chains.length) return getGasPrice(null, unread.join(" or "));
   const all = await Promise.all(chains.map((c) => getGasPrice(c)));
   const read = all.filter((r) => r.gwei !== null);
-  if (read.length < 2) return all.find((r) => r.gwei !== null) ?? all[0]!;
+  const down = chains.filter((_, i) => all[i]!.gwei === null).map(label);
+  const gaps = [...(down.length ? [`${down.join(" and ")} did not answer`] : []), ...(unread.length ? [`${unread.join(" and ")} ${unread.length > 1 ? "are" : "is"} not read here`] : [])].join(", and ");
+  if (!read.length) return { ...all[0]!, reason: `${all[0]!.reason}${gaps ? ` Of the networks asked about, ${gaps}.` : ""}` };
+  const figures = read.map((r) => `${fmtGwei(r.gwei!)} Gwei on ${label(r.chain)} (block ${r.block!.toLocaleString("en-US")})`).join(" and ");
+  if (read.length < 2) {
+    return { ...read[0]!, confidence: 0.6, reason: `The networks could not be compared: ${gaps}; the current gas price is ${figures}. ${read[0]!.reason}` };
+  }
   const low = read.reduce((a, b) => (b.gwei! < a.gwei! ? b : a));
-  const missing = chains.filter((_, i) => all[i]!.gwei === null);
-  const label = (c: string | null): string => LABEL[c!] ?? c![0]!.toUpperCase() + c!.slice(1);
-  return { ...read[0]!, chains: read.map(({ chain, gwei, block }) => ({ chain, gwei, block })),
-    reason: `The current gas price is ${read.map((r) => `${fmtGwei(r.gwei!)} Gwei on ${label(r.chain)} (block ${r.block!.toLocaleString("en-US")})`).join(" and ")}, so ${label(low.chain)} is the lowest.` +
-      `${missing.length ? ` ${missing.map(label).join(" and ")} could not be read.` : ""} A layer 2's full fee also carries a data charge for Ethereum, which this figure leaves out.` };
+  return { ...read[0]!, ...(gaps ? { confidence: 0.8 } : {}), chains: read.map(({ chain, gwei, block }) => ({ chain, gwei, block })),
+    reason: `The current gas price is ${figures}, so ${label(low.chain)} is the lowest${gaps ? ` of those read: ${gaps}` : ""}. A layer 2's full fee also carries a data charge for Ethereum, which this figure leaves out.` };
 }
 
 /** Typical gas for the action a question prices. An assumption, and the answer says so. Pure. */

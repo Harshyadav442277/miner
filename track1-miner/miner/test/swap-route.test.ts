@@ -193,3 +193,17 @@ test("a trade is divided in eighths over any number of pools, never over two rou
   const dear = bestPlan([quoted("a", ["1"], a), quoted("b", ["2"], b)], [a, b], (gas) => gas * 1000n);
   assert.equal(dear.legs.length, 1, "a second pool that costs more gas than it gains is not used");
 });
+
+test("an amount to receive is refused, never quoted as an amount to sell", () => {
+  const code = (q: string, pair = "", amount = ""): unknown => { const r = askedSwap(q, pair, "", "", amount, ""); return "problem" in r ? r.code : [r.from, r.to, r.amount]; };
+  for (const [q, pair, amount] of [["How can I buy precisely 3 WBTC with USDT?", "", ""], ["Buy 40 LINK for DAI", "", ""], ["I need 1,500 DAI and hold ETH", "ETH/DAI", ""], ["swap USDT for exactly 3 WBTC", "", ""],
+    ["Convert my DAI into 7k USDC", "DAI/USDC", ""], ["How much DAI would I need to end up with 12 AAVE?", "DAI/AAVE", ""], ["How much USDT does 3 WBTC cost?", "USDT/WBTC", ""], ["", "USDT/WBTC", "3 WBTC"],
+    ["buy 3 WBTC with USDT", "USDT/WBTC", "3"]] as const) assert.equal(code(q, pair, amount), "exact_output_unsupported", q || amount);
+  assert.match((askedSwap("Buy 40 LINK for DAI", "", "", "", "", "") as { problem: string }).problem, /^An exact amount to receive \(40 LINK\) cannot be quoted here/);
+  assert.deepEqual(code("Buy LINK with 900 USDC"), ["USDC", "LINK", "900"]);
+  assert.deepEqual(code("I want to swap 3 WBTC for USDT"), ["WBTC", "USDT", "3"]);
+  assert.deepEqual(code("What do I get for 12 AAVE?", "AAVE/USDC"), ["AAVE", "USDC", "12"]);
+  assert.deepEqual(code("How much USDC will I receive for 3 WBTC?", "WBTC/USDC"), ["WBTC", "USDC", "3"]);
+  assert.deepEqual(code("Get the best route for 900 USDC into LINK"), ["USDC", "LINK", "900"]);
+  assert.deepEqual(code("", "WBTC/USDC", "3 WBTC"), ["WBTC", "USDC", "3"]);
+});

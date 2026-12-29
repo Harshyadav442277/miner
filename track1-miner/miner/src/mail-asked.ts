@@ -13,7 +13,7 @@ export interface AskedLookup { name: string; type: string; /** The request is ab
 export function askedLookup(domain: string, domainParam: string, typeParam: string, question: string, selector: string): AskedLookup {
   const type = typeParam.trim().toUpperCase();
   const special = UNDERSCORED.exec(domainParam)?.[1] ?? UNDERSCORED.exec(question)?.[1];
-  const given = special?.toLowerCase() ?? (domainParam.trim().toLowerCase() === `www.${domain}` ? `www.${domain}` : domain);
+  const given = special?.toLowerCase() ?? domain;
   const asks = /\blook[- ]?up\b|\bNOERROR\b|\bNXDOMAIN\b|\bDNS status\b/i.test(question);
   if (TYPES.test(type)) return { name: given, type, named: true };
   if (special) return { name: given, type: "TXT", named: true };

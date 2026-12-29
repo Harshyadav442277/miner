@@ -44,3 +44,27 @@ export function findings(text: string, exposedParam = ""): Finding[] {
   });
   return out;
 }
+
+/** Written as an identifier, and not a whole CVE one: "CVE-2024-12", "CVE 2024 12345", "2024-12345", "GHSA-…", "MS17-010". */
+const NEARLY = /(?<![\w-])(?:CVE[-_\s:]{0,2}[\dOoXxNn][\w-]*(?:[\s_:]\d{3,}\w*)?|(?:19|20)\d{2}-\d{4,7}|GHSA(?:-[\da-z]{4}){3}|(?:RHSA|DSA|USN|MS)-?\d{2,4}[-:]\d{1,5}(?:-\d+)?)(?![\w-])/gi;
+const whole = (id: string): boolean => /^CVE-\d{4}-\d{4,}$/i.test(id);
+
+/**
+ * What a request lists that is not a CVE identifier, with why it was left out. An id without its "CVE-" was dropped in silence
+ * (2026-12-29). It is named and not repaired: the caller's typing slip may not be the one guessed. In the parameter every entry
+ * is one of the list; in the question only what is shaped like an identifier. Pure.
+ */
+export function unreadIds(question: string, param: string): Array<{ cve_id: string; why: string }> {
+  const listed = new Set([...`${param} ${question}`.matchAll(ID)].map((m) => m[0].toUpperCase()));
+  // "payments server" beside an id says where it is; it is not an entry.
+  const entries = param.split(/[,;\n|]/).map((x) => x.trim().replace(/^(?:and|or)\s+/i, "")).filter((x) => /\w/.test(x) && (/\d/.test(x) || !/\s/.test(x)) && exposureParam(x) === null && !new RegExp(ID.source, "i").test(x));
+  const shaped = [...`${param}\n${question}`.matchAll(NEARLY)].map((m) => m[0].trim()).filter((x) => !whole(x) && !/^(?:19|20)\d{2}-(?:19|20)\d{2}$/.test(x));
+  const out = new Map<string, { cve_id: string; why: string }>();
+  for (const raw of [...entries, ...shaped]) {
+    const id = raw.slice(0, 60), year = /^(\d{4}-\d{4,7})$/.exec(id)?.[1];
+    if (year && listed.has(`CVE-${year}`)) continue;
+    const other = /^(?:GHSA|RHSA|DSA|USN|MS)/i.test(id);
+    out.set(id.toUpperCase(), { cve_id: id, why: other ? "not triaged: it is another body's identifier, and only CVE identifiers are read" : `not triaged: it is not a CVE identifier (CVE-YEAR-NUMBER)${year ? `; send CVE-${year} if that is meant` : ""}` });
+  }
+  return [...out.values()].slice(0, 15);
+}

@@ -281,20 +281,46 @@ export function extractCoords(text: string): { lat: number; lon: number } | null
       : null;
 
   // Labelled, in either order: "latitude 12.97 ... longitude 77.59".
-  const lat = s.match(/\blat(?:itude)?\b[^\d+-]{0,12}(-?\d{1,3}(?:\.\d+)?)/i);
-  const lon = s.match(/\blon(?:g|gitude)?\b[^\d+-]{0,12}(-?\d{1,3}(?:\.\d+)?)/i);
+  const lat = s.match(LABELLED_LAT);
+  const lon = s.match(LABELLED_LON);
   if (lat?.[1] && lon?.[1]) {
     const hit = ok(Number(lat[1]), Number(lon[1]));
     if (hit) return hit;
   }
 
   // A comma-separated pair anywhere in the sentence.
-  const pair = s.match(/(-?\d{1,3}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)/);
+  // Whole numbers only: "45.5, 1200.1" is not longitude 120.
+  const pair = s.match(/(?<![\d.])(-?\d{1,3}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)(?!\.?\d)/);
   if (pair?.[1] && pair[2]) {
     const hit = ok(Number(pair[1]), Number(pair[2]));
     if (hit) return hit;
   }
   return null;
+}
+
+const NUMBER = String.raw`(-?\d+(?:\.\d+)?)(?!\.?\d)`;
+const LABELLED_LAT = new RegExp(String.raw`\blat(?:itude)?\b[^\d+-]{0,12}${NUMBER}`, "i");
+const LABELLED_LON = new RegExp(String.raw`\blon(?:g|gitude)?\b[^\d+-]{0,12}${NUMBER}`, "i");
+/** A pair given as the place: the whole text, two decimals, or numbers after "at" or "coordinates". "100,200 people" is a count. */
+const PLACE_PAIR = [
+  new RegExp(String.raw`^\s*\(?${NUMBER}\s*[,;\s]\s*${NUMBER}\)?\s*$`),
+  /(?<![\d.])(-?\d+\.\d+)\s*[,;]\s*(-?\d+\.\d+)(?!\.?\d)/,
+  new RegExp(String.raw`\b(?:at|near|coordinates?|coords?|point|location)\b[\s:(]*(?!\d+,\d{3}\b)${NUMBER}\s*[,;]\s*${NUMBER}`, "i"),
+];
+const HEMISPHERES = /(?<![\d.])(\d+(?:\.\d+)?)\s*[^\dA-Za-z,;]{0,4}\s*([NS])\b\s*[,;]?\s*(\d+(?:\.\d+)?)\s*[^\dA-Za-z,;]{0,4}\s*[EW]\b/i;
+
+/**
+ * Coordinates that are nowhere on Earth ("99.5, 200.1"), as given, or null. They were read as no coordinates at all, and the words
+ * around them were looked up as a place: a temperature came back for a town in Jordan (2026-12-29). Pure.
+ */
+export function impossibleCoords(text: string): string | null {
+  const s = String(text ?? "").slice(0, 600);
+  if (extractCoords(s)) return null;
+  const lat = s.match(LABELLED_LAT)?.[1], lon = s.match(LABELLED_LON)?.[1];
+  const hemi = s.match(HEMISPHERES);
+  const pair = lat && lon ? [lat, lon] : hemi ? [hemi[1]!, hemi[3]!] : PLACE_PAIR.map((re) => s.match(re)).find(Boolean)?.slice(1, 3);
+  if (!pair) return null;
+  return Math.abs(Number(pair[0])) > 90 || Math.abs(Number(pair[1])) > 180 ? pair.join(", ") : null;
 }
 
 export type TimeMode = "point" | "window";

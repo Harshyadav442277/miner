@@ -97,7 +97,7 @@ test("a question for the address or state of incorporation gets them first", () 
   assert.equal(askedSentence("Is Tesla active?", "TESLA, INC.", addr, null, "US-TX", "TX"), "");
   assert.equal(askedSentence("Where is Tesla headquartered, and what is its address?", "TESLA, INC.", addr, null, "US-TX", "TX"), "");
   assert.match(askedSentence("Who is Acme's registered agent?", "ACME", addr, "C/O C T Corporation System", "US-DE", null), /registered agent is C T Corporation System/);
-  assert.match(askedSentence("Where is Siemens incorporated?", "SIEMENS AG", null, null, "DE", null), /incorporated in DE/);
+  assert.match(askedSentence("Where is Siemens incorporated?", "SIEMENS AG", null, null, "DE", null), /incorporated in Germany \(DE\)/);
   // A routed buyer asked for the register number and was given the address (2026-12-09 feed).
   assert.equal(
     askedSentence("Is Siemens AG a registered company in Germany? Give me its commercial register number.", "Siemens Aktiengesellschaft",

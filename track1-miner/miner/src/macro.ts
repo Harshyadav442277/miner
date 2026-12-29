@@ -12,6 +12,8 @@
  * A policy rate outside the US and the euro area is not read, and the answer
  * says so rather than reaching for a different statistic.
  */
+import { ISO3, iso3 } from "./iso3";
+
 const UA = "livecert-miner/1.0 (+https://miner-wine.vercel.app)";
 // Two attempts of 4.5 s each fit inside the route's 11 s watchdog.
 const TIMEOUT_MS = Number(process.env.MACRO_TIMEOUT_MS ?? 4_500);
@@ -39,6 +41,8 @@ export interface Reading {
 
 const EURO_AREA = new Set(["AT", "BE", "BG", "HR", "CY", "EE", "FI", "FR", "DE", "GR", "IE", "IT", "LV", "LT", "LU", "MT", "NL", "PT", "SK", "SI", "ES"]);
 const EU_OTHER = new Set(["CZ", "DK", "HU", "PL", "RO", "SE"]);
+/** Outside the EU, with a monthly unemployment rate in Eurostat's une_rt_m all the same (read 2026-12-29). */
+const ALSO_MONTHLY = new Set(["CH", "IS", "NO", "TR"]);
 
 const regionNames = new Intl.DisplayNames(["en"], { type: "region" });
 // Withdrawn and private-use codes share live countries' names: DD (East
@@ -66,11 +70,6 @@ export function macroRegion(text: string): string | null {
   return null;
 }
 
-const ISO3 = new Map(("USA:US GBR:GB DEU:DE FRA:FR ITA:IT ESP:ES NLD:NL BEL:BE AUT:AT PRT:PT GRC:GR IRL:IE FIN:FI SWE:SE DNK:DK NOR:NO " +
-  "CHE:CH POL:PL CZE:CZ HUN:HU ROU:RO BGR:BG HRV:HR SVK:SK SVN:SI EST:EE LVA:LV LTU:LT LUX:LU CYP:CY MLT:MT ISL:IS JPN:JP CHN:CN IND:IN " +
-  "KOR:KR CAN:CA MEX:MX BRA:BR ARG:AR CHL:CL COL:CO PER:PE AUS:AU NZL:NZ ZAF:ZA NGA:NG EGY:EG KEN:KE TUR:TR RUS:RU UKR:UA SAU:SA ARE:AE " +
-  "ISR:IL IDN:ID THA:TH VNM:VN PHL:PH MYS:MY SGP:SG PAK:PK BGD:BD EMU:EA").split(" ").map((p) => p.split(":") as [string, string]));
-
 /** The structured `country` parameter: an ISO-2 or ISO-3 code in either case, or a name. Null when it is none. Pure. */
 export function countryCode(param: string): string | null {
   const p = String(param ?? "").trim();
@@ -96,8 +95,8 @@ export function indicatorsAsked(text: string): Indicator[] {
 }
 
 const cache = new Map<string, { at: number; value: unknown }>();
-async function fetchJson(url: string): Promise<unknown> {
-  const r = await fetch(url, { headers: { accept: "application/json", "user-agent": UA }, signal: AbortSignal.timeout(TIMEOUT_MS) });
+async function fetchJson(url: string, timeoutMs = TIMEOUT_MS): Promise<unknown> {
+  const r = await fetch(url, { headers: { accept: "application/json", "user-agent": UA }, signal: AbortSignal.timeout(timeoutMs) });
   if (!r.ok) throw Object.assign(new Error(`HTTP ${r.status}`), { status: r.status });
   return r.json();
 }
@@ -112,24 +111,25 @@ const HEDGE_MS = Number(process.env.MACRO_HEDGE_MS ?? 1_500);
  * The first answer of two. The World Bank left three of four simultaneous requests unanswered for two full timeouts, 9.3 s in
  * all, and answered the same URLs in 25 ms afterwards (production, 2026-12-26): a read not back in 1.5 s is asked again beside it.
  */
-async function hedged(url: string): Promise<unknown> {
+async function hedged(url: string, timeoutMs = TIMEOUT_MS): Promise<unknown> {
   const final = (e: unknown): boolean => { const st = (e as { status?: number }).status; return st !== undefined && st < 500 && st !== 429; };
   let timer: ReturnType<typeof setTimeout> | undefined;
-  const first = fetchJson(url);
+  const first = fetchJson(url, timeoutMs);
   const second = new Promise<void>((go, stop) => {
     timer = setTimeout(go, HEDGE_MS);
     first.then(() => stop(new Error("answered")), (e) => (final(e) ? stop(e) : go()));
-  }).then(() => fetchJson(url));
+  }).then(() => fetchJson(url, timeoutMs));
   try { return await Promise.any([first, second]); }
   catch (e) { throw (e as AggregateError).errors?.find(final) ?? (e as AggregateError).errors?.[0] ?? e; }
   finally { clearTimeout(timer); }
 }
 
-async function getJson(url: string): Promise<unknown> {
-  const hit = cache.get(url);
-  if (hit && Date.now() - hit.at < TTL_MS) return hit.value;
-  const value = await hedged(url);
-  cache.set(url, { at: Date.now(), value });
+const getJson = (url: string): Promise<unknown> => cached(url, () => hedged(url));
+async function cached<T>(key: string, read: () => Promise<T>): Promise<T> {
+  const hit = cache.get(key);
+  if (hit && Date.now() - hit.at < TTL_MS) return hit.value as T;
+  const value = await read();
+  cache.set(key, { at: Date.now(), value });
   return value;
 }
 
@@ -179,7 +179,7 @@ export function eurostatReading(body: unknown): { value: number; period: string 
 }
 
 async function eurostat(dataset: string, query: string, indicator: Indicator, region: string, ym?: string): Promise<Reading | null> {
-  const body = await getJson(`https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/${dataset}?${query}&${ym ? `time=${ym}` : "lastTimePeriod=3"}`);
+  const body = await getJson(`https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/${dataset}?${query}&${ym ? `time=${ym}` : "lastTimePeriod=6"}`);
   const r = eurostatReading(body);
   return r && { indicator, region, value: r.value, unit: "%", period: r.period, frequency: "monthly", series: `${dataset}?${query}`,
     source: "Eurostat", source_url: `https://ec.europa.eu/eurostat/databrowser/view/${dataset}/default/table` };
@@ -249,30 +249,58 @@ const WDI: Partial<Record<Indicator, [string, string]>> = {
   population: ["SP.POP.TOTL", "people"],
 };
 
-async function worldBank(indicator: Indicator, region: string): Promise<Reading | null> {
-  const w = WDI[indicator];
-  if (!w) return null;
-  const code = region === "EA" ? "EMU" : region;
-  const j = (await getJson(`https://api.worldbank.org/v2/country/${code}/indicator/${w[0]}?format=json&mrnev=1`)) as [unknown, Array<{ date: string; value: number | null }>?];
-  const row = j[1]?.[0];
-  // Four places, as worldBankYear keeps: one place served 3.2 for South Africa's 2025 CPI that WDI publishes as 3.2055.
-  return row && row.value !== null ? { indicator, region, value: Number(row.value.toFixed(w[1] === "%" ? 4 : 0)), unit: w[1], period: row.date,
-    frequency: "annual", series: w[0], source: "World Bank World Development Indicators", source_url: `https://data.worldbank.org/indicator/${w[0]}?locations=${code}` } : null;
+/** The World Bank's API takes 10 to 20 s over a figure its cache does not hold (2026-12-29); the route has 11 s. */
+const WDI_MS = Number(process.env.MACRO_WDI_MS ?? 7_000);
+const BACKUP_MS = Number(process.env.MACRO_BACKUP_MS ?? 1_200);
+
+interface WdiRow { date: string; value: number }
+
+/** The latest value, or one year's, among Data360's rows. Pure. */
+export function data360Row(body: unknown, year: number | null): WdiRow | null {
+  const rows = ((body as { value?: Array<{ TIME_PERIOD?: string; OBS_VALUE?: string | number | null }> } | null)?.value ?? [])
+    .filter((r) => /^\d{4}$/.test(r.TIME_PERIOD ?? "") && r.OBS_VALUE !== null && r.OBS_VALUE !== undefined && r.OBS_VALUE !== "" && Number.isFinite(Number(r.OBS_VALUE)) && (year === null || r.TIME_PERIOD === String(year)))
+    .sort((a, b) => Number(b.TIME_PERIOD) - Number(a.TIME_PERIOD));
+  return rows[0] ? { date: rows[0].TIME_PERIOD!, value: Number(rows[0].OBS_VALUE) } : null;
 }
 
 /**
- * One calendar year's WDI value, unrounded beyond four places: asked "inflation of the United States in 2023",
- * the leaders served WDI's 4.1163 while we served September 2026's monthly print (comparison, 2026-11-08).
- * Null when WDI has no such series or no value for that year; World Bank returns `[meta, null]` then.
+ * One WDI value, latest or for a year; null when the World Bank answers that it has none, an error when it does not answer. The same
+ * database is served by its newer Data360 API, asked when the first has not answered in BACKUP_MS or has failed: 56 values of four
+ * series read from both on 2026-12-29 were equal. An empty Data360 reply settles nothing, so the first API's answer is then awaited.
  */
-async function worldBankYear(indicator: Indicator, region: string, year: number): Promise<Reading | null> {
+async function wdiRow(series: string, region: string, year: number | null): Promise<WdiRow | null> {
+  const code = region === "EA" ? "EMU" : region;
+  const first = hedged(`https://api.worldbank.org/v2/country/${code}/indicator/${series}?format=json&${year === null ? "mrnev=1" : `date=${year}`}`, WDI_MS).then((j) => {
+    const row = ((j as [unknown, Array<{ date: string; value: number | null }> | null])[1] ?? []).find((r) => year === null || r.date === String(year));
+    return row && row.value !== null ? { date: row.date, value: row.value } : null;
+  });
+  const area = iso3(region);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const backup = new Promise<void>((go, stop) => {
+    timer = setTimeout(go, BACKUP_MS);
+    first.then(() => stop(new Error("answered")), () => go());
+  }).then(async () => {
+    if (!area) throw new Error("no code");
+    const period = year === null ? "" : `&timePeriodFrom=${year}&timePeriodTo=${year}`;
+    const row = data360Row(await fetchJson(`https://data360api.worldbank.org/data360/data?DATABASE_ID=WB_WDI&INDICATOR=WB_WDI_${series.replace(/\./g, "_")}&REF_AREA=${area}${period}`, WDI_MS), year);
+    if (!row) throw new Error("no value");
+    return row;
+  });
+  try { return await Promise.any([first, backup]); }
+  finally { clearTimeout(timer); }
+}
+
+/**
+ * The latest annual WDI value, or one calendar year's, unrounded beyond four places: asked "inflation of the United States in 2023",
+ * the leaders served WDI's 4.1163 while we served September 2026's monthly print (comparison, 2026-11-08), and one place served
+ * 3.2 for South Africa's 2025 CPI that WDI publishes as 3.2055. Null when WDI has no such series or no value.
+ */
+async function worldBank(indicator: Indicator, region: string, year: number | null = null): Promise<Reading | null> {
   const w = WDI[indicator];
   if (!w) return null;
-  const code = region === "EA" ? "EMU" : region;
-  const j = (await getJson(`https://api.worldbank.org/v2/country/${code}/indicator/${w[0]}?format=json&date=${year}`)) as [unknown, Array<{ date: string; value: number | null }>?];
-  const row = (j[1] ?? []).find((r) => r.date === String(year));
-  return row && row.value !== null ? { indicator, region, value: Number(row.value.toFixed(w[1] === "%" ? 4 : 0)), unit: w[1], period: row.date,
-    frequency: "annual", series: w[0], source: "World Bank World Development Indicators", source_url: `https://data.worldbank.org/indicator/${w[0]}?locations=${code}` } : null;
+  const row = await cached(`${w[0]} ${region} ${year ?? "latest"}`, () => wdiRow(w[0], region, year));
+  return row && { indicator, region, value: Number(row.value.toFixed(w[1] === "%" ? 4 : 0)), unit: w[1], period: row.date,
+    frequency: "annual", series: w[0], source: "World Bank World Development Indicators", source_url: `https://data.worldbank.org/indicator/${w[0]}?locations=${region === "EA" ? "EMU" : region}` };
 }
 
 /** The year a question asks about: the `year` parameter, else "in 2023", "for 2022", "during 2021". Pure. */
@@ -323,7 +351,11 @@ export async function readIndicator(indicator: Indicator, region: string, ym?: s
     }
   }
   if (eu && indicator === "cpi") return eurostat("prc_hicp_minr", `geo=${geo}&unit=RCH_A&coicop18=TOTAL`, "cpi", region, ym);
-  if (eu && indicator === "unemployment") return eurostat("une_rt_m", `geo=${region === "EA" ? "EA21" : geo}&s_adj=SA&age=TOTAL&sex=T&unit=PC_ACT`, "unemployment", region, ym);
+  if ((eu || ALSO_MONTHLY.has(region)) && indicator === "unemployment") {
+    const r = await eurostat("une_rt_m", `geo=${region === "EA" ? "EA21" : geo}&s_adj=SA&age=TOTAL&sex=T&unit=PC_ACT`, "unemployment", region, ym);
+    // Answered with no figure in the last months: the annual one below, which says it is annual.
+    if (r || ym) return r;
+  }
   // UK inflation is the ONS monthly rate; the World Bank annual figure below answers only when the ONS does not.
   if (region === "GB" && indicator === "cpi") {
     const r = await ons(ym).catch(() => null);
@@ -353,6 +385,10 @@ const LABEL: Record<Indicator, string> = {
 /** An annual World Bank rate as published, to three places ("5.014"); a monthly print has one. Kenya's 5.014 was said as 5.0. */
 const figure = (r: Reading): string => (r.frequency === "annual" && /^World Bank/.test(r.source) ? String(Number(r.value!.toFixed(3))) : r.value!.toFixed(1));
 
+/** Dollars and people in the unit that leaves a figure: Guyana's GDP read "$0.00 trillion". Pure. */
+export const dollars = (v: number): string => v >= 1e12 ? `$${(v / 1e12).toFixed(2)} trillion` : v >= 1e9 ? `$${(v / 1e9).toFixed(2)} billion` : `$${(v / 1e6).toFixed(1)} million`;
+export const people = (v: number): string => v >= 1e6 ? `${(v / 1e6).toFixed(1)} million` : v.toLocaleString("en-US");
+
 export function describe(r: Reading): string {
   const where = r.region === "EA" ? "the euro area" : r.region === "US" ? "the US" : regionNames.of(r.region) ?? r.region;
   const when = r.period_label ?? (r.frequency === "monthly" && r.period ? monthName(r.period) : r.period);
@@ -362,8 +398,8 @@ export function describe(r: Reading): string {
   if (r.indicator === "policy_rate") {
     return `The ECB deposit facility rate is ${r.value!.toFixed(2)}%${r.value_high != null ? ` and its main refinancing rate ${r.value_high.toFixed(2)}%` : ""}, as of ${r.period} (${r.source}).`;
   }
-  if (r.indicator === "population") return `The population of ${where} was ${(r.value! / 1e6).toFixed(1)} million in ${when} (${r.source}, annual).`;
-  if (r.indicator === "gdp") return `${where[0]!.toUpperCase()}${where.slice(1)}'s GDP was $${(r.value! / 1e12).toFixed(2)} trillion in ${when} (current US dollars; ${r.source}, annual).`;
+  if (r.indicator === "population") return `The population of ${where} was ${people(r.value!)} in ${when} (${r.source}, annual).`;
+  if (r.indicator === "gdp") return `${where[0]!.toUpperCase()}${where.slice(1)}'s GDP was ${dollars(r.value!)} in ${when} (current US dollars; ${r.source}, annual).`;
   const v = figure(r);
   const rate = r.indicator === "unemployment" || r.frequency === "annual" ? `${v}%` : `${v}% year on year`;
   return `${LABEL[r.indicator][0]!.toUpperCase()}${LABEL[r.indicator].slice(1)} in ${where} was ${rate} in ${when} (${r.source}${r.frequency === "annual" ? ", annual figure" : ""}).`;
@@ -387,6 +423,10 @@ export interface MacroResult {
   error?: string;
   indicators: Reading[];
   not_covered: string[];
+  /** Every region asked about, when there is more than one; `region` is the first with a figure. */
+  regions?: string[];
+  /** What else was asked of this region and is not in `indicators`, in words. */
+  gap?: string;
   /** The calendar year asked for, when one was; the readings are then that year's annual values. */
   year: number | null;
 }
@@ -396,10 +436,24 @@ export function comparedRegions(question: string): string[] {
   const s = String(question ?? "");
   if (!/\b(?:or|and|vs\.?|versus|than|compar\w+|between)\b/i.test(s)) return [];
   const parts = s.split(/\b(?:or|and|vs\.?|versus|than|compared (?:to|with)|with)\b|,/i);
-  return [...new Set(parts.map((x) => macroRegion(` ${x.replace(/[?!.]+\s*$/, "").trim()} `)).filter((x): x is string => !!x))].slice(0, 3);
+  return [...new Set(parts.map((x) => macroRegion(` ${x.replace(/[?!.]+\s*$/, "").trim()} `)).filter((x): x is string => !!x))].slice(0, MOST_REGIONS);
+}
+const MOST_REGIONS = 6;
+
+/**
+ * Every region a request asks about when there is more than one, else none. "Was inflation higher in Kenya or in Ghana?" sent with
+ * country=KE got Kenya alone (2026-12-29): the parameter holds one country, so it does not end what the question asks. Pure.
+ */
+export function regionsAsked(question: string, countryParam: string): string[] {
+  const given = countryParam.split(/[,;/|&+]|\s(?:and|or|vs\.?|versus)\s/i).map((x) => countryCode(x)).filter((x): x is string => !!x);
+  if (new Set(given).size > 1) return [...new Set(given)].slice(0, MOST_REGIONS);
+  const asked = comparedRegions(question);
+  if (asked.length < 2) return [];
+  const one = countryCode(countryParam);
+  return [...new Set([...(one ? [one] : []), ...asked])].slice(0, MOST_REGIONS);
 }
 
-const shown = (r: Reading): string => r.unit === "people" ? `${(r.value! / 1e6).toFixed(1)} million` : r.unit === "USD" ? `$${(r.value! / 1e12).toFixed(2)} trillion` : `${figure(r)}%`;
+const shown = (r: Reading): string => r.unit === "people" ? people(r.value!) : r.unit === "USD" ? dollars(r.value!) : `${figure(r)}%`;
 const placed = (region: string): string => region === "EA" ? "the euro area" : region === "US" ? "the US" : region === "GB" ? "the United Kingdom" : regionNames.of(region) ?? region;
 
 /** "Which has higher unemployment, Germany or France?" got Germany's figure alone (production, 2026-12-25). Pure. */
@@ -416,12 +470,29 @@ export function compareText(question: string, a: Reading, b: Reading): string {
 }
 
 export async function macroIndicators(question: string, indicatorParam = "", countryParam = "", yearParam = ""): Promise<MacroResult> {
-  const pair = countryParam.trim() ? [] : comparedRegions(question);
-  if (pair.length === 2 && indicatorsAsked(`${indicatorParam} ${question}`).length === 1) {
-    const [a, b] = await Promise.all(pair.map((c) => macroIndicators(question, indicatorParam, c, yearParam)));
-    const [x, y] = [a!.indicators[0], b!.indicators[0]];
-    if (x && y) return { ...a!, confidence: Math.min(a!.confidence, b!.confidence), indicators: [x, y], reason: compareText(question, x, y) };
-  }
+  const regions = regionsAsked(question, countryParam);
+  if (regions.length < 2) return oneRegion(question, indicatorParam, countryParam, yearParam);
+  return joinRegions(question, await Promise.all(regions.map((c) => oneRegion(question, indicatorParam, c, yearParam))));
+}
+
+/** The answers for several regions as one: the comparison first, and every region without a figure named. Pure. */
+export function joinRegions(question: string, results: MacroResult[]): MacroResult {
+  const read = results.filter((r) => r.indicators.length);
+  // Nothing was read anywhere: no statistic, no such period, or every publisher down. The first answer says which.
+  if (!read.length) return { ...results[0]!, not_covered: [...new Set(results.flatMap((r) => r.not_covered))] };
+  const all = read.flatMap((r) => r.indicators);
+  const gaps = results.filter((r) => !r.indicators.length).map((r) => `no figure for ${placed(r.region ?? "")} is given, because ${r.verdict === "unknown" ? "its publisher did not answer" : "none is published here for that period or statistic"}`);
+  const alike = all.every((r) => r.indicator === all[0]!.indicator && r.unit === all[0]!.unit) && all[0]!.indicator !== "policy_rate";
+  const said = all.length === 2 && read.length === 2 && alike ? compareText(question, all[0]!, all[1]!) : oneSentence(all);
+  const top = all.length > 2 && all.length === read.length && alike ? all.reduce((a, b) => (/\b(?:lowest|lower|smallest|least)\b/i.test(question) ? b.value! < a.value! : b.value! > a.value!) ? b : a) : null;
+  const lead = top ? `${placed(top.region).replace(/^t/, "T")} has the ${/\b(?:lowest|lower|smallest|least)\b/i.test(question) ? "lowest" : "highest"} ${LABEL[top.indicator]} of those read; ${said[0]!.toLowerCase()}${said.slice(1)}` : said;
+  const tails = read.map((r) => r.gap ?? "").filter(Boolean);
+  return { region: read[0]!.region, regions: results.map((r) => r.region ?? ""), year: read[0]!.year, verdict: "reported",
+    confidence: gaps.length ? 0.6 : Math.min(...read.map((r) => r.confidence)), indicators: all, not_covered: [...new Set(results.flatMap((r) => r.not_covered))],
+    reason: `${gaps.length ? `${lead.replace(/\.$/, "")}; ${gaps.join("; ")}.` : lead}${tails.join("")}` };
+}
+
+async function oneRegion(question: string, indicatorParam: string, countryParam: string, yearParam: string): Promise<MacroResult> {
   const asked = indicatorsAsked(`${indicatorParam} ${question}`);
   const region = countryCode(countryParam) ?? macroRegion(question) ?? (asked.includes("policy_rate") && /\bfed\b/i.test(question) ? "US" : null);
   const year = yearAsked(question, yearParam);
@@ -441,12 +512,10 @@ export async function macroIndicators(question: string, indicatorParam = "", cou
   }
   const month = per?.kind === "month" ? per.ym : undefined;
   const past = !month && year !== null && year < new Date().getUTCFullYear() ? year : null;
-  // The intent's own request ("unemployment rate", a country, no question) names the World Bank series SL.UEM.TOTL.ZS.
-  const wdi = !question.trim() && /^unemployment rate$/i.test(indicatorParam.trim());
   // A question that names the World Bank is answered from WDI, not from the national publisher's monthly print.
   const named = /\bworld\s+bank\b|\bWDI\b/i.test(question);
-  const read = (i: Indicator): Promise<Reading | null> => (month ? readIndicator(i, region, month) : past ? worldBankYear(i, region, past)
-    : wdi ? worldBank(i, region) : named ? worldBank(i, region).then((r) => r ?? readIndicator(i, region)) : readIndicator(i, region));
+  const read = (i: Indicator): Promise<Reading | null> => (month ? readIndicator(i, region, month) : past ? worldBank(i, region, past)
+    : named ? worldBank(i, region).then((r) => r ?? readIndicator(i, region)) : readIndicator(i, region));
   // A reading with no finite value counts as not retrieved: it printed "US CPI was NaN% year on year" (2026-11-25).
   const results = await Promise.all(asked.map((i) => read(i).then(
     (r) => ({ i, r: r && !Number.isFinite(r.value) ? undefined : r }), () => ({ i, r: undefined }))));
@@ -466,6 +535,6 @@ export async function macroIndicators(question: string, indicatorParam = "", cou
         ? `No figure is reported because the publisher did not answer in time: the ${down.join(" and ")} could not be retrieved. This is an availability problem, not a finding that no figure exists.`
         : `No figure is reported.${tail}` };
   }
-  return { region, year, verdict: "reported", confidence: down.length ? 0.6 : 0.95, indicators: readings, not_covered: notCovered,
+  return { region, year, verdict: "reported", confidence: down.length ? 0.6 : 0.95, indicators: readings, not_covered: notCovered, ...(tail ? { gap: tail } : {}),
     reason: `${oneSentence(readings)}${tail}` };
 }

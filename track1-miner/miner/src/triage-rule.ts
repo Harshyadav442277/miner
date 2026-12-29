@@ -55,6 +55,7 @@ export function byCallerRule(result: TriageResult, rule: RuleRow[]): TriageResul
     ...(differs.length ? [`The order uses the scores you gave; ${differs.join("; ")}.`] : []),
     ...(exploited.length ? [`The rule leaves out exploitation: ${exploited.join(", ")} ${exploited.length > 1 ? "are" : "is"} in CISA's exploited catalogue.`] : []),
     ...(theirs[0] !== order[0] ? [`CISA's BOD 26-04 timelines would put ${theirs[0]} first.`] : []),
+    ...(result.excluded?.length ? [`Left out: ${result.excluded.map((x) => `${x.cve_id}, ${x.why}`).join("; ")}.`] : []),
   ].join(" ");
   // The answer written for CISA's order is not the answer to the caller's.
   const { answer: _cisa, ...rest } = result;

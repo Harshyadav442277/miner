@@ -16,6 +16,7 @@
 import { resolvePlace } from "./storm";
 import { placeCredit } from "./weather-upstream";
 import { shortPlaceName, resolveDateRequest, extractCoords } from "./extract";
+import { weatherKinds, type WeatherKinds } from "./weather-kinds";
 import { MET_ATTRIBUTION, conditionOfSymbols, coveredHours, metForecast, stepAt, stepsFrom } from "./metno";
 
 const DEFAULT_TIMEOUT_MS = 8000;
@@ -44,6 +45,8 @@ export interface ForecastResult {
   precipitation_probability_max_pct: number | null;
   max_wind_speed_kmh: number | null;
   precipitation_hours: number | null;
+  /** What falls, blows and shows over the window, by kind (weather-kinds.ts). */
+  by_kind?: WeatherKinds;
   latitude: number | null;
   longitude: number | null;
   confidence: number;
@@ -215,6 +218,7 @@ export async function getForecast(
     precipitation_probability_max_pct: probMax,
     max_wind_speed_kmh: maxWind,
     precipitation_hours: wetHours,
+    by_kind: weatherKinds(steps),
     latitude: place.latitude,
     longitude: place.longitude,
     confidence: 1,

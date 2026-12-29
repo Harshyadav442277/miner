@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { filingAsk } from "../src/filings";
 import { getHeadlines } from "../src/news";
 import { envelope } from "../src/envelope";
-import { wetSentence } from "../src/threshold";
+import { kindsSentence } from "../src/weather-kinds";
 import { verifyTokenSupply } from "../src/token-supply";
 
 /** Each of these was answered wrongly on production on 2026-12-25 (docs/evidence/release-2026-12-25/). */
@@ -103,10 +103,12 @@ test("headlines: a title with a full stop does not end the answer, and only a re
 });
 
 test("weather: a yes or no question about rain or snow is answered yes or no first", () => {
-  assert.equal(wetSentence("Will it rain in London tomorrow?", "London", "2026-12-26 (UTC)", "heavy rain", 5.3), "Yes: heavy rain is forecast for London over 2026-12-26 (UTC), with 5.3 mm of precipitation.");
-  assert.match(String(wetSentence("Do I need an umbrella in Mumbai tomorrow?", "Mumbai", "x", "cloudy", 0)), /^No: no significant precipitation/);
-  assert.match(String(wetSentence("Will it snow in Oslo this weekend?", "Oslo", "x", "heavy rain", 10.7)), /^No: no snow .* heavy rain is, with 10\.7 mm/);
-  assert.match(String(wetSentence("Will it snow in Oslo?", "Oslo", "x", "snow", 4)), /^Yes: snow is forecast/);
-  assert.equal(wetSentence("What is the weather forecast for London?", "London", "x", "heavy rain", 5), null);
-  assert.equal(wetSentence("How much rain will London get?", "London", "x", "heavy rain", 5), null);
+  const say = (q: string, place: string, span: string, condition: string, mm: number, snow = 0) =>
+    kindsSentence(q, place, span, condition, mm, { rain_mm: mm - snow, snow_mm: snow, sleet_mm: 0, thunder: false, fog: false, max_wind_kmh: 10, clear_share: null });
+  assert.equal(say("Will it rain in London tomorrow?", "London", "2026-12-26 (UTC)", "heavy rain", 5.3), "Yes: heavy rain is forecast for London over 2026-12-26 (UTC), with 5.3 mm of precipitation.");
+  assert.match(String(say("Do I need an umbrella in Mumbai tomorrow?", "Mumbai", "x", "cloudy", 0)), /^No: no significant precipitation/);
+  assert.match(String(say("Will it snow in Oslo this weekend?", "Oslo", "x", "heavy rain", 10.7)), /^No: no snow .* heavy rain is, with 10\.7 mm/);
+  assert.match(String(say("Will it snow in Oslo?", "Oslo", "x", "snow", 4, 4)), /^Yes: snow is forecast/);
+  assert.equal(say("What is the weather forecast for London?", "London", "x", "heavy rain", 5), null);
+  assert.equal(say("How much rain will London get?", "London", "x", "heavy rain", 5), null);
 });

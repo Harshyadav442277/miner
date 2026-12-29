@@ -523,6 +523,12 @@ export function decodeTransfers(logs: RawReceipt["logs"]): Array<{ token: string
   return out;
 }
 
+/** The ERC-721 Transfer events of a receipt: a third indexed topic holds the token's number. Pure. */
+export function decodeNfts(logs: RawReceipt["logs"]): Array<{ token: string; from: string; to: string; id: string }> {
+  return logs.filter((l) => l.topics?.length === 4 && l.topics[0] === TRANSFER_TOPIC && /^0x[0-9a-f]{64}$/i.test(l.topics[3]!))
+    .map((l) => ({ token: l.address.toLowerCase(), from: `0x${l.topics[1]!.slice(-40)}`.toLowerCase(), to: `0x${l.topics[2]!.slice(-40)}`.toLowerCase(), id: BigInt(l.topics[3]!).toString() }));
+}
+
 /** The first few token transfers with each token's own symbol() and decimals(), within `budgetMs`; an unreadable token has a null amount. */
 async function describeTransfers(chain: string, logs: RawReceipt["logs"], budgetMs: number): Promise<TokenTransfer[]> {
   const found = decodeTransfers(logs).slice(0, 40);
@@ -922,9 +928,13 @@ export async function lookupTransaction(
   const forked = agreed.differ.length ? ` ${agreed.differ.join(" and ")} reports a different block hash at height ${block}, so this inclusion may be reorganised; ask again shortly.` : "";
   const method = methodClause(called);
   // The token transfers as figures: a receipt that "contains 1 token Transfer event" does not say what moved (G423).
-  const movedText = moved.length
-    ? ` It transferred ${moved.slice(0, 3).map((t) => `${t.amount ?? "an unreadable amount of"} ${t.symbol ?? "tokens"} (contract ${t.token}) from ${t.from} to ${t.to}`).join("; ")}` +
-      `${transfers > Math.min(moved.length, 3) ? `; ${transfers - Math.min(moved.length, 3)} further event${transfers - Math.min(moved.length, 3) === 1 ? "" : "s"} not listed here (all are in transaction.token_transfer_details)` : ""}.` : "";
+  const moves = moved.length ? moved.slice(0, 3).map((t) => `${t.amount ?? "an unreadable amount of"} ${t.symbol ?? "tokens"} (contract ${t.token}) from ${t.from} to ${t.to}`)
+    : decodeNfts(receipt.logs).slice(0, 3).map((t) => `token #${t.id} of contract ${t.token} from ${t.from} to ${t.to}`);
+  const unlisted = transfers - moves.length;
+  const transferred = !moves.length ? "" : moves.join("; ") + (unlisted > 0 ? `; ${unlisted} further event${unlisted === 1 ? "" : "s"} not listed here${moved.length > 3 ? " (see transaction.token_transfer_details)" : ""}` : "");
+  // A token transfer sends no coin: "It moved 0 ETH" stood where the token belonged (2026-12-29). The tokens lead then.
+  const tokensLead = succeeded && transferred !== "" && BigInt(tx.value) === 0n;
+  const movedText = transferred && !tokensLead ? ` It transferred ${transferred}.` : "";
   const gasUsed = receipt.gasUsed ? BigInt(receipt.gasUsed) : null;
   const price = receipt.effectiveGasPrice ?? tx.gasPrice;
   // Season II: the scorer no longer decides the wording (SEASON2_PLAN), and
@@ -982,9 +992,12 @@ export async function lookupTransaction(
     hash, chain: searched, verdict, confidence: forked ? 0.5 : 0.99,
     reason:
       `Transaction ${hash} on ${searched} ` +
-      `${succeeded ? "succeeded" : "failed and was reverted"} in block ${block}${inBlock}.${forked} ` +
-      `It ${succeeded ? "moved" : "attempted to move"} ${value} from ${short(tx.from)}` +
-      `${tx.to ? ` to ${short(tx.to)}` : " to a new contract"}${method}.` +
+      (tokensLead
+        ? `succeeded in block ${block} and transferred ${transferred}.${confirmedBy ? ` That block's hash ${tx.blockHash} is reported identically by ${confirmedBy.join(" and ")}.` : ""}${forked} ` +
+          `It was sent by ${short(tx.from)}${tx.to ? ` to ${short(tx.to)}` : " to a new contract"}${method}, with no ${coin} attached.`
+        : `${succeeded ? "succeeded" : "failed and was reverted"} in block ${block}${inBlock}.${forked} ` +
+          `It ${succeeded ? "moved" : "attempted to move"} ${value} from ${short(tx.from)}` +
+          `${tx.to ? ` to ${short(tx.to)}` : " to a new contract"}${method}.`) +
       `${created}${erc20}${movedText}${settlement}` +
       `${statusNote}` +
       `${succeeded ? "" : " A reverted transaction still consumes its gas; the value transfer did not occur."}` +

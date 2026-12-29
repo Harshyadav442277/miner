@@ -222,3 +222,16 @@ test("the first sentence names the evidence and where the link ends up", () => {
   assert.doesNotMatch(r.reason, /token=abc/);
   assert.match(listing(r).reason, /The link redirects on the same host to https:\/\/github\.com \(1 hop\)/);
 });
+
+test("a destination that refuses, fails or is missing is not called safe", () => {
+  const url = new URL("https://go.example.com/out?to=https%3A%2F%2Fshop.example.net%2Fdeal");
+  for (const status of [400, 401, 403, 404, 410, 429, 500, 502, 503]) {
+    const r = classify(base({ url, hops: [{ url: url.href, status }] }));
+    assert.deepEqual([r.verdict, r.confidence], ["unknown", 0], String(status));
+    assert.match(r.reason, new RegExp(`^The destination of .* could not be verified: the server .* \\(HTTP ${status}\\).*names shop\\.example\\.net as a target, which was not reached`));
+    assert.doesNotMatch(r.reason, /appears safe|^Yes/);
+  }
+  const next = classify(base({ hops: [{ url: "https://example.com/", status: 302 }, { url: "https://example.com/next", status: 403 }] }));
+  assert.deepEqual([next.verdict, /it redirects to example\.com, and that server refused this check \(HTTP 403\)/.test(next.reason)], ["unknown", true]);
+  assert.equal(classify(base({ hops: [{ url: "https://example.com/", status: 204 }] })).verdict, "safe");
+});

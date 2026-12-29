@@ -23,6 +23,7 @@ import { dayBlock } from "./date-block";
 import { chainLabel, contractAddress, resolveChain, tokenSymbol } from "./holders";
 import { knownToken } from "./known-tokens";
 import { abiString, readable, units } from "./token-supply";
+import { countedToken, namesRead, unreadOfReceipt, unreadWords } from "./onchain-asked";
 import { BLOCKSCOUT, blockscoutReceipt } from "./blockscout-receipt";
 import { pastRpcs } from "./archive-rpcs";
 import { ensName, resolveEns, RPCS } from "./wallet";
@@ -118,6 +119,25 @@ export function metricKind(question: string, hasTx: boolean, addresses: string[]
 
 type BlockField = "gas_used" | "gas_limit" | "base_fee" | "tx_count";
 const BLOCK_UNIT: Record<BlockField, string> = { gas_used: "gas", gas_limit: "gas", base_fee: "gwei", tx_count: "transactions" };
+
+const READABLE = "a transaction's gas used, status, fee and Transfer logs, a contract's storage slot, a token's total supply, an address's balance or transaction count, or a block's gas used, gas limit, base fee and transaction count";
+
+/**
+ * What a request asks for that is not read here, or null. The `metric` parameter has to be one of the reads; the question is
+ * checked where nothing in it names one, since the block or address in it alone would then pick a figure nobody asked for. Pure.
+ */
+export function unsupportedMetric(question: string, metricParam: string, kind: MetricKind | null, known: string[] = []): string | null {
+  const m = String(metricParam ?? "").trim();
+  if (m && !/^(?:tx_count|balance|total_supply|gas_used|gas_limit|base_fee|block_tx_count)$/.test(metricAlias(m))) {
+    if (!namesRead(m) || unreadWords(m, known)) return m.slice(0, 80);
+  }
+  if (m || kind === "storage" || kind === "total_supply" || kind === "token_balance") return null;
+  if (kind === "tx_receipt") return namesRead(question) ? null : unreadOfReceipt(question);
+  // "Gas price", "gas fees paid" and "blob gas" are other figures than the gas a block used.
+  const other = kind === "block" ? /\b(?:gas\s+(?:price|fees?|cost)s?|blob\s+gas|priority\s+fees?)\b/i.exec(question)?.[0] : undefined;
+  if (other) return other;
+  return namesRead(question) || /\bbalance|\bhold(?:s|ing)?\b|\bheld\b|\bown(?:s|ed)?\b|\bgas\b|\bfee\b|\b(?:transactions|txs)\b|\bcirculating\b/i.test(question) ? null : unreadWords(question, known);
+}
 
 /**
  * Which of a block's figures the question asks for; gas used when it names none. The value field held gas used
@@ -226,7 +246,7 @@ export function metricAlias(metricParam: string): string {
   if (k === "txcount" || k === "nonce" || k === "transactioncount" || k === "transactionssent") return "tx_count";
   if (k === "balance" || k === "nativebalance" || k === "ethbalance") return "balance";
   if (k === "totalsupply" || k === "supply") return "total_supply";
-  if (k === "gasused") return "gas_used";
+  if (k === "gasused" || k === "gas" || k === "gasconsumed") return "gas_used";
   if (k === "gaslimit") return "gas_limit";
   if (k === "basefee" || k === "basefeepergas") return "base_fee";
   if (k === "blocktxcount" || k === "blocktransactions") return "block_tx_count";
@@ -274,7 +294,21 @@ async function readMetric(question: string, chainParam = "", blockParam = "", ad
   }
   const sym = addresses.length < 2 ? tokenSymbol(question.replace(/\b0x[a-fA-F0-9]{40,64}\b/g, " ")) : null;
   const symbol = sym && sym !== NATIVE[chain] && knownToken(chain, sym) ? sym : null;
-  const kind = structuredKind(metricKind(question, Boolean(tx), addresses, symbol), metricParam, addresses, Boolean(tx));
+  const read = structuredKind(metricKind(question, Boolean(tx), addresses, symbol), metricParam, addresses, Boolean(tx));
+  // An address beside a block number and no figure named is the address's balance, not the block's gas.
+  const blockOfAddress = read === "block" && !metricParam.trim() && addresses.length === 1;
+  const kind = blockOfAddress && !namesRead(question) ? "native_balance" : read;
+  if (blockOfAddress && kind === "block" && question.includes(addresses[0]!)) {
+    return blank("insufficient_input", `Not read: what ${addresses[0]} alone used in a block is not a figure this route takes from a chain node, and the block's own figure is not given in its place. It reads ${READABLE}.`, { chain, error: "unsupported_metric" });
+  }
+  const counted = kind === "native_balance" ? countedToken(question) : null;
+  if (counted && !["ETH", "WEI", "GWEI", NATIVE[chain], "MATIC"].includes(counted.toUpperCase())) {
+    return blank("insufficient_input", `The balance of ${counted} was not read: ${counted} is not a token this route knows by its symbol. Send the token's contract address with the holder's. No other balance is given in its place.`, { chain, error: "no_token" });
+  }
+  const unsupported = unsupportedMetric(question, metricParam, kind, symbol ? [symbol] : []);
+  if (unsupported) {
+    return blank("insufficient_input", `Not read: "${unsupported}" is not a figure this route takes from a chain node, and no other figure is given in its place. It reads ${READABLE}.`, { chain, error: "unsupported_metric" });
+  }
   if (!kind || (kind === "block" && stated === null)) {
     return blank("insufficient_input", "No readable on-chain value was named. Name a transaction hash, a contract's storage slot or total supply, an address's balance, or a block number, and the block to read it at (or 'latest').", { error: "no_metric" });
   }

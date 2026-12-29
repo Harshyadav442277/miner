@@ -7,17 +7,20 @@ test("the country parameter is read as ISO-2, ISO-3 or a name", () => {
     ["United Kingdom", "GB"], ["euro area", "EA"], ["in", "IN"], ["", null], ["zz", null]] as const) assert.equal(countryCode(p), want, p);
 });
 
-test("the intent's own unemployment request reads the World Bank series it names", async (t) => {
+test("the latest unemployment rate is the monthly one wherever a monthly one is read", async (t) => {
   const real = globalThis.fetch;
-  const seen: string[] = [];
   globalThis.fetch = (async (u: string) => {
-    seen.push(String(u));
-    return Response.json([{}, [{ date: "2025", value: 3.7 }]]);
+    const url = String(u), geo = /une_rt_m\?geo=([A-Z0-9]+)/.exec(url)?.[1];
+    if (geo) return Response.json({ value: geo === "AT" ? {} : { 0: 5.1, 1: 5.3 }, dimension: { time: { category: { index: { "2026-09": 0, "2026-10": 1, "2026-11": 2 } } } } });
+    if (url.includes("worldbank")) return Response.json([{}, [{ date: "2025", value: 6.2 }]]);
+    throw new Error(`unexpected ${url}`);
   }) as typeof fetch;
   t.after(() => { globalThis.fetch = real; });
-  const r = await macroIndicators("", "unemployment rate", "US");
-  assert.equal(r.indicators[0]?.series, "SL.UEM.TOTL.ZS");
-  assert.match(seen[0]!, /country\/US\/indicator\/SL\.UEM\.TOTL\.ZS/);
+  const ask = async (country: string, question = "") => { const i = (await macroIndicators(question, "unemployment rate", country)).indicators[0]!; return [i.value, i.period, i.frequency, i.source.split(" ")[0]]; };
+  for (const c of ["Belgium", "CZ", "NOR", "Switzerland"]) assert.deepEqual(await ask(c), [5.3, "2026-10", "monthly", "Eurostat"], c);
+  assert.deepEqual(await ask("LU", "What is the latest unemployment rate in Luxembourg?"), [5.3, "2026-10", "monthly", "Eurostat"]);
+  // No monthly value there, no monthly series, a question that names the World Bank: annual, and said to be.
+  for (const [c, q] of [["AT", ""], ["Kenya", ""], ["SK", "What is the World Bank's unemployment rate for Slovakia?"]] as const) assert.deepEqual(await ask(c, q), [6.2, "2025", "annual", "World"], c);
 });
 
 test("a country whose withdrawn code shares its name is found under the live one", () => {

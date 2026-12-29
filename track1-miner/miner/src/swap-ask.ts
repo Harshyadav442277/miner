@@ -33,6 +33,36 @@ const token = (s: string): string | undefined => NAMES[s.toUpperCase()];
 const WORD = "([A-Za-z]{2,10})";
 const AMOUNT = "\\$?((?:\\d[\\d,_]*)?\\.?\\d+)\\s*(k|m|mm|thousand|million)?";
 
+const EXACT = "(?:exactly|precisely|about|around|at\\s+least|a\\s+total\\s+of|another)?\\s*";
+const UNIT = `${AMOUNT}\\s+(?!(?:worth|of\\s+my)\\b)${WORD}\\b(?!\\s+worth\\b)`;
+/** An amount beside a verb of getting ("buy exactly 2 ETH"), after the token sold ("swap USDC for 2 ETH"), or asked the price of. */
+const RECEIVED = [
+  `\\b(?:buy|buying|purchase|purchasing|get|getting|receive|receiving|obtain|acquire|acquiring|end\\s+up\\s+with|want|need)\\s+${EXACT}${UNIT}`,
+  `\\b(?:swap|swapping|trade|convert|exchange|exchanging|sell|selling|turn|route|spend|pay|use|using)\\s+(?:my\\s+|some\\s+|enough\\s+)?(?:[A-Za-z]{2,10})\\s*(?:for|to|into|->|→)\\s*(?:get\\s+|buy\\s+|receive\\s+)?${EXACT}${UNIT}`,
+  `\\bhow\\s+(?:much|many)\\s+[A-Za-z]{2,10}\\b[^?.]{0,40}\\b(?:need|needed|take|takes|cost|costs|pay|spend|require|required)\\b[^?.]{0,30}?${UNIT}`,
+].map((p) => new RegExp(p, "i"));
+
+/**
+ * The amount a request asks to receive, or null when its amount is one to sell. Every quote here is for an amount sold: "buy exactly
+ * 2 ETH with USDC" was quoted as a sale of 1 USDC (2026-12-29). An amount written in the bought token is one too. Pure.
+ */
+export function receivedAmount(question: string, amountParam: string, to: string | undefined): string | null {
+  const own = new RegExp(`^\\s*${AMOUNT}\\s+${WORD}\\s*$`, "i").exec(amountParam);
+  if (own && to && token(own[3]!) === to) return `${own[1]}${own[2] ?? ""} ${own[3]}`;
+  for (const re of RECEIVED) {
+    const m = re.exec(question);
+    if (!m || !token(m[3]!)) continue;
+    const said = decimalText(m[1]!, m[2]), param = /^\s*([\d,_.]+)/.exec(amountParam)?.[1];
+    // An amount parameter that names another figure is the amount to sell, as it is described.
+    if (param && decimalText(param) !== said) continue;
+    return `${m[1]}${m[2] ? ` ${m[2]}` : ""} ${m[3]}`;
+  }
+  return null;
+}
+
+const exactOutput = (received: string): SwapProblem => ({ code: "exact_output_unsupported",
+  problem: `An exact amount to receive (${received}) cannot be quoted here: every route is quoted for an amount to sell, so no quote is given in place of the one asked for. Send how much you would sell, such as "swap 5,000 USDC into ETH".` });
+
 export function askedSwap(question: string, pairParam: string, fromParam: string, toParam: string, amountParam: string, chainParam: string): SwapAsk | SwapProblem {
   const supported = (chain: string): string => Object.keys(CHAINS[chain]!.tokens).map((t) => (t === "WETH" ? "ETH" : t === "CBBTC" ? "cbBTC" : t)).join(", ");
   const named = chainParam.trim() || (/\b(?:on|via|at)\s+(arbitrum one|arbitrum|base|ethereum|mainnet)\b/i.exec(question)?.[1] ?? "");
@@ -49,6 +79,8 @@ export function askedSwap(question: string, pairParam: string, fromParam: string
     [from, to] = [token(pair[1]!), token(pair[2]!)];
     unknown = !from ? pair[1] : !to ? pair[2] : undefined;
   }
+  const received = receivedAmount(question, amountParam, to);
+  if (received) return exactOutput(received);
   const amountOnly = new RegExp(`^\\s*${AMOUNT}\\b`, "i").exec(amountParam);
   let amount = amountOnly ? decimalText(amountOnly[1]!, amountOnly[2]) : null;
   if (amountParam.trim() && !amount) return { code: "invalid_amount", problem: `"${amountParam.slice(0, 40)}" is not an amount. Send the number of units to sell, such as 1 or 250000.` };
@@ -66,6 +98,13 @@ export function askedSwap(question: string, pairParam: string, fromParam: string
     // "best route to swap ETH for USDC": a pair with no size.
     const bare = new RegExp(`\\b(?:swap|sell|selling|trade|convert|exchange|exchanging|route)\\s+(?:for\\s+|from\\s+)?${WORD}\\s*(?:to|into|for|->|→|/)\\s*${WORD}\\b`, "i").exec(question);
     if (bare && !from && !to) { from = token(bare[1]!); to = token(bare[2]!); if (!from || !to) unknown ??= !from ? bare[1] : bare[2]; }
+  }
+  // "How much USDC would I get for 2 ETH?" beside pair=ETH/USDC: the amount is there, in the token sold.
+  if (from && to && amount === null) {
+    const said = [...question.matchAll(new RegExp(`(?<![\\w.])${AMOUNT}\\s+${WORD}\\b`, "gi"))];
+    const sold = said.find((m) => token(m[3]!) === from), bought = said.find((m) => token(m[3]!) === to);
+    if (sold) amount = decimalText(sold[1]!, sold[2]);
+    else if (bought) return exactOutput(bought[0].trim());
   }
   if (!from || !to) {
     return { code: unknown ? "unsupported_token" : "no_pair", problem: unknown

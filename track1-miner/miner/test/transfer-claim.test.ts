@@ -121,7 +121,19 @@ test("a receipt's token transfer is stated as an amount of a named token", async
   globalThis.fetch = rpcMock({ "ethereum-rpc.publicnode.com": h, "eth.drpc.org": h, "eth.merkle.io": h });
   const r = await lookupTransaction(HASH, "ethereum");
   assert.equal(r.verdict, "confirmed");
-  assert.match(r.reason, /The receipt contains 1 token Transfer event\. It transferred 1250 USDC \(contract 0xa0b8[0-9a-f]+\) from 0x1111111111111111111111111111111111111111 to 0x2222222222222222222222222222222222222222\./);
+  assert.match(r.reason, /^Transaction 0x[0-9a-f]+ on ethereum succeeded in block 16 and transferred 1250 USDC \(contract 0xa0b8[0-9a-f]+\) from 0x1111111111111111111111111111111111111111 to 0x2222222222222222222222222222222222222222\. .*with no ETH attached\..*contains 1 token Transfer event\./);
+  assert.doesNotMatch(r.reason, /moved 0 ETH/);
+  // Coin and token together: the coin still opens, and the token follows.
+  tx.value = "0xde0b6b3a7640000";
+  const both = await lookupTransaction(HASH, "ethereum");
+  assert.match(both.reason, /It moved 1 ETH from .* It transferred 1250 USDC/);
+  tx.value = "0x0";
+  // An NFT has a number, not an amount.
+  receipt.logs = [{ address: USDC, topics: [TRANSFER, pad(ALICE), pad(BOB), word(77n)], data: "0x" }];
+  assert.match((await lookupTransaction(HASH, "ethereum")).reason, /succeeded in block 16 and transferred token #77 of contract 0xa0b8[0-9a-f]+ from 0x1{40} to 0x2{40}\./);
+  // A reverted transfer moved nothing.
+  receipt.status = "0x0"; receipt.logs = [];
+  assert.match((await lookupTransaction(HASH, "ethereum")).reason, /failed and was reverted in block 16.* It attempted to move 0 ETH/);
   assert.deepEqual(r.transaction?.token_transfer_details, [{ token: USDC, symbol: "USDC", from: ALICE, to: BOB, amount: "1250", raw: "1250000000" }]);
 });
 

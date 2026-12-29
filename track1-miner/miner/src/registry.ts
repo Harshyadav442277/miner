@@ -241,6 +241,7 @@ async function parent(lei: string, which: "direct-parent" | "ultimate-parent"): 
   return j?.data ? { name: j.data.attributes.entity.legalName.name, lei: j.data.id } : null;
 }
 
+const COUNTRY_NAME = new Intl.DisplayNames(["en"], { type: "region" });
 const US_STATES: Record<string, string> = {
   AL: "Alabama", AK: "Alaska", AZ: "Arizona", AR: "Arkansas", CA: "California", CO: "Colorado", CT: "Connecticut",
   DE: "Delaware", FL: "Florida", GA: "Georgia", HI: "Hawaii", ID: "Idaho", IL: "Illinois", IN: "Indiana", IA: "Iowa",
@@ -271,9 +272,9 @@ export function askedSentence(
   else if (/\b(?:registered )?(?:city|town)\b/i.test(question) && city) parts.push(`its registered address is in ${city}`);
   if (/\bheadquarter|\bhead office\b|\bbased\b/i.test(question) && headquarters) parts.push(`its headquarters address is ${headquarters}`);
   if (/\bregistered agent\b/i.test(question) && agent) parts.push(`its registered agent is ${agent.replace(/^c\/o\s+/i, "")}`);
-  if (/\b(state|jurisdiction|country|place) of (incorporation|registration|formation)|\bincorporated (in|where)|\bwhere\b.*\bincorporated\b/i.test(question)) {
+  if (/\b(state|jurisdiction|country|place) of (incorporation|registration|formation)|\bincorporated (in|where)|\bwhere\b.*\b(?:incorporated|registered)\b/i.test(question)) {
     const code = edgarState ?? (jurisdiction?.startsWith("US-") ? jurisdiction.slice(3) : null);
-    const place = code && US_STATES[code] ? `${US_STATES[code]} (${code})` : jurisdiction;
+    const place = code && US_STATES[code] ? `${US_STATES[code]} (${code})` : jurisdiction && /^[A-Z]{2}$/.test(jurisdiction) ? `${COUNTRY_NAME.of(jurisdiction) ?? jurisdiction} (${jurisdiction})` : jurisdiction;
     if (place) parts.push(`it is incorporated in ${place}`);
   }
   // "Is Nvidia registered in Delaware?" opened with the registry office and never said yes or no.

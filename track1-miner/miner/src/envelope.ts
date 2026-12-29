@@ -19,10 +19,11 @@ import { shortAnswer } from "./short-answers";
 
 /**
  * Words that end in a full stop without ending the sentence. Month abbreviations: "SpaceX sets Nov. 12 launch".
+ * Legal forms and the words of company names: "Example Trading Pte. Ltd. is active" was answered "Example Trading Pte.".
  * Street abbreviations, also after a hyphen: the registry answered "…its registered address is Werner-von-Siemens-Str."
  * to routed buyers, the street number and city cut off (2026-12-09 feed).
  */
-const ABBREVIATION = /(?:^|[\s(])(?:e\.g|i\.e|etc|vs|approx|est|cf|al|Fig|No|Nos|St|Mt|Mr|Mrs|Ms|Dr|Prof|Jr|Sr|Inc|Ltd|Co|Corp|U\.S|U\.K|U\.N|E\.U|(?:[A-Z]\.(?:p\.)?)+[A-Z]|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec|Ave|Blvd|Rd|Bldg|Ste|[A-Z])$|[Ss]tr$|(?:^|[\s(-])Pl$/;
+const ABBREVIATION = /(?:^|[\s(])(?:e\.g|i\.e|etc|vs|approx|est|cf|al|Fig|No|Nos|St|Mt|Mr|Mrs|Ms|Dr|Prof|Jr|Sr|Inc|Ltd|Co|Corp|Pte|Pty|Pvt|Sdn|Bhd|Tbk|Ltda|Cia|Cie|Bros|Assn|Intl|Mfg|U\.S|U\.K|U\.N|E\.U|(?:[A-Z]\.(?:p\.)?)+[A-Z]|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec|Ave|Blvd|Rd|Bldg|Ste|[A-Z])$|[Ss]tr$|(?:^|[\s(-])Pl$/;
 
 /**
  * The first sentence of `text`, or the whole of it when it has only one.
@@ -42,7 +43,13 @@ function insideQuote(s: string, at: number, stop: string): boolean {
   return end !== -1 && end - at <= 200;
 }
 
-export function leadSentence(text: string): string {
+export function leadSentence(text: string, names: string[] = []): string {
+  if (names.length) {
+    // No stop inside a name ends the sentence, whatever its abbreviation: each is masked, one character for one.
+    const whole = String(text ?? "").trim();
+    const masked = names.filter((n) => n.includes(".")).sort((a, b) => b.length - a.length).reduce((t, n) => t.split(n).join(n.replace(/\./g, "\uE000")), whole);
+    return whole.slice(0, leadSentence(masked).length);
+  }
   const s = String(text ?? "").trim();
   const end = /[.!?]["'”’)\]]*\s+(?=["'“‘(\[]?[A-Z0-9])/g;
   for (let m = end.exec(s); m && m.index < 2_000; m = end.exec(s)) {

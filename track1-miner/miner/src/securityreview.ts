@@ -18,6 +18,7 @@
 import { assertPublicHost } from "./guard";
 import { MODEL_HOST } from "./llm-quota";
 import { dataValue, parseObject, phrase, type PhraseRequest } from "./llm";
+import { releaseExists, settleEcosystems, unplacedPackage } from "./package-registry";
 import { productsIn, reviewProducts } from "./product-review";
 import { statusOf } from "./urlscan-net";
 import { LINE_NOTE, numberLines } from "./review-validation";
@@ -48,7 +49,9 @@ export interface SecurityReviewResult {
   error?: string;
 }
 
-export interface PackageSpec { ecosystem: "npm" | "PyPI" | "Maven" | "Go" | "crates.io" | "RubyGems" | "Packagist" | "NuGet"; name: string; version: string }
+export interface PackageSpec { ecosystem: "npm" | "PyPI" | "Maven" | "Go" | "crates.io" | "RubyGems" | "Packagist" | "NuGet"; name: string; version: string;
+  /** No ecosystem was named: npm is only what "name@version" suggests (package-registry.ts settles it). */ guessed?: true;
+  /** The registry was just seen to have this release. */ published?: true }
 
 const ECOSYSTEMS: Record<string, PackageSpec["ecosystem"]> = {
   npm: "npm", node: "npm", pypi: "PyPI", pip: "PyPI", python: "PyPI", maven: "Maven", java: "Maven", go: "Go",
@@ -77,12 +80,18 @@ const WELL_KNOWN: Record<string, [PackageSpec["ecosystem"], string]> = {
 
 export function parsePackages(target: string): PackageSpec[] {
   const out: PackageSpec[] = [];
-  const add = (ecosystem: PackageSpec["ecosystem"], name: string, version: string): void => {
+  const add = (ecosystem: PackageSpec["ecosystem"], name: string, version: string, guessed = false): void => {
     const v = version.replace(/^[v^~=]+/, "");
     if (!/^\d/.test(v) || out.some((p) => p.ecosystem === ecosystem && p.name === name && p.version === v)) return;
-    out.push({ ecosystem, name, version: v });
+    out.push({ ecosystem, name, version: v, ...(guessed ? { guessed: true as const } : {}) });
   };
-  const text = String(target ?? "").slice(0, 4_000);
+  // A package URL names its registry (pkg:npm/%40scope/name@1.2.3, pkg:maven/group/artifact@1.0) and is not read a second way.
+  const text = String(target ?? "").slice(0, 4_000).replace(new RegExp(String.raw`\bpkg:([a-z]+)/([\w.%/@-]+?)@(${VERSION})\b`, "gi"), (whole, type: string, path: string, version: string) => {
+    const eco = ECOSYSTEMS[type.toLowerCase()], name = path.replace(/%40/g, "@");
+    if (!eco) return whole;
+    add(eco, eco === "Maven" ? name.replace(/\/(?=[^/]*$)/, ":") : name, version);
+    return " ";
+  });
   // "npm:lodash@4.17.15", "pypi requests 2.19.0", "maven org.x:y:1.0", "the npm package lodash version 4.17.15"
   for (const m of text.matchAll(new RegExp(String.raw`\b(npm|node|pypi|pip|python|maven|java|go|golang|cargo|crates(?:\.io)?|rust|gem|rubygems|ruby|composer|packagist|nuget)\b[:\s]+(?:(?:package|module|library|dependency)\s+)?(@?[\w./-]+?(?::[\w.-]+)?)(?:@|==|\s+(?:version\s+)?|:)(${VERSION})\b`, "gi"))) {
     add(ECOSYSTEMS[m[1]!.toLowerCase()]!, m[2]!, m[3]!);
@@ -95,17 +104,20 @@ export function parsePackages(target: string): PackageSpec[] {
   for (const m of text.matchAll(new RegExp(String.raw`"(@?[a-z0-9][\w.-]*(?:/[\w.-]+)?)"\s*:\s*"[\^~=]?(${VERSION})"`, "gi"))) add("npm", m[1]!, m[2]!);
   // requirements.txt: requests==2.19.0
   for (const m of text.matchAll(new RegExp(String.raw`(?:^|[\s,;(])([A-Za-z0-9][\w.-]*)==(${VERSION})\b`, "g"))) add("PyPI", m[1]!, m[2]!);
-  // Maven: group:artifact:version
-  for (const m of text.matchAll(new RegExp(String.raw`\b([a-z][\w-]*(?:\.[\w-]+)+):([\w.-]+):(${VERSION})\b`, "g"))) add("Maven", `${m[1]}:${m[2]}`, m[3]!);
+  // Maven: group:artifact:version, group:artifact@version. A group without a dot ("junit:junit@4.12") is not an ecosystem's name.
+  for (const m of text.matchAll(new RegExp(String.raw`(?<![\w./:@-])([a-z][\w-]*(?:\.[\w-]+)*):([a-z][\w.-]*)[:@](${VERSION})\b`, "gi"))) {
+    if (!Object.hasOwn(ECOSYSTEMS, m[1]!.toLowerCase())) add("Maven", `${m[1]}:${m[2]}`, m[3]!);
+  }
   // Go module: github.com/x/y@v1.2.3
   for (const m of text.matchAll(new RegExp(String.raw`\b((?:[a-z0-9-]+\.)+[a-z]{2,}/[\w./-]+)@(${VERSION})\b`, "g"))) add("Go", m[1]!, m[2]!);
   // npm: lodash@4.17.15, @babel/core@7.0.0 (not an e-mail address, not a Go path). An ecosystem named anywhere wins over
   // that default: "openssl crate openssl@0.10.55 (Rust)" was checked as npm (held-out, 2026-12-25).
-  const said = /\b(?:npm|node(?:\.js)?|javascript)\b/i.test(text) ? null : SAID.find(([re]) => re.test(text))?.[1] ?? null;
+  const js = /\b(?:npm|node(?:\.js)?|javascript|typescript|yarn|pnpm)\b/i.test(text);
+  const said = js ? null : SAID.find(([re]) => re.test(text))?.[1] ?? null;
   for (const m of text.matchAll(new RegExp(String.raw`(?:^|[\s,;(])((?:@[a-z0-9][\w.-]*/)?[a-z0-9][\w.-]*)@(${VERSION})\b`, "gi"))) {
     if (!m[1]!.includes(".") || m[1]!.startsWith("@")) {
       const known = said || m[1]!.startsWith("@") ? undefined : WELL_KNOWN[m[1]!.toLowerCase()];
-      add(known?.[0] ?? (m[1]!.startsWith("@") ? "npm" : said ?? "npm"), known?.[1] ?? m[1]!, m[2]!);
+      add(known?.[0] ?? (m[1]!.startsWith("@") ? "npm" : said ?? "npm"), known?.[1] ?? m[1]!, m[2]!, !js && !said && !known && !m[1]!.startsWith("@"));
     }
   }
   // "Is lodash 4.17.20 safe?" names no ecosystem, and was left to a model (production, 2026-12-25).
@@ -144,23 +156,6 @@ export async function latestVersion(pkg: { ecosystem: "npm" | "PyPI"; name: stri
     const j = (await r.json()) as { version?: unknown; info?: { version?: unknown } };
     const v = pkg.ecosystem === "npm" ? j.version : j.info?.version;
     return typeof v === "string" && /^\d/.test(v) ? v : null;
-  } catch {
-    return null;
-  }
-}
-
-/** Whether the registry has this release: false only on its own 404; null when it was not asked or did not answer. */
-async function releaseExists(p: PackageSpec): Promise<boolean | null> {
-  if (p.ecosystem !== "npm" && p.ecosystem !== "PyPI") return null;
-  // npm has a document per exact release only: "4.17" is looked up by name.
-  const url = p.ecosystem === "npm"
-    ? `https://registry.npmjs.org/${encodeURIComponent(p.name).replace(/^%40/, "@")}/${/^\d+\.\d+\.\d+/.test(p.version) ? encodeURIComponent(p.version) : "latest"}`
-    : `https://pypi.org/pypi/${encodeURIComponent(p.name)}/${encodeURIComponent(p.version)}/json`;
-  try {
-    const r = await fetch(url, { headers: { accept: "application/json" }, signal: AbortSignal.timeout(3_000) });
-    await r.body?.cancel();
-    // A package that exists says nothing about "4.17" or "4": only its 404 is an answer then.
-    return r.status === 404 ? false : r.ok && !url.endsWith("/latest") ? true : null;
   } catch {
     return null;
   }
@@ -282,8 +277,8 @@ export function mergeAliases(vulns: OsvVuln[]): OsvVuln[] {
     ? mergeAliases(groups.map((g) => ({ ...g.best, aliases: [...g.keys] }))) : groups.map((g) => g.best);
 }
 
-/** `published`: the versions were just read from their registry, so it is not asked again (time budget: 15 s in all). */
-async function reviewPackages(target: string, pkgs: PackageSpec[], published = false): Promise<SecurityReviewResult> {
+/** A `published` version was just read from its registry, so it is not asked again (time budget: 15 s in all). */
+async function reviewPackages(target: string, pkgs: PackageSpec[]): Promise<SecurityReviewResult> {
   const base = { target, target_kind: "packages" as const, source: "OSV.dev (GitHub Advisory Database, PyPI, Go and RustSec advisories; CC-BY 4.0, CC0)" };
   let batch: { results?: Array<{ vulns?: Array<{ id?: string }> }> };
   try {
@@ -304,11 +299,11 @@ async function reviewPackages(target: string, pkgs: PackageSpec[], published = f
   const top = findings.slice(0, 3).map((f) => `${f.id.replace(/ \(.*\)$/, "")} (${f.severity}${pkgs.length > 1 ? `, ${f.where}` : ""}${f.fix ? `, ${f.fix.replace(/^Fixed in \S+ /, "fixed in ")}` : ""})`).join(", ");
   // OSV lists nothing for a name nobody published either: only a release the registry has can be called Secure.
   const clean = perPkg.filter((x) => !x.ids.length).map((x) => x.p);
-  const exists = published ? clean.map(() => true) : await Promise.all(clean.map(releaseExists));
+  const exists = await Promise.all(clean.map((p) => (p.published ? true : releaseExists(p))));
   const spec = (ps: PackageSpec[]): string => ps.map((p) => `${p.name}@${p.version}`).join(", ");
   const missing = clean.filter((_, i) => exists[i] === false);
   const unconfirmed = clean.filter((_, i) => exists[i] === null);
-  const absent = missing.length ? `The registry has no release ${spec(missing)}, so no verdict is given for it; check the name and version.` : "";
+  const absent = missing.length ? `${[...new Set(missing.map((p) => p.ecosystem))].join(" and ")} ${new Set(missing.map((p) => p.ecosystem)).size > 1 ? "have" : "has"} no release ${spec(missing)}, so no verdict is given for it; check the name and version.` : "";
   if (missing.length && !findings.length) {
     const others = clean.filter((p) => !missing.includes(p));
     return { ...base, verdict: "insufficient_input", vulnerability_count: null, issues: [], findings: [], summary: null, confidence: 0, error: "package_not_found",
@@ -447,7 +442,12 @@ export async function securityReview(question: string, targetParam = ""): Promis
     reason: "No target was supplied. Send code, a package with its version (lodash@4.17.15, requests==2.19.0), a contract or a site as the target parameter." };
   if (!target) return none;
   const pkgs = looksLikeCode(target) && !/"dependencies"|==/.test(target) ? [] : parsePackages(target);
-  if (pkgs.length) return reviewPackages(target, pkgs);
+  const { settled, notes, open } = await settleEcosystems(pkgs);
+  if (settled.length) {
+    const r = await reviewPackages(target, settled);
+    const added = [...notes, ...open].join(" ");
+    return added ? { ...r, ...(r.summary ? { summary: `${r.summary} ${added}` } : {}), reason: `${r.reason} ${added}` } : r;
+  }
   // A package named without a version is not left to a model's recall ("lodash: Insecure", audit 2026-12-05): the latest
   // published version is read from the registry and checked against OSV, and the answer says that is what was checked.
   const bare = looksLikeCode(target) ? null : bareNamedPackage(target);
@@ -457,12 +457,17 @@ export async function securityReview(question: string, targetParam = ""): Promis
       return { ...none, target: target.slice(0, 200), target_kind: "packages", error: "package_version_unresolved",
         reason: `The latest version of ${bare.name} could not be read from the ${bare.ecosystem === "npm" ? "npm registry" : "PyPI"}, so no advisory check was made. Send the version (${bare.name}@1.2.3 or ${bare.name}==1.2.3) to check an exact release.` };
     }
-    const r = await reviewPackages(target, [{ ecosystem: bare.ecosystem, name: bare.name, version }], true);
+    const r = await reviewPackages(target, [{ ecosystem: bare.ecosystem, name: bare.name, version, published: true }]);
     if (r.error) return r;
     const note = `No version was named, so the latest published version, ${version}, was checked; other releases may have other advisories.`;
     return { ...r, summary: `${r.summary} ${note}`, reason: `${r.reason} ${note}`, version_checked: version };
   }
   const products = looksLikeCode(target) ? [] : productsIn(target);
+  const unplaced = pkgs.length || products.length || looksLikeCode(target) ? null : unplacedPackage(target);
+  if ((open.length && !products.length) || unplaced) {
+    return { ...none, target: target.slice(0, 200), target_kind: "packages", error: "ecosystem_needed",
+      reason: `${open.join(" ") || `${unplaced} names no package registry, so it was not checked.`} Say which ecosystem it is from, such as "PyPI name 1.2.3", "crates name 1.2.3" or "maven group:artifact:1.2.3".` };
+  }
   const known = products.length ? await reviewProducts(products).catch(() => "down" as const) : null;
   if (known && known !== "down") {
     const n = known.total, verdict = verdictOf(known.findings), what = known.labels.join(" and ");

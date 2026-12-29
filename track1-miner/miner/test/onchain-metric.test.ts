@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { blockField, holderAndToken, metricAlias, metricKind, statedBlock, structuredKind, verifyOnchainMetric } from "../src/onchain-metric";
+import { blockField, holderAndToken, metricAlias, metricKind, statedBlock, structuredKind, unsupportedMetric, verifyOnchainMetric } from "../src/onchain-metric";
 
 const TX = "0x24e20c506fd16546178a03c955bca381376f97b9ff5aefb726abf84dea6c8913";
 const USDC = "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48";
@@ -304,4 +304,29 @@ test("onchain metric: the block figure asked for leads, with the block hash both
     assert.match(fee.reason, /same block hash, 0xc+\.$/);
     assert.match((await verifyOnchainMetric("How many transactions were in block 20000000 on chain id 1?")).reason, /^Block 20,000,000 on Ethereum held 3 transactions/);
   } finally { restore(); }
+});
+
+test("a figure this route does not read is refused, never replaced by one it does", async () => {
+  const A = "0x1111111111111111111111111111111111111111", H = `0x${"ab".repeat(32)}`;
+  const real = globalThis.fetch;
+  globalThis.fetch = (async () => { throw new Error("nothing should be read"); }) as typeof fetch;
+  try {
+    for (const [q, metric, address] of [["", "tvl", ""], ["at block 100", "active addresses", ""], ["", "average gas price", A], ["Lending protocol deposits at block 100", "", ""],
+      ["What was the block reward at block 100?", "", ""], ["What was the gas price in block 100?", "", ""], ["How much blob gas did block 100 use?", "", ""],
+      ["What was the APY of the vault at block 100?", "", A], ["Who is the owner?", "", A], ["What was the FDV of ZZQ at block 100?", "", ""], ["Who mined block 100?", "", ""], ["", "slippage", H], ["What slippage did the trade have?", "", H]] as const) {
+      const r = await verifyOnchainMetric(q, "ethereum", "100", address, metric);
+      assert.deepEqual([r.verdict, r.error, r.value, r.confidence], ["insufficient_input", "unsupported_metric", null, 0], `${q}|${metric}`);
+    }
+    assert.equal((await verifyOnchainMetric(`How much gas did ${A} use in block 100?`)).error, "unsupported_metric");
+    const token = await verifyOnchainMetric(`How many QZT did ${A} hold at block 100?`);
+    assert.deepEqual([token.error, token.value], ["no_token", null]);
+  } finally { globalThis.fetch = real; }
+});
+
+test("every read is still recognised, by metric or by question", () => {
+  for (const q of ["Did 0xabcdef succeed?", "Who sent this transaction, and to whom?", "How much QZT moved in tx 0xabcdef?", "Was the transaction reverted?", "What did it cost?", "Check this transaction"]) assert.equal(unsupportedMetric(q, "", "tx_receipt"), null, q);
+  for (const m of ["gasUsed", "gas consumed", "gas", "base fee", "baseFeePerGas", "txCount", "transaction count", "nonce", "balanceOf", "ETH balance", "native_balance", "token balance", "total supply",
+    "storage slot 3", "Transfer event log", "transfer amount", "transaction fee"]) assert.equal(unsupportedMetric("", m, "block"), null, m);
+  for (const q of ["Tell me about block 5 on Base", "What happened in the latest block?", "When was block 5 mined?", "", "How full was block 5?", "How much gas did it burn?", "Check this transaction", "Verify 0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045 at block 5",
+    "How many transactions were in block 5?", "Verify 0x1111111111111111111111111111111111111111 at block 5"]) assert.equal(unsupportedMetric(q, "", "block"), null, q);
 });

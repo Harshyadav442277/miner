@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { timelines } from "../src/bod-timeline";
 import { clearKevCache, readKev } from "../src/exploit-feeds";
-import { exposureOf, findings } from "../src/vuln-findings";
+import { exposureOf, findings, unreadIds } from "../src/vuln-findings";
 import { readSsvc, triageVulnerabilities } from "../src/vuln-triage";
 
 const Y = true, N = false;
@@ -137,4 +137,17 @@ test("an unpublished or rejected id is left out, not ranked", async () => {
     assert.equal((await triageVulnerabilities("CVE-2028-1101")).verdict, "no_valid_cve");
   });
   assert.equal((await triageVulnerabilities("which bug first?")).error, "no_cve");
+});
+
+test("an entry that is not a CVE identifier is named, not dropped or repaired", async () => {
+  const ids = (q: string, p = ""): string[] => unreadIds(q, p).map((x) => x.cve_id);
+  assert.deepEqual(ids("", "CVE-2020-11111, 2018-22222, CVE-2023-12, cve-2020-11111"), ["2018-22222", "CVE-2023-12"]);
+  assert.deepEqual(ids("Rank CVE-2020-11111, CVE 2018 22222, CVE-2O19-33333 and GHSA-aaaa-bbbb-cccc"), ["CVE 2018 22222", "CVE-2O19-33333", "GHSA-aaaa-bbbb-cccc"]);
+  assert.deepEqual(ids("", "CVE-2020-11111; heartburn"), ["heartburn"]);
+  assert.match(unreadIds("", "2018-22222")[0]!.why, /not a CVE identifier \(CVE-YEAR-NUMBER\); send CVE-2018-22222 if that is meant/);
+  for (const [q, p] of [["Which of the CVE-2020-11111 and CVE-2019-22222 flaws first?", ""], ["Patch plan 2024-2025 for CVE-2020-11111, due 2026-12-29", ""], ["", "CVE-2020-11111 on an internet-facing server"],
+    ["Top CVEs to fix?", ""], ["", "CVE-2020-11111 on a payments server, customer data, internal"], ["fix 2020-11111 (CVE-2020-11111)", ""], ["", "Heartbleed CVE-2014-0160"]] as const) assert.deepEqual(ids(q, p), [], q || p);
+  const none = await triageVulnerabilities("", "2018-22222");
+  assert.deepEqual([none.verdict, none.excluded!.map((x) => x.cve_id)], ["insufficient_input", ["2018-22222"]]);
+  assert.match(none.reason, /^Nothing was triaged: 2018-22222, not triaged/);
 });

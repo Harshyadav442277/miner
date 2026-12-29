@@ -10,17 +10,18 @@
  * checked against the listed ones. The answer names every list screened and
  * its edition, and the lists that were not.
  */
-import { otherText } from "./sanctions-answer";
+import { carrying, otherText, type OtherParty } from "./sanctions-answer";
 import { askedName, asksFuture } from "./sanctions-asked";
 import { CORE_LISTS, OPTIONAL_LISTS, sanctionsLists, type Edition, type ListedParty, type ListName, type SanctionsLists } from "./sanctions-lists";
 import { DESCRIPTORS, editDistance, hasInvisible, nameTokens, stripInvisible, TITLES } from "./sanctions-names";
+import { distinctive, longerNames, sharedNames } from "./sanctions-beside";
 import { hasOtherScript, nativeHits } from "./sanctions-native";
 import { closeWords, cutShort, numbersDiffer, soundsAlike, spelledAlike, telling, withoutShipPrefix, withoutStateForm, wordIndexOf } from "./sanctions-words";
-import { asksInSentence, carriesSentence, describedName, isWholeName, nameParts, proseNames, vesselNumberOnly, LISTED, listedNames } from "./sanctions-prose";
+import { asksInSentence, carriesSentence, describedName, isWholeName, nameParts, proseNames, severalParties, vesselNumberOnly, LISTED, listedNames } from "./sanctions-prose";
 
 export { nameTokens };
 
-const MATCH = 0.95;
+export const MATCH = 0.95;
 // "Ivan Petrov" reached 0.887 against "IVANOV, Victor Petrovich" through the
 // prefix bonus; 0.90 keeps it out and keeps "Viktor But" for Bout (0.914).
 const POSSIBLE = 0.9;
@@ -353,13 +354,15 @@ export interface Match {
   nationalities: string[]; listed_on: string | null; url: string | null;
   /** The entry holds the one-word name inside a longer one; shown for review beside a match on another list. */
   inside_longer_name?: true;
+  /** The entry shares another full name with the party that matched (see `sharedNames`), so it is that party on this list. */
+  shared_name?: true;
 }
 
 export interface SanctionsResult {
   /** The other names a question joined to the one reported. */
   /** Set when the question asked what will happen, which no list says. */
   future?: string;
-  also_screened?: Array<{ name: string; verdict: string; listed_name: string | null; list: string | null }>;
+  also_screened?: OtherParty[];
   requested_lists?: ListName[];
   missing_requested_lists?: ListName[];
   subject: string | null;
@@ -456,14 +459,14 @@ export function screenParties(subject: Subject, lists: SanctionsLists): Match[] 
  * HEZBOLLAH is a word of four OFAC entities' names (HIZBALLAH, KATA'IB HIZBALLAH, ANSAR-E HEZBOLLAH, HARAKAT
  * AL-NUJABA; lists of 2026-11-05), so three would miss it. "Bank" is in hundreds, "Shipping" in 399.
  */
-const WORD_PARTIES = 5;
-const WORD_LENGTH = 6;
+export const WORD_PARTIES = 5;
+export const WORD_LENGTH = 6;
 /**
  * English words that passed every other test below on the lists of 2026-11-05/08: each is in five or fewer
  * listed names, but says what a party does, not which party it is ("Supreme" is a clothing brand, not SUPREME
  * SHIPPING COMPANY). A name is a proper noun; these are not.
  */
-const GENERIC = new Set(["academy", "agricultural", "aircraft", "ammunition", "auction", "battalion", "benevolence",
+export const GENERIC = new Set(["academy", "agricultural", "aircraft", "ammunition", "auction", "battalion", "benevolence",
   "brigade", "broker", "brokers", "bureau", "central", "complex", "compound", "devotees", "division", "eastern",
   "efficiency", "engine", "equipment", "external", "financial", "helicopters", "instrument", "invest",
   "investments", "leader", "leasing", "machine", "metallurgy", "ministry", "mobile", "mortgage", "northern",
@@ -720,8 +723,8 @@ async function screenReadings(question: string, nameParam: string): Promise<Sanc
   const either = typed.split(/\s+or\s+/i).map((n) => n.trim()).filter(Boolean);
   const result = asksInSentence(typed) ? await screenSentence(read, typed)
     : either.length > 1 && either.length <= 5 ? await screenSentence(read, typed, either) : read;
-  if (result.subject_type !== "wallet" && (result.verdict === "no_match" || result.verdict === "match" || result.error === "no_subject")) {
-    const listed = await screenList(result, typed);
+  if (result.subject_type !== "wallet" && (result.verdict !== "unknown" || result.error === "no_subject")) {
+    const listed = await screenList(result, typed, question);
     if (listed) return listed;
   }
   if (result.verdict !== "no_match" && result.error !== "no_subject") return result;
@@ -734,42 +737,78 @@ async function screenReadings(question: string, nameParam: string): Promise<Sanc
   return screenParts(result, typed);
 }
 
+/** Are these names that no firm would join in its own ("Smith and Jones" are): each has a long word that no listed person bears? */
+async function allDistinctive(names: string[]): Promise<boolean> {
+  const lists = await sanctionsLists();
+  return names.every((n) => nameTokens(n).some((w) => distinctive(w, lists)));
+}
+
+/** A party named beside the reported one, with every list that carries it. */
+const otherParty = (name: string, r: SanctionsResult): OtherParty => {
+  const hit = r.verdict === "match" || r.verdict === "possible_match" ? r.closest : null;
+  return { name, verdict: r.verdict, listed_name: hit?.name ?? null, list: hit?.list ?? null, ...(hit ? { lists: carrying(r.verdict, r.matches) } : {}) };
+};
+
+/**
+ * Is a name with no listing one of the parties asked about, to be reported as screened? Not a word of the name already reported
+ * ("Petrov, Ivan"), nor lower-case words of a sentence with capitals ("and its subsidiaries"). Pure.
+ */
+function partyBeside(name: string, result: SanctionsResult, typed: string): boolean {
+  if (!nameTokens(name).length || !/(?:\s(?:and|or|&)\s|[;\n])/i.test(typed)) return false;
+  const said = result.verdict === "no_match" ? "" : (result.subject ?? "").toLowerCase(), own = name.toLowerCase();
+  if (said && (said.includes(own) || own.includes(said))) return false;
+  if (/[:()?]/.test(name) || isPlaceIn(typed, name)) return false;
+  return !/\p{Lu}/u.test(typed.slice(1)) ? !asksInSentence(typed) : /^[\p{Lu}\p{N}]/u.test(name);
+}
+
 /**
  * Every name of a list is compared before the request is cleared, and a listed one beside a match is reported with it. Null
  * when the list changes nothing. A single word counts only as an exact name of an organisation or vessel: "Ivanov, Sergey" is
  * one person written surname first, not two parties.
  */
-async function screenList(result: SanctionsResult, typed: string): Promise<SanctionsResult | null> {
-  const seen = new Set([result.subject, ...(result.also_screened ?? []).map((o) => o.name)].map((n) => (n ?? "").toLowerCase()));
+async function screenList(result: SanctionsResult, typed: string, question: string): Promise<SanctionsResult | null> {
+  const seen = new Set([result.subject, ...(result.also_screened ?? []).map((o) => o.name)].map((n) => (n ?? "").toLowerCase().replace(/\.$/, "")));
   const names = listedNames(typed);
   const rest = names.filter((n) => !seen.has(n.toLowerCase()));
   const hits: Array<{ name: string; r: SanctionsResult }> = [];
+  const clean: Array<{ name: string; r: SanctionsResult }> = [];
   for (const name of rest.slice(0, LISTED)) {
     const word = name.toLowerCase();
     // One word beside a birth date is part of a person's name; "Trust" or "Bank" alone is no name.
     if (!name.includes(" ") && (result.dob_year !== null || /\b(?:DOB|born|birth)\b/i.test(typed) || DESCRIPTORS.has(word) || GENERIC.has(word))) continue;
     const r = await screenSubject({ name, dob_year: null, kind: null, wallet: null }, typed, "");
     const counts = name.includes(" ") ? r.verdict === "match" || r.verdict === "possible_match" : r.verdict === "match" && r.closest?.type !== "individual";
-    if (counts) hits.push({ name, r });
+    // "Example, Ivan Petrovich" matched whole is one person: his given names find him, or a namesake, and are no second party.
+    const again = result.verdict !== "no_match" && (result.subject ?? "").toLowerCase().includes(word)
+      && (result.verdict === "match" || r.verdict !== "match" || result.matches.some((m) => m.list === r.closest?.list && m.id === r.closest.id));
+    if (counts && !again) hits.push({ name, r });
+    else if (!counts && partyBeside(name, result, typed)) clean.push({ name, r });
   }
   hits.sort((a, b) => SERIOUS[b.r.verdict] - SERIOUS[a.r.verdict]);
-  const other = (h: { name: string; r: SanctionsResult }) => ({ name: h.name, verdict: h.r.verdict, listed_name: h.r.closest?.name ?? null, list: h.r.closest?.list ?? null });
-  if (result.verdict === "match") {
-    if (!hits.length) return null;
-    const also = hits.map(other);
+  const other = (h: { name: string; r: SanctionsResult }): OtherParty => otherParty(written(h.name, typed), h.r);
+  if (result.verdict === "match" || result.verdict === "possible_match") {
+    const also = [...hits, ...clean].map(other);
+    if (!also.length) return null;
     return { ...result, also_screened: [...(result.also_screened ?? []), ...also], reason: `${result.reason} ${also.map(otherText).join(" ")}` };
   }
   const first = hits[0];
   if (first) {
-    const also = hits.slice(1).map(other);
+    const also = [...hits.slice(1), ...clean].map(other);
     // "Smith and Jones" may be one firm: joined by "and" alone, outside a question, the hit is for review, not a match.
     // So may two words with a comma between them: "Smith, John" and "Toyota, Gazprombank" have one shape.
     const twoWords = names.length === 2 && names.every((n) => !n.includes(" "));
-    const sure = first.r.verdict === "match" && (asksInSentence(typed) || (!twoWords && /[,;\n]/.test(typed)) || /\sor\s/i.test(typed));
+    const sure = first.r.verdict === "match" && (asksInSentence(typed) || (!twoWords && /[,;\n]/.test(typed)) || /\sor\s/i.test(typed) || severalParties(names, question)
+      || (hits.length > 1 && hits.every((h) => h.r.verdict === "match" && h.r.closest?.type !== "individual") && await allDistinctive(hits.map((h) => h.name))));
     return { ...first.r, ...(sure ? {} : { verdict: "possible_match" as const, confidence: Math.min(first.r.confidence, 0.6) }), ...(also.length ? { also_screened: also } : {}),
-      reason: `${sure ? "" : "Possible match, not a clearance: "}"${first.name}", one of the names in "${typed.slice(0, 120)}", was screened on its own. ${first.r.reason}${also.length ? ` ${also.map(otherText).join(" ")}` : ""}` };
+      reason: `${sure ? "" : "Possible match, not a clearance: "}"${written(first.name, typed)}", one of the names in "${typed.slice(0, 120)}", was screened on its own. ${first.r.reason}${also.length ? ` ${also.map(otherText).join(" ")}` : ""}` };
   }
-  if (rest.length <= LISTED) return null;
+  if (rest.length <= LISTED) {
+    // Several parties and none listed: each is reported, not the run of names as if it were one.
+    if (result.verdict !== "no_match" || result.also_screened || !clean.length || clean.length !== rest.length || !severalParties(names, question)) return null;
+    const [lead, ...others] = clean;
+    const also = others.map(other);
+    return lead!.r.verdict !== "no_match" ? null : { ...lead!.r, also_screened: also, reason: `${lead!.r.reason} ${also.map(otherText).join(" ")}` };
+  }
   return { ...result, verdict: "unknown", confidence: 0, error: "needs_review", matches: [], closest: null,
     reason: `Not cleared: the request lists ${names.length} names and ${LISTED} are screened at a time, so not all of them were compared. Send fewer names.` };
 }
@@ -858,10 +897,17 @@ async function screenSentence(read: SanctionsResult, typed: string, names = pros
     reason: "Nothing was cleared: the name could not be told apart from the rest of the question. Send the party's name alone in the name parameter." };
 }
 
+const escaped = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+/** "born in Dushanbe" names a place, not a second party. Pure. */
+const isPlaceIn = (typed: string, name: string): boolean => new RegExp(`\\b(?:in|at|near)\\s+${escaped(name)}`, "i").test(typed);
+/** The readers cut a name's last stop: "Harbour N.V" is written "Harbour N.V." again. Pure. */
+const written = (name: string, typed: string): string => (/\.\p{L}$/u.test(name) && typed.includes(`${name}.`) ? `${name}.` : name);
+
 /** Whether a name stands beside another, joined by "and", "or" or a comma. Pure. */
 function joinedIn(typed: string, n: string): boolean {
-  const e = n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return new RegExp(`(?:\\b(?:and|or)\\b|,)\\s*(?:the\\s+)?${e}|${e}\\s*(?:,|\\b(?:and|or)\\b)`, "i").test(typed);
+  const e = escaped(n);
+  // The stop of "N.V." or "Ltd." is not kept in the name read, and stands between it and the "and".
+  return new RegExp(`(?:\\b(?:and|or)\\b|,)\\s*(?:the\\s+)?${e}|${e}\\.?\\s*(?:,|\\b(?:and|or)\\b)`, "i").test(typed);
 }
 
 /**
@@ -871,9 +917,7 @@ function joinedIn(typed: string, n: string): boolean {
 function withOthers(hit: SanctionsResult, names: string[], results: SanctionsResult[], typed: string): SanctionsResult {
   const at = results.indexOf(hit);
   if (at < 0 || !joinedIn(typed, names[at]!)) return hit;
-  const also = results.flatMap((r, i): Array<{ name: string; verdict: SanctionsResult["verdict"]; listed_name: string | null; list: string | null }> =>
-    i !== at && joinedIn(typed, names[i]!) && r.verdict !== "unknown"
-      ? [{ name: names[i]!, verdict: r.verdict, listed_name: r.closest && r.verdict !== "no_match" ? r.closest.name : null, list: r.closest && r.verdict !== "no_match" ? r.closest.list : null }] : []);
+  const also = results.flatMap((r, i): OtherParty[] => (i !== at && joinedIn(typed, names[i]!) && r.verdict !== "unknown" && !(r.verdict === "no_match" && isPlaceIn(typed, names[i]!)) ? [otherParty(written(names[i]!, typed), r)] : []));
   if (!also.length) return hit;
   return { ...hit, also_screened: also, reason: `${hit.reason} ${also.map(otherText).join(" ")}` };
 }
@@ -971,6 +1015,8 @@ async function screenSubject(subject: Subject, question: string, nameParam: stri
   // The five best, and the best of each list they leave out: a question about one list needs that list's entry.
   const matches = hits.slice(0, 5);
   for (const m of hits.slice(5)) if (!matches.some((x) => x.list === m.list)) matches.push(m);
+  matches.push(...sharedNames(subject, matches, lists));
+  matches.push(...longerNames(subject, matches, lists));
   // A list that carries the name only inside a longer one is shown beside the lists that carry it whole.
   if ((matches[0]?.score ?? 0) >= MATCH) for (const m of wordHits(subject, lists).matches) if (!matches.some((x) => x.list === m.list)) matches.push({ ...m, inside_longer_name: true });
   const best = matches[0];

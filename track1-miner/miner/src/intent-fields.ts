@@ -14,6 +14,7 @@ import { clauseBrief, DANGLING } from "./clause";
 import { leadSentence } from "./envelope";
 import type { RegistryResult } from "./registry";
 import type { SanctionsResult } from "./sanctions";
+import { carrying } from "./sanctions-answer";
 
 export interface SanctionsIntentFields {
   name: string | null;
@@ -30,9 +31,7 @@ export function sanctionsIntentFields(r: SanctionsResult): SanctionsResult & San
     name: r.subject,
     matched,
     // "Sanctions lists checked or matched": all five beside a match on one read as five matches. `lists_checked` names every list read.
-    // Beside a match, two kinds of entry do not name their list here: one that holds the name inside a longer one, and one whose
-    // birth year differs. The answer sentence names both for review. A near spelling stays.
-    lists: matched ? [...new Set(r.matches.filter((m) => r.verdict !== "match" || (!m.inside_longer_name && m.dob_check !== "differs")).map((m) => m.list))] : r.lists_checked.map((e) => e.list),
+    lists: matched ? carrying(r.verdict, r.matches) : r.lists_checked.map((e) => e.list),
     // The score of the match reported, 0 when none is: "Microsoft Corporation" was served 0.85 beside matched false, for sharing one
     // word with a listing. The nearest name below the threshold, with its score, is `closest`.
     match_score: r.verdict === "unknown" ? null : r.matches[0]?.score ?? (matched ? r.closest?.score ?? null : 0),
@@ -40,13 +39,18 @@ export function sanctionsIntentFields(r: SanctionsResult): SanctionsResult & San
 }
 
 export interface RegistryIntentFields {
+  answer: string;
   /** GLEIF's standing; `null` when no record was read or the record is lapsed or over a year old. */
   active: boolean | null;
   registration_id: string | null;
 }
 
 export function registryIntentFields(r: RegistryResult): RegistryResult & RegistryIntentFields {
+  // An address holds stops too ("Jln. Example 5").
+  const names = [r.subject, r.legal_name, r.registered_address, r.headquarters_address, r.register, r.us_filer?.name, r.direct_parent?.name, r.ultimate_parent?.name, ...(r.other_names ?? []), ...(r.other_candidates ?? []).map((c) => c.name)]
+    .filter((n): n is string => typeof n === "string" && n.length > 2);
   return {
+    answer: leadSentence(r.reason, names),
     ...r,
     // Never a confident yes from a record that is not kept up; a recorded winding-up is a no.
     active: !r.entity_status ? null : r.proceeding || r.entity_status !== "ACTIVE" ? false : r.record_current === false ? null : true,

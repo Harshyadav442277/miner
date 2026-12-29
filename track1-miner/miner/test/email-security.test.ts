@@ -187,3 +187,15 @@ test("a question about SPF, DKIM or MX is answered before the overall judgment",
     assert.equal((await checkEmailSecurity("What does x.com do with mail that fails DMARC?")).answer, undefined);
   });
 });
+
+test("a www name is judged as the name asked, by the parent's policy for subdomains", async () => {
+  await dns({ "_dmarc.corp.com": ["v=DMARC1; p=reject; sp=none; rua=mailto:d@corp.com"], "corp.com": ["v=spf1 -all"] }, async () => {
+    for (const [question, domain] of [["Can www.corp.com be forged?", ""], ["", "www.corp.com"], ["", "https://www.corp.com/login"]] as const) {
+      const r = await checkEmailSecurity(question, domain);
+      assert.deepEqual([r.domain, r.dmarc!.policy, r.dmarc!.policy_tag, r.verdict, r.spf!.status], ["www.corp.com", "none", "sp", "not_enforced", "none"]);
+      assert.match(r.reason, /^www\.corp\.com can be spoofed: its DMARC policy is sp=none.*inherited from _dmarc\.corp\.com, where it sets p=reject for corp\.com itself/);
+      assert.match(r.fixes!.join(" "), /In the record at _dmarc\.corp\.com, move sp to quarantine, then reject\./);
+    }
+    assert.deepEqual([(await checkEmailSecurity("", "corp.com")).domain, (await checkEmailSecurity("", "corp.com")).verdict], ["corp.com", "enforced"]);
+  });
+});

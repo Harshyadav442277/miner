@@ -11,9 +11,11 @@ import { OPENAPI } from "./openapi-spec";
 import { fitPairs, scoredFields } from "./intent-fields";
 import { currentReceipt, installRecorder, readsSoFar, replayFromCache, withReceipt, type UpstreamRead } from "./receipt";
 import { MISSION_ROUTES, type MissionAnswer } from "./mission-routes";
+import { impossibleCoords } from "./extract";
 import { getForecast, type ForecastResult } from "./forecast";
 import { asksCurrentConditions, asksTemperatureNow, getCurrentConditions } from "./currentweather";
-import { temperatureThreshold, thresholdSentence, wetSentence } from "./threshold";
+import { temperatureThreshold, thresholdSentence } from "./threshold";
+import { kindsSentence } from "./weather-kinds";
 import { geolocate, type GeoResult } from "./geo";
 import { extractContent, fieldNames, namedFieldValues, quotedPayload } from "./content";
 import { modelFieldValues } from "./extract-model";
@@ -25,7 +27,7 @@ import { searchNews, type NewsSearchResult } from "./newssearch";
 import { convert, normalizeCurrency, notAnFxQuestion, parseDate as parseFxDate, parseQuery as parseCurrency, type CurrencyResult } from "./currency";
 import { convertExtras, moneyComparison, plainAmounts, severalTargets } from "./convert-extras";
 import { convertCrypto } from "./convert-crypto";
-import { askedBlock, asksForFees, comparedChains, compareGas, getGasAtBlock, getGasPrice, withUsage, withUsd, notAFeeQuestion, resolveChain as resolveGasChain, type GasResult } from "./gas";
+import { askedBlock, asksForFees, compareGas, severalChains, getGasAtBlock, getGasPrice, withUsage, withUsd, notAFeeQuestion, resolveChain as resolveGasChain, type GasResult } from "./gas";
 import { getFinancialData, type FinancialResult } from "./financial";
 import { assessFraud, type FraudResult } from "./fraud";
 import { checkBalance, type WalletResult } from "./wallet";
@@ -454,6 +456,18 @@ function coordsFromParams(url: URL): string {
   return `${a},${b}`;
 }
 
+/**
+ * The refusal for a weather request whose coordinates are nowhere on Earth, or null. A place named in the location parameter is
+ * read instead of numbers in the question.
+ */
+function offTheMap(url: URL): Record<string, unknown> | null {
+  const place = firstRealValue(url, "location", "place", "city").trim();
+  const lat = firstValue(url, "latitude", "lat").trim(), lon = firstValue(url, "longitude", "lon", "lng").trim();
+  const given = impossibleCoords(place || (lat && lon ? `${lat},${lon}` : firstValue(url, "query", "q", "question", "text", "input")));
+  return given ? { location: null, verdict: "unknown", confidence: 0, error: "invalid_coordinates",
+    reason: `The coordinates ${given} are not a place on Earth, so no weather was read: latitude, given first, runs from -90 to 90 and longitude from -180 to 180. No other place is answered for instead.` } : null;
+}
+
 /** The place a weather request declares: its location parameter, else its coordinates. 0,0 is an unfilled pair, not a place. */
 const declaredPlace = (url: URL): string => firstRealValue(url, "location", "place", "city").trim() || coordsFromParams(url).replace(/^0,0$/, "");
 
@@ -626,6 +640,12 @@ function route(req: IncomingMessage, res: ServerResponse): void {
     if (inflight.join(`${path}?${params.toString()}`, res)) return;
   }
 
+  const nowhere = path === "/weather-forecast" || path === "/storm-alert" ? offTheMap(url) : null;
+  if (nowhere) {
+    sendAnswer(res, "", nowhere);
+    return;
+  }
+
   if (path === "/weather-forecast") {
     const asked = firstValue(url, "query", "q", "question", "text", "input");
     const place = declaredPlace(url);
@@ -754,9 +774,10 @@ function route(req: IncomingMessage, res: ServerResponse): void {
         const when = later ? `${new Date(from).toISOString().slice(0, 10)}${result.window_hours > 24 ? ` to ${result.end_time!.slice(0, 10)}` : ""} (UTC)` : span;
         const place = result.location.split(",")[0]!.trim();
         const covered = result.verdict !== "unknown" && result.coverage_complete;
-        const yesNo = !covered ? null : t ? thresholdSentence(t, place, when, result.temp_min_c, result.temp_max_c)
-          : wetSentence(q, place, when, result.verdict, result.total_precipitation_mm);
-        const said = yesNo ? { ...result, reason: `${yesNo.replace(/ over (?=\d{4}-)/, " on ")} ${result.reason}` } : result;
+        // "Will it rain and stay above 20 °C?" asks for both.
+        const direct = !covered ? [] : [t ? thresholdSentence(t, place, when, result.temp_min_c, result.temp_max_c) : null,
+          kindsSentence(q, place, when, result.verdict, result.total_precipitation_mm, result.by_kind)].filter((s): s is string => s !== null).map((s) => s.replace(/ over (?=\d{4}-)/, " on "));
+        const said = direct.length ? { ...result, ...(direct.length > 1 ? { answer: direct.join(" ") } : {}), reason: `${direct.join(" ")} ${result.reason}` } : result;
         // "Weather in Paris last week" was answered with tomorrow's forecast and no word of it.
         const answer = /\byesterday\b|\blast\s+(?:week|month|year|night|weekend)\b/i.test(q)
           ? { ...said, reason: `Past weather is not available here, only current conditions and forecasts; the forecast from now is given instead. ${said.reason}` } : said;
@@ -1612,19 +1633,23 @@ function route(req: IncomingMessage, res: ServerResponse): void {
       return;
     }
     const { chain, unread } = resolveGasChain(chainParam, q);
-    const several = chainParam ? [] : comparedChains(q);
     const height = unread ? null : askedBlock(q);
+    // A test network is refused before anything else, and a block height belongs to one chain.
+    const asked = /\(a test network\)$/.test(unread ?? "") ? null : severalChains(chainParam, firstValue(url, "query", "q", "question", "text", "input"));
+    const several = height === null ? asked : null;
+    const others = height === null || !asked ? [] : [...asked.read.filter((c) => c !== (chain ?? "ethereum")), ...asked.unread];
+    const oneOnly = (r: GasResult): GasResult => (others.length ? { ...r, reason: `${r.reason} It was read on ${chain ?? "ethereum"} only: the same height is another block on ${others.join(" and ")}, so ask for each with its own block.` } : r);
 
     // Gas moves every block: Ethereum's eth_gasPrice moved 7.5% within one minute on 2026-11-16 (publicnode, sampled
     // every 6 s), and GAS_PRICE_GENERAL scored 0 in epoch 2103 against RPC miners at 0.79-1.0 while this route kept a
     // one-minute cache. A reading is reused for 5 s, under one 12 s block.
-    const key = `gas:${several.length ? several.join("+") : chain ?? unread ?? "-"}${height === null ? "" : `@${height}`}`;
+    const key = `gas:${several ? [...several.read, ...several.unread].join("+") : chain ?? unread ?? "-"}${height === null ? "" : `@${height}${others.length ? `-${others.join("+")}` : ""}`}`;
     const hit = fromCache(key);
     if (hit) {
       void withUsd(height === null ? withUsage(q, hit as GasResult) : hit as GasResult, height !== null).then((r) => sendAnswer(res, q, r));
       return;
     }
-    (height !== null ? getGasAtBlock(chain ?? "ethereum", height) : several.length ? compareGas(several) : getGasPrice(chain, unread))
+    (height !== null ? getGasAtBlock(chain ?? "ethereum", height).then(oneOnly) : several ? compareGas(several.read, several.unread) : getGasPrice(chain, unread))
       .then((r) => {
         if (r.verdict === "gas_price") toCache(key, r, GAS_CACHE_MS);
         return withUsd(height === null ? withUsage(q, r) : r, height !== null).then((priced) => sendAnswer(res, q, priced));
