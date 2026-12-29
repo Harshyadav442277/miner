@@ -1,5 +1,5 @@
 // Asks the live miner the questions behind this entry and compares each answer with its source, read at run time.
-//   node replay.mjs                      all cases, results to ./replay-out.json (about 6 minutes)
+//   node replay.mjs                      all cases, results to ./replay-out.json (about 4 minutes)
 //   node replay.mjs --only macro         one route
 //   node replay.mjs --id sup-reth,macro-uk   named cases
 //   node replay.mjs --base <url>         another deployment
@@ -49,15 +49,6 @@ async function v3(chain, tin, tout, amount, block, dec) { let best = 0;
 async function btc(height) { const b = (await read(`https://blockchain.info/block-height/${height}?format=json`)).blocks[0], e = b.bits >>> 24, m = b.bits & 0xffffff;
   const diff = (0xffff * 2 ** (8 * (0x1d - 3))) / (m * 2 ** (8 * (e - 3))), subsidy = 50e8 / 2 ** Math.floor(height / 210000);
   return { diff, fee: b.fee, sats: ((subsidy + b.fee) * 86400 * 1e15) / (diff * 2 ** 32) }; }
-const crossref = async (doi) => (await read(`https://api.crossref.org/works/${encodeURIComponent(doi)}`)).message;
-/** Advisories OSV lists for one version, one per group of aliases. */
-async function osv(ecosystem, name, version) {
-  const v = (await read("https://api.osv.dev/v1/query", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ version, package: { name, ecosystem } }) })).vulns ?? [];
-  const groups = [];
-  for (const x of v.filter((y) => !y.withdrawn)) { const ids = [x.id, ...(x.aliases ?? [])], hit = groups.filter((g) => ids.some((i) => g.has(i)));
-    const all = new Set([...ids, ...hit.flatMap((g) => [...g])]); for (const g of hit) groups.splice(groups.indexOf(g), 1); groups.push(all); }
-  return { count: groups.length, ids: v.map((x) => x.id).slice(0, 5) };
-}
 /** Links from different sites, spread over OpenPhish's current public feed. */
 async function phishing(n) {
   const feed = (await read("https://raw.githubusercontent.com/openphish/public_feed/refs/heads/main/feed.txt")).split("\n").filter(Boolean), sites = new Map();
@@ -73,17 +64,18 @@ add("macro-ng", "/macro", { indicator: "gdp growth", country: "NG", year: "2023"
 add("macro-cmp", "/macro", { indicator: "inflation", query: "Compare inflation in Poland and Hungary in 2023" }, async () => [await wb("PL", "FP.CPI.TOTL.ZG", 2023), await wb("HU", "FP.CPI.TOTL.ZG", 2023)], (b, r) => cond(r.every((x) => text(b).includes(x.toFixed(1)) || text(b).includes(x.toFixed(2)) || (b.indicators ?? []).some((i) => near(i.value, x, 0.02))), r.join(" and "), b));
 add("macro-uscore", "/macro", { indicator: "US CPI year over year", country: "US" }, async () => { const d = (await read("https://api.bls.gov/publicAPI/v1/timeseries/data/CUUR0000SA0")).Results.series[0].data, a = d[0], p = d.find((x) => x.year === String(a.year - 1) && x.period === a.period); return { m: `${a.year}-${a.period}`, v: (a.value / p.value - 1) * 100 }; }, (b, r) => { const v = num(b.rate_pct ?? b.indicators?.[0]?.value, r.v, 0.03, b); v[1] += ` ${r.m}`; return v; });
 add("macro-uk", "/macro", { indicator: "UK CPI inflation", country: "GB" }, () => read("https://www.ons.gov.uk/economy/inflationandpriceindices/timeseries/d7g7/mm23/data").then((x) => x.months.at(-1)), (b, r) => { const v = num(b.rate_pct ?? b.indicators?.[0]?.value, r.value, 0.001, b); v[1] += ` ${r.date}`; return v; });
-add("macro-kenya", "/macro", { indicator: "inflation", country: "KE", year: "2022" }, () => wb("KE", "FP.CPI.TOTL.ZG", 2022), (b, r) => num(b.indicators?.[0]?.value ?? b.rate_pct, r, 0.02, b));
+// A country and year picked at random, so that the World Bank has not just served it: the first request for a series is slow there.
+const COLD = [["BO", "GH", "LK", "TN", "MA", "SN", "PY", "NP", "ZM", "HN", "JO", "MG", "BW", "GT", "EC", "MN", "FJ", "RW", "ML", "NI"][Math.floor(Math.random() * 20)], String(1998 + Math.floor(Math.random() * 20))];
+add("macro-cold", "/macro", { indicator: "inflation", country: COLD[0], year: COLD[1] }, () => wb(COLD[0], "FP.CPI.TOTL.ZG", COLD[1]), (b, r) => num(b.indicators?.[0]?.value ?? b.rate_pct, r, 0.02, b));
 add("macro-pmi", "/macro", { indicator: "manufacturing PMI", country: "TR" }, null, (b) => cond(b.rate_pct == null && !(b.indicators ?? []).length, "not covered, no substitute figure", b));
 
 // URLs
 const PH = await phishing(6).catch((e) => { console.log(`phishing feed not read: ${e.message}`); return []; });
-for (const path of ["/url-scan", "/url-reputation"]) { const k = path === "/url-scan" ? "scan" : "rep";
+for (const path of ["/url-reputation"]) { const k = "rep";
   PH.forEach((u, i) => add(`${k}-phish${i + 1}`, path, { url: u }, null, (b) => cond(["unsafe", "suspicious", "malicious"].includes(String(b.verdict).toLowerCase()), "phishing, in OpenPhish's feed now: flagged", b)));
   add(`${k}-clean`, path, { url: "https://www.rijksmuseum.nl/en/visit" }, null, (b) => cond(!/unsafe|malicious|phishing|suspicious/i.test(String(b.verdict)) && b.listed !== true, "a museum: no detection", b));
   add(`${k}-dead`, path, { url: "https://qzxv-no-such-host-4471.org/login" }, null, (b) => cond(b.safe !== true && b.verdict !== "safe", "host does not exist: no clearance", b));
 }
-add("urlscan-redirect", "/url-scan", { url: "http://www.debian.org", query: "Where does http://www.debian.org end up, and is it safe?" }, () => fetch("http://www.debian.org", { headers: UA }).then((r) => r.url), (b, r) => cond(JSON.stringify(b).includes(new URL(r).host) && b.verdict !== "unsafe", r, b));
 
 // Storm alerts
 const ST = (s) => alerts(`area=${s}`);
@@ -122,14 +114,6 @@ add("sup-change", "/token-supply", { token: "0xf939E0A03FB07F59A73314E73794Be0E5
 add("sup-eoa", "/token-supply", { token: A1, chain: "ethereum" }, null, (b) => cond(b.total_supply == null, "an account, not a token", b));
 add("sup-future", "/token-supply", { token: "0xae78736Cd615f374D3085123A210448E74Fc6393", chain: "ethereum", block: "91000000" }, null, (b) => cond(b.total_supply == null, "block does not exist yet", b));
 
-// One value at a block
-add("met-basefee", "/onchain-metric", { metric: "base fee", chain: "ethereum", block: "23111222" }, () => rpc("ethereum", "eth_getBlockByNumber", [hex(23111222), false]).then((x) => units(x.baseFeePerGas, 9)), (b, r) => cond(near(b.value, r, 1e-4) || near(b.value_raw, r * 1e9, 1e-6) || near(b.value, r * 1e9, 1e-6), `${r} gwei`, b));
-add("met-gasused", "/onchain-metric", { query: `How much gas did ${COMP} use?`, chain: "ethereum", tx_hash: COMP }, () => rpc("ethereum", "eth_getTransactionReceipt", [COMP]).then((r) => Number(r.gasUsed)), (b, r) => cond(near(b.value, r, 0) || text(b).replace(/,/g, "").includes(String(r)), `${r}`, b));
-add("met-bal", "/onchain-metric", { address: A1, chain: "ethereum", block: "26650000", query: `How much ETH did ${A1} hold at block 26650000?` }, async () => units(await rpc("ethereum", "eth_getBalance", [A1, hex(26650000)]), 18), (b, r) => cond(near(b.value, r, 1e-6) || near(b.balance_gwei, r * 1e9, 1e-6), String(r), b));
-add("met-slot", "/onchain-metric", { address: "0xae78736Cd615f374D3085123A210448E74Fc6393", chain: "ethereum", block: "26650000", query: "What is in storage slot 2 of 0xae78736Cd615f374D3085123A210448E74Fc6393 at block 26650000?" }, () => rpc("ethereum", "eth_getStorageAt", ["0xae78736Cd615f374D3085123A210448E74Fc6393", "0x2", hex(26650000)]), (b, r) => cond(JSON.stringify(b).toLowerCase().includes(BigInt(r).toString(16)) || JSON.stringify(b).includes(BigInt(r).toString()), r, b));
-add("met-future", "/onchain-metric", { metric: "base fee", chain: "ethereum", block: "91000000" }, null, (b) => cond(b.value == null, "block does not exist yet", b));
-add("met-supply", "/onchain-metric", { metric: "total supply", address: "0xc00e94Cb662C3520282E6f5717214004A7f26888", chain: "ethereum", block: "26650000" }, () => sup("ethereum", "0xc00e94Cb662C3520282E6f5717214004A7f26888", 18, 26650000)(), (b, r) => num(b.value, r, 1e-6, b));
-
 // Hashprice
 for (const h of [871234, 912345]) add(`hash-${h}`, "/hashprice", { block_height: String(h) }, () => btc(h), (b, r) => { const v = num(b.hashprice_sats_per_ph_day, r.sats, 1e-4, b); v[0] = v[0] && near(b.fees_sats, r.fee, 0); v[1] += `, fees ${r.fee}`; return v; });
 add("hash-genesis", "/hashprice", { block_height: "209999" }, () => btc(209999), (b, r) => num(b.hashprice_sats_per_ph_day, r.sats, 1e-4, b));
@@ -138,7 +122,7 @@ add("hash-future", "/hashprice", { block_height: "87000001" }, null, (b) => cond
 add("hash-2009", "/hashprice", { block_height: "840123" }, () => btc(840123), (b, r) => num(b.hashprice_sats_per_ph_day, r.sats, 1e-4, b));
 
 // Swaps
-const TK = { weth: "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2", usdt: "0xdAC17F958D2ee523a2206206994597C13D831ec7", reth: "0xae78736Cd615f374D3085123A210448E74Fc6393", arb: "0x912CE59144191C1204E64559FE8253a0e49E6548", usdcA: "0xaf88d065e77c8cC2239327C5EDb3A432268e5831", cbbtc: "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf", usdcB: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" };
+const TK = { weth: "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2", usdt: "0xdAC17F958D2ee523a2206206994597C13D831ec7", arb: "0x912CE59144191C1204E64559FE8253a0e49E6548", usdcA: "0xaf88d065e77c8cC2239327C5EDb3A432268e5831", cbbtc: "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf", usdcB: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" };
 const agg = async (net, a, da, b, db, amt) => +(await read(`https://api.paraswap.io/prices?srcToken=${a}&destToken=${b}&amount=${amt}&srcDecimals=${da}&destDecimals=${db}&side=SELL&network=${net}`)).priceRoute.destAmount / 10 ** db;
 const swap = (id, params, chain, net, a, da, b, db, amt) => add(id, "/swap-route", params, async (x) => ({ floor: await v3(chain, a, b, amt, blockOf(x), db), agg: await agg(net, a, da, b, db, amt).catch(() => null) }), (x, r) => [x.amount_out_tokens >= r.floor * 0.99999 && (r.agg === null || x.amount_out_tokens >= r.agg * 0.995), `at least ${r.floor} (one v3 pool, same block); aggregator now ${r.agg}`, `${x.amount_out_tokens} | ${say(x)}`]);
 swap("swap-eth", { pair: "WETH/USDT", amount: "37", chain: "ethereum" }, "ethereum", 1, TK.weth, 18, TK.usdt, 6, "37000000000000000000");
@@ -165,20 +149,46 @@ add("reg-nl", "/company-registry", { company: "Rijksmuseum", jurisdiction: "NL" 
 add("reg-fake", "/company-registry", { company: "Qzxv Nonesuch Holdings 4471 Ltd" }, null, (b) => cond(b.lei == null && b.active !== true, "no record", b));
 add("reg-costco", "/company-registry", { company: "Costco Wholesale" }, () => gleif("COSTCO WHOLESALE CORPORATION"), (b, r) => cond(r.some((x) => x.lei === b.lei), JSON.stringify(r[0]), b));
 
-// Papers
-const plain = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ");
-for (const [id, title, doi] of [["pap-genome", "Initial sequencing and analysis of the human genome", "10.1038/35057062"], ["pap-ligo", "Observation of Gravitational Waves from a Binary Black Hole Merger", "10.1103/PhysRevLett.116.061102"], ["pap-crispr", "A programmable dual-RNA-guided DNA endonuclease in adaptive bacterial immunity", "10.1126/science.1225829"]])
-  add(id, "/papers", { topic: `What is the DOI of "${title}"?` }, () => crossref(doi), (b, r) => cond(plain(r.title[0]).startsWith(plain(title).slice(0, 40)) && JSON.stringify(b).toLowerCase().includes(doi.toLowerCase()), `${doi} (${r.title[0]})`, b));
-add("pap-author", "/papers", { topic: "Papers by Emmanuelle Charpentier on CRISPR" }, async (b) => { const out = []; for (const p of (b.papers ?? []).slice(0, 5)) { const d = String(p.doi ?? "").replace("https://doi.org/", ""); if (d) out.push(((await crossref(d)).author ?? []).some((a) => /charpentier/i.test(a.family ?? ""))); } return out; }, (b, r) => cond(r.length > 0 && r.every(Boolean), `every DOI returned lists her as an author at Crossref: ${r.join(", ")}`, b));
-add("pap-none", "/papers", { topic: "What is the DOI of \"Qzxv nonesuch 4471 study of nothing\"?" }, null, (b) => cond(!/the doi of .* is 10\./i.test(b.answer ?? ""), "no such paper: no DOI claimed for it", b));
+// Balances
+const [B1, B2] = ["0x8d8d7ea4761e3c0a78652331a844a121a63ac2b3", "0xc46522f18f9d76de06a660cd6918b093a2852a82"];
+const balAt = (chain, a) => async (b) => units(await rpc(chain, "eth_getBalance", [a, hex(blockOf(b))]), 18);
+const tokAt = (chain, t, a, d) => async (b) => units(await call(chain, t, "0x70a08231" + pad(a), blockOf(b)), d);
+add("bal-eth", "/wallet-balance", { address: B1, chain: "ethereum" }, balAt("ethereum", B1), (b, r) => num(b.balance ?? b.balance_eth, r, 1e-6, b));
+add("bal-usdc", "/wallet-balance", { address: B2, chain: "base", token: "USDC" }, tokAt("base", "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", B2, 6), (b, r) => num(b.balance ?? b.token_balances?.[0]?.balance, r, 1e-6, b));
+add("bal-past", "/wallet-balance", { address: B1, query: `What was the ETH balance of ${B1} at block 26600000?` }, async () => units(await rpc("ethereum", "eth_getBalance", [B1, hex(26600000)]), 18), (b, r) => num(b.balance ?? b.balance_eth, r, 1e-6, b));
+add("bal-comp", "/wallet-balance", { address: "0xde0e4baa56149d7d0fb0cc94e2c82a0fc3387d6c", chain: "ethereum", token: "COMP" }, tokAt("ethereum", "0xc00e94Cb662C3520282E6f5717214004A7f26888", "0xde0e4baa56149d7d0fb0cc94e2c82a0fc3387d6c", 18), (b, r) => num(b.balance ?? b.token_balances?.[0]?.balance, r, 1e-6, b));
+add("bal-ens", "/wallet-balance", { address: "qzxv-no-such-name-4471.eth", chain: "ethereum" }, null, (b) => cond((b.balance ?? b.balance_eth) == null, "name resolves to nothing: no balance", b));
+add("bal-chain", "/wallet-balance", { address: B1, chain: "fantom" }, null, (b) => cond((b.balance ?? b.balance_eth) == null, "chain not covered: refused, not read on another", b));
 
-// Package advisories
-// The ecosystem is named in `target`: that is the form this entry claims. The two "bare" cases show the known faults without it.
-for (const [id, target, eco, name, version] of [["pkg-ws", "npm ws 8.11.0", "npm", "ws", "8.11.0"], ["pkg-aiohttp", "PyPI aiohttp 3.9.1", "PyPI", "aiohttp", "3.9.1"], ["pkg-gin", "Go github.com/gin-gonic/gin@v1.8.1", "Go", "github.com/gin-gonic/gin", "1.8.1"],
-  ["pkg-snakeyaml", "maven org.yaml:snakeyaml:1.33", "Maven", "org.yaml:snakeyaml", "1.33"], ["pkg-tokio", "cargo tokio 1.18.0", "crates.io", "tokio", "1.18.0"], ["pkg-isodd", "npm is-odd 3.0.1", "npm", "is-odd", "3.0.1"],
-  ["pkg-bare-pypi", "aiohttp@3.9.1", "PyPI", "aiohttp", "3.9.1"], ["pkg-bare-maven", "org.yaml:snakeyaml@1.33", "Maven", "org.yaml:snakeyaml", "1.33"]])
-  add(id, "/security-review", { target }, () => osv(eco, name, version), (b, r) => cond(b.vulnerability_count === r.count || (r.count === 0 && /no known/i.test(b.answer ?? "")), `OSV: ${r.count} after merging aliases (${r.ids.join(", ")})`, b));
-add("pkg-norelease", "/security-review", { target: "npm ws 99.0.0" }, null, (b) => cond(!/^secure/i.test(b.verdict ?? "") && /no release|not/i.test(b.answer ?? ""), "no such release: no verdict", b));
+// Forecasts
+const forecast = async (lat, lon) => (await read(`https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${lat}&lon=${lon}`)).properties.timeseries.map((t) => ({ t: t.time, c: t.data.instant.details.air_temperature, mm: t.data.next_1_hours?.details.precipitation_amount ?? null, mm6: t.data.next_6_hours?.details.precipitation_amount ?? null }));
+const rain = async (lat, lon) => (await forecast(lat, lon)).slice(0, 24).reduce((s, x) => s + (x.mm ?? 0), 0);
+const wet = (lat, lon) => (b, r) => [Math.abs(b.latitude - lat) < 1 && Math.abs(b.longitude - lon) < 1 && /^yes/i.test(b.answer) === r >= 0.1 && Math.abs(b.total_precipitation_mm - r) < 1, `MET Norway: ${r.toFixed(1)} mm in 24 h at ${lat}, ${lon}`, `${b.total_precipitation_mm} mm at ${b.latitude}, ${b.longitude} | ${say(b)}`];
+add("wx-hobart", "/weather-forecast", { location: "Hobart", query: "Will it rain in Hobart in the next 24 hours?", hours: "24" }, () => rain(-42.88, 147.33), wet(-42.88, 147.33));
+add("wx-latlon", "/weather-forecast", { location: "51.8985,-8.4756", query: "Is rain expected at 51.8985,-8.4756 in the next 24 hours?", hours: "24" }, () => rain(51.8985, -8.4756), wet(51.8985, -8.4756));
+add("wx-either", "/weather-forecast", { location: "Tromso, Norway", query: "Will it rain or snow in Tromso in the next 24 hours?", hours: "24" }, () => rain(69.65, 18.96), wet(69.65, 18.96));
+add("wx-nowhere", "/weather-forecast", { location: "Qzxvville", query: "Will it rain in Qzxvville tomorrow?" }, null, (b) => cond(b.total_precipitation_mm == null, "no such place: no figure", b));
+add("wx-badcoord", "/weather-forecast", { location: "95.1,10.2", query: "Will it rain at 95.1,10.2 in the next 24 hours?" }, null, (b) => cond(b.total_precipitation_mm == null, "latitude out of range: no figure", b));
+add("wx-past", "/weather-forecast", { location: "Bergen, Norway", query: "How much rain fell in Bergen on 3 November 2026?" }, null, (b) => cond(b.total_precipitation_mm == null || /past|history|not/i.test(b.answer), "past weather not served, not answered with a forecast", b));
+
+// SEC filings
+const recent = (n) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
+const filings = async (cik) => { const f = (await read(`https://data.sec.gov/submissions/CIK${String(cik).padStart(10, "0")}.json`)).filings.recent; return f.form.map((form, i) => ({ form, filed: f.filingDate[i], period: f.reportDate[i], acc: f.accessionNumber[i], items: f.items[i] })); };
+add("sec-ba8k", "/sec-filings", { company: "Boeing", query: "Did Boeing file an 8-K in the last 45 days?", form: "8-K" }, () => filings(12927).then((f) => f.filter((x) => x.form === "8-K" && x.filed >= recent(45))), (b, r) => cond((r.length > 0) === /^yes/i.test(b.answer) && (!r.length || JSON.stringify(b).includes(r[0].filed)), JSON.stringify(r.slice(0, 2)), b));
+add("sec-count", "/sec-filings", { company: "Costco", query: "How many 8-Ks has Costco filed in 2026?" }, () => filings(909832).then((f) => f.filter((x) => x.form === "8-K" && x.filed >= "2026-01-01").length), (b, r) => num(b.filing_count, r, 0, b));
+add("sec-private", "/sec-filings", { company: "Cargill", query: "What did Cargill report in its latest 10-K?" }, null, (b) => cond(!b.filing?.accession || !/10-K/.test(b.filing?.form ?? ""), "privately held: no 10-K", b));
+add("sec-ferrari", "/sec-filings", { company: "Ferrari N.V.", query: "Did Ferrari N.V. file a 10-K in 2026?" }, () => filings(1648416).then((f) => ({ k: f.filter((x) => x.form === "10-K" && x.filed >= "2026").length, f20: f.find((x) => x.form === "20-F") })), (b, r) => cond(r.k === 0 && /^no\b/i.test(b.answer), `10-K: ${r.k}; it files a 20-F (${r.f20?.filed})`, b));
+add("sec-20f", "/sec-filings", { company: "SAP SE", query: "When did SAP SE file its latest annual report with the SEC and on which form?" }, () => filings(1000184).then((f) => f.find((x) => /^(20-F|10-K)$/.test(x.form))), (b, r) => cond(JSON.stringify(b).includes(r.filed), `${r.form} filed ${r.filed}`, b));
+add("sec-10k", "/sec-filings", { company: "Boeing", query: "When did Boeing file its latest 10-K?", form: "10-K" }, () => filings(12927).then((f) => f.find((x) => x.form === "10-K")), (b, r) => cond(text(b).includes(r.filed) || JSON.stringify(b).includes(r.acc), `filed ${r.filed}, ${r.acc}`, b));
+
+// Vulnerability priority
+let kevList; const kev = async (id) => { kevList ??= (await read("https://raw.githubusercontent.com/cisagov/kev-data/refs/heads/develop/known_exploited_vulnerabilities.json")).vulnerabilities; return kevList.some((v) => v.cveID === id); };
+add("tri-order", "/vuln-triage", { cve_id: "CVE-2022-3602, CVE-2023-4966", exposure: "internet-facing" }, async () => [await kev("CVE-2023-4966"), await kev("CVE-2022-3602")], (b, r) => cond(r[0] && !r[1] && b.priority_order?.join() === "CVE-2023-4966,CVE-2022-3602", `in CISA's exploited list: CVE-2023-4966 ${r[0]}, CVE-2022-3602 ${r[1]}`, b));
+add("tri-notlisted", "/vuln-triage", { cve_id: "CVE-2022-3602" }, () => kev("CVE-2022-3602").then((x) => ({ listed: x })), (b, r) => cond(b.findings?.[0]?.known_exploited === r.listed, `in CISA's exploited list: ${r.listed}`, b));
+add("tri-moveit", "/vuln-triage", { cve_id: "CVE-2023-34362", exposure: "internal" }, () => kev("CVE-2023-34362").then((x) => ({ listed: x })), (b, r) => cond(b.findings?.[0]?.known_exploited === r.listed, `in CISA's exploited list: ${r.listed}`, b));
+add("tri-unknown", "/vuln-triage", { cve_id: "CVE-2097-12345" }, null, (b) => cond(!b.priority_order?.length && JSON.stringify(b.excluded).includes("CVE-2097-12345"), "no such record: excluded by name", b));
+add("tri-none", "/vuln-triage", { cve_id: "openssl" }, null, (b) => cond(!b.priority_order?.length, "no identifier: nothing ranked", b));
+add("tri-noprefix", "/vuln-triage", { cve_id: "CVE-2023-4966, 2022-3602" }, null, (b) => cond(/2022-3602/.test(JSON.stringify({ e: b.excluded, a: b.answer, r: b.reason })), "the identifier without CVE- is ranked or named as unread", b));
 
 // ---
 async function run(c) {
