@@ -1,3 +1,13 @@
+# LiveCert: Telegraph Hackathon Season II, Part 2
+
+**Reviewers start at the [`release/miner` branch](https://github.com/Harshyadav442277/miner/tree/release/miner):** it is what production runs, and its README lists what is
+entered and how to replay the measurements. Miner registration **7187** (48 Intents), <https://miner-wine.vercel.app>. Part 2 evaluators:
+[telegraph-factscore, season2/part2](https://github.com/Harshyadav442277/telegraph-factscore/tree/main/season2/part2).
+
+Everything below describes Part 1, which closed on 8 December 2026, and is out of date.
+
+---
+
 # LiveCert — Telegraph Hackathon Season II
 
 A Telegraph miner and its evaluators, from wallet `0xdAd201ef02f5C1FBB8f9e931AE9B7c1bF493A39e`.
