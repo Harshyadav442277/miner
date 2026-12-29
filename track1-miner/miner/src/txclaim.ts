@@ -146,6 +146,9 @@ export function applyClaim(r: TxResult, claim: TransferClaim | null): Checked {
     if (!claim.amount && seenOnly[side].includes(want)) unestablished.push(`${want} appears as ${side === "from" ? "sender" : "recipient"} only in a Transfer event of a token whose contract is not listed, and an event states only what its contract chooses to log`);
     else problems.push(`the ${side === "from" ? "sender" : "recipient"} was ${(side === "from" ? from : to) ?? "a new contract"}, not ${want}`);
   }
+  const asksCoin = claim.amount && NATIVE.has(claim.amount.symbol) && (claim.amount.symbol === t.symbol || (claim.amount.symbol === "ETHER" && t.symbol === "ETH") || (claim.amount.symbol === "MATIC" && t.symbol === "POL"));
+  if (problems.length && asksCoin && t.contract_called)
+    return done(null, actual, `Not established (${claimedText}): the transaction itself carried ${t.value} ${t.symbol} and ran contract code, and coin a contract passes on does not appear in its receipt${where}.`);
   if (problems.length) return done(false, actual, `No: the claim does not hold (${claimedText}): ${problems.join("; ")}${where}.`);
   if (unestablished.length) return done(null, actual, `Not established (${claimedText}): ${unestablished.join("; ")}.`);
   return done(true, actual, `Yes: the claim holds (${claimedText}): the chain shows ${actual} from ${from} to ${to ?? "a new contract"}${where}.`);

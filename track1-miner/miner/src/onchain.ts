@@ -251,6 +251,8 @@ export interface TxFields {
   token_transfers: number | null;
   /** The first token transfers decoded from the receipt's logs: token, symbol, sender, recipient, exact amount. */
   token_transfer_details: Array<{ token: string; symbol: string | null; from: string; to: string; amount: string | null; raw: string }> | null;
+  /** The transaction ran contract code, which can move coin that no receipt lists. */
+  contract_called?: boolean;
   gas_used: string | null;
   fee_wei: string | null;
   /** Blocks on top of the transaction's, its own included; null when the head could not be read. */
@@ -1009,6 +1011,8 @@ export async function lookupTransaction(
       contract_created: receipt.contractAddress?.toLowerCase() ?? null,
       token_transfers: transfers,
       token_transfer_details: moved.length ? moved : null,
+      // Coin a contract passes on is not in the receipt, so a claim about it cannot be denied from `value`.
+      contract_called: String(tx.input ?? "0x").length > 2 || receipt.logs.length > 0,
       gas_used: gasUsed === null ? null : gasUsed.toString(),
       fee_wei: fee === null ? null : fee.toString(),
       confirmations, ...(confirmedBy ? { block_hash_confirmed_by: confirmedBy } : {}),

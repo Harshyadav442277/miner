@@ -14,6 +14,7 @@
  * the cities asked about most are answered from a built-in table first (places.ts).
  */
 
+import { foldPlace } from "./places";
 /** Identifies us to MET Norway and Nominatim, both of which block anonymous callers. */
 export const WEATHER_USER_AGENT = "livecert-telegraph-miner/1.0 (+https://github.com/Harshyadav442277/miner)";
 /**
@@ -137,6 +138,19 @@ async function nominatim(path: string, timeoutMs: number, fetchImpl: typeof fetc
 }
 
 /**
+ * "Valparaiso, Chile" led with the region, 87 km from the city of that name (2026-12-29). When the first hit is a state,
+ * province or county, the question did not ask for one, and a city of the asked name lies inside it, the city answers. Pure.
+ */
+function settlementFirst(hits: Record<string, unknown>[], query: string): Record<string, unknown> | undefined {
+  const first = hits[0];
+  if (!first || !query.includes(",") || !/^(?:state|region|province|state_district|county)$/.test(String(first["addresstype"]))) return first;
+  if (/\b(?:state|region|province|county|district|department|oblast|prefecture)\b/i.test(query)) return first;
+  const parts = (h: Record<string, unknown>): string[] => String(h["display_name"] ?? "").split(",").map(foldPlace);
+  const asked = foldPlace(query.split(",")[0]!), area = parts(first)[0]!;
+  return hits.find((h) => /^(?:city|town|municipality)$/.test(String(h["addresstype"])) && parts(h)[0] === asked && parts(h).slice(1).includes(area)) ?? first;
+}
+
+/**
  * A place name resolved through OpenStreetMap: null when no such place is known, and a THROW when
  * Nominatim could not be asked or did not answer. The routes answer a throw as an outage. Folding the
  * two together answered "No resolvable location found for London" whenever Nominatim was busy, a
@@ -152,12 +166,12 @@ export async function geocode(
 ): Promise<GeocodeHit | null> {
   // English names: without accept-language, Nominatim names Cairo "القاهرة, مصر" (measured 2026-10-18).
   const body = await nominatim(
-    `/search?q=${encodeURIComponent(query)}&format=json&limit=1&addressdetails=0&accept-language=en`,
+    `/search?q=${encodeURIComponent(query)}&format=jsonv2&limit=5&addressdetails=0&accept-language=en`,
     timeoutMs,
     fetchImpl,
   );
   if (body === UNAVAILABLE) throw new Error("geocoder unavailable");
-  const hit = Array.isArray(body) ? (body[0] as Record<string, unknown> | undefined) : undefined;
+  const hit = Array.isArray(body) ? settlementFirst(body as Record<string, unknown>[], query) : undefined;
   if (!hit) return null;
   const latitude = Number(hit["lat"]);
   const longitude = Number(hit["lon"]);
@@ -177,7 +191,7 @@ export async function geocode(
   // A church, shop or office found by its address, not its name, when no house number was given, is not the place asked for ("Hobart in the" gave a church in
   // Hobart, Indiana, 2026-12-28).
   const wordsOf = (s: string): string[] => s.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 2 && w !== "the");
-  if (/^(?:amenity|shop|office|building)$/.test(String(hit["class"] ?? "")) && !/\d/.test(query) && !wordsOf(parts[0] ?? "").some((w) => wordsOf(query).includes(w))) return null;
+  if (/^(?:amenity|shop|office|building)$/.test(String(hit["category"] ?? hit["class"] ?? "")) && !/\d/.test(query) && !wordsOf(parts[0] ?? "").some((w) => wordsOf(query).includes(w))) return null;
   const named = parts.length > 2 ? [parts[0], ...parts.slice(-2)] : parts;
   const name = [...new Set(named)].join(", ");
   return { name: name || query, latitude, longitude, credit: OSM_ATTRIBUTION };

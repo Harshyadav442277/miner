@@ -51,7 +51,8 @@ test("a confirmed contract call returns its facts as fields", async () => {
     method: "settleFields", method_selector: "0x1a2b3c4d", contract_created: null, token_transfers: 1, token_transfer_details: null,
     gas_used: "650475", fee_wei: (650475n * 0x7a86ba0n).toString(),
     // The stub answers no head or block read, and a miss is null, never zero.
-    confirmations: null, base_fee_wei: null, base_fee_burned: null,
+    confirmations: null,
+    contract_called: true, base_fee_wei: null, base_fee_burned: null,
   });
 });
 

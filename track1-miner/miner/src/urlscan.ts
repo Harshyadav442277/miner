@@ -180,6 +180,8 @@ export function lookalikeMarkers(u: URL): string[] {
   const regLabel = reg.split(".")[0] ?? "";
   // Matched on host tokens, not substrings: "purchase" must not read as chase,
   // nor "pineapple" as apple.
+  // https://www.tesco.com@httpbun.com/ opens httpbun.com, and "does this link go to Tesco?" was answered Yes (2026-12-29).
+  if (u.username.includes(".")) out.push(`the part before the @ (${u.username.slice(0, 60)}) is a user name and not the site: the link opens ${host}`);
   const tokens = unleet(host).split(/[.-]/);
   for (const [brand, owned] of Object.entries(BRANDS)) {
     if (!tokens.some((t) => t === brand || baitJoined(t, brand))) continue;

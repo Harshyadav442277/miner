@@ -131,6 +131,9 @@ export function unsupportedMetric(question: string, metricParam: string, kind: M
   if (m && !/^(?:tx_count|balance|total_supply|gas_used|gas_limit|base_fee|block_tx_count)$/.test(metricAlias(m))) {
     if (!namesRead(m) || unreadWords(m, known)) return m.slice(0, 80);
   }
+  // "How many addresses hold the token" was answered with the contract's coin balance, "hold" reading as a balance.
+  const holders = !m && /\b(?:how many|number of|count of)\s+(?:unique\s+|distinct\s+)?(?:addresses|wallets|accounts|holders)\b|\bholder\s+count\b/i.exec(question)?.[0];
+  if (holders) return holders;
   if (m || kind === "storage" || kind === "total_supply" || kind === "token_balance") return null;
   if (kind === "tx_receipt") return namesRead(question) ? null : unreadOfReceipt(question);
   // "Gas price", "gas fees paid" and "blob gas" are other figures than the gas a block used.

@@ -1030,6 +1030,14 @@ function route(req: IncomingMessage, res: ServerResponse): void {
       // is not, and an address sent to the wrong intent.
       const malformed = malformedHash(hashParam) ?? malformedHash(q);
       const address = q.match(/\b0x[a-fA-F0-9]{40}\b/)?.[0];
+      // A TON or Tron hash carries no 0x: "no transaction hash was supplied" was said of one that was (2026-12-29).
+      const foreign = /\b(TON|Tron|Solana|Bitcoin|Cardano|Stellar|XRP|Sui|Aptos)\b/i.exec(q)?.[1];
+      const theirs = foreign ? /\b[0-9a-fA-F]{64}\b/.exec(q)?.[0] : undefined;
+      if (foreign && theirs) {
+        sendAnswer(res, q, { hash: theirs, chain: null, verdict: "unknown", confidence: 0, error: "unsupported_chain",
+          reason: `${foreign} is not a network this endpoint reads, so transaction ${theirs} was not looked up, and nothing is said of whether the payment arrived. It reads ${supportedChains().join(", ")}.` });
+        return;
+      }
       const detail = malformed
         ? `The value ${malformed} is not a valid transaction hash: an EVM transaction hash is ` +
           `exactly 32 bytes, written as 0x followed by 64 hexadecimal characters.`

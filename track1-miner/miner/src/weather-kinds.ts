@@ -56,7 +56,9 @@ const series = (items: string[], word: string): string => (items.length < 2 ? it
 /** The sentence, or null when the question asks for no such answer. `condition` is the window's one-word condition, `mm` its total. */
 export function kindsSentence(question: string, place: string, span: string, condition: string, mm: number | null, k: WeatherKinds | undefined): string | null {
   const q = String(question ?? "").slice(0, 300);
-  const asked = kindsAsked(q);
+  let asked = kindsAsked(q);
+  // A storm is thunder or a gale: "is there storm risk" asks for both, and got the whole forecast and no verdict (2026-12-29).
+  if (asked.includes("thunder") && !asked.includes("wind") && /\bstorm(?:s|y)?\b/i.test(q) && !/thunder/i.test(q)) asked = [...asked, "wind"];
   if (mm === null || !k || !(YES_NO.test(q) || (AMOUNT.test(q) && asked.length > 1))) return null;
   const where = `for ${place} over ${span}`;
   if (asked.length > 1) {
