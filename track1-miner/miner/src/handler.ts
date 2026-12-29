@@ -19,6 +19,7 @@ import { extractContent, fieldNames, namedFieldValues, quotedPayload } from "./c
 import { modelFieldValues } from "./extract-model";
 import { embeddedRequest } from "./extract-lines";
 import { liftRequest } from "./lift-request";
+import { isUnset } from "./unset-value";
 import { getHeadlines } from "./news";
 import { searchNews, type NewsSearchResult } from "./newssearch";
 import { convert, normalizeCurrency, notAnFxQuestion, parseDate as parseFxDate, parseQuery as parseCurrency, type CurrencyResult } from "./currency";
@@ -28,6 +29,7 @@ import { askedBlock, asksForFees, comparedChains, compareGas, getGasAtBlock, get
 import { getFinancialData, type FinancialResult } from "./financial";
 import { assessFraud, type FraudResult } from "./fraud";
 import { checkBalance, type WalletResult } from "./wallet";
+import { unreadChain, walletChain } from "./wallet-chain";
 import { checkFact, type FactCheckResult } from "./factcheck";
 import {
   lookupTransaction, malformedHash, readChainName, resolveChain, supportedChains, txHash, withParties,
@@ -350,33 +352,13 @@ function firstValue(url: URL, ...names: string[]): string {
   return "";
 }
 
-/**
- * Words the engine writes into a declared parameter when it has nothing real to
- * put there — the filled-in equivalent of the empty string `firstValue` already
- * treats as absent.
- *
- * `firstValue` cannot tell them apart from a value, and downstream nothing can
- * either: production asked for "the current weather in Cairo" with
- * `location=unknown` reported the weather at الجندي المجهول — the Unknown
- * Soldier memorial — and with `location=N/A` reported Cairo, North Carolina
- * (both verified against https://miner-wine.vercel.app on 2026-09-19). The
- * question named Cairo, Egypt in plain words in both.
- *
- * Only exact matches are dropped, so a place, protocol or team whose name
- * merely CONTAINS one of these words is untouched.
- */
-const UNSET_VALUES = new Set([
-  "unknown", "n/a", "na", "none", "null", "nil", "undefined", "unspecified",
-  "not specified", "not provided", "string", "any", "tbd", "?", "-", "--", "empty",
-]);
-
 /** `firstValue`, with the engine's own placeholders counted as absent. */
 function firstRealValue(url: URL, ...names: string[]): string {
   for (const n of names) {
     const v = url.searchParams.get(n);
     if (v === null) continue;
     const trimmed = v.trim();
-    if (trimmed.length > 0 && !UNSET_VALUES.has(trimmed.toLowerCase())) return v;
+    if (trimmed.length > 0 && !isUnset(trimmed)) return v;
   }
   return "";
 }
@@ -928,9 +910,11 @@ function route(req: IncomingMessage, res: ServerResponse): void {
       return;
     }
     // The routed "deployment date and total transactions" question is an activity read, not a balance (heldout H071).
-    if (walletQuestionIsActivity(q)) {
+    // One on a network that is not read falls through to checkBalance, which refuses it.
+    const chainParam = firstValue(url, "chain", "network");
+    if (walletQuestionIsActivity(q) && !unreadChain(q, chainParam).refuse) {
       const addr = activityAddress(q)!;
-      const chain = resolveActivityChain(firstValue(url, "chain", "network"), q) ?? "ethereum";
+      const chain = walletChain(q, chainParam);
       lookupActivity(addr, chain, { recency: false })
         .then((r) => sendAnswer(res, q, r))
         .catch(() => upstreamUnavailable(res, "A contract activity lookup", addr, q));
@@ -945,7 +929,7 @@ function route(req: IncomingMessage, res: ServerResponse): void {
     // The structured `chain` parameter is read here, not just out of the prose:
     // a request carrying address + chain=base used to return the Ethereum
     // balance labelled `ethereum`.
-    checkBalance(q, undefined, firstValue(url, "chain", "network"), firstValue(url, "token", "token_address"))
+    checkBalance(q, undefined, chainParam, firstValue(url, "token", "token_address"))
       .then((r) => {
         toCache(key, r);
         sendAnswer(res, q, r);

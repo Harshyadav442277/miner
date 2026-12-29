@@ -172,7 +172,7 @@ export function rankFindings(evidence: Evidence[], kev: Kev | null, dropped: str
     ...(unstated ? ["Whether the asset faces the internet was not stated, so the order assumes it does."] : []),
     ...(gaps.length ? [`Not read this time: ${gaps.join(", ")}; the order may change once it is.`] : []),
     "The timelines bind US federal agencies and are a yardstick for others; confirm that the affected version is installed."];
-  return { cve_id: top.cve_id, cvss_base_score: top.cvss_base_score, priority_order: rows.map((r) => r.cve_id), findings: rows, ...(excluded.length ? { excluded } : {}), ...dates,
+  return { cve_id: top.cve_id, cvss_base_score: top.cvss_base_score, priority_order: rows.map((r) => r.cve_id), findings: rows, excluded, ...dates,
     method: METHOD, method_url: DIRECTIVE_URL, verdict: gaps.length || dropped.length ? "partial" : "ranked", confidence: gaps.length ? 0.6 : unstated ? 0.85 : 0.95, answer, reason: parts.join(" ") };
 }
 

@@ -1,6 +1,7 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
-import { walletAddress, walletChain, formatEth, checkBalance } from "../src/wallet";
+import { walletAddress, formatEth, checkBalance } from "../src/wallet";
+import { walletChain } from "../src/wallet-chain";
 
 describe("wallet parsing", () => {
   test("reads an address out of a question", () =>
@@ -169,56 +170,6 @@ test("the structured chain parameter is honoured, not just the prose (live)", as
   // engine-facing parameter loss withSubject fixed for the subject.
   const r = await checkBalance("What is the balance of this wallet?", undefined, "base");
   assert.equal(r.chain, "base");
-});
-
-test("an explicit chain parameter outside the supported set is named, not silently mainnetted (live)", async () => {
-  // The engine sends the chain structurally too — its leaked epoch-287 upstream
-  // call carried `chain=sepolia` as a parameter. walletChain falls back to
-  // ethereum for any name outside the supported set, and the caveat used to be
-  // suppressed whenever an explicit chain arrived at all — so the answer read
-  // as a plain mainnet balance for a Sepolia question, with Sepolia never
-  // mentioned anywhere in it.
-  const r = await checkBalance(
-    "What is the ETH balance of 0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045?",
-    undefined,
-    "sepolia",
-  );
-  assert.equal(r.chain, "ethereum");
-  assert.equal(typeof r.balance_eth, "number");
-  assert.match(r.reason, /test networks/i);
-  assert.match(r.reason, /not among the networks this service reads/i);
-
-  // A SUPPORTED explicit chain still suppresses the prose check: the engine
-  // resolved the question's ambiguity, and no caveat second-guesses it.
-  const base = await checkBalance(
-    "What is the ETH balance of 0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045?",
-    undefined,
-    "base",
-  );
-  assert.equal(base.chain, "base");
-  assert.doesNotMatch(base.reason, /not among the networks/i);
-});
-
-test("a chain we cannot read is NAMED, and the figure we can read is kept (live)", async () => {
-  // Silently swapping Sepolia for Ethereum was wrong. Refusing outright was
-  // worse and measurably so: the recovered ground truths for these questions do
-  // answer ("...on the Sepolia chain is **0 ETH**"), so a refusal throws the
-  // figure away — wallet mean fell 0.310694 to 0.187253 and crossings 5/16 to
-  // 3/16. Keep the figure, name the network it came from, and say the asked-for
-  // chain was not read. Same shape as the past-date branch.
-  for (const [q, label] of [
-    ["What is the balance of 0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045 on Sepolia?", /test networks/i],
-    ["What is the balance of 0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045 on Avalanche?", /Avalanche/],
-  ] as Array<[string, RegExp]>) {
-    const r = await checkBalance(q);
-    // The figure we CAN read is still reported...
-    assert.equal(typeof r.balance_eth, "number", q);
-    // ...labelled as the network it actually came from...
-    assert.match(r.reason, /mainnet balance/i, q);
-    // ...and the chain we could not read is named, not silently dropped.
-    assert.match(r.reason, label);
-    assert.match(r.reason, /not among the networks this service reads/i);
-  }
 });
 
 test("a transaction hash is not a zero-balance wallet", async () => {

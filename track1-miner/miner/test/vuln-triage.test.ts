@@ -108,6 +108,7 @@ test("one CVE carries its NVD score, and an unstated exposure gives both dates",
   await live([], async () => {
     const r = await triageVulnerabilities("", "CVE-2019-0880");
     assert.deepEqual([r.cve_id, r.cvss_base_score, r.verdict], ["CVE-2019-0880", 7.8, "ranked"]);
+    assert.deepEqual(r.excluded, [], "nothing left out is said, not omitted");
     assert.deepEqual([r.findings[0]!.days, r.findings[0]!.at_latest, r.findings[0]!.internet_facing], [3, "within 14 days", null]);
     assert.match(r.reason, /was not stated/);
   });

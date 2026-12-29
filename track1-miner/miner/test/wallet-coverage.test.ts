@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { checkBalance, walletChain } from "../src/wallet";
+import { checkBalance } from "../src/wallet";
+import { walletChain } from "../src/wallet-chain";
 
 const ADDRESS = "0x8b224783FE5b3c52B7DB0cb9B1754f8812b75287";
 const word = (value: bigint) => `0x${value.toString(16).padStart(64, "0")}`;

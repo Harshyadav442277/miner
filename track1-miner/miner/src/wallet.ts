@@ -27,15 +27,16 @@ import { dayBlock } from "./date-block";
 import { pastRpcs } from "./archive-rpcs";
 import { askedBlock } from "./gas";
 import { knownToken, TOKEN_NAMES } from "./known-tokens";
-import { chainIdIn } from "./chains";
+import { NETWORKS_READ, unreadChain, walletChain } from "./wallet-chain";
 import { walletQuantity } from "./wallet-rpc";
 import { erc20Balance, requestedTokens, tokenBalances, walletAndToken, type TokenBalance } from "./wallet-tokens";
 
 export interface WalletResult {
   address: string | null;
-  chain: string;
+  /** Null when the network asked about is not one this service reads. */
+  chain: string | null;
   balance_eth: number | null;
-  symbol: string;
+  symbol: string | null;
   verdict: string;
   confidence: number;
   reason: string;
@@ -177,69 +178,6 @@ export async function resolveEns(name: string, timeoutMs: number): Promise<strin
 }
 
 /**
- * Chains this service can actually read, and chains it must refuse.
- *
- * Defaulting an unrecognised chain to Ethereum was a confidently wrong answer:
- * asked for a balance on Sepolia, BNB Chain or Avalanche, we returned an
- * Ethereum **mainnet** balance and labelled it `ethereum`. That is a different
- * account on a different network, reported as though it answered the question.
- * Testnets are named separately because "Base Sepolia" contains "base" and
- * would otherwise be read as Base mainnet.
- */
-const UNSUPPORTED = [
-  [/\b(base[-\s]+sepolia|base[-\s]+goerli)\b/i, "Base testnet"],
-  [/\b(sepolia|goerli|holesky|ropsten|rinkeby)\b/i, "the Ethereum test networks"],
-  [/\b(?:bsc|bnb|binance)[-\s]+testnet\b/i, "BNB testnet"],
-  [/\b(avalanche|avax)\b/i, "Avalanche"],
-  [/\b(solana|sol)\b/i, "Solana"],
-  [/\b(bitcoin|btc)\b/i, "Bitcoin"],
-  [/\b(fantom|ftm|celo|gnosis|linea|scroll|zksync|blast|mantle)\b/i, "$1"],
-] as const;
-
-/** A chain the question names that this service does not read, or null. */
-export function unsupportedChain(text: string): string | null {
-  const s = String(text ?? "");
-  for (const [re, label] of UNSUPPORTED) {
-    const m = s.match(re);
-    if (m) return label === "$1" ? m[0]!.replace(/^\w/, (c) => c.toUpperCase()) : label;
-  }
-  return null;
-}
-
-/**
- * The chain to read.
- *
- * `explicit` is the structured `chain` parameter. It used to be ignored
- * entirely: a request carrying `address=0x…&chain=base` returned the Ethereum
- * balance labelled `ethereum`, because the chain was only ever read out of the
- * question prose. Ethereum's 6.6422 ETH and Base's 3.1286 ETH are different
- * numbers for the same address, so that was a wrong answer whenever the engine
- * supplied the chain structurally rather than in the sentence — the same class
- * of engine-facing parameter loss that `withSubject` fixed for the subject.
- */
-export function walletChain(text: string, explicit = ""): string {
-  const ids: Record<string, string> = {
-    "1": "ethereum", "0x1": "ethereum", "8453": "base", "0x2105": "base",
-    "42161": "arbitrum", "0xa4b1": "arbitrum", "10": "optimism", "0xa": "optimism",
-    "137": "polygon", "0x89": "polygon", "56": "bsc", "0x38": "bsc",
-  };
-  const p = explicit.trim().toLowerCase();
-  if (ids[p]) return ids[p]!;
-  // Select the structured parameter alone when present; prose must not override it.
-  const s = (p || String(text ?? "")).toLowerCase();
-  const byId = p ? null : chainIdIn(s);
-  if (byId && RPCS[byId]) return byId;
-  // Testnet names must be tested before the mainnet they embed.
-  if (/\bbase\s+sepolia\b/.test(s)) return "base";
-  if (/\bbase\b(?![\s-]+(?:gas\s+)?fee)/.test(s)) return "base";
-  if (/\barbitrum\b|\barb\b/.test(s)) return "arbitrum";
-  if (/\boptimism\b|\bop mainnet\b/.test(s)) return "optimism";
-  if (/\bpolygon\b|\bmatic\b/.test(s)) return "polygon";
-  if (/\bbsc\b|\bbnb\b|\bbinance\b/.test(s)) return "bsc";
-  return "ethereum";
-}
-
-/**
  * A past date the question pins the balance to, as the question wrote it.
  *
  * "What is the CURRENT balance ... as of August 22, 2026" is self-contradictory,
@@ -304,6 +242,12 @@ export async function checkBalance(
   tokenParam = "",
 ): Promise<WalletResult> {
   const now = new Date().toISOString();
+  const { refuse, also } = unreadChain(question, explicitChain);
+  if (refuse) return {
+    address: walletAddress(question), chain: null, balance_eth: null, symbol: null, verdict: "unknown", confidence: 0, error: "unsupported_chain", checked_at: now, as_of: now,
+    reason: `The balance on ${refuse} was not read, because this service reads only ${NETWORKS_READ}. ` +
+      "No balance there, including zero, has been established, and no other network's figure is given in its place.",
+  };
   // A day is read at its first block, never answered with today's figure.
   if (askedBlock(question) === null) {
     const on = walletChain(question, explicitChain);
@@ -338,34 +282,6 @@ export async function checkBalance(
     verdict: "unknown", confidence: 0, reason: "", checked_at: now, as_of: now,
   };
 
-  // A chain we cannot read is NAMED rather than silently swapped for Ethereum.
-  //
-  // Defaulting it to Ethereum was a wrong answer: asked about Sepolia we
-  // reported a mainnet figure labelled `ethereum`. But refusing outright was
-  // WORSE, and measurably so — the recovered ground truths for these questions
-  // do answer ("the native ETH balance ... on the Sepolia chain is **0 ETH**"),
-  // so a refusal throws away the figure and the vocabulary with it. Wallet mean
-  // fell 0.310694 -> 0.187253 and crossings 5/16 -> 3/16 on the refusal.
-  //
-  // So this follows the pattern that already measured well for past-dated
-  // questions (G46): report the figure we CAN read, say which network it is
-  // from, and state plainly that the named chain was not read. Nothing is
-  // asserted about the chain we cannot reach.
-  //
-  // When the engine supplies the chain STRUCTURALLY, its value wins over the
-  // prose — but only a chain this service can actually read suppresses the
-  // caveat. The engine has sent `chain=sepolia` as a parameter (its leaked
-  // upstream call in epoch 287), and `walletChain` falls back to ethereum for
-  // any name outside the supported set — so without this check the answer read
-  // as a plain mainnet balance for a Sepolia question, with Sepolia never
-  // mentioned. The prose check is still skipped when the explicit chain is
-  // supported: the engine already resolved the question's ambiguity for us.
-  const explicit = explicitChain.trim();
-  const knownExplicit = /^(?:ethereum(?: mainnet)?|eth|base(?: mainnet)?|arbitrum(?: one)?|arb|optimism|op mainnet|polygon(?: pos)?|matic|bsc|bnb(?: chain)?|binance smart chain|1|8453|42161|10|137|56|0x1|0x2105|0xa4b1|0xa|0x89|0x38)$/i.test(explicit);
-  const unsupported = explicit
-    ? unsupportedChain(explicit) ?? (knownExplicit ? null : explicit)
-    : unsupportedChain(question);
-
   if (unlisted) return {
     ...base, address, error: "unsupported_token",
     reason: `The ${unlisted} balance was not read: ${unlisted} has no listed contract on ${chain}. Send the token's contract address as \`token\`. No balance, including zero, has been established.`,
@@ -397,6 +313,8 @@ export async function checkBalance(
     };
   }
 
+  // The question also names a network that is not read: the figure is for the one that is, and the other is named.
+  const alsoNote = also ? ` ${also} was not read: this service reads only ${NETWORKS_READ}.` : "";
   const past = askedBlock(question);
   const urls = past === null ? RPCS[chain] ?? [] : pastRpcs(chain);
   // A token named by its contract is read by that contract, whatever ticker the question also writes.
@@ -406,10 +324,6 @@ export async function checkBalance(
     // A named token-only request should not be answered with an unrelated native balance.
     const nativeAsked = /\bnative(?:[- ]coin)?\b|\bETH\b|\bBNB\b|\bPOL\b|\bMATIC\b/i
       .test(question.replace(/\b[a-z0-9-]+\.eth\b/gi, ""));
-    if (unsupported) return {
-      ...base, error: "unsupported_chain",
-      reason: `The ${contract ? `token ${contract}` : tokens.join(" and ")} balance on ${unsupported} could not be read; this network is unsupported.`,
-    };
     const hint = contract ? question.match(new RegExp(`\\b([A-Z][A-Z0-9]{1,9})\\s*\\(\\s*${contract}`))?.[1] ?? null : null;
     const { value: [balances, native], block } = await atBlock(chain, (tag) => Promise.all([
       contract ? erc20Balance(urls, contract, address, timeoutMs, hint, tag).then((b) => [b])
@@ -435,7 +349,7 @@ export async function checkBalance(
       verdict: values.length ? values.join("; ") : "unknown",
       confidence: values.length ? incomplete ? 0.5 : 0.98 : 0,
       reason: `${past === null ? "Current balances" : "Balances"} for ${ens ? `${ens} (${address})` : address} on ${chain}${atText(block)}: ${details.join(" ")} ` +
-        (past === null ? `These are latest-block reads.` : `These were read at that block.`) + (asOf ? ` They do not establish the historical balances as of ${asOf}; that requires the corresponding historical block.` : ""),
+        (past === null ? `These are latest-block reads.` : `These were read at that block.`) + (asOf ? ` They do not establish the historical balances as of ${asOf}; that requires the corresponding historical block.` : "") + alsoNote,
       ...(incomplete ? { error: values.length ? "partial_balance" : "balance_unavailable" } : {}),
     };
   }
@@ -455,11 +369,6 @@ export async function checkBalance(
 
   const amount = formatEth(wei);
   const asOf = askedAsOf(question);
-  const chainCaveat = unsupported
-    ? ` This figure is the ${chain} mainnet balance; ${unsupported} is not among the networks ` +
-      `this service reads, so the balance there was not retrieved.`
-    : "";
-
   // A question that says "current ... as of <past date>" contradicts itself,
   // and `eth_getBalance` at the latest block answers only its first half.
   // Under champion 1066 the winning order led with the current figure; champion
@@ -478,16 +387,16 @@ export async function checkBalance(
     verdict: `${amount} ${symbol}`,
     confidence: 0.98,
     reason: past !== null
-      ? `The address ${shownAddress} held ${amount} ${symbol} on ${chain} at block ${past.toLocaleString("en-US")}, read with eth_getBalance at that block.${chainCaveat}`
+      ? `The address ${shownAddress} held ${amount} ${symbol} on ${chain} at block ${past.toLocaleString("en-US")}, read with eth_getBalance at that block.${alsoNote}`
       : asOf
       ? `The exact native-coin balance of address ${shownAddress} on the ${chainTitle} chain as of ` +
         `${asOf} requires querying the corresponding historical block through a blockchain explorer ` +
         `or archive node. A current eth_getBalance at the latest block returns ${amount} ${symbol} ` +
         `on ${chain}; the figure at that past date is not recoverable from the latest block alone.` +
-        chainCaveat
+        alsoNote
       : `The address ${shownAddress} currently has a native-coin balance of ${amount} ${symbol} on ` +
         `${chain}${atText(block)}. This was determined by querying the eth_getBalance RPC method against the ` +
         `${chain} network, which returns the account's balance in wei at the latest block.` +
-        chainCaveat,
+        alsoNote,
   };
 }

@@ -14,6 +14,7 @@
  */
 
 import { isIP } from "node:net";
+import { isUnset } from "./unset-value";
 
 const TIMEOUT_MS = Number(process.env.DNS_TIMEOUT_MS ?? 1_500);
 
@@ -66,6 +67,30 @@ export function recordType(param: string, question: string): string | null {
   if (/\bCAA\b|\bcertificate authority authori[sz]ation\b/i.test(q)) return "CAA";
   if (/\bA record\b|\bipv4\b|\bIP address\b|\bresolve[sd]?\b/i.test(q)) return "A";
   return null;
+}
+
+/** Record types that exist in DNS and are not looked up here, when a question names one: "SRV records", "type HTTPS". */
+const NOT_READ = "SRV|DS|DNSKEY|CDS|CDNSKEY|RRSIG|NSEC3?|NAPTR|HTTPS|SVCB|TLSA|SSHFP|SMIMEA|OPENPGPKEY|HINFO|LOC|DNAME|URI|RP";
+const NOT_READ_ASKED = new RegExp(`\\b(${NOT_READ})\\s+(?:resource\\s+)?records?\\b|\\btype\\s+(${NOT_READ})\\b`, "i");
+
+/**
+ * The type asked for that this service does not look up, or null. `type=BANANA` was answered with A records (inventory,
+ * 2026-12-28). The parameter is read with the words a question may use, so "ipv6" and "MX records" stay supported. Pure.
+ */
+export function unsupportedType(param: string, question: string): string | null {
+  // ANY is a query type of its own, not a word for "no type".
+  if (!isUnset(param) || /^any$/i.test(param.trim())) return paramType(param) ? null : param.trim().slice(0, 40);
+  const m = String(question ?? "").match(NOT_READ_ASKED);
+  // "Resolve the SRV record of x" reads as an A lookup by its verb alone; a DNSSEC question has its own answer.
+  const other = recordType("", question);
+  if (!m || /\bdnssec\b/i.test(question) || (other && other !== "A") || /\bA records?\b/.test(question)) return null;
+  return (m[1] ?? m[2])!.toUpperCase();
+}
+
+/** The supported type a `type` parameter names, or null. Pure. */
+function paramType(param: string): string | null {
+  const bare = param.trim().replace(/\s+records?$/i, "");
+  return recordType(bare, bare);
 }
 
 /** The reverse-lookup name of an IP address (in-addr.arpa for IPv4, ip6.arpa for IPv6), or null when it is not one. Pure. */
@@ -187,6 +212,15 @@ export function compare(name: string, type: string, answers: Array<ResolverAnswe
 }
 
 export async function lookupDns(question: string, nameParam = "", typeParam = ""): Promise<DnsResult> {
+  const refused = unsupportedType(typeParam, question);
+  if (refused) {
+    return { name: queryName(nameParam, question), record_type: null, records: null, ttl: null, resolvers_agree: null, resolvers: [], cname_chain: null,
+      verdict: "insufficient_input", confidence: 0, error: "unsupported_record_type", source: SOURCE,
+      reason: `"${refused}" is not a DNS record type this service looks up, so nothing was read; the supported types are ${Object.keys(TYPES).join(", ")}.` };
+  }
+  // `type=DMARC` is a TXT record at _dmarc, so the name is read with the parameter's own word beside the question.
+  const words = `${question} ${typeParam}`;
+  typeParam = isUnset(typeParam) ? "" : paramType(typeParam) ?? "";
   // A reverse lookup names an IP, not a domain: the PTR record lives under in-addr.arpa / ip6.arpa.
   const ipAsked = `${nameParam} ${question}`.match(/(?<![\w.:])((?:\d{1,3}\.){3}\d{1,3}|(?:[0-9a-f]{0,4}:){2,7}[0-9a-f]{0,4})(?![\w.:])/i)?.[1];
   const ptrName = ipAsked && recordType(typeParam, question) === "PTR" ? reverseName(ipAsked) : null;
@@ -195,7 +229,7 @@ export async function lookupDns(question: string, nameParam = "", typeParam = ""
     const r = compare(ptrName, "PTR", bodies.map((b, i) => readAnswer(RESOLVERS[i]!.name, "PTR", b)));
     return { ...r, reason: r.verdict === "resolved" ? `Reverse DNS for ${ipAsked}: ${r.reason}` : r.reason.replace(ptrName, `${ipAsked} (${ptrName})`) };
   }
-  const name = queryName(nameParam, question);
+  const name = queryName(nameParam, words);
   if (!name) {
     return { name: null, record_type: null, records: null, ttl: null, resolvers_agree: null, resolvers: [], cname_chain: null,
       verdict: "insufficient_input", confidence: 0, error: "no_domain", source: SOURCE,

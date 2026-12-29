@@ -5,7 +5,7 @@ import { namedChains } from "../src/crosschain";
 import { resolveChain as gasChain, comparedChains } from "../src/gas";
 import { resolveChain as holderChain } from "../src/holders";
 import { resolveChain as txChain } from "../src/onchain";
-import { walletChain } from "../src/wallet";
+import { walletChain } from "../src/wallet-chain";
 
 test("a chain written by its id is that chain, not Ethereum by default (production, 2026-12-25)", () => {
   assert.equal(gasChain("", "What is gas on chain id 42161 right now?").chain, "arbitrum");

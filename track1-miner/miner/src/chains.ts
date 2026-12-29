@@ -21,4 +21,9 @@ export function chainIdsIn(text: string): Array<{ chain: string; i: number }> {
   return out;
 }
 
+/** Every chain id a text writes, known here or not. A longer hex value is an address or a hash. Pure. */
+export function chainNumbersIn(text: string): string[] {
+  return [...String(text ?? "").matchAll(IDS)].flatMap((m) => m[0].match(/0x[0-9a-f]+|(?<!\w)\d+/gi) ?? []).filter((n) => n.length <= 12);
+}
+
 export const chainIdIn = (text: string): string | null => chainIdsIn(text)[0]?.chain ?? null;
