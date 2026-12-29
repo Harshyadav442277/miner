@@ -1,5 +1,7 @@
 # LiveCert
 
+**Withdrawn after a later retest, 29 December:** `WEATHER_FORECAST_GENERAL` (`/weather-forecast`) and `ONCHAIN_TX_LOOKUP_GENERAL` (`/tx-lookup`) are not claimed. The entry claims 14 capabilities; counts below that include these two are superseded.
+
 LiveCert is a Telegraph miner that answers questions with a checkable source: did this payment happen, what did an address hold at a block, who is this
 company in its register, which vulnerability should be fixed first. Each reply is JSON. It opens with one sentence, gives the values as fields and says when
 they were read. If a source does not answer, the reply says so and gives no figure.
