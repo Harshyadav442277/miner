@@ -56,7 +56,9 @@ export function phaseTrialsAnswer(subject: string, ask: PhaseAsk, total: number,
   const exact = (t: Trial): number => Number(ask.phases.some((p) => t.phase === `Phase ${p}`));
   const ranked = trials.map((t, i) => ({ t, i, n: named(t) })).sort((a, b) => b.n - a.n || exact(b.t) - exact(a.t) || Number(b.t.status === "completed") - Number(a.t.status === "completed") || a.i - b.i);
   const about = ranked.filter((x) => x.n === ranked[0]!.n).map((x) => x.t);
-  const shown = about.slice(0, 5);
+  // A short result is listed whole, less any trial naming nothing asked: "4 trials, the closest being" one of them left
+  // three unnamed (29 December review).
+  const shown = total <= 8 && trials.length === total ? ranked.filter((x) => x.n > 0 || ranked[0]!.n === 0).map((x) => x.t) : about.slice(0, 5);
   const id = (t: Trial): string => `${t.id} (${[t.acronym, t.phase, t.status, t.results_posted ? "results posted" : null].filter(Boolean).join(", ")})`;
   const lead = `ClinicalTrials.gov lists ${total.toLocaleString("en-US")} ${kind} ${total === 1 ? "trial" : "trials"} matching "${ask.words}"`;
   return {

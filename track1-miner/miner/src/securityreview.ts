@@ -36,6 +36,8 @@ export interface SecurityFinding { id: string; severity: "critical" | "high" | "
 export interface SecurityReviewResult {
   /** Set when the version was not named and the registry's latest was checked. */
   version_checked?: string;
+  /** The release that clears every advisory found, looked up in OSV; absent when none was confirmed. */
+  fixed_version?: string;
   target: string | null;
   target_kind: "packages" | "site" | "code" | "described" | null;
   verdict: SecurityVerdict | "unknown" | "insufficient_input";
@@ -256,6 +258,31 @@ export function fixedIn(v: OsvVuln, name: string, version: string): string | nul
   return fixes.sort(cmp)[0] ?? null;
 }
 
+const byVersion = (a: string, b: string): number => a.localeCompare(b, "en", { numeric: true });
+
+/**
+ * One release to upgrade to: the highest of the advisories' first fixes, then asked of OSV again, because a later
+ * release can carry its own advisories. Null when an advisory names no fixed release or OSV does not answer, so no
+ * release is ever called clear without having been looked up.
+ */
+export async function clearingRelease(name: string, ecosystem: string, version: string, vulns: OsvVuln[]): Promise<string | null> {
+  let from = version, open = vulns;
+  for (let round = 0; round < 3; round++) {
+    const fixes = open.map((v) => fixedIn(v, name, from));
+    if (!fixes.length || fixes.some((f) => !f)) return null;
+    const next = (fixes as string[]).sort(byVersion)[fixes.length - 1]!;
+    try {
+      const got = (await osvJson("/query", { package: { name, ecosystem }, version: next })) as { vulns?: OsvVuln[]; next_page_token?: string };
+      if (!got.vulns?.length) return got.next_page_token ? null : next;
+      from = next;
+      open = mergeAliases(got.vulns);
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+
 /**
  * One entry per vulnerability: OSV lists the same flaw under several databases (requests 2.19.0's CVE-2018-18074 is
  * both GHSA-x84v-xcm2-53pg and PYSEC-2018-28), so records sharing an id or alias are merged, the GHSA record kept
@@ -309,13 +336,23 @@ async function reviewPackages(target: string, pkgs: PackageSpec[]): Promise<Secu
     return { ...base, verdict: "insufficient_input", vulnerability_count: null, issues: [], findings: [], summary: null, confidence: 0, error: "package_not_found",
       reason: `${absent}${others.length ? ` OSV.dev lists no known vulnerability for ${spec(others)}.` : ""}` };
   }
+  const upgrades = await Promise.all(perPkg.filter((x) => x.ids.length).map(async ({ p, ids: vs }) => ({ p, count: mergeAliases(vs.map((id) => byId.get(id) ?? { id })).length,
+    unfixed: mergeAliases(vs.map((id) => byId.get(id) ?? { id })).filter((v) => !fixedIn(v, p.name, p.version)).map((v) => issueId(v).replace(/ \(.*\)$/, "")),
+    to: ids.length > MAX_DETAILS ? null : await clearingRelease(p.name, p.ecosystem, p.version, mergeAliases(vs.map((id) => byId.get(id) ?? { id }))) })));
+  // One package with a clear release: the first sentence says which, so it is in `answer`.
+  const only = upgrades.length === 1 && upgrades[0]!.to ? upgrades[0]! : null;
+  const lead = only ? `; upgrading ${only.p.name} to ${only.to} clears ${only.count === 1 ? "it" : `all ${only.count}`}` : "";
+  const advice = only ? `OSV.dev lists no advisory for ${only.p.name} ${only.to}.` : upgrades.map(({ p, count, to, unfixed }) => to ? `Upgrade ${p.name} to ${to} or later to clear ${count === 1 ? "it" : `all ${count}`}; OSV.dev lists nothing for ${to}.`
+    : unfixed.length ? `No fixed release of ${p.name} is listed for ${unfixed.slice(0, 5).join(", ")}${unfixed.length > 5 ? ` and ${unfixed.length - 5} more` : ""}.` : "").filter(Boolean).join(" ");
   const summary = findings.length
-    ? `${verdict}: ${findings.length} known ${findings.length === 1 ? "vulnerability affects" : "vulnerabilities affect"} ${named}. Most serious: ${top}.`
+    ? `${verdict}: ${findings.length} known ${findings.length === 1 ? "vulnerability affects" : "vulnerabilities affect"} ${named}${lead}. ${advice ? `${advice} ` : ""}Most serious: ${top}.`
     : `Secure: OSV.dev lists no known vulnerability for ${named}.`;
   const doubt = unconfirmed.length ? ` That ${spec(unconfirmed)} was published was not confirmed with its registry.` : "";
   // 0.6 when a registry that is read did not answer, 0.7 when the ecosystem's registry is never read.
   const confidence = findings.length || !unconfirmed.length ? 0.9 : unconfirmed.some((p) => p.ecosystem === "npm" || p.ecosystem === "PyPI") ? 0.6 : 0.7;
+  const fixed = upgrades.filter((u) => u.to).map((u) => `${u.p.name} ${u.to}`);
   return { ...base, verdict, vulnerability_count: findings.length, issues: [...new Set(findings.map((f) => f.id))], findings, summary, confidence,
+    ...(fixed.length && fixed.length === upgrades.length ? { fixed_version: upgrades.length === 1 ? upgrades[0]!.to! : fixed.join(", ") } : {}),
     reason: `${summary}${absent ? ` ${absent}` : ""}${doubt}${ids.length > MAX_DETAILS ? ` Details were read for the first ${MAX_DETAILS} of ${ids.length}.` : ""} Known vulnerabilities only: code-level flaws in how a package is used are not checked.` };
 }
 

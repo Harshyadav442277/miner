@@ -15,6 +15,7 @@
 
 import { isIP } from "node:net";
 import { isUnset } from "./unset-value";
+import { asksPropagation, checkPropagation, diagnoseDnssec } from "./dns-checks";
 
 const TIMEOUT_MS = Number(process.env.DNS_TIMEOUT_MS ?? 1_500);
 
@@ -42,12 +43,15 @@ export interface DnsResult {
   resolvers_agree: boolean | null;
   resolvers: ResolverAnswer[];
   cname_chain: string[] | null;
-  verdict: "resolved" | "no_records" | "nxdomain" | "resolvers_disagree" | "insufficient_input" | "unknown";
+  verdict: "resolved" | "no_records" | "nxdomain" | "resolvers_disagree" | "dnssec_failure" | "insufficient_input" | "unknown";
   confidence: number;
   reason: string;
   source: string;
   /** Set when the question asked about DNSSEC: what the resolvers' authenticated-data bit said. */
-  dnssec?: "validated" | "not_validated" | "disagree";
+  dnssec?: "validated" | "not_validated" | "disagree" | "unsigned" | "bogus";
+  /** Set when propagation was asked: whether the resolvers serve what the zone's own nameserver serves. */
+  propagated?: boolean | null;
+  authoritative?: { nameserver: string; records: string[] };
   error?: string;
 }
 
@@ -240,7 +244,13 @@ export async function lookupDns(question: string, nameParam = "", typeParam = ""
   const bodies = await Promise.all(RESOLVERS.map((r) => ask(r.url, name, type)));
   const result = compare(name, type, bodies.map((b, i) => readAnswer(RESOLVERS[i]!.name, type, b)));
   // "Does cloudflare.com have DNSSEC?" was answered with the A records and nothing about DNSSEC (audit, 2026-12-05).
-  if (!typeParam && /\bdnssec\b/i.test(question) && !asked) return withDnssec(result);
+  if (!typeParam && /\bdnssec\b/i.test(question) && !asked) {
+    const told = await diagnoseDnssec(result);
+    return told === result ? withDnssec(result) : told;
+  }
+  // Both resolvers failing is what a broken DNSSEC chain looks like, so that is checked before "unknown" is served.
+  if (result.error === "resolver_error" && result.resolvers.every((x) => x.status === "SERVFAIL")) return diagnoseDnssec(result);
+  if (asksPropagation(question)) return checkPropagation(result);
   return asked ? result : { ...result, reason: `${result.reason} No record type was named, so A records were looked up.` };
 }
 

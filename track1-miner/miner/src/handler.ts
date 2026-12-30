@@ -1,7 +1,8 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { createHash } from "node:crypto";
 import { Inflight } from "./inflight";
-import { checkCertificate, normalizeTarget, type SslResult } from "./ssl";
+import { normalizeTarget, type SslResult } from "./ssl";
+import { asksProtocols, certificateAnswer, compareCertificates, daysAsked, hostsAsked } from "./ssl-checks";
 import { checkStorm, type StormResult } from "./storm";
 import { alertAnswer, alertsFor, asksAlert, hazardSentence, officialAlertAnswer, wholeArea, withOfficialAlerts, type AlertCheckResult } from "./alertcheck";
 import { translate, type TranslationResult } from "./translate";
@@ -1926,6 +1927,15 @@ function route(req: IncomingMessage, res: ServerResponse): void {
   // hostname, which is not a sentence to restate.
   const question = firstValue(url, "query", "q", "question", "text", "input");
 
+  // Several hosts in one request: which expires first, and which within the days asked.
+  const several = hostsAsked(raw);
+  if (several.length && (/\b(?:compare|which\b[^?]*\b(?:first|sooner|expir\w*)|expir\w*[^?]*\b(?:first|sooner)|each|both|any of)\b/i.test(question) || /^[^\s]+(?:\s*,\s*[^\s,]+)+$/.test(raw))) {
+    compareCertificates(several, question)
+      .then((result) => sendAnswer(res, question, result))
+      .catch(() => upstreamUnavailable(res, "A TLS certificate check", several.join(", "), question));
+    return;
+  }
+
   const target = normalizeTarget(raw);
   if (!target) {
     // Shaped like an answer, not a bare error. semantics.signal_mapping points at
@@ -1949,14 +1959,14 @@ function route(req: IncomingMessage, res: ServerResponse): void {
     return;
   }
 
-  const key = `ssl:${target.host}:${target.port}`;
+  const key = `ssl:${target.host}:${target.port}:${asksProtocols(question)}:${daysAsked(question)}`;
   const cached = fromCache(key);
   if (cached) {
     sendAnswer(res, question, cached);
     return;
   }
 
-  checkCertificate(target.host, target.port)
+  certificateAnswer(target.host, target.port, question)
     .then((result) => {
       if (result.verdict !== "unreachable") toCache(key, result); // a timeout is not a finding to keep for a minute (2026-12-05)
       sendAnswer(res, question, result);

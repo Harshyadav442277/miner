@@ -1,0 +1,67 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { dnssecState, spelled, asksPropagation } from "../src/dns-checks";
+import { asksProtocols, comparison, daysAsked, hostsAsked, protocolSentence } from "../src/ssl-checks";
+import { clearingRelease } from "../src/securityreview";
+import { phaseTrialsAnswer } from "../src/phase-trials";
+import type { SslResult } from "../src/ssl";
+
+const answer = (status: string | null, ad: boolean | null = null) => ({ status, dnssec_validated: ad });
+
+test("DNSSEC: failing only with validation on is bogus, no DS record is unsigned", () => {
+  assert.equal(dnssecState([answer("SERVFAIL"), answer("SERVFAIL")], [answer("NOERROR")], null), "bogus");
+  assert.equal(dnssecState([answer("NOERROR", true), answer("NOERROR", true)], [], ["1 2 3"]), "secure");
+  assert.equal(dnssecState([answer("NOERROR", false), answer("NOERROR", false)], [], []), "unsigned");
+  // A DS record that could not be read, or an outage that persists without validation, settles nothing.
+  assert.equal(dnssecState([answer("NOERROR", false)], [], null), null);
+  assert.equal(dnssecState([answer("SERVFAIL")], [answer("SERVFAIL")], null), null);
+});
+
+test("DNS: nameserver records are spelled as resolver records are", () => {
+  assert.deepEqual(spelled("MX", [{ priority: 10, exchange: "MX.example.com." }]), ["10 mx.example.com"]);
+  assert.deepEqual(spelled("TXT", [["v=spf1 ", "-all"]]), ["v=spf1 -all"]);
+  assert.equal(asksPropagation("Has the MX change for example.com propagated?"), true);
+  assert.equal(asksPropagation("What is the MX record of example.com?"), false);
+});
+
+test("TLS: the questions that ask for more than one handshake", () => {
+  assert.equal(asksProtocols("Does this server still accept TLS 1.0?"), true);
+  assert.equal(asksProtocols("Is the SSL certificate for github.com valid?"), false);
+  assert.equal(daysAsked("Does the certificate expire within 30 days?"), 30);
+  assert.equal(daysAsked("Will it need renewing in the next two weeks?"), 14);
+  assert.equal(daysAsked("Was it issued in the last 30 days?"), null);
+  assert.deepEqual(hostsAsked("Which expires first, github.com or gitlab.com?"), ["github.com", "gitlab.com"]);
+  assert.deepEqual(hostsAsked("Is github.com valid?"), []);
+  const s = protocolSentence("h.example", { TLSv1: true, "TLSv1.1": false, "TLSv1.2": true, "TLSv1.3": null });
+  assert.match(s, /^Yes, h\.example still accepts TLS 1\.0/);
+  assert.match(s, /TLS 1\.3 not established/);
+});
+
+test("TLS: several hosts are ordered by days left, expired first", () => {
+  const r = (domain: string, days: number | null, verdict = "valid") => ({ domain, verdict, days_remaining: days, valid_to: days === null ? null : "2027-01-01" }) as unknown as SslResult;
+  const got = comparison([r("b.example", 40), r("a.example", -3, "expired"), r("c.example", null, "unreachable")], "Which expire within 60 days?");
+  assert.match(got.reason, /^2 of 3 expire within 60 days: a\.example, b\.example\./);
+  assert.match(got.reason, /a\.example: expired 3 days ago/);
+  assert.equal(got.valid, false);
+});
+
+test("advisories: the release named is one OSV lists nothing for, after following later advisories", async () => {
+  const real = globalThis.fetch;
+  const vuln = (fixed: string) => ({ id: "GHSA-x", affected: [{ package: { name: "p" }, ranges: [{ type: "ECOSYSTEM", events: [{ fixed }] }] }] });
+  globalThis.fetch = (async (_u: unknown, o: { body: string }) => {
+    const v = JSON.parse(o.body).version as string;
+    return { ok: true, json: async () => (v === "2.0.0" ? { vulns: [{ ...vuln("2.1.0"), id: "GHSA-y" }] } : {}) };
+  }) as unknown as typeof fetch;
+  try {
+    assert.equal(await clearingRelease("p", "npm", "1.0.0", [vuln("1.5.0"), vuln("2.0.0")]), "2.1.0");
+    assert.equal(await clearingRelease("p", "npm", "1.0.0", [{ id: "GHSA-z" }]), null);
+  } finally {
+    globalThis.fetch = real;
+  }
+});
+
+test("trials: a short result is listed whole", () => {
+  const trial = (id: string, title: string) => ({ id, title, phase: "Phase 3", status: "completed", conditions: [], interventions: [], sponsor: null, results_posted: false, acronym: null }) as never;
+  const got = phaseTrialsAnswer("s", { words: "resmetirom steatohepatitis", phases: ["3"], status: null }, 2, [trial("NCT00000001", "Resmetirom in steatohepatitis"), trial("NCT00000002", "Resmetirom in another group")]);
+  assert.match(got.answer!, /NCT00000001.*NCT00000002/);
+});

@@ -17,6 +17,9 @@ const FINDING = ["rank", "cve_id", "remediate", "days", "at_latest", "forensic_t
 const findings = (v: unknown): unknown =>
   Array.isArray(v) ? (v as Body[]).map((f) => Object.fromEntries(FINDING.filter((k) => f[k] !== undefined).map((k) => [k, f[k]]))) : v;
 
+/** Every advisory, by the id people search for: three of ten read as the whole list. */
+const ids = (v: unknown): unknown => (Array.isArray(v) ? v.slice(0, 25).map((x) => String(x).replace(/ \(.*\)$/, "")) : v);
+
 /** Keys in alphabetical order: the judge's rendering then reads the same whether or not the node sorts them. */
 const sortKeys = (b: Body): Body => Object.fromEntries(Object.entries(b).filter(([, v]) => v !== undefined).sort(([a], [z]) => (a < z ? -1 : 1)));
 
@@ -27,7 +30,7 @@ const pick = (v: unknown, keys: string[]): unknown =>
 const ROUTES: Record<string, { result: RegExp; fields: (b: Body) => Body }> = {
   "/research": { result: /^(evidence|knowledge)$/, fields: (b) => ({ brief: b.brief, source_count: b.source_count, sources: first(b.sources, 3), trials: pick(b.trials, ["id", "phase", "status", "title"]), citations: pick(b.citations, ["title", "year", "url"]), model_written: b.model_written }) },
   // A written review says a model wrote it. The long source strings cost the judge's score, so the credit is the short name.
-  "/security-review": { result: /^(Insecure|Secure|Needs changes)$/, fields: (b) => ({ vulnerability_count: b.vulnerability_count, issues: first(b.issues, 3),
+  "/security-review": { result: /^(Insecure|Secure|Needs changes)$/, fields: (b) => ({ vulnerability_count: b.vulnerability_count, issues: ids(b.issues), fixed_version: b.fixed_version,
     ...(/language model/i.test(String(b.source)) ? { model_written: true } : /^OSV/.test(String(b.source)) ? { source: "OSV" } : { source: b.source }) }) },
   "/headlines": { result: /^headlines$/, fields: (b) => ({ topic: b.topic, top_headline: b.top_headline, headlines: titles(b.headlines, 3), urls: first(b.urls, 3), window: b.window }) },
   // The licence notices in full are under detail=full and /sources; here the publishers are named.
