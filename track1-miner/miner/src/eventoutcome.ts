@@ -691,7 +691,10 @@ export async function resolveEvent(question: string, now = new Date()): Promise<
     // A deadline still ahead can already be met ("complete by 2027" of a trial that finished), but not yet be missed.
     const ahead = namesFutureYear(q, now) || Boolean(context);
     // A year still to come is asked about only for a "by …" deadline, never for an event dated then.
-    const said = who || (namesFutureYear(q, now) && !context) ? null : await recall(q, now, started);
+    // A quake's size, place and day are read from the catalogue or not at all: from memory, "no magnitude 7 within
+    // 500 km of Tokyo in January 2024" was answered of the month of the Noto earthquake.
+    const measured = /\b(?:earth)?quake\b/i.test(q) && /\b(?:magnitude|M)\s*\d/i.test(q);
+    const said = who || measured || (namesFutureYear(q, now) && !context) ? null : await recall(q, now, started);
     const recalled = said && ahead && said.answer === "no" ? null : said;
     if (context && recalled?.answer !== "yes") return { verdict: "unresolved", confidence: 0.7, outcome: null, market: null, event: q, source: context.source, reason: `${context.reason}${marketNote}` };
     if (recalled && recalled.answer !== "unresolved") {

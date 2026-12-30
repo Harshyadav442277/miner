@@ -95,7 +95,7 @@ export function parsePackages(target: string): PackageSpec[] {
     return " ";
   });
   // "npm:lodash@4.17.15", "pypi requests 2.19.0", "maven org.x:y:1.0", "the npm package lodash version 4.17.15"
-  for (const m of text.matchAll(new RegExp(String.raw`\b(npm|node|pypi|pip|python|maven|java|go|golang|cargo|crates(?:\.io)?|rust|gem|rubygems|ruby|composer|packagist|nuget)\b[:\s]+(?:(?:package|module|library|dependency)\s+)?(@?[\w./-]+?(?::[\w.-]+)?)(?:@|==|\s+(?:version\s+)?|:)(${VERSION})\b`, "gi"))) {
+  for (const m of text.matchAll(new RegExp(String.raw`\b(npm|node|pypi|pip|python|maven|java|go|golang|cargo|crates(?:\.io)?|rust|gem|rubygems|ruby|composer|packagist|nuget)\b[:\s]+(?:(?:package|module|library|dependency|crate|gem)\s+)?(@?[\w./-]+?(?::[\w.-]+)?)(?:@|==|\s+(?:version\s+)?|:)(${VERSION})\b`, "gi"))) {
     add(ECOSYSTEMS[m[1]!.toLowerCase()]!, m[2]!, m[3]!);
   }
   // "version 0.14.0 of the Python package eth-account": the version was dropped and the latest checked (production, 2026-12-25)

@@ -251,7 +251,16 @@ export async function lookupDns(question: string, nameParam = "", typeParam = ""
   // Both resolvers failing is what a broken DNSSEC chain looks like, so that is checked before "unknown" is served.
   if (result.error === "resolver_error" && result.resolvers.every((x) => x.status === "SERVFAIL")) return diagnoseDnssec(result);
   if (asksPropagation(question)) return checkPropagation(result);
+  if (type === "TXT" && /\bSPF\b/i.test(question)) return spfOnly(result);
   return asked ? result : { ...result, reason: `${result.reason} No record type was named, so A records were looked up.` };
+}
+
+/** The SPF record among a name's TXT records, said first. A company publishes dozens of verification strings beside it. Pure. */
+export function spfOnly(r: DnsResult): DnsResult {
+  if (!r.records || !["resolved", "no_records", "resolvers_disagree"].includes(r.verdict)) return r;
+  const spf = r.records.filter((x) => /^v=spf1(?:\s|$)/i.test(x));
+  if (!spf.length) return { ...r, records: [], reason: `${r.name} publishes no SPF record: none of its ${r.records.length} TXT records starts with v=spf1, so it states no list of allowed senders.` };
+  return { ...r, records: spf, reason: spf.length === 1 ? `The SPF record of ${r.name} is: ${spf[0]}` : `${r.name} publishes ${spf.length} SPF records, which receivers treat as an error: ${spf.join(" | ")}` };
 }
 
 /**

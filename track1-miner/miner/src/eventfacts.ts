@@ -6,6 +6,7 @@
  */
 import { kevCatalogue, type KevEntry } from "./exploit-feeds";
 import { lookupPlace } from "./places";
+import { geocode } from "./weather-upstream";
 import { keyRates } from "./web-records";
 import type { EventOutcomeResult } from "./eventoutcome";
 
@@ -23,6 +24,18 @@ export function datesIn(text: string): string[] {
     const t = Date.parse(`${d.replace(",", "")} UTC`);
     return Number.isFinite(t) ? [new Date(t).toISOString().slice(0, 10)] : [];
   });
+}
+
+/** "January 2024" or "2024" after the place, as its first and last day. Pure. */
+export function periodIn(text: string): string[] {
+  const month = text.match(new RegExp(`\\b(${MONTH})\\s+((?:19|20)\\d\\d)\\b`, "i"));
+  if (month) {
+    const m = new Date(`${month[1]} 1, ${month[2]} UTC`).getUTCMonth();
+    const day = (d: Date): string => d.toISOString().slice(0, 10);
+    return [day(new Date(Date.UTC(Number(month[2]), m, 1))), day(new Date(Date.UTC(Number(month[2]), m + 1, 0)))];
+  }
+  const year = text.match(/\b(?:19|20)\d\d\b/)?.[0];
+  return year ? [`${year}-01-01`, `${year}-12-31`] : [];
 }
 
 export interface Condition { field: "magnitude" | "depth"; op: ">" | ">=" | "<" | "<="; level: number }
@@ -49,9 +62,10 @@ export interface AreaAsk { minMagnitude: number; radiusKm: number; place: string
 export function areaAsk(q: string): AreaAsk | null {
   if (!/\b(?:quake|earthquake)\b/i.test(q)) return null;
   const min = quakeConditions(q).find((c) => c.field === "magnitude" && (c.op === ">=" || c.op === ">"));
-  const near = q.match(/\bwithin\s+(\d{1,4})\s*km\s+of\s+(.+?)(?:\s*\(\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*\))?\s*[,"]?\s+(?:from|between|on|during)\s+/i);
+  const near = q.match(/\bwithin\s+(\d{1,4})\s*km\s+of\s+(.+?)(?:\s*\(\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*\))?\s*[,"]?\s+(?:from|between|on|during|in)\s+/i);
   if (!min || !near) return null;
-  const days = datesIn(q.slice(near.index! + near[0].length - 6));
+  const rest = q.slice(near.index! + near[0].length - 8);
+  const days = datesIn(rest).length ? datesIn(rest) : periodIn(rest);
   if (!days.length) return null;
   return { minMagnitude: min.level, radiusKm: Number(near[1]), place: near[2]!.trim(), latitude: near[3] ? Number(near[3]) : null, longitude: near[4] ? Number(near[4]) : null,
     start: days[0]!, end: days[1] && days[1] >= days[0]! ? days[1] : days[0]! };
@@ -85,7 +99,8 @@ async function quakeById(q: string): Promise<EventOutcomeResult | null> {
 async function quakeByArea(q: string, now: Date): Promise<EventOutcomeResult | null> {
   const ask = areaAsk(q);
   if (!ask) return null;
-  const at = ask.latitude !== null && ask.longitude !== null ? { latitude: ask.latitude, longitude: ask.longitude } : lookupPlace(ask.place);
+  const at = ask.latitude !== null && ask.longitude !== null ? { latitude: ask.latitude, longitude: ask.longitude }
+    : lookupPlace(ask.place) ?? (await geocode(ask.place, 3_000).catch(() => null));
   if (!at || Math.abs(at.latitude) > 90 || Math.abs(at.longitude) > 180) return null;
   const after = Date.parse(`${ask.end}T00:00:00Z`) + DAY_MS;
   const got = (await getJson(`${USGS}?format=geojson&starttime=${ask.start}&endtime=${new Date(after).toISOString().slice(0, 10)}&minmagnitude=${ask.minMagnitude}` +

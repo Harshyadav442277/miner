@@ -234,6 +234,16 @@ export interface RegistryResult {
   sources: string[];
 }
 
+/** Up to four legal entities whose registered name holds every word asked; none when the read fails. */
+async function containing(name: string, country: string | null | undefined): Promise<LeiRecord[]> {
+  const words = name.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 2);
+  if (!words.length) return [];
+  const where = country && country.length === 2 ? `&filter%5Bentity.legalAddress.country%5D=${country}` : "";
+  const j = await gleif(`lei-records?filter%5Bfulltext%5D=${encodeURIComponent(name.slice(0, 120))}${where}&page%5Bsize%5D=15`).catch(() => null);
+  return ((j as { data?: LeiRecord[] } | null)?.data ?? [])
+    .filter((r) => r.attributes.entity.category !== "FUND" && words.every((w) => r.attributes.entity.legalName.name.toLowerCase().includes(w))).slice(0, 4);
+}
+
 const NOT_IN_SOURCES = ["directors and officers", "beneficial owners (GLEIF records accounting-consolidation parents only)"];
 
 async function parent(lei: string, which: "direct-parent" | "ultimate-parent"): Promise<Party | null> {
@@ -408,6 +418,13 @@ export async function lookupRegistry(question: string, companyParam = "", number
       return { ...base, verdict: "found", confidence: 0.75, legal_name: us.name, us_filer: us, sources: [us.source_url],
         reason: `${us.name} is an SEC registrant incorporated in ${us.state_of_incorporation ?? "a state not stated"}, CIK ${us.cik}, ` +
           `business address ${us.business_address ?? "not stated"}. No LEI record was found for it in the GLEIF register, so its company number and register status were not read. Directors and beneficial owners are not in these sources.` };
+    }
+    // A short name is rarely the registered one: "Rijksmuseum" is filed as "Stichting het Rijksmuseum Fonds".
+    const holding = s.name ? await containing(s.name, s.country) : [];
+    if (holding.length) {
+      return { ...base, verdict: "not_found", confidence: 0.6, sources: holding.map((r) => `https://search.gleif.org/#/record/${r.id}`),
+        other_candidates: holding.map((r) => ({ name: r.attributes.entity.legalName.name, lei: r.id, jurisdiction: r.attributes.entity.jurisdiction ?? null, status: r.attributes.entity.status })),
+        reason: `No legal entity is registered in GLEIF as exactly ${subject}${s.country ? ` in ${s.country}` : ""}; registered names containing it are ${holding.map((r) => `${r.attributes.entity.legalName.name} (LEI ${r.id}, ${r.attributes.entity.status.toLowerCase()})`).join("; ")}. Send one of these names or its LEI for the full record.` };
     }
     return { ...base, verdict: "not_found", confidence: 0.6,
       reason: `No register record matching ${subject} was found in the GLEIF LEI register${s.country ? ` for ${s.country}` : ""}.${/\b(?:parent|owns?|owner|subsidiary)\b/i.test(question) ? " No parent is reported." : ""} ` +

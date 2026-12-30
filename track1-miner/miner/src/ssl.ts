@@ -58,7 +58,7 @@ export interface SslResult {
   checked_at: string;
 }
 
-const DEFAULT_TIMEOUT_MS = 4500;
+const DEFAULT_TIMEOUT_MS = 9_000;
 
 /**
  * A hostname written with only certificate scaffolding around it: "revoked.badssl.com certificate", "ssl github.com". The free-text
@@ -196,7 +196,7 @@ export async function checkCertificate(
   // handshake in four (2026-12-05), and a single 8 s try turned that into "unreachable". Everything, handshakes and
   // revocation, stays inside 8.5 s: expired.badssl.com took 10.3 s for a six-second try and its retry (2026-12-26).
   const started = Date.now();
-  const left = (): number => 8_500 - (Date.now() - started);
+  const left = (): number => 10_000 - (Date.now() - started);
   let got = await handshake(host, port, guard.address, timeoutMs);
   if (options.retry !== false && got.result.verdict === "unreachable" && TRANSIENT.test(got.result.unreachable_reason ?? "")) {
     const again = Math.min(3_000, left() - 500);

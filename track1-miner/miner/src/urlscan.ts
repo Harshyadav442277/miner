@@ -146,6 +146,8 @@ const BRANDS: Record<string, string[]> = {
   netflix: ["netflix.com"], instagram: ["instagram.com"], whatsapp: ["whatsapp.com"],
   ledger: ["ledger.com"], opensea: ["opensea.io"], uniswap: ["uniswap.org"], telegram: ["telegram.org", "t.me"],
   chase: ["chase.com"], wellsfargo: ["wellsfargo.com"], dhl: ["dhl.com"], fedex: ["fedex.com"], usps: ["usps.com"],
+  // Product names that kits use instead of the company's: findmy-iphone.support was cleared of any marker (2026-12-30).
+  iphone: ["apple.com"], icloud: ["icloud.com", "apple.com"], appleid: ["apple.com"], office365: ["microsoft.com", "office.com"],
 };
 
 /** Digits that stand in for letters in lookalike hosts: amaz0n, paypa1. */

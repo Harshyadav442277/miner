@@ -342,7 +342,7 @@ export function requestedLimit(text: string, fallback = 5): number {
  */
 export function requestedSort(text: string): string | null {
   const s = String(text ?? "");
-  if (/\bsort(?:ed)?\s+by\s+(?:the\s+)?citation\s+count\b|\bsorted\s+by\s+citations?\b|\bby\s+most\s+cited\b/i.test(s)) {
+  if (/\bsort(?:ed)?\s+by\s+(?:the\s+)?citation\s+count\b|\bsorted\s+by\s+citations?\b|\bby\s+most\s+cited\b|\b(?:most|highly|top)[-\s]+cited\b/i.test(s)) {
     return "cited_by_count:desc";
   }
   if (/\bpublication\s+date\s+descending\b|\bsort(?:ed)?\s+by\s+(?:most\s+recent\s+)?publication\s+date\b/i.test(s)) {
@@ -469,14 +469,18 @@ export async function findPapers(query: string, limit?: number, timeoutMs = DEFA
   // Over-fetch so off-topic hits can be ranked out: "transformer language models"
   // returned a 1998 document-recognition paper and a vision transformer first.
   const fetchN = Math.min(25, Math.max(want * 3, 10));
+  // "Most cited papers on graphene": sorted by citations over a full-text search, a highly cited paper that only
+  // mentions the subject wins, so the subject is required in the title.
+  const mostCited = sort === "cited_by_count:desc" && !subjectless && !author && !title;
+  if (mostCited) filters.push(`title.search:${topic.replace(/[,:|]/g, " ")}`);
   const url =
-    `${API}?${subjectless ? "sort=cited_by_count:desc" : `search=${encodeURIComponent(topic)}`}` +
+    `${API}?${subjectless ? "sort=cited_by_count:desc" : mostCited ? "sort=cited_by_count:desc" : `search=${encodeURIComponent(topic)}`}` +
     (filters.length ? `&filter=${encodeURIComponent(filters.join(","))}` : "") +
     // Relevance is the default, not citation count: sorting by citations returned
     // a 6G survey for a blockchain supply-chain query — highly cited, wrong topic.
     // An ordering the question asks for by name is a different matter, because the
     // ground truth was built the same way.
-    (sort && !subjectless ? `&sort=${encodeURIComponent(sort)}` : "") +
+    (sort && !subjectless && !mostCited ? `&sort=${encodeURIComponent(sort)}` : "") +
     `&per-page=${fetchN}`;
 
   type Body = { results?: Array<Record<string, unknown>>; meta?: { count?: number } };
@@ -559,9 +563,13 @@ export async function findPapers(query: string, limit?: number, timeoutMs = DEFA
     }
   }
 
-  let ranked = subjectless ? body.results ?? [] : rankByTopic(body.results ?? [], topic);
+  let ranked = subjectless || mostCited ? body.results ?? [] : rankByTopic(body.results ?? [], topic);
   // "Papers by Geoffrey Hinton on capsule networks" listed five papers by other people (production, 2026-12-25).
-  if (author) ranked = ranked.filter((w) => wroteIt(w, author));
+  if (author) {
+    ranked = ranked.filter((w) => wroteIt(w, author));
+    // Their best-known work first: a 2021 reprint cited once led Strickland's list over the 1985 paper cited 5,141 times.
+    if (!sort && !/\b(?:recent|latest|newest|new)\b/i.test(query)) ranked = [...ranked].sort((a, b) => Number(b["cited_by_count"] ?? 0) - Number(a["cited_by_count"] ?? 0));
+  }
   // "Recent papers" listed one from 2021 first. The last three years go first, each part in the index's own order.
   else if (!from && !sort && /\b(?:recent|latest|newest|new)\b/i.test(query)) {
     const since = new Date().getUTCFullYear() - 3;

@@ -6,6 +6,10 @@ import { clearingRelease } from "../src/securityreview";
 import { phaseTrialsAnswer } from "../src/phase-trials";
 import { areaAsk, datesIn, kevAsk, kevOutcome, policyAsk, quakeConditions } from "../src/eventfacts";
 import type { SslResult } from "../src/ssl";
+import { versionLead } from "../src/ssl-checks";
+import { periodIn } from "../src/eventfacts";
+import { spfOnly } from "../src/dns";
+import { lookalikeMarkers } from "../src/urlscan";
 
 const answer = (status: string | null, ad: boolean | null = null) => ({ status, dnssec_validated: ad });
 
@@ -84,4 +88,16 @@ test("event contracts: a future deadline is not yet a No", () => {
   assert.equal(kevOutcome(ask, undefined, "2030-07-01")!.yes, false);
   assert.equal(kevOutcome(ask, { added: "2030-05-01" } as never, "2030-05-02")!.yes, true);
   assert.equal(kevOutcome(ask, { added: "2030-06-02" } as never, "2030-07-01")!.yes, false);
+});
+
+test("answers name what was asked: a TLS version, the SPF record, a month, an Apple product", () => {
+  const support = { TLSv1: false, "TLSv1.1": false, "TLSv1.2": true, "TLSv1.3": true } as const;
+  assert.equal(versionLead("h.example", support, "Is TLS 1.3 supported?"), "Yes, h.example accepts TLS 1.3.");
+  assert.equal(versionLead("h.example", support, "Does it allow TLS 1.0?"), "No, h.example does not accept TLS 1.0.");
+  assert.equal(versionLead("h.example", support, "Which TLS versions?"), null);
+  assert.deepEqual(periodIn("Tokyo in January 2024?"), ["2024-01-01", "2024-01-31"]);
+  const txt = spfOnly({ name: "h.example", verdict: "resolved", records: ["google-site=1", "v=spf1 -all"] } as never);
+  assert.equal(txt.reason, "The SPF record of h.example is: v=spf1 -all");
+  assert.match(lookalikeMarkers(new URL("https://findmy-iphone.support/x"))[0]!, /apple/);
+  assert.deepEqual(lookalikeMarkers(new URL("https://www.icloud.com/")), []);
 });
