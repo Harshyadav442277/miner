@@ -147,7 +147,7 @@ export async function assessPaperFraud(text: string): Promise<PaperFraudResult> 
   let works: Work[];
   try {
     const url = openAlexUrl(
-      `${API}?search=${encodeURIComponent(title)}&per-page=8` +
+      `${API}?search=${encodeURIComponent(title)}&per-page=25` +
       `&select=display_name,is_retracted,publication_year,cited_by_count,primary_location`,
     );
     const r = await fetch(url, {
@@ -175,7 +175,7 @@ export async function assessPaperFraud(text: string): Promise<PaperFraudResult> 
   // The paper itself before anything written about it ("Faculty Opinions recommendation of …" was reported as the paper,
   // 2026-12-30): the exact title first, then the most cited.
   const plain = (s: string): string => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
-  const paper = works.filter((w) => !isNotice(named(w)) && titleMatches(title, named(w)))
+  const paper = works.filter((w) => !isNotice(named(w)) && !/^(?:faculty opinions|f1000)\b.*recommendation of/i.test(named(w)) && titleMatches(title, named(w)))
     .sort((a, b) => Number(plain(named(b)) === plain(title)) - Number(plain(named(a)) === plain(title)) || (b.cited_by_count ?? 0) - (a.cited_by_count ?? 0))[0];
   const hit = paper ?? notices[0];
   if (!hit) {
