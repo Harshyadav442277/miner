@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { chat } from "../src/genai";
-import { chatMaxAge, definedThing, referenceQuestion, sumReply } from "../src/chat-keyless";
+import { chatMaxAge, definedThing, explains, referenceQuestion, sumReply } from "../src/chat-keyless";
 import { handleRequest } from "../src/handler";
 import { resetPhraseState } from "../src/llm";
 
@@ -72,6 +72,15 @@ test("which questions an article may answer", () => {
   assert.equal(definedThing("Who was Ada Lovelace?"), "Ada Lovelace");
   assert.equal(definedThing("What is the French Revolution?"), "French Revolution");
   assert.equal(definedThing("Why is the sky blue?"), null);
+});
+
+test("with no model, a why question is quoted only from a passage that gives the reason", () => {
+  const ice = "Ice is water that is frozen into a solid state, typically forming at or below temperatures of 0 °C.";
+  assert.equal(explains(ice, "Why does ice float on water?"), false);
+  assert.equal(explains("Ice floats on water because it is less dense than liquid water.", "Why does ice float on water?"), true);
+  assert.equal(explains("The sky appears blue because air scatters short wavelengths most.", "Why is the sky blue?"), true);
+  assert.equal(explains("The sky is the view upward from the surface of the Earth.", "Why is the sky blue?"), false);
+  assert.equal(explains(ice, "What is ice?"), true);
 });
 
 test("the CDN keeps a chat answer only when it does not depend on the day", async () => {

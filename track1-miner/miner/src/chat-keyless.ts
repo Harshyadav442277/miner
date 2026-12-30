@@ -91,6 +91,21 @@ function briefOf(sentence: string): string {
   return s.length <= 80 ? chatEndMark(s) : chatEndMark(shortBrief(s));
 }
 
+const ASKS_REASON = /^(?:why|how\s+(?:do|does|did|can|come|is|are))\b|^(?:explain|describe|tell\s+me)\s+(?:why|how)\b/i;
+const CAUSE = /\b(?:because|due to|owing to|caus(?:e|es|ed|ing)|as a result|results? (?:in|from)|which is why|the reason)\b/i;
+const FILLER = new Set("why how do does did can come is are was were the a an of on in to at it its be explain describe tell me so and or".split(" "));
+
+/**
+ * Whether a quoted passage can answer a why or how question: it gives a cause and names everything the question does. With
+ * no model, "Why does ice float on water?" was answered with the definition of ice (production 2026-12-30). Pure.
+ */
+export function explains(text: string, question: string): boolean {
+  if (!ASKS_REASON.test(question.trim())) return true;
+  const said = text.toLowerCase();
+  const named = (question.toLowerCase().match(/[\p{L}\d]+/gu) ?? []).filter((w) => !FILLER.has(w));
+  return CAUSE.test(said) && named.every((w) => said.includes(w.length > 4 ? w.slice(0, w.length - 1) : w));
+}
+
 /** A sourced reply without a model, or null when no article answers the message or none could be read. */
 export async function referenceReply(message: string, now: Date, ms: number): Promise<KeylessReply | null> {
   if (ms < 1_000 || !referenceQuestion(message, now)) return null;
@@ -113,7 +128,7 @@ export async function referenceReply(message: string, now: Date, ms: number): Pr
   if (!r || r.verdict !== "answered" || r.method !== "extracted_from_sources") return null;
   const quoted = r.reason.match(/^From Wikipedia's "(.+?)": "(.+)" \[(\d+)\]/);
   const cite = quoted && r.citations?.find((c) => c.n === Number(quoted[3]));
-  return quoted && cite?.url ? built(quoted[2]!, quoted[1]!, cite.url, 0.5) : null;
+  return quoted && cite?.url && explains(quoted[2]!, message) ? built(quoted[2]!, quoted[1]!, cite.url, 0.5) : null;
 }
 
 /** A trial's record in one line of at most 240 characters, for the model: its status, date and results. Pure. */
