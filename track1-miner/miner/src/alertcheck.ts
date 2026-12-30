@@ -37,7 +37,7 @@ export interface AlertCheckResult {
   reason: string;
 }
 
-export interface OfficialAlert { event: string; severity: string | null; headline: string | null; ends: string | null }
+export interface OfficialAlert { event: string; severity: string | null; headline: string | null; ends: string | null; areas?: string }
 
 const STATES: Record<string, string> = {
   Alabama: "AL", Alaska: "AK", Arizona: "AZ", Arkansas: "AR", California: "CA", Colorado: "CO", Connecticut: "CT", Delaware: "DE",
@@ -78,6 +78,7 @@ async function readFeed(query: string): Promise<OfficialAlert[] | null> {
       severity: typeof p.severity === "string" ? p.severity : null,
       headline: typeof p.headline === "string" && p.headline.trim() ? p.headline.trim() : null,
       ends: typeof p.ends === "string" ? p.ends : typeof p.expires === "string" ? p.expires : null,
+      ...(typeof p.areaDesc === "string" ? { areas: p.areaDesc } : {}),
     }));
     return body.features.length && !alerts.length ? null : alerts;
   } catch { return null; }
@@ -89,10 +90,34 @@ export async function officialAlerts(latitude: number | null, longitude: number 
   return readFeed(`?point=${latitude},${longitude}`);
 }
 
+const QUALIFIERS = /^(?:(?:coastal|inland|mainland|metro|metropolitan|far|central|north|south|east|west|northern|southern|eastern|western|northeast|northwest|southeast|southwest) )+/;
+const plain = (s: string): string => s.toLowerCase().replace(/-/g, " ").replace(/, [a-z]{2}$/, "").replace(/ county$/, "").trim();
+
+/** Is this county, or a part of it such as "Coastal Miami Dade County", among an alert's areas? Pure. */
+export function namesCounty(areas: string, county: string): boolean {
+  const want = plain(county);
+  return areas.split(";").some((a) => { const got = plain(a.trim()); return got === want || got.replace(QUALIFIERS, "") === want; });
+}
+
+/**
+ * A county is one point to the geocoder, often far inland, so an alert for its coast was missed: Miami-Dade read "no alert"
+ * under a Rip Current Statement (replay, 2026-12-30). The state's alerts that name the county are added to the point's.
+ */
+async function withCountyAlerts(location: string, point: Promise<OfficialAlert[] | null>): Promise<OfficialAlert[] | null> {
+  const m = location.match(/^([^,]+) County, ([^,]+), United States$/);
+  const code = m && STATES[m[2]!];
+  // Both reads run together: one after the other could take twice the feed timeout.
+  const [atPoint, state] = await Promise.all([point, m && code ? readFeed(`?area=${code}`) : null]);
+  if (!m || atPoint === null) return atPoint;
+  const key = (a: OfficialAlert): string => `${a.event}|${a.headline}|${a.ends}`;
+  const seen = new Set(atPoint.map(key));
+  return [...atPoint, ...(state ?? []).filter((a) => a.areas && namesCounty(a.areas, m[1]!) && !seen.has(key(a)))];
+}
+
 /** The alerts for what was asked about: the whole state when a state was named, else the resolved point. */
 export async function alertsFor(r: Pick<StormResult, "location" | "latitude" | "longitude">, question = ""): Promise<OfficialAlert[] | null> {
   const area = wholeArea(r.location ?? "", question);
-  if (!area) return officialAlerts(r.latitude, r.longitude);
+  if (!area) return withCountyAlerts(r.location ?? "", officialAlerts(r.latitude, r.longitude));
   return readFeed(area.code ? `?area=${area.code}` : "");
 }
 
