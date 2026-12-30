@@ -175,8 +175,10 @@ export async function assessPaperFraud(text: string): Promise<PaperFraudResult> 
   // The paper itself before anything written about it ("Faculty Opinions recommendation of …" was reported as the paper,
   // 2026-12-30): the exact title first, then the most cited.
   const plain = (s: string): string => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
-  const paper = works.filter((w) => !isNotice(named(w)) && !/^(?:faculty opinions|f1000)\b.*recommendation of/i.test(named(w)) && titleMatches(title, named(w)))
-    .sort((a, b) => Number(plain(named(b)) === plain(title)) - Number(plain(named(a)) === plain(title)) || (b.cited_by_count ?? 0) - (a.cited_by_count ?? 0))[0];
+  const about = works.filter((w) => !isNotice(named(w)) && !/^(?:faculty opinions|f1000)\b.*recommendation of/i.test(named(w)) && titleMatches(title, named(w)));
+  // A longer title that only begins like the one asked is another paper, so a retraction notice for the title outranks it.
+  const exact = about.filter((w) => plain(named(w)) === plain(title)).sort((a, b) => (b.cited_by_count ?? 0) - (a.cited_by_count ?? 0))[0];
+  const paper = exact ?? (notices.length ? undefined : about[0]);
   const hit = paper ?? notices[0];
   if (!hit) {
     return {
