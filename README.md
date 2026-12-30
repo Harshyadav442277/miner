@@ -1,6 +1,6 @@
 # LiveCert
 
-**Withdrawn after a later retest, 29 December:** `WEATHER_FORECAST_GENERAL` (`/weather-forecast`) and `ONCHAIN_TX_LOOKUP_GENERAL` (`/tx-lookup`) are not claimed. The entry claims 14 capabilities; counts below that include these two are superseded.
+**30 December:** the entry claims 20 capabilities. `WEATHER_FORECAST_GENERAL` and `ONCHAIN_TX_LOOKUP_GENERAL` were withdrawn after a retest on 29 December and are not claimed; their routes still answer. Capacity under load and unit cost were not measured.
 
 LiveCert is a Telegraph miner that answers questions with a checkable source: did this payment happen, what did an address hold at a block, who is this
 company in its register, which vulnerability should be fixed first. Each reply is JSON. It opens with one sentence, gives the values as fields and says when
@@ -12,7 +12,7 @@ they were read. If a source does not answer, the reply says so and gives no figu
 
 ## Capabilities entered in Season II Part 2
 
-The registration lists 48 Intents. The entry claims these 16. Each route links to a working example. "Review" is an internal review with new cases by
+The registration lists 48 Intents. The entry claims these 20. Each route links to a working example. "Review" is an internal review with new cases by
 someone who did not write the fixes; "Replay" and "Median" come from the script below.
 
 | Intent | Route | Consumer question, source and limits | Review | Replay | Median |
@@ -23,20 +23,24 @@ someone who did not write the fixes; "Replay" and "Median" come from the script 
 | `WALLET_BALANCE_CHECK_GENERAL` | [`/wallet-balance`](https://miner-wine.vercel.app/wallet-balance?address=0x8d8d7ea4761e3c0a78652331a844a121a63ac2b3&chain=ethereum&query=What%20was%20the%20balance%20at%20block%2026600000%3F) | What an address holds, now or at a block or day. Public RPC nodes. Past state on Ethereum and Base only. | 6/6 | 6/6 | 0.3 s |
 | `TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL` | [`/token-supply`](https://miner-wine.vercel.app/token-supply?token=0xae78736Cd615f374D3085123A210448E74Fc6393&chain=ethereum&block=26650000) | A token's supply now, at a block or day, or its change. Claimed by contract address; past blocks usually rest on one archive node. | 6/6 | 6/6 | 0.4 s |
 | `GAS_PRICE_GENERAL` | [`/gas-price`](https://miner-wine.vercel.app/gas-price?chain=ethereum&query=What%20was%20the%20base%20fee%20on%20Ethereum%20at%20block%2019512345%3F) | What a transfer or swap costs on a named chain, or a past base fee. Comparing chains is not claimed: it failed. | 5/6 | 5/5 | 0.3 s |
-| `ONCHAIN_TX_LOOKUP_GENERAL` | [`/tx-lookup`](https://miner-wine.vercel.app/tx-lookup?hash=0x8c526b89448175567276b38d70b020a0029200722694842647a52c50ed085f87) | What happened in this transaction, on which chain? Two nodes agree on the block. For a token transfer the first sentence says 0 ETH moved. | 5/6 | 6/6 | 0.9 s |
 | `CRYPTO_TRANSFER_VERIFY_GENERAL` | [`/transfer-verify`](https://miner-wine.vercel.app/transfer-verify?hash=0x90b6bcb6eec9f57aad4162c148c77a625ec161f9b624e9166bbe6ce4ffd0707b&query=Did%20this%20pay%201459.25%20COMP%20to%200xde0e4baa56149d7d0fb0cc94e2c82a0fc3387d6c%3F) | Did this payment happen as claimed, by party, asset and amount? A true claim without an amount shows "0 ETH" beside it. | 6/6 | 6/6 | 0.4 s |
 | `URL_SAFE_GENERAL` | [`/url-reputation`](https://miner-wine.vercel.app/url-reputation?url=https://www.rijksmuseum.nl/en/visit) | Which threat filters list this URL? Cloudflare and Quad9 only. A phishing name that no longer resolves gets no listing. | 5/5 | 8/8 | 0.5 s |
 | `CORPORATE_REGISTRY_LOOKUP_GENERAL` | [`/company-registry`](https://miner-wine.vercel.app/company-registry?company=Tesco&company_number=00445790&jurisdiction=GB) | Who is this company in its register? GLEIF, SEC; LEI holders only. answer is cut at "PTE."; short names can be missed. | 5/6 | 5/6 | 0.8 s |
 | `MACRO_ECONOMIC_INDICATOR_GENERAL` | [`/macro`](https://miner-wine.vercel.app/macro?indicator=UK%20CPI%20inflation&country=GB) | Official inflation, jobs or growth, one country a request. Outside US, UK, euro area: annual. Weakest pair: see below. | 3/6 | 5/6 | 0.4 s |
 | `STORM_ALERT_GENERAL` | [`/storm-alert`](https://miner-wine.vercel.app/storm-alert?location=Oregon&query=Are%20there%20any%20active%20weather%20alerts%20in%20Oregon%3F) | Is an official weather warning in force here? US National Weather Service; elsewhere only a grade from MET Norway's forecast. | 6/6 | 6/6 | 0.5 s |
-| `WEATHER_FORECAST_GENERAL` | [`/weather-forecast`](https://miner-wine.vercel.app/weather-forecast?location=Hobart&hours=24&query=Will%20it%20rain%20in%20Hobart%20in%20the%20next%2024%20hours%3F) | Will it rain or snow here, and how much? MET Norway. UTC days. Ask rain or snow, not both: "rain or snow" got "No" with rain due. | 5/6 | 5/6 | 0.3 s |
 | `REGULATORY_FILING_MONITOR_GENERAL` | [`/sec-filings`](https://miner-wine.vercel.app/sec-filings?company=Boeing&form=10-K&query=When%20did%20Boeing%20file%20its%20latest%2010-K%3F) | What a company filed with the SEC, when, and what it reports. EDGAR. A misspelt name finds nobody; annual figures not tested. | 6/6 | 6/6 | 0.4 s |
 | `VULNERABILITY_TRIAGE_GENERAL` | [`/vuln-triage`](https://miner-wine.vercel.app/vuln-triage?cve_id=CVE-2022-3602,%20CVE-2023-4966&exposure=internet-facing) | Which CVE to fix first, and by when? CISA, NVD, FIRST. New. An identifier without "CVE-" is dropped without a word. | 5/6 | 5/6 | 0.3 s |
 | `ACADEMIC_SEARCH_GENERAL` | [`/papers`](https://miner-wine.vercel.app/papers?topic=What%20is%20the%20DOI%20of%20%22Initial%20sequencing%20and%20analysis%20of%20the%20human%20genome%22%3F) | Papers by author, title or topic, with DOI. OpenAlex, Crossref. One fresh review call; the order of results is weak. | 1/1 | not run | - |
+| `EMAIL_SECURITY_GENERAL` | [`/email-security`](https://miner-wine.vercel.app/email-security?domain=github.com) | Can mail from this domain be forged? SPF and DMARC by DNS. By domain only. | 7/8, retest | not run | - |
+| `SANCTIONS_SCREENING_MATCH_GENERAL` | [`/sanctions-screen`](https://miner-wine.vercel.app/sanctions-screen?name=Uralvagonzavod) | Is a party or wallet listed, and where? OFAC, UN, UK, EU. A name match is not identity. | 6/7, retest | not run | - |
+| `SECURITY_REVIEW_GENERAL` | [`/security-review`](https://miner-wine.vercel.app/security-review?target=PyPI%20jinja2%203.0.0) | Which advisories affect this package version, and which release clears them? OSV. Code and site reviews on this route are not claimed. | not yet | 4/4 | 1.5 s |
+| `RESEARCH_QUERY_GENERAL` | [`/research`](https://miner-wine.vercel.app/research?query=What%20phase%203%20trials%20have%20tested%20donanemab%20for%20Alzheimer%20disease%3F) | Which registered trials of a phase tested this? ClinicalTrials.gov. Only the trial listing is claimed. | not yet | 3/3 | 0.3 s |
+| `DNS_RECORD_LOOKUP_GENERAL` | [`/dns`](https://miner-wine.vercel.app/dns?domain=dnssec-failed.org&query=Is%20DNSSEC%20broken%3F) | Records of a name; whether DNSSEC is signed, unsigned or broken; whether a change reached two resolvers. | not yet | 4/4 | 0.3 s |
+| `SSL_VERIFICATION_CERT` | [`/ssl-check`](https://miner-wine.vercel.app/ssl-check?domain=github.com&query=Does%20it%20accept%20deprecated%20TLS%20versions%3F) | Is the certificate valid, does it expire within N days, which of up to five expires first, which TLS versions are accepted? | not yet | 4/4 | 0.4 s |
 
-Sixteen capabilities are at most twelve services. Balance, supply and gas share nodes and code, the two transaction routes share theirs, and the two weather
-routes share a place reader and a forecast. `/hashprice`, `/swap-route` and `/vuln-triage` are new since 17 December 2026. The others existed before and were
-extended.
+Twenty capabilities are at most eighteen services, and a strict reviewer may count fewer: balance, supply and gas share nodes, and DNS and email security
+share resolvers. `/hashprice`, `/swap-route`, `/vuln-triage` and `/email-security` are new since 17 December 2026; the others existed before and were extended.
+"Not yet" means no one but the author has tested the change.
 
 ## Call it
 
@@ -62,27 +66,24 @@ Through Telegraph, ask with the Intent ID or name miner 7187. See [Telegraph's g
 ## Replay the measurements
 
 ```bash
-node replay.mjs                      # all 91 cases, about 4 minutes
+node replay.mjs                      # all 106 cases, about 5 minutes
 node replay.mjs --only token-supply  # one route
 ```
 
-Node 20 or later, nothing to install. Of the 91 cases, 60 are compared with a source the script reads itself: RPC nodes, GLEIF, SEC EDGAR, CISA, MET Norway, BLS,
+Node 20 or later, nothing to install. Of the 106 cases, the 91 of the 29 December set and 15 added on 30 December are run together. In the older set 60 are compared with a source the script reads itself: RPC nodes, GLEIF, SEC EDGAR, CISA, MET Norway, BLS,
 ONS, World Bank, New York Fed, the US National Weather Service and others. Another 6 are links from OpenPhish's public feed, which are only named to the
 service and never opened. The other 25 check fixed facts, such as refusing a block that does not exist. `/papers` is not included, because it can use a small shared
 model quota.
 
-**29 December 2026, 06:20 to 06:24 UTC: 87 of 91 passed.** Results: [`replay-2026-12-29.json`](replay-2026-12-29.json). We wrote the cases, so this is not a blind test.
+**30 December 2026, 07:50 to 07:55 UTC: 102 of 106 passed** at commit `d3b2153`. Results: [`replay-2026-12-30.json`](replay-2026-12-30.json). We wrote the cases, so this is not a blind test.
 Four did not pass:
 
+- `rep-phish2`, `rep-phish4`, `rep-phish6`: three of six links then in OpenPhish's feed were not flagged. The two DNS filters did not list one, one no longer resolved and one refused the check. None was called safe.
 - `reg-nl`: the Rijksmuseum in the Netherlands is not found under its short name, although GLEIF has the foundation.
-- `wx-either`: "rain or snow in Tromso" was answered "No" for snow, while the same sentence said light rain was due. Ask about rain or snow, not both.
-- `tri-noprefix`: `2022-3602`, written without `CVE-`, is dropped without a word.
-- `macro-cold`: a World Bank figure for a random country and year. The World Bank answers the first request for a series slowly, and `/macro` then gives no figure
-  and says the publisher did not answer. This is common on a first request. Asking again usually works.
 
 ### The review
 
-90 new cases on the 16 Intents, 05:50 to 06:03 UTC the same day: 80 passed, 8 were incomplete, 2 were honest refusals and none was wrong. The incomplete
+29 December, before the changes of 30 December: 90 new cases on 16 Intents, 05:50 to 06:03 UTC the same day: 80 passed, 8 were incomplete, 2 were honest refusals and none was wrong. The incomplete
 answers: a purchase of an exact amount on `/swap-route`; two chains compared on `/gas-price`; a token transfer that opens with "0 ETH" on `/tx-lookup`; an
 answer cut at "PTE." on `/company-registry`; two countries compared, and Portugal given its 2025 annual rate although Eurostat has October 2026, on `/macro`; a
 deadline read as one UTC day on `/weather-forecast`; and an identifier without `CVE-` on `/vuln-triage`.

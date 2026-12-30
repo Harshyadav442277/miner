@@ -8,6 +8,7 @@
 // pass: true, false, or null when the source could not be read, so there is nothing to compare with.
 // The phishing links come from OpenPhish's public feed at run time. They are named to the miner; this script never opens them.
 import fs from "node:fs";
+import tls from "node:tls";
 
 const arg = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
 const BASE = arg("--base", "https://miner-wine.vercel.app"), ONLY = arg("--only")?.replace(/^.*\//, "/").replace(/^(?!\/)/, "/"), IDS = arg("--id")?.split(","), OUT = arg("--save", "replay-out.json");
@@ -119,8 +120,11 @@ add("dns-propagated", "/dns", { domain: "debian.org", query: "Has the NS change 
 // Certificates. badssl.com serves each old protocol on its own port.
 add("tls-legacy", "/ssl-check", { domain: "tls-v1-0.badssl.com:1010", query: "Does this server still accept TLS 1.0?" }, null, (b) => cond(/^yes/i.test(b.answer) && (b.deprecated_protocols ?? []).includes("TLS 1.0"), "offers TLS 1.0", b));
 add("tls-modern", "/ssl-check", { domain: "github.com", query: "Does github.com accept deprecated TLS versions?" }, null, (b) => cond(/^no\b/i.test(b.answer) && !(b.deprecated_protocols ?? []).length, "TLS 1.2 and 1.3 only", b));
-add("tls-window", "/ssl-check", { domain: "expired.badssl.com", query: "Will this certificate expire within 30 days?" }, null, (b) => cond(/^yes/i.test(b.answer) && b.days_remaining < 0, "expired in 2015", b));
-add("tls-compare", "/ssl-check", { query: "Which certificate expires first: github.com, expired.badssl.com or gitlab.com?" }, null, (b) => cond(/^expired\.badssl\.com expired first/.test(b.answer) && b.hosts?.length === 3, "expired.badssl.com", b));
+// The reference reads each certificate itself.
+const daysLeft = (host) => new Promise((ok, no) => { const s = tls.connect({ host, port: 443, servername: host }, () => { const to = new Date(s.getPeerCertificate().valid_to); s.end(); ok(Math.floor((to - Date.now()) / 86_400_000)); }); s.setTimeout(15_000, () => { s.destroy(); no(new Error(`${host} timed out`)); }); s.on("error", no); });
+add("tls-window", "/ssl-check", { domain: "github.com", query: "Will this certificate expire within 400 days?" }, () => daysLeft("github.com"), (b, r) => cond(/^yes/i.test(b.answer) && Math.abs(b.days_remaining - r) <= 1, `${r} days left`, b));
+const NAMED = ["github.com", "gitlab.com", "python.org"];
+add("tls-compare", "/ssl-check", { query: `Which certificate expires first: ${NAMED.join(", ")}?` }, () => Promise.all(NAMED.map(async (h) => [h, await daysLeft(h)])).then((x) => x.sort((a, b) => a[1] - b[1])), (b, r) => cond(String(b.answer).startsWith(`${r[0][0]} expires first`) && b.hosts?.length === 3, `${r[0][0]}, ${r[0][1]} days`, b));
 
 // Gas
 add("gas-polygon", "/gas-price", { chain: "polygon" }, (b) => rpc("polygon", "eth_getBlockByNumber", [hex(blockOf(b)), false]).then((x) => units(x.baseFeePerGas, 9)), (b, r) => num(b.base_fee_gwei, r, 0.001, b));

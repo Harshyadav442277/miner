@@ -232,7 +232,7 @@ async function osvJson(path: string, body?: unknown): Promise<unknown> {
   return r.json();
 }
 
-interface OsvVuln { id?: string; affected?: Array<{ package?: { name?: string }; ranges?: Array<{ type?: string; events?: Array<{ fixed?: string }> }> }>; aliases?: string[]; summary?: string; details?: string; database_specific?: { severity?: string }; severity?: Array<{ type?: string; score?: string }> }
+interface OsvVuln { unread?: boolean; id?: string; affected?: Array<{ package?: { name?: string }; ranges?: Array<{ type?: string; events?: Array<{ fixed?: string }> }> }>; aliases?: string[]; summary?: string; details?: string; database_specific?: { severity?: string }; severity?: Array<{ type?: string; score?: string }> }
 
 /** A vulnerability's severity from its record: the advisory's own word (GHSA), else unknown. Pure. */
 export function osvSeverity(v: OsvVuln): SecurityFinding["severity"] {
@@ -316,7 +316,7 @@ async function reviewPackages(target: string, pkgs: PackageSpec[]): Promise<Secu
   }
   const perPkg = pkgs.map((p, i) => ({ p, ids: [...new Set((batch.results?.[i]?.vulns ?? []).map((v) => v.id).filter((x): x is string => !!x))] }));
   const ids = [...new Set(perPkg.flatMap((x) => x.ids))];
-  const details = await Promise.all(ids.slice(0, MAX_DETAILS).map((id) => osvJson(`/vulns/${encodeURIComponent(id)}`).then((v) => v as OsvVuln).catch(() => ({ id }) as OsvVuln)));
+  const details = await Promise.all(ids.slice(0, MAX_DETAILS).map((id) => osvJson(`/vulns/${encodeURIComponent(id)}`).then((v) => v as OsvVuln).catch(() => ({ id, unread: true }) as OsvVuln)));
   const byId = new Map(details.map((v) => [v.id, v]));
   const findings = sorted(perPkg.flatMap(({ p, ids: vs }) => mergeAliases(vs.map((id) => byId.get(id) ?? { id })).map((v) =>
     ({ id: issueId(v), severity: osvSeverity(v), title: dataValue(v.summary ?? v.details ?? "", 160) || "Known vulnerability", where: `${p.name}@${p.version} (${p.ecosystem})`,
@@ -337,13 +337,14 @@ async function reviewPackages(target: string, pkgs: PackageSpec[]): Promise<Secu
       reason: `${absent}${others.length ? ` OSV.dev lists no known vulnerability for ${spec(others)}.` : ""}` };
   }
   const upgrades = await Promise.all(perPkg.filter((x) => x.ids.length).map(async ({ p, ids: vs }) => ({ p, count: mergeAliases(vs.map((id) => byId.get(id) ?? { id })).length,
-    unfixed: mergeAliases(vs.map((id) => byId.get(id) ?? { id })).filter((v) => !fixedIn(v, p.name, p.version)).map((v) => issueId(v).replace(/ \(.*\)$/, "")),
+    unfixed: mergeAliases(vs.map((id) => byId.get(id) ?? { id })).filter((v) => !v.unread && !fixedIn(v, p.name, p.version)).map((v) => issueId(v).replace(/ \(.*\)$/, "")),
     to: ids.length > MAX_DETAILS ? null : await clearingRelease(p.name, p.ecosystem, p.version, mergeAliases(vs.map((id) => byId.get(id) ?? { id }))) })));
   // One package with a clear release: the first sentence says which, so it is in `answer`.
   const only = upgrades.length === 1 && upgrades[0]!.to ? upgrades[0]! : null;
   const lead = only ? `; upgrading ${only.p.name} to ${only.to} clears ${only.count === 1 ? "it" : `all ${only.count}`}` : "";
   const advice = only ? `OSV.dev lists no advisory for ${only.p.name} ${only.to}.` : upgrades.map(({ p, count, to, unfixed }) => to ? `Upgrade ${p.name} to ${to} or later to clear ${count === 1 ? "it" : `all ${count}`}; OSV.dev lists nothing for ${to}.`
-    : unfixed.length ? `No fixed release of ${p.name} is listed for ${unfixed.slice(0, 5).join(", ")}${unfixed.length > 5 ? ` and ${unfixed.length - 5} more` : ""}.` : "").filter(Boolean).join(" ");
+    : unfixed.length ? `No fixed release of ${p.name} is listed for ${unfixed.slice(0, 5).join(", ")}${unfixed.length > 5 ? ` and ${unfixed.length - 5} more` : ""}.`
+    : `Which release of ${p.name} clears them was not confirmed with OSV.dev in time; ask again.`).filter(Boolean).join(" ");
   const summary = findings.length
     ? `${verdict}: ${findings.length} known ${findings.length === 1 ? "vulnerability affects" : "vulnerabilities affect"} ${named}${lead}. ${advice ? `${advice} ` : ""}Most serious: ${top}.`
     : `Secure: OSV.dev lists no known vulnerability for ${named}.`;
