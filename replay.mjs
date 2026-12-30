@@ -97,6 +97,31 @@ add("xfer-claim", "/transfer-verify", { hash: COMP, query: `Did ${COMP} pay 145.
 add("xfer-false", "/transfer-verify", { hash: COMP, query: `Did ${COMP} pay 1459.25 COMP to 0xde0e4baa56149d7d0fb0cc94e2c82a0fc3387d6c?` }, rc("ethereum", COMP), (b) => cond(/^no\b/i.test(`${b.answer}`), "no: it moved 145.925", b));
 add("tx-contract", "/tx-lookup", { hash: "0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb", chain: "ethereum", query: "Is 0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb a contract, and when was it deployed?" }, null, (b) => cond(/contract/i.test(b.answer) && /2023-12-28|28 December 2023|December 28, 2023/.test(text(b) + JSON.stringify(b)), "a contract, deployed at block 18883124 on 28 December 2023", b));
 
+// Package advisories. The reference is OSV's own count, and the release named must be one OSV lists nothing for.
+const osv = async (ecosystem, name, version) => (await read("https://api.osv.dev/v1/query", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ package: { ecosystem, name }, version }) })).vulns ?? [];
+for (const [id, eco, name, version, word] of [["sec-jinja", "PyPI", "jinja2", "3.0.0", "PyPI"], ["sec-axios", "npm", "axios", "0.21.0", "npm"], ["sec-werkzeug", "PyPI", "werkzeug", "2.2.2", "PyPI"], ["sec-lodash", "npm", "lodash", "4.17.15", "npm"]])
+  add(id, "/security-review", { target: `${word} ${name} ${version}` }, async (b) => ({ n: (await osv(eco, name, version)).length, left: b.fixed_version ? (await osv(eco, name, b.fixed_version)).length : null }),
+    // OSV can list one flaw under two ids, which the answer merges.
+    (b, r) => cond(r.left === 0 && b.vulnerability_count > 0 && b.vulnerability_count <= r.n && (b.issues ?? []).length >= Math.min(b.vulnerability_count, 25), `${r.n} OSV records, and a release with none`, b));
+
+// Clinical trials. The reference is the registry's own count for the same words and phase.
+const ctg = async (words) => (await read(`https://clinicaltrials.gov/api/v2/studies?query.term=${encodeURIComponent(words)}&filter.advanced=${encodeURIComponent("AREA[Phase]PHASE3")}&countTotal=true&pageSize=10`));
+for (const [id, drug, ill] of [["trial-resmetirom", "resmetirom", "nonalcoholic steatohepatitis"], ["trial-donanemab", "donanemab", "Alzheimer disease"], ["trial-tirzepatide", "tirzepatide", "obstructive sleep apnea"]])
+  add(id, "/research", { query: `What phase 3 trials have tested ${drug} for ${ill}?` }, () => ctg(`${drug} ${ill}`), (b, r) => cond(text(b).includes(r.totalCount.toLocaleString("en-US")) && (b.trials ?? []).length >= Math.min(r.totalCount, 5), `${r.totalCount} trials, listed`, b));
+
+// DNS. DNSSEC state and records as Google's resolver gives them.
+const doh = (name, type, extra = "") => read(`https://dns.google/resolve?name=${name}&type=${type}${extra}`);
+add("dns-bogus", "/dns", { domain: "dnssec-failed.org", query: "Is DNSSEC broken for dnssec-failed.org?" }, async () => [(await doh("dnssec-failed.org", "A")).Status, (await doh("dnssec-failed.org", "A", "&cd=1")).Status], (b, r) => cond((r[0] === 2 && r[1] === 0) === (b.dnssec === "bogus"), "SERVFAIL with validation, an answer without: broken", b));
+add("dns-signed", "/dns", { domain: "iana.org", query: "Is iana.org protected by DNSSEC?" }, () => doh("iana.org", "A").then((x) => x.AD), (b, r) => cond(r === (b.dnssec === "validated"), "authenticated", b));
+add("dns-unsigned", "/dns", { domain: "github.com", query: "Does github.com have DNSSEC?" }, () => doh("github.com", "DS").then((x) => (x.Answer ?? []).filter((a) => a.type === 43).length), (b, r) => cond((r === 0) === (b.dnssec === "unsigned"), "no DS record: unsigned", b));
+add("dns-propagated", "/dns", { domain: "debian.org", query: "Has the NS change for debian.org propagated?" }, () => doh("debian.org", "NS").then((x) => x.Answer.map((a) => a.data.replace(/\.$/, "").toLowerCase())), (b, r) => cond(b.propagated === true && r.every((n) => (b.records ?? []).includes(n)), r.join(", "), b));
+
+// Certificates. badssl.com serves each old protocol on its own port.
+add("tls-legacy", "/ssl-check", { domain: "tls-v1-0.badssl.com:1010", query: "Does this server still accept TLS 1.0?" }, null, (b) => cond(/^yes/i.test(b.answer) && (b.deprecated_protocols ?? []).includes("TLS 1.0"), "offers TLS 1.0", b));
+add("tls-modern", "/ssl-check", { domain: "github.com", query: "Does github.com accept deprecated TLS versions?" }, null, (b) => cond(/^no\b/i.test(b.answer) && !(b.deprecated_protocols ?? []).length, "TLS 1.2 and 1.3 only", b));
+add("tls-window", "/ssl-check", { domain: "expired.badssl.com", query: "Will this certificate expire within 30 days?" }, null, (b) => cond(/^yes/i.test(b.answer) && b.days_remaining < 0, "expired in 2015", b));
+add("tls-compare", "/ssl-check", { query: "Which certificate expires first: github.com, expired.badssl.com or gitlab.com?" }, null, (b) => cond(/^expired\.badssl\.com expired first/.test(b.answer) && b.hosts?.length === 3, "expired.badssl.com", b));
+
 // Gas
 add("gas-polygon", "/gas-price", { chain: "polygon" }, (b) => rpc("polygon", "eth_getBlockByNumber", [hex(blockOf(b)), false]).then((x) => units(x.baseFeePerGas, 9)), (b, r) => num(b.base_fee_gwei, r, 0.001, b));
 add("gas-linea", "/gas-price", { chain: "linea" }, (b) => rpc("linea", "eth_getBlockByNumber", [hex(blockOf(b)), false]).then((x) => units(x.baseFeePerGas, 9)), (b, r) => num(b.base_fee_gwei, r, 0.001, b));

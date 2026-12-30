@@ -88,7 +88,7 @@ export async function probeProtocols(host: string, port: number): Promise<Protoc
 
 /** The versions, said as one sentence. Pure. */
 export function protocolSentence(host: string, support: Support, asked = true): string {
-  const say = (ok: boolean | null): string => VERSIONS.filter((v) => support[v] === ok).map((v) => SPOKEN[v]).join(" and ");
+  const say = (ok: boolean | null): string => VERSIONS.filter((v) => support[v] === ok).map((v) => SPOKEN[v]).join(", ").replace(/, ([^,]*)$/, " and $1");
   const old = VERSIONS.slice(0, 2).filter((v) => support[v]).map((v) => SPOKEN[v]).join(" and ");
   if (!VERSIONS.some((v) => support[v])) return `Which TLS versions ${host} accepts was not established: no version completed a handshake.`;
   const lead = old ? `Yes, ${host} still accepts ${old}, deprecated by RFC 8996` : VERSIONS.slice(0, 2).every((v) => support[v] === false)
