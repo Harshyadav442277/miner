@@ -67,20 +67,18 @@ Through Telegraph, ask with the Intent ID or name miner 7187. See [Telegraph's g
 ## Replay the measurements
 
 ```bash
-node replay.mjs                      # all 106 cases, about 5 minutes
+node replay.mjs                      # all 113 cases, about 5 minutes
 node replay.mjs --only token-supply  # one route
 ```
 
-Node 20 or later, nothing to install. Of the 106 cases, the 91 of the 29 December set and 15 added on 30 December are run together. In the older set 60 are compared with a source the script reads itself: RPC nodes, GLEIF, SEC EDGAR, CISA, MET Norway, BLS,
+Node 20 or later, nothing to install. Of the 113 cases, the 91 of the 29 December set and 22 added on 30 December are run together. In the older set 60 are compared with a source the script reads itself: RPC nodes, GLEIF, SEC EDGAR, CISA, MET Norway, BLS,
 ONS, World Bank, New York Fed, the US National Weather Service and others. Another 6 are links from OpenPhish's public feed, which are only named to the
 service and never opened. The other 25 check fixed facts, such as refusing a block that does not exist. `/papers` is not included, because it can use a small shared
 model quota.
 
-**30 December 2026, 07:50 to 07:55 UTC: 102 of 106 passed** at commit `d3b2153`. Results: [`replay-2026-12-30.json`](replay-2026-12-30.json). We wrote the cases, so this is not a blind test.
-Four did not pass:
+**30 December 2026, about 10:09 to 10:14 UTC: 111 of 113 passed** at commit `d6c4198`. Results: [`replay-2026-12-30.json`](replay-2026-12-30.json). We wrote the cases, so this is not a blind test.
 
-- `rep-phish2`, `rep-phish4`, `rep-phish6`: three of six links then in OpenPhish's feed were not flagged. The two DNS filters did not list one, one no longer resolved and one refused the check. None was called safe.
-- `reg-nl`: the Rijksmuseum in the Netherlands is not found under its short name, although GLEIF has the foundation.
+Two did not pass, both links then in OpenPhish's feed: `rep-phish2` is on neither DNS filter, and `rep-phish6` refused the check. Neither was called safe.
 
 ### The review
 
