@@ -16,7 +16,7 @@ import { impossibleCoords } from "./extract";
 import { getForecast, type ForecastResult } from "./forecast";
 import { asksCurrentConditions, asksTemperatureNow, getCurrentConditions } from "./currentweather";
 import { temperatureThreshold, thresholdSentence } from "./threshold";
-import { kindsSentence } from "./weather-kinds";
+import { extremeSentence, kindsSentence } from "./weather-kinds";
 import { geolocate, type GeoResult } from "./geo";
 import { extractContent, fieldNames, namedFieldValues, quotedPayload } from "./content";
 import { modelFieldValues } from "./extract-model";
@@ -776,7 +776,7 @@ function route(req: IncomingMessage, res: ServerResponse): void {
         const place = result.location.split(",")[0]!.trim();
         const covered = result.verdict !== "unknown" && result.coverage_complete;
         // "Will it rain and stay above 20 °C?" asks for both.
-        const direct = !covered ? [] : [t ? thresholdSentence(t, place, when, result.temp_min_c, result.temp_max_c) : null,
+        const direct = !covered ? [] : [t ? thresholdSentence(t, place, when, result.temp_min_c, result.temp_max_c) : extremeSentence(q, place, when, result.temp_min_c, result.temp_max_c),
           kindsSentence(q, place, when, result.verdict, result.total_precipitation_mm, result.by_kind)].filter((s): s is string => s !== null).map((s) => s.replace(/ over (?=\d{4}-)/, " on "));
         const said = direct.length ? { ...result, ...(direct.length > 1 ? { answer: direct.join(" ") } : {}), reason: `${direct.join(" ")} ${result.reason}` } : result;
         // "Weather in Paris last week" was answered with tomorrow's forecast and no word of it.

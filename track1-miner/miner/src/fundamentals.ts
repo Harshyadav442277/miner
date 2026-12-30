@@ -352,7 +352,8 @@ export async function getFundamentals(query: string, ticker: string): Promise<Fu
       reason: quarter
         ? `No 10-Q filed with the SEC reports ${company.name}'s ${metric.label} for fiscal Q${quarter.quarter} ${quarter.year}; ` +
           `the most recent quarterly figure is ${latest.val < 0 ? "-" : ""}${amount(latest.val, metric.unit)} for fiscal Q${latest.fp?.slice(1) ?? "?"} ${fiscalYearOf(latest.end)}, which ended ${longDate(latest.end)}.`
-        : `No 10-K filed with the SEC reports ${company.name}'s ${metric.label} for fiscal year ${year}; ` +
+        // The XBRL figures can lag or change tag, so their silence is not a statement that no 10-K was filed.
+        : `The SEC's XBRL figures read here do not hold ${company.name}'s ${metric.label} for fiscal year ${year}, which is not proof that no 10-K reports it; ` +
           `the most recent annual figure is ${latest.val < 0 ? "-" : ""}${amount(latest.val, metric.unit)} ` +
           `for fiscal year ${fiscalYearOf(latest.end)}, which ended ${longDate(latest.end)}.`,
       },

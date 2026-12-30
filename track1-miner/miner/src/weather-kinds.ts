@@ -53,6 +53,22 @@ function reading(kind: Kind, k: WeatherKinds): { due: boolean; yes: string; no: 
 
 const series = (items: string[], word: string): string => (items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} ${word} ${items[items.length - 1]}`);
 
+const f = (c: number): number => Math.round((c * 9) / 5 + 32);
+
+/** "What will the maximum temperature be tomorrow?" answered with the number first; Fahrenheit when asked. Pure. */
+export function extremeSentence(question: string, place: string, span: string, tMin: number | null, tMax: number | null): string | null {
+  const q = String(question ?? "").slice(0, 300);
+  const high = /\b(?:max(?:imum)?|high(?:est)?|how\s+(?:hot|warm))\b/i.test(q) && /\b(?:temperature|temp|degrees|hot|warm|high)\b/i.test(q);
+  const low = /\b(?:min(?:imum)?|low(?:est)?|how\s+(?:cold|cool))\b/i.test(q) && /\b(?:temperature|temp|degrees|cold|cool|low)\b/i.test(q);
+  const fahrenheit = /\bfahrenheit\b|°\s?F\b|\bin\s+F\b/i.test(q);
+  if (!high && !low && !fahrenheit) return null;
+  const say = (c: number): string => (fahrenheit ? `${f(c)}°F (${c}°C)` : `${c}°C`);
+  if (tMin === null || tMax === null) return null;
+  const what = high && low ? `temperatures for ${place} over ${span} range from a low of ${say(tMin)} to a high of ${say(tMax)}` : high ? `highest temperature forecast for ${place} over ${span} is ${say(tMax)}`
+    : low ? `lowest temperature forecast for ${place} over ${span} is ${say(tMin)}` : `temperature forecast for ${place} over ${span} runs from ${say(tMin)} to ${say(tMax)}`;
+  return `The ${what}.`;
+}
+
 /** The sentence, or null when the question asks for no such answer. `condition` is the window's one-word condition, `mm` its total. */
 export function kindsSentence(question: string, place: string, span: string, condition: string, mm: number | null, k: WeatherKinds | undefined): string | null {
   const q = String(question ?? "").slice(0, 300);

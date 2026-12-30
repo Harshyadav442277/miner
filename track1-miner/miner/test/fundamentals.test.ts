@@ -183,7 +183,7 @@ test("a net loss is worded as a loss, and a year not yet filed is not an absence
     assert.match(r.reason, /^Ford Motor Company reported net loss of \$5\.25 billion for fiscal year 2024/);
     const later = await getFinancialData("What was Ford's net income in 2030?");
     assert.equal(later.verdict, "not_found");
-    assert.match(later.reason, /^No 10-K filed with the SEC reports Ford Motor Company's net income for fiscal year 2030; the most recent annual figure is -\$5\.25 billion/);
+    assert.match(later.reason, /^The SEC's XBRL figures read here do not hold Ford Motor Company's net income for fiscal year 2030, which is not proof that no 10-K reports it; the most recent annual figure is -\$5\.25 billion/);
   });
 });
 

@@ -98,6 +98,8 @@ export function served(path: string, wrapped: unknown, full = false): unknown {
     const short = shortAnswer(path, b);
     if (short !== b) return noteCut(b, short);
   }
+  // The lead sentence of a translation is only its first sentence: "Bring your own lunch" was left out of `answer`.
+  if (path === "/translate" && !b.error && typeof b.translation === "string" && b.translation) return { ...b, answer: b.translation };
   // "Fraudulent: the second use is not covered." dropped the reason from the answer; the leaders give it (2026-12-28).
   if (path === "/fraud-check" && !b.error && typeof b.reason === "string" && b.reason) return { ...b, answer: wholeSentences(b.reason, 500) };
   if (path === "/contract-audit" && !b.error && b.source === undefined) return { ...b, source: `language model (${MODEL_HOST})` };

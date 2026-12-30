@@ -188,7 +188,10 @@ export function parseQuery(text: string): { from: string | null; to: string | nu
   // A date's day is not one either: "the EUR/USD rate on 15 November 2026" converted 15 EUR (production, 2026-12-25).
   const undated = q.replace(new RegExp(String.raw`\b\d{1,2}(?:st|nd|rd|th)?\s+(?:${MONTH_RE})\b\.?(?:,?\s+\d{4})?|\b(?:${MONTH_RE})\.?\s+\d{1,2}(?:st|nd|rd|th)?\b(?:,?\s+\d{4})?|\b\d{4}-\d{2}-\d{2}\b`, "gi"), " ");
   const amountMatch = undated.match(/(?:^|[^\w.])(\d{1,3}(?:,\d{3})*(?:\.\d+)?|\d+(?:\.\d+)?)(?=\s*(?:[A-Za-z$£€¥]|$))/);
-  const amount = amountMatch?.[1] ? Number(amountMatch[1].replace(/,/g, "")) : null;
+  // "1.5k EUR" was converted as 1.50 and "2 million yen" as 2 (2026-12-30): the scale word belongs to the number.
+  const scale = amountMatch ? undated.slice(amountMatch.index! + amountMatch[0].length).match(/^(k|m|bn)(?![\w.])|^\s*(thousand|million|billion|trillion|lakh|crore)s?\b/i) : null;
+  const times = scale ? SCALES[(scale[1] ?? scale[2])!.toLowerCase()]! : 1;
+  const amount = amountMatch?.[1] ? Number(amountMatch[1].replace(/,/g, "")) * times : null;
 
   const found: string[] = [];
   const push = (code: string | undefined): void => {
@@ -274,6 +277,8 @@ export function parseQuery(text: string): { from: string | null; to: string | nu
 
   return { from, to, amount };
 }
+
+const SCALES: Record<string, number> = { k: 1e3, thousand: 1e3, lakh: 1e5, m: 1e6, million: 1e6, crore: 1e7, bn: 1e9, billion: 1e9, trillion: 1e12 };
 
 const MONTH_NAMES: Record<string, number> = {
   jan: 1, january: 1, feb: 2, february: 2, mar: 3, march: 3, apr: 4, april: 4,

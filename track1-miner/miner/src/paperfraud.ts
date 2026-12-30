@@ -53,7 +53,8 @@ export interface PaperFraudResult {
  */
 export function quotedTitle(text: string): string | null {
   const s = String(text ?? "");
-  const m = s.match(/[“"«]([^”"»]{8,300})[”"»]/);
+  // Single quotes count only as a pair standing apart from words, so an apostrophe does not open a title.
+  const m = s.match(/[“"«]([^”"»]{8,300})[”"»]/) ?? s.match(/(?:^|[\s(:])['‘]([^\n]{8,300}?)['’](?=[\s.?!,;)]|$)/);
   const title = m?.[1]?.trim() ?? null;
   if (!title) return null;
   return title.split(/\s+/).length >= 3 ? title : null;
@@ -70,7 +71,8 @@ export function asksPaperFraud(text: string): boolean {
     || /\bpaper\b/i.test(s)
     || /\bjournal\b/i.test(s)
     || /\bpublish\w*\b/i.test(s);
-  const fraud = /\bfraud\w*\b/i.test(s) || /\brisk\b/i.test(s);
+  // "Has it been retracted?" is a question about the publication's integrity with no word "fraud" in it.
+  const fraud = /\bfraud\w*\b/i.test(s) || /\brisk\b/i.test(s) || /\bretract\w*\b/i.test(s);
   return publishing && fraud;
 }
 

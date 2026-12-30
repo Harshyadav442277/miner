@@ -104,9 +104,10 @@ export async function getCurrentConditions(query: string, timeoutMs = DEFAULT_TI
    * words. The reading comes first and the source last, because roughly 32
    * converted words are scored and the converter drops what it reaches last.
    */
+  const shown = /\bfahrenheit\b|°\s?F\b/i.test(query) && typeof temp === "number" ? `${Math.round((temp * 9) / 5 + 32)}°F (${temp}°C)` : `${temp}°C`;
   const lead = /\btemperature\b/i.test(query)
-    ? `The current temperature in ${where} is ${temp}°C, and it is ${condition}`
-    : `The current weather in ${where} is ${condition} at ${temp}°C`;
+    ? `The current temperature in ${where} is ${shown}, and it is ${condition}`
+    : `The current weather in ${where} is ${condition} at ${shown}`;
   const rain = precip === null ? "" : precip >= 0.1 ? `, with ${precip} mm of precipitation this hour` : ", with no precipitation";
   const breeze = wind === null ? "" : ` and wind at ${wind} km/h`;
 

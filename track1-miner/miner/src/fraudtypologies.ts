@@ -47,6 +47,34 @@ export interface Typology {
 }
 
 export const MESSAGE_TYPOLOGIES: Typology[] = [
+  // Two of the commonest scams were answered "unknown" or graded as a parcel fee (2026-12-30).
+  {
+    name: "safe-account (bank impersonation) scam",
+    subject: "call or message claiming to protect your money",
+    context: /\bsafe\s+account\b|\b(?:fraud\s+team|bank|police|tax\s+office)\b[\s\S]{0,200}\b(?:transfer|move|send)\b[\s\S]{0,40}\b(?:savings|money|funds|everything|balance)\b/i,
+    flags: [
+      { re: /\bsafe\s+account\b/i, label: "it asks for money to be moved to a \"safe account\", which no bank or police force ever does" },
+      { re: /\b(?:transfer|move|send)\b[\s\S]{0,40}\b(?:savings|money|funds|everything|balance)\b/i, label: "it asks you to move your own money" },
+      { re: /\bdo\s+not\s+(?:tell|call|speak)\b|\bdon'?t\s+(?:tell|call)\b|\bconfidential\b|\bsecret\b/i, label: "it asks you to keep it from the bank's own staff or others" },
+      { re: /\bat\s+risk\b|\burgent\w*\b|\bimmediately\b|\bcompromised\b|\brogue\s+employee\b/i, label: "it creates alarm so you act before checking" },
+    ],
+    verify: "Hang up, then call the bank on the number printed on your card",
+    needs: "a call to the bank on the number printed on the card",
+  },
+  {
+    name: "rental deposit (advance-fee) scam",
+    subject: "rental offer",
+    context: /\b(?:flat|apartment|house|room|rent\w*|landlord|tenan\w+|lease)\b[\s\S]{0,250}\b(?:deposit|wire|western\s+union|moneygram|first\s+month|crypto|gift\s+card)/i,
+    flags: [
+      { re: /\b(?:cannot|can'?t|unable\s+to)\s+(?:show|view|meet)\b|\bwithout\s+(?:a\s+)?viewing\b|\bbefore\s+(?:you\s+)?(?:see|view)/i, label: "payment is wanted before the property can be seen" },
+      { re: /\bwestern\s+union\b|\bmoneygram\b|\bwire\b|\bcrypto\w*\b|\bgift\s+cards?\b/i, label: "it asks for a method that cannot be reversed" },
+      { re: /\b(?:abroad|overseas|out\s+of\s+(?:the\s+)?country|missionary)\b/i, label: "the landlord says they are away" },
+      { re: /\bcourier\b|\b(?:send|post|mail)\s+(?:you\s+)?the\s+keys\b/i, label: "the keys are to be sent rather than handed over" },
+      { re: /\btoday\b|\burgent\w*\b|\bimmediately\b|\bother\s+(?:people|applicants)\b/i, label: "it presses for payment today" },
+    ],
+    verify: "View the property and check who owns it before paying anything",
+    needs: "a viewing in person and a check of who owns the property",
+  },
   {
     name: "business email compromise (CEO fraud)",
     subject: "payment request",

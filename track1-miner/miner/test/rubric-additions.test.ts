@@ -10,6 +10,11 @@ import { versionLead } from "../src/ssl-checks";
 import { periodIn } from "../src/eventfacts";
 import { spfOnly } from "../src/dns";
 import { lookalikeMarkers } from "../src/urlscan";
+import { parseQuery } from "../src/currency";
+import { unwrappedBy } from "../src/onchain";
+import { extremeSentence } from "../src/weather-kinds";
+import { quotedTitle } from "../src/paperfraud";
+import { assessScenario } from "../src/fraudscenario";
 
 const answer = (status: string | null, ad: boolean | null = null) => ({ status, dnssec_validated: ad });
 
@@ -100,4 +105,19 @@ test("answers name what was asked: a TLS version, the SPF record, a month, an Ap
   assert.equal(txt.reason, "The SPF record of h.example is: v=spf1 -all");
   assert.match(lookalikeMarkers(new URL("https://findmy-iphone.support/x"))[0]!, /apple/);
   assert.deepEqual(lookalikeMarkers(new URL("https://www.icloud.com/")), []);
+});
+
+test("figures are read as written: scale words, an unwrap, the hottest hour, a quoted paper", () => {
+  assert.equal(parseQuery("Convert 1.5k EUR to GBP").amount, 1500);
+  assert.equal(parseQuery("How much is 2 million yen in US dollars?").amount, 2_000_000);
+  assert.equal(parseQuery("convert 100 USD to EUR").amount, 100);
+  const log = { address: "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2", topics: ["0x7fcf532c15f0a6db0bd6d0e038bea71d30d808c7d98cb3bf7268a95bf5081b65"], data: "0x0de0b6b3a7640000" };
+  assert.equal(unwrappedBy("ethereum", [log]), 10n ** 18n);
+  assert.equal(unwrappedBy("base", [log]), 0n);
+  assert.equal(extremeSentence("What will the maximum temperature be?", "Madrid", "tomorrow", 4.2, 9), "The highest temperature forecast for Madrid over tomorrow is 9°C.");
+  assert.match(extremeSentence("Temperature in Fahrenheit?", "Oslo", "tomorrow", 0, 10)!, /32°F \(0°C\) to 50°F/);
+  assert.equal(extremeSentence("Will it rain?", "Oslo", "tomorrow", 0, 10), null);
+  assert.equal(quotedTitle("Has the paper 'A study of cell fate conversion' been retracted?"), "A study of cell fate conversion");
+  assert.equal(quotedTitle("It's the bank's rule, isn't it?"), null);
+  assert.equal(assessScenario("The bank fraud team says move your savings to a safe account and do not tell staff. It is urgent.")!.verdict, "high_risk");
 });

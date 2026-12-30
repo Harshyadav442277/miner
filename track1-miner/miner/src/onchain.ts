@@ -688,6 +688,20 @@ export function toCoin(wei: bigint, symbol = ""): string {
 
 const short = (addr: string): string => addr;
 
+/** The wrapped native coin's contract on each chain, and its Withdrawal(address,uint256) event. */
+const WRAPPED: Record<string, string> = {
+  ethereum: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2", base: "0x4200000000000000000000000000000000000006",
+  optimism: "0x4200000000000000000000000000000000000006", arbitrum: "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+  polygon: "0x0d500b1d8e8ef31e21c99d1db9a6444d3adf1270",
+};
+const WITHDRAWAL = "0x7fcf532c15f0a6db0bd6d0e038bea71d30d808c7d98cb3bf7268a95bf5081b65";
+
+/** How much wrapped coin a transaction turned back into native coin. Pure. */
+export function unwrappedBy(chain: string, logs: Array<{ address: string; topics: string[]; data?: string }>): bigint {
+  return logs.filter((l) => l.address?.toLowerCase() === WRAPPED[chain] && l.topics?.[0] === WITHDRAWAL && /^0x[0-9a-fA-F]{1,64}$/.test(l.data ?? ""))
+    .reduce((sum, l) => sum + BigInt(l.data!), 0n);
+}
+
 /** Sender, recipient or value asked for: they join the first sentence, which is the served `answer`. Pure. */
 export function withParties<T extends { reason: string }>(r: T, question: string): T {
   if (!/\b(?:sender|recipient|receiver|who\s+(?:sent|received)|(?:ETH|BNB|POL|AVAX|native)\s+value|value\s+(?:transferred|sent|moved)|how\s+much)\b/i.test(question)) return r;
@@ -937,6 +951,9 @@ export async function lookupTransaction(
   // A token transfer sends no coin: "It moved 0 ETH" stood where the token belonged (2026-12-29). The tokens lead then.
   const tokensLead = succeeded && transferred !== "" && BigInt(tx.value) === 0n;
   const movedText = transferred && !tokensLead ? ` It transferred ${transferred}.` : "";
+  // ETH a contract pays out is not the transaction's value: "moved 0 ETH" was said of a 231 ETH unwrap (2026-12-29).
+  const unwrapped = succeeded ? unwrappedBy(searched, receipt.logs) : 0n;
+  const directWithdraw = unwrapped > 0n && BigInt(tx.value) === 0n && tx.to?.toLowerCase() === WRAPPED[searched];
   const gasUsed = receipt.gasUsed ? BigInt(receipt.gasUsed) : null;
   const price = receipt.effectiveGasPrice ?? tx.gasPrice;
   // Season II: the scorer no longer decides the wording (SEASON2_PLAN), and
@@ -997,9 +1014,13 @@ export async function lookupTransaction(
       (tokensLead
         ? `succeeded in block ${block} and transferred ${transferred}.${confirmedBy ? ` That block's hash ${tx.blockHash} is reported identically by ${confirmedBy.join(" and ")}.` : ""}${forked} ` +
           `It was sent by ${short(tx.from)}${tx.to ? ` to ${short(tx.to)}` : " to a new contract"}${method}, with no ${coin} attached.`
+        : directWithdraw
+        ? `succeeded in block ${block} and paid ${toCoin(unwrapped, coin)} to the sender ${short(tx.from)}, unwrapped by withdraw on the wrapped-${coin} contract ${tx.to}; the transaction's own value field is 0.` +
+          `${confirmedBy ? ` That block's hash ${tx.blockHash} is reported identically by ${confirmedBy.join(" and ")}.` : ""}${forked}`
         : `${succeeded ? "succeeded" : "failed and was reverted"} in block ${block}${inBlock}.${forked} ` +
           `It ${succeeded ? "moved" : "attempted to move"} ${value} from ${short(tx.from)}` +
-          `${tx.to ? ` to ${short(tx.to)}` : " to a new contract"}${method}.`) +
+          `${tx.to ? ` to ${short(tx.to)}` : " to a new contract"}${method}.` +
+          (unwrapped > 0n ? ` Inside the call ${toCoin(unwrapped, coin)} was unwrapped and passed on, which the value field does not show.` : "")) +
       `${created}${erc20}${movedText}${settlement}` +
       `${statusNote}` +
       `${succeeded ? "" : " A reverted transaction still consumes its gas; the value transfer did not occur."}` +
