@@ -1,5 +1,15 @@
 # MEMORY.md — session continuity
 
+## 2026-12-30 ~07:45 UTC | Four more capabilities built and tested locally; NOT deployed (push refused by the permission check)
+
+- Branch `claude/rubric-dec30` (worktree `C:/Users/hyada/tg-deploy/m-rubric`): security-review names the release that clears
+  every advisory and lists them all; research lists a short trial result whole; `/dns` tells broken, signed and unsigned
+  DNSSEC apart and checks propagation against the zone's nameserver; `/ssl-check` reports accepted TLS versions, expiry
+  windows and compares up to five hosts. Unit 1957/1957; 15 new replay cases pass on a local server (our own cases).
+- Deploy = push that head to `release/miner`. Then: read the new features live (UDP to nameservers and TLS 1.0 from
+  Vercel are unproven), update the README table, add the capabilities to `tg-eval/entry/entry.json`.
+- `dns-unsigned`/`trial-*` cases read live sources. `/url-reputation` missed 3 of 6 OpenPhish links today (87 of 91 overall).
+
 ## 2026-12-09 ~21:05 UTC (02:35 IST Dec 10): quality pass `12889903` on preview `miner-r71wzgrcz`; AWAITING THE OWNER'S RELEASE YES
 
 - Owner asked: "improve the whole miner's quality", with a parallel agent on sanctions, chat, crypto price and web search.
