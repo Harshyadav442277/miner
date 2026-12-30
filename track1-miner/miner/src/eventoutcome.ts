@@ -25,6 +25,7 @@
  */
 
 
+import { resolveFact } from "./eventfacts";
 import { eventContext, lifeAsked, lifeStatus, undatedSeries } from "./event-context";
 import { permitted } from "./sources";
 import { priceKindConflict, resolveClose } from "./priceclose";
@@ -582,6 +583,10 @@ export function stripVenueNote(question: string): string {
 
 export async function resolveEvent(question: string, now = new Date()): Promise<EventOutcomeResult> {
   const started = Date.now();
+  // A contract that names its own record is settled from it, before a team name in it is taken for a match. It is read
+  // whole: the handler keys such a question by all of it.
+  const fact = await resolveFact(String(question ?? "").slice(0, 1_000), now);
+  if (fact) return fact;
   // Only the part of the question the handler's cache key covers is read, so two questions that share a key
   // cannot get different answers, nor one the other's.
   const asked = restateEvent(stripVenueNote(String(question ?? "").trim().slice(0, MAX_QUESTION)));

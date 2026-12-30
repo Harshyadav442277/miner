@@ -126,6 +126,20 @@ add("tls-window", "/ssl-check", { domain: "github.com", query: "Will this certif
 const NAMED = ["github.com", "gitlab.com", "python.org"];
 add("tls-compare", "/ssl-check", { query: `Which certificate expires first: ${NAMED.join(", ")}?` }, () => Promise.all(NAMED.map(async (h) => [h, await daysLeft(h)])).then((x) => x.sort((a, b) => a[1] - b[1])), (b, r) => cond(String(b.answer).startsWith(`${r[0][0]} expires first`) && b.hosts?.length === 3, `${r[0][0]}, ${r[0][1]} days`, b));
 
+// Event contracts settled from the record they name. The reference reads the same record.
+const quakes = (q) => read(`https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&${q}`);
+const settles = (b, yes, want) => cond(b.verdict === "resolved" && String(b.outcome).toLowerCase() === (yes ? "yes" : "no"), want, b);
+for (const [id, lat, lon, km, min, from, to, place] of [["ev-hualien", 23.99, 121.6, 100, 7.0, "2024-04-01", "2024-04-05", "Hualien"], ["ev-sapporo", 43.06, 141.35, 300, 5.5, "2025-06-02", "2025-06-02", "Sapporo"], ["ev-quito", -0.18, -78.47, 100, 5.5, "2022-07-22", "2022-07-31", "Quito"]]) {
+  const next = new Date(Date.parse(to) + 86_400_000).toISOString().slice(0, 10);
+  add(id, "/event-outcome", { event: `Earthquake of magnitude ${min} or more within ${km} km of ${place} (${lat}, ${lon}) from ${from} to ${to} (UTC), by the USGS catalogue. Yes or no?` },
+    () => quakes(`starttime=${from}&endtime=${next}&minmagnitude=${min}&latitude=${lat}&longitude=${lon}&maxradiuskm=${km}`).then((d) => d.features.length), (b, r) => settles(b, r > 0, `${r} quakes fit`)); }
+add("ev-quake-id", "/event-outcome", { event: "USGS event us7000nmlt: did magnitude exceed 6.1 and was depth at most 35 km? Resolve from USGS ComCat: magnitude exceeded 6.1 and depth was at most 35 km." },
+  () => quakes("eventid=us7000nmlt").then((f) => [f.properties.mag, f.geometry.coordinates[2]]), (b, r) => settles(b, r[0] > 6.1 && r[1] <= 35, `magnitude ${r[0]}, ${r[1]} km`));
+add("ev-ecb", "/event-outcome", { event: "Was the interest rate on the ECB main refinancing operations at or above 4.10% on 25 May 2023?" }, null, (b) => settles(b, false, "3.75% then, so No"));
+for (const [id, cve, by] of [["ev-kev-met", "CVE-2021-44228", "2021-12-15"], ["ev-kev-late", "CVE-2023-4966", "2023-10-01"]])
+  add(id, "/event-outcome", { event: `${cve} will be on CISA's KEV list by ${by}. Yes or no?` }, () => read("https://raw.githubusercontent.com/cisagov/kev-data/develop/known_exploited_vulnerabilities.json").then((k) => k.vulnerabilities.find((v) => v.cveID === cve)?.dateAdded),
+    (b, r) => settles(b, Boolean(r) && r <= by, `added ${r}`));
+
 // Gas
 add("gas-polygon", "/gas-price", { chain: "polygon" }, (b) => rpc("polygon", "eth_getBlockByNumber", [hex(blockOf(b)), false]).then((x) => units(x.baseFeePerGas, 9)), (b, r) => num(b.base_fee_gwei, r, 0.001, b));
 add("gas-linea", "/gas-price", { chain: "linea" }, (b) => rpc("linea", "eth_getBlockByNumber", [hex(blockOf(b)), false]).then((x) => units(x.baseFeePerGas, 9)), (b, r) => num(b.base_fee_gwei, r, 0.001, b));

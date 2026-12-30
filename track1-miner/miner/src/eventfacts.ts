@@ -1,0 +1,158 @@
+/**
+ * Event contracts that name the official record settling them: a USGS earthquake (by area and dates, or by event
+ * id), an ECB key rate against a level on a day, and a vulnerability's listing in CISA's KEV catalogue by a date.
+ * Routed questions of these shapes were answered "no prediction market found" (feed, 2026-12-30).
+ * Each returns null when the question is not of its shape or the record was not read, so nothing is settled by guess.
+ */
+import { kevCatalogue, type KevEntry } from "./exploit-feeds";
+import { lookupPlace } from "./places";
+import { keyRates } from "./web-records";
+import type { EventOutcomeResult } from "./eventoutcome";
+
+const TIMEOUT_MS = Number(process.env.EVENT_TIMEOUT_MS ?? 5_000);
+const USGS = "https://earthquake.usgs.gov/fdsnws/event/1/query";
+const ECB_PAGE = "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/key_ecb_interest_rates/html/index.en.html";
+const MONTH = "(?:january|february|march|april|may|june|july|august|september|october|november|december)";
+const DATE = String.raw`(?:\d{4}-\d\d-\d\d|\d{1,2}\s+${MONTH},?\s+\d{4}|${MONTH}\s+\d{1,2},?\s+\d{4})`;
+const DAY_MS = 86_400_000;
+
+/** Every date written in the text, as ISO days, in order. Pure. */
+export function datesIn(text: string): string[] {
+  return (String(text ?? "").match(new RegExp(DATE, "gi")) ?? []).flatMap((d) => {
+    if (/^\d{4}-/.test(d)) return [d];
+    const t = Date.parse(`${d.replace(",", "")} UTC`);
+    return Number.isFinite(t) ? [new Date(t).toISOString().slice(0, 10)] : [];
+  });
+}
+
+export interface Condition { field: "magnitude" | "depth"; op: ">" | ">=" | "<" | "<="; level: number }
+
+/** "magnitude exceeded 6.1 and depth was at most 35 km", "magnitude 5.5 or above". Pure. */
+export function quakeConditions(q: string): Condition[] {
+  const out: Condition[] = [];
+  const words: Array<[RegExp, Condition["op"]]> = [[/exceed(?:s|ed)?|above|over|greater than|more than|deeper than/, ">"], [/at least|no less than/, ">="], [/below|under|less than|shallower than/, "<"], [/at most|no more than|no deeper than/, "<="]];
+  for (const m of q.matchAll(/\b(magnitude|depth)\s+(?:was\s+|is\s+|of\s+)?(exceed(?:s|ed)?|above|over|greater than|more than|deeper than|at least|no less than|below|under|less than|shallower than|at most|no more than|no deeper than)\s+(\d+(?:\.\d+)?)/gi)) {
+    out.push({ field: m[1]!.toLowerCase() as Condition["field"], op: words.find(([re]) => re.test(m[2]!.toLowerCase()))![1], level: Number(m[3]) });
+  }
+  const bare = q.match(/\b(?:magnitude|M)\s*(\d(?:\.\d+)?)\s*(?:or\s+(?:more|greater|higher|above|stronger)|\+)/i);
+  if (bare && !out.some((c) => c.field === "magnitude")) out.push({ field: "magnitude", op: ">=", level: Number(bare[1]) });
+  // A rule quoted and then restated names each condition twice.
+  return out.filter((c, i) => out.findIndex((d) => d.field === c.field && d.op === c.op && d.level === c.level) === i);
+}
+
+const holds = (v: number, c: Condition): boolean => (c.op === ">" ? v > c.level : c.op === ">=" ? v >= c.level : c.op === "<" ? v < c.level : v <= c.level);
+const said = (c: Condition): string => `${c.field} ${({ ">": "above", ">=": "at least", "<": "below", "<=": "at most" })[c.op]} ${c.level}${c.field === "depth" ? " km" : ""}`;
+
+export interface AreaAsk { minMagnitude: number; radiusKm: number; place: string; latitude: number | null; longitude: number | null; start: string; end: string }
+
+/** "… magnitude 6.5 or more within 100 km of Hualien (23.99, 121.6) from 1 February 2018 to 20 February 2018 …". Pure. */
+export function areaAsk(q: string): AreaAsk | null {
+  if (!/\b(?:quake|earthquake)\b/i.test(q)) return null;
+  const min = quakeConditions(q).find((c) => c.field === "magnitude" && (c.op === ">=" || c.op === ">"));
+  const near = q.match(/\bwithin\s+(\d{1,4})\s*km\s+of\s+(.+?)(?:\s*\(\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*\))?\s*[,"]?\s+(?:from|between|on|during)\s+/i);
+  if (!min || !near) return null;
+  const days = datesIn(q.slice(near.index! + near[0].length - 6));
+  if (!days.length) return null;
+  return { minMagnitude: min.level, radiusKm: Number(near[1]), place: near[2]!.trim(), latitude: near[3] ? Number(near[3]) : null, longitude: near[4] ? Number(near[4]) : null,
+    start: days[0]!, end: days[1] && days[1] >= days[0]! ? days[1] : days[0]! };
+}
+
+interface Feature { id?: string; properties?: { mag?: number; place?: string; time?: number }; geometry?: { coordinates?: number[] } }
+
+async function getJson(url: string): Promise<unknown> {
+  const r = await fetch(url, { headers: { accept: "application/json" }, signal: AbortSignal.timeout(TIMEOUT_MS) });
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return r.json();
+}
+
+const settled = (yes: boolean, venue: string, source: string, reason: string): EventOutcomeResult => ({
+  verdict: "resolved", confidence: 0.95, outcome: yes ? "Yes" : "No", market: null, event: null, venue, play_money: false, source, reason: `${yes ? "Yes" : "No"}: ${reason}`,
+});
+
+const quakeLine = (f: Feature): string => `magnitude ${f.properties?.mag} quake ${f.id ?? ""}, ${f.properties?.place}, ${new Date(f.properties?.time ?? 0).toISOString().slice(0, 16).replace("T", " ")} UTC, ${f.geometry?.coordinates?.[2]} km deep`;
+
+async function quakeById(q: string): Promise<EventOutcomeResult | null> {
+  const id = /\b(?:usgs|comcat|seismic|quake|earthquake)\b/i.test(q) ? q.match(/\b(?:us|ci|nc|ak|hv|uw|nn|se|mb|pr|uu|nm|ok|tx|at|ld|pt)[0-9][0-9a-z]{6,9}\b/i)?.[0] : null;
+  const wanted = quakeConditions(q);
+  if (!id || !wanted.length) return null;
+  const f = (await getJson(`${USGS}?format=geojson&eventid=${id.toLowerCase()}`)) as Feature;
+  const mag = f.properties?.mag, depth = f.geometry?.coordinates?.[2];
+  if (typeof mag !== "number" || typeof depth !== "number") return null;
+  const yes = wanted.every((c) => holds(c.field === "magnitude" ? mag : depth, c));
+  return settled(yes, "USGS earthquake catalogue", USGS, `the rule needs ${wanted.map(said).join(" and ")}, and the USGS lists ${quakeLine(f)}.`);
+}
+
+async function quakeByArea(q: string, now: Date): Promise<EventOutcomeResult | null> {
+  const ask = areaAsk(q);
+  if (!ask) return null;
+  const at = ask.latitude !== null && ask.longitude !== null ? { latitude: ask.latitude, longitude: ask.longitude } : lookupPlace(ask.place);
+  if (!at || Math.abs(at.latitude) > 90 || Math.abs(at.longitude) > 180) return null;
+  const after = Date.parse(`${ask.end}T00:00:00Z`) + DAY_MS;
+  const got = (await getJson(`${USGS}?format=geojson&starttime=${ask.start}&endtime=${new Date(after).toISOString().slice(0, 10)}&minmagnitude=${ask.minMagnitude}` +
+    `&latitude=${at.latitude}&longitude=${at.longitude}&maxradiuskm=${ask.radiusKm}&orderby=magnitude&limit=200`)) as { features?: Feature[] };
+  const features = got.features ?? [];
+  const span = ask.start === ask.end ? `on ${ask.start} (UTC)` : `from ${ask.start} to ${ask.end} (UTC)`;
+  // A period still running can yet produce one, so only a hit settles it.
+  if (!features.length && after > now.getTime()) return null;
+  return settled(features.length > 0, "USGS earthquake catalogue", USGS, features.length
+    ? `the deciding event is the ${quakeLine(features[0]!)}${features.length > 1 ? `, the largest of ${features.length} that fit` : ""}.`
+    : `the USGS catalogue lists no quake of magnitude ${ask.minMagnitude} or more within ${ask.radiusKm} km of ${ask.place} ${span}.`);
+}
+
+export interface PolicyAsk { rate: "mro" | "dfr"; date: string; op: ">" | ">=" | "<" | "<="; level: number }
+
+/** "was the interest rate on the main refinancing operations … at or above 4.10% on 25 May 2023?" Pure. */
+export function policyAsk(q: string): PolicyAsk | null {
+  if (!/\b(?:ecb|eurosystem|european central bank)\b/i.test(q)) return null;
+  const rate = /main refinancing/i.test(q) ? "mro" : /deposit (?:facility|rate)/i.test(q) ? "dfr" : null;
+  const m = q.match(/\b(at or above|at or below|at least|at most|above|below|over|under)\s+(\d+(?:\.\d+)?)\s*(?:%|per\s?cent)/i);
+  const date = datesIn(q)[0];
+  if (!rate || !m || !date) return null;
+  const w = m[1]!.toLowerCase();
+  return { rate, date, op: w === "at or above" || w === "at least" ? ">=" : w === "at or below" || w === "at most" ? "<=" : w === "above" || w === "over" ? ">" : "<", level: Number(m[2]) };
+}
+
+async function policyRate(q: string, now: Date): Promise<EventOutcomeResult | null> {
+  const ask = policyAsk(q);
+  if (!ask || ask.date > now.toISOString().slice(0, 10)) return null;
+  const r = await fetch(ECB_PAGE, { signal: AbortSignal.timeout(TIMEOUT_MS) });
+  const row = r.ok ? keyRates(await r.text())?.find((x) => x.date <= ask.date) : null;
+  const value = row?.[ask.rate];
+  if (!row || typeof value !== "number") return null;
+  const yes = holds(value, { field: "magnitude", op: ask.op, level: ask.level });
+  return settled(yes, "European Central Bank", ECB_PAGE,
+    `the ECB ${ask.rate === "mro" ? "main refinancing" : "deposit facility"} rate in force on ${ask.date} was ${value.toFixed(2)}% (from ${row.date}), ${value === ask.level ? "exactly" : value > ask.level ? "above" : "below"} ${ask.level.toFixed(2)}%.`);
+}
+
+export interface KevAsk { cve: string; by: string | null }
+
+/** "CVE-2021-44228 will be on CISA's KEV list by 15 December 2021." Pure. */
+export function kevAsk(q: string): KevAsk | null {
+  const cve = q.match(/\bCVE-\d{4}-\d{4,7}\b/i)?.[0];
+  if (!cve || !/\bKEV\b|known[- ]exploited/i.test(q)) return null;
+  return { cve: cve.toUpperCase(), by: datesIn(q)[0] ?? null };
+}
+
+/** Pure: null while a future deadline can still be met. */
+export function kevOutcome(ask: KevAsk, entry: KevEntry | undefined, today: string): { yes: boolean; reason: string } | null {
+  if (entry && (!ask.by || entry.added <= ask.by)) return { yes: true, reason: `CISA added ${ask.cve} to the Known Exploited Vulnerabilities catalogue on ${entry.added}${ask.by ? `, by the ${ask.by} asked` : ""}.` };
+  if (entry) return { yes: false, reason: `CISA added ${ask.cve} to the Known Exploited Vulnerabilities catalogue on ${entry.added}, after the ${ask.by} asked.` };
+  if (ask.by && ask.by >= today) return null;
+  return { yes: false, reason: `CISA's Known Exploited Vulnerabilities catalogue does not list ${ask.cve}.` };
+}
+
+async function kevListing(q: string, now: Date): Promise<EventOutcomeResult | null> {
+  const ask = kevAsk(q);
+  if (!ask) return null;
+  const kev = await kevCatalogue();
+  const got = kev ? kevOutcome(ask, kev.entries.get(ask.cve), now.toISOString().slice(0, 10)) : null;
+  return got ? settled(got.yes, "CISA Known Exploited Vulnerabilities", "https://www.cisa.gov/known-exploited-vulnerabilities-catalog", got.reason) : null;
+}
+
+export async function resolveFact(question: string, now: Date): Promise<EventOutcomeResult | null> {
+  for (const read of [quakeById, quakeByArea, policyRate, kevListing]) {
+    const got = await read(question, now).catch(() => null);
+    if (got) return got;
+  }
+  return null;
+}

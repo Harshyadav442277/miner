@@ -1,6 +1,6 @@
 # LiveCert
 
-**30 December:** the entry claims 20 capabilities. `WEATHER_FORECAST_GENERAL` and `ONCHAIN_TX_LOOKUP_GENERAL` were withdrawn after a retest on 29 December and are not claimed; their routes still answer. Capacity under load and unit cost were not measured.
+**30 December:** the entry claims 21 capabilities. `WEATHER_FORECAST_GENERAL` and `ONCHAIN_TX_LOOKUP_GENERAL` were withdrawn after a retest on 29 December and are not claimed; their routes still answer. Capacity under load and unit cost were not measured.
 
 LiveCert is a Telegraph miner that answers questions with a checkable source: did this payment happen, what did an address hold at a block, who is this
 company in its register, which vulnerability should be fixed first. Each reply is JSON. It opens with one sentence, gives the values as fields and says when
@@ -12,7 +12,7 @@ they were read. If a source does not answer, the reply says so and gives no figu
 
 ## Capabilities entered in Season II Part 2
 
-The registration lists 48 Intents. The entry claims these 20. Each route links to a working example. "Review" is an internal review with new cases by
+The registration lists 48 Intents. The entry claims these 21. Each route links to a working example. "Review" is an internal review with new cases by
 someone who did not write the fixes; "Replay" and "Median" come from the script below.
 
 | Intent | Route | Consumer question, source and limits | Review | Replay | Median |
@@ -37,8 +37,9 @@ someone who did not write the fixes; "Replay" and "Median" come from the script 
 | `RESEARCH_QUERY_GENERAL` | [`/research`](https://miner-wine.vercel.app/research?query=What%20phase%203%20trials%20have%20tested%20donanemab%20for%20Alzheimer%20disease%3F) | Which registered trials of a phase tested this? ClinicalTrials.gov. Only the trial listing is claimed. | not yet | 3/3 | 0.3 s |
 | `DNS_RECORD_LOOKUP_GENERAL` | [`/dns`](https://miner-wine.vercel.app/dns?domain=dnssec-failed.org&query=Is%20DNSSEC%20broken%3F) | Records of a name; whether DNSSEC is signed, unsigned or broken; whether a change reached two resolvers. | not yet | 4/4 | 0.3 s |
 | `SSL_VERIFICATION_CERT` | [`/ssl-check`](https://miner-wine.vercel.app/ssl-check?domain=github.com&query=Does%20it%20accept%20deprecated%20TLS%20versions%3F) | Is the certificate valid, does it expire within N days, which of up to five expires first, which TLS versions are accepted? | not yet | 4/4 | 0.4 s |
+| `EVENT_OUTCOME_RESOLUTION_GENERAL` | [`/event-outcome`](https://miner-wine.vercel.app/event-outcome?event=CVE-2021-44228%20will%20be%20on%20CISA%27s%20KEV%20list%20by%2015%20December%202021.) | Did a contract's condition occur, by the record it names? USGS earthquakes, ECB key and reference rates, CISA KEV listings. Claimed for those only: other questions go to prediction markets. | not yet | 7/7 | 0.6 s |
 
-Twenty capabilities are at most eighteen services, and a strict reviewer may count fewer: balance, supply and gas share nodes, and DNS and email security
+Twenty-one capabilities are at most nineteen services, and a strict reviewer may count fewer: balance, supply and gas share nodes, and DNS and email security
 share resolvers. `/hashprice`, `/swap-route`, `/vuln-triage` and `/email-security` are new since 17 December 2026; the others existed before and were extended.
 "Not yet" means no one but the author has tested the change.
 

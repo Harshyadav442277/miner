@@ -4,6 +4,7 @@ import { dnssecState, spelled, asksPropagation } from "../src/dns-checks";
 import { asksProtocols, comparison, daysAsked, hostsAsked, protocolSentence } from "../src/ssl-checks";
 import { clearingRelease } from "../src/securityreview";
 import { phaseTrialsAnswer } from "../src/phase-trials";
+import { areaAsk, datesIn, kevAsk, kevOutcome, policyAsk, quakeConditions } from "../src/eventfacts";
 import type { SslResult } from "../src/ssl";
 
 const answer = (status: string | null, ad: boolean | null = null) => ({ status, dnssec_validated: ad });
@@ -64,4 +65,23 @@ test("trials: a short result is listed whole", () => {
   const trial = (id: string, title: string) => ({ id, title, phase: "Phase 3", status: "completed", conditions: [], interventions: [], sponsor: null, results_posted: false, acronym: null }) as never;
   const got = phaseTrialsAnswer("s", { words: "resmetirom steatohepatitis", phases: ["3"], status: null }, 2, [trial("NCT00000001", "Resmetirom in steatohepatitis"), trial("NCT00000002", "Resmetirom in another group")]);
   assert.match(got.answer!, /NCT00000001.*NCT00000002/);
+});
+
+test("event contracts: the record's own terms are read from the question", () => {
+  const quito = areaAsk('A contract pays if a quake of magnitude 5.5 or above struck within 100 km of Quito (-0.18, -78.47) from 22 July 2022 to 31 July 2022 (UTC, both days included).')!;
+  assert.deepEqual(quito, { minMagnitude: 5.5, radiusKm: 100, place: "Quito", latitude: -0.18, longitude: -78.47, start: "2022-07-22", end: "2022-07-31" });
+  assert.equal(areaAsk("Earthquake of magnitude 5.5 or more within 300 km of Sapporo (43.06, 141.35) on 2 June 2025 (UTC day).")!.end, "2025-06-02");
+  assert.deepEqual(quakeConditions('"magnitude exceeded 6.1 and depth was at most 35 km"').map((c) => [c.field, c.op, c.level]), [["magnitude", ">", 6.1], ["depth", "<=", 35]]);
+  assert.deepEqual(datesIn("on March 8, 2023 and 2023-05-25, not 4.10%"), ["2023-03-08", "2023-05-25"]);
+  assert.deepEqual(policyAsk("was the interest rate on the main refinancing operations of the Eurosystem at or above 4.10% on 25 May 2023?"), { rate: "mro", date: "2023-05-25", op: ">=", level: 4.1 });
+  assert.equal(policyAsk("Did the Bank of England cut Bank Rate at its December 2025 meeting?"), null);
+  assert.deepEqual(kevAsk("CVE-2021-44228 will be on CISA's KEV list by 15 December 2021."), { cve: "CVE-2021-44228", by: "2021-12-15" });
+});
+
+test("event contracts: a future deadline is not yet a No", () => {
+  const ask = { cve: "CVE-2030-1111", by: "2030-06-01" };
+  assert.equal(kevOutcome(ask, undefined, "2030-01-01"), null);
+  assert.equal(kevOutcome(ask, undefined, "2030-07-01")!.yes, false);
+  assert.equal(kevOutcome(ask, { added: "2030-05-01" } as never, "2030-05-02")!.yes, true);
+  assert.equal(kevOutcome(ask, { added: "2030-06-02" } as never, "2030-07-01")!.yes, false);
 });

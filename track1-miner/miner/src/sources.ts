@@ -177,7 +177,7 @@ export const ENDPOINT_SOURCES: Record<string, string[]> = {
   "/crypto-price": ["bitstamp", "coinbase", "ecb", "frankfurter"],
   "/stock-price": ["bitstamp", "coinbase", "coingecko", "coinpaprika", "ecb", "frankfurter", "nasdaq", "sec", "yahoo"],
   "/cross-chain": ["1rpc", "4byte", "blockscout", "chain-rpcs", "coingecko", "drpc", "ensideas", "flashbots", "layerzero", "merkle", "openchain", "publicnode", "solana-rpc"],
-  "/event-outcome": ["bitstamp", "clinicaltrials", "coinbase", "ecb", "espn", "frankfurter", "groq", "manifold", "nominatim", "nyfed", "openfda", "polymarket", "usgs", "wikidata", "workers-ai"],
+  "/event-outcome": ["bitstamp", "cisa-kev", "clinicaltrials", "coinbase", "ecb", "epss", "espn", "frankfurter", "groq", "manifold", "nominatim", "nyfed", "ofac-list", "openfda", "polymarket", "usgs", "wikidata", "workers-ai"],
   "/url-scan": ["dns-resolvers"],
   "/web-search": ["bitstamp", "clinicaltrials", "coinbase", "ebi", "ecb", "endoflife", "frankfurter", "google-news", "groq", "hn-algolia", "ncbi", "nyfed", "openfda", "tech-docs", "wikidata", "wikipedia", "workers-ai"],
   "/sentiment": ["groq", "workers-ai"],
