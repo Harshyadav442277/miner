@@ -43,10 +43,11 @@ test("a ship prefix does not clear a listed vessel (production, 2026-12-26)", ()
 
 test("the end of an ordinary company's name does not leave it uncleared; words of a request before a name still do", async () => {
   const reads = fiveReads();
-  reads[0]!.parties.push(party("PACIFIC OCEAN SHIPPING LIMITED"), party("DW CAPITAL HOLDINGS PTE. LTD."), party("ROYAL SHIPPING AGENCY"), party("SECHIN, Igor", person));
+  reads[0]!.parties.push(party("PACIFIC OCEAN SHIPPING LIMITED"), party("DW CAPITAL HOLDINGS PTE. LTD."), party("ROYAL SHIPPING AGENCY"), party("SECHIN, Igor", person),
+    party("Amigo Amigo", { type: "individual", aliases: ["Marine"] }), party("MARINEX LIMITED"));
   const body = JSON.stringify(encodeIndex(reads, [], new Date().toISOString()));
   globalThis.fetch = (async (url: string) => (String(url).endsWith("sanctions-index.json") ? new Response(body, { status: 200 }) : new Response("", { status: 503 }))) as typeof globalThis.fetch;
-  for (const name of ["Blue Ocean Shipping LLC", "Northstar Capital Holdings Ltd"]) assert.equal((await screenSanctions("", name)).verdict, "no_match", name);
+  for (const name of ["Blue Ocean Shipping LLC", "Northstar Capital Holdings Ltd", "Opal Lantern Demo Marine Inc"])assert.equal((await screenSanctions("", name)).verdict, "no_match", name);
   for (const name of ["Payment To Royal Shipping Agency", "Kindly verify Igor Sechin", "Director Igor Sechin", "PAYMENT TO PACIFIC SECHIN IGOR"]) assert.notEqual((await screenSanctions("", name)).verdict, "no_match", name);
 });
 

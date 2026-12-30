@@ -839,7 +839,10 @@ async function screenParts(cleared: SanctionsResult, typed: string): Promise<San
     const stray = !part.name.includes(" ") && !part.titled;
     const word = part.name.toLowerCase();
     if (stray && (cleared.dob_year !== null || DESCRIPTORS.has(word) || GENERIC.has(word))) continue;
-    const r = await screenSubject({ name: part.name, dob_year: cleared.dob_year, kind: null, wallet: null }, typed, "");
+    // A part ending in a legal form is a company's, as when sent alone: "Opal Lantern Demo Marine Inc" was flagged for a
+    // person's one-word alias "Marine" (production, 2026-12-30).
+    const kind = kindOfName(part.name);
+    const r = await screenSubject({ name: part.name, dob_year: cleared.dob_year, kind: null, wallet: null, ...(kind ? { softKind: kind } : {}) }, typed, "");
     if (r.verdict !== "match" && r.verdict !== "possible_match") continue;
     if (stray && (r.verdict !== "match" || r.closest?.type === "individual" || (r.closest?.score ?? 0) < EXACT)) continue;
     if (stray && r.closest?.type === "vessel" && !SHIP_WORDS.test(typed)) continue;
@@ -857,7 +860,9 @@ async function screenParts(cleared: SanctionsResult, typed: string): Promise<San
     }
     // "Blue Ocean Shipping LLC" is one company's name, compared whole: that its last words are close to another company's name
     // (PACIFIC OCEAN SHIPPING LIMITED) says nothing about it, and left ordinary companies uncleared (2026-12-26).
-    if (part.loose && r.closest?.type !== "individual" && isWholeName(typed, part.name)) continue;
+    // Nor does a person's one-word alias, behind a company's legal form, say anything about it ("Marine Inc").
+    const aliasOnly = kind === "entity" && !/\s/.test(r.closest?.matched_name.trim() ?? "");
+    if (part.loose && (r.closest?.type !== "individual" || aliasOnly) && isWholeName(typed, part.name)) continue;
     review ??= { ...r, verdict: "unknown", confidence: 0, error: "needs_review",
       reason: `Not cleared: "${part.name}", the end of "${typed.slice(0, 120)}", is close to a listed party, and where the name starts ` +
         `cannot be told from this text. Review it, or send the name alone in the name parameter. ${r.reason}` };
