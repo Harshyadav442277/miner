@@ -139,6 +139,55 @@ async function policyRate(q: string, now: Date): Promise<EventOutcomeResult | nu
     `the ECB ${ask.rate === "mro" ? "main refinancing" : "deposit facility"} rate in force on ${ask.date} was ${value.toFixed(2)}% (from ${row.date}), ${value === ask.level ? "exactly" : value > ask.level ? "above" : "below"} ${ask.level.toFixed(2)}%.`);
 }
 
+export interface ChangeAsk { rate: "mro" | "dfr"; date: string; move: "up" | "down" | "any" | "none"; points: number | null; to: number | null }
+
+/** "Did the ECB raise its deposit facility rate on 17 December 2026?" Null for a level asked, a negation or no single day. Pure. */
+export function changeAsk(q: string): ChangeAsk | null {
+  if (!/\b(?:ecb|eurosystem|european central bank)\b/i.test(q) || /\bnot\b|n't\b/i.test(q) || policyAsk(q)) return null;
+  if (!/\b(?:rates?)\b/i.test(q)) return null;
+  const move = /\b(?:unchanged|hold|holds|held|keep|keeps|kept|leave|leaves|left)\b/i.test(q) ? "none"
+    : /\b(?:raise|raises|raised|hike|hikes|hiked|increase|increases|increased|lift|lifts|lifted)\b/i.test(q) ? "up"
+    : /\b(?:cut|cuts|lower|lowers|lowered|reduce|reduces|reduced|decrease|decreases|decreased)\b/i.test(q) ? "down"
+    : /\b(?:change|changes|changed|move|moves|moved)\b/i.test(q) ? "any" : null;
+  const days = datesIn(q);
+  if (!move || days.length !== 1) return null;
+  const bp = q.match(/\bby\s+(\d+(?:\.\d+)?)\s*(basis\s+points?|bps?\b|percentage\s+points?)/i);
+  const to = q.match(/\bto\s+(\d+(?:\.\d+)?)\s*(?:%|per\s?cent)/i);
+  return { rate: /main refinancing/i.test(q) ? "mro" : "dfr", date: days[0]!, move, points: bp ? Number(bp[1]) / (/percentage/i.test(bp[2]!) ? 1 : 100) : null, to: to ? Number(to[1]) : null };
+}
+
+/**
+ * The ECB table dates a change by when it takes effect, about six days after the decision, so a day asked about is
+ * matched with a change on it or 4 to 9 days later. Null while that window is still open and empty. Pure.
+ */
+export function changeOutcome(ask: ChangeAsk, rows: Array<{ date: string; dfr: number; mro: number | null }>, today: string): { yes: boolean; reason: string } | null {
+  if (ask.date > today || !rows.length || rows[rows.length - 1]!.date > ask.date) return null;
+  const gap = (d: string): number => Math.round((Date.parse(d) - Date.parse(ask.date)) / DAY_MS);
+  const name = ask.rate === "mro" ? "main refinancing" : "deposit facility";
+  const i = rows.findIndex((r) => gap(r.date) === 0 || (gap(r.date) >= 4 && gap(r.date) <= 9));
+  const after = i < 0 ? undefined : rows[i]![ask.rate], before = i < 0 ? undefined : rows[i + 1]?.[ask.rate];
+  if (i >= 0 && (typeof after !== "number" || typeof before !== "number")) return null;
+  const delta = i < 0 ? 0 : Number((after! - before!).toFixed(2));
+  if (i < 0 && gap(today) < 9) return null;
+  const level = i < 0 ? rows.find((r) => r.date <= ask.date)?.[ask.rate] : after;
+  if (typeof level !== "number") return null;
+  const moved = ask.move === "up" ? delta > 0 : ask.move === "down" ? delta < 0 : ask.move === "any" ? delta !== 0 : delta === 0;
+  const yes = moved && (ask.points === null || Math.abs(delta) === ask.points) && (ask.to === null || level === ask.to);
+  const said = delta === 0
+    ? `the ECB table lists no change to the ${name} rate taking effect on ${ask.date} or in the nine days after; it stood at ${level.toFixed(2)}%.`
+    : `the ECB ${name} rate was ${delta > 0 ? "raised" : "lowered"} from ${before!.toFixed(2)}% to ${level.toFixed(2)}% with effect from ${rows[i]!.date}; the ECB dates a change by when it takes effect, about six days after the decision.`;
+  return { yes, reason: said };
+}
+
+async function policyChange(q: string, now: Date): Promise<EventOutcomeResult | null> {
+  const ask = changeAsk(q);
+  if (!ask) return null;
+  const r = await fetch(ECB_PAGE, { signal: AbortSignal.timeout(TIMEOUT_MS) });
+  const rows = r.ok ? keyRates(await r.text()) : null;
+  const got = rows ? changeOutcome(ask, rows, now.toISOString().slice(0, 10)) : null;
+  return got ? settled(got.yes, "European Central Bank", ECB_PAGE, got.reason) : null;
+}
+
 export interface KevAsk { cve: string; by: string | null }
 
 /** "CVE-2021-44228 will be on CISA's KEV list by 15 December 2021." Pure. */
@@ -165,7 +214,7 @@ async function kevListing(q: string, now: Date): Promise<EventOutcomeResult | nu
 }
 
 export async function resolveFact(question: string, now: Date): Promise<EventOutcomeResult | null> {
-  for (const read of [quakeById, quakeByArea, policyRate, kevListing]) {
+  for (const read of [quakeById, quakeByArea, policyRate, policyChange, kevListing]) {
     const got = await read(question, now).catch(() => null);
     if (got) return got;
   }

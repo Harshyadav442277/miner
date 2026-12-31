@@ -1,3 +1,4 @@
+import { changeAsk, changeOutcome } from "../src/eventfacts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { placeNames, quakeAsk, quakeHits, rateAsk, resolveQuake } from "../src/eventrecords";
@@ -90,4 +91,15 @@ test("one named magnitude: close is Yes, a larger quake is never No", async () =
     assert.equal((await asked([7.5, 6.9])).outcome, "Yes");
     assert.equal((await asked([])).outcome, "No");
   } finally { globalThis.fetch = real; }
+});
+
+test("an ECB decision asked by its day is read from the change that takes effect after it", () => {
+  const rows = [{ date: "2026-12-23", dfr: 2.75, mro: 2.9 }, { date: "2026-09-16", dfr: 2.5, mro: 2.65 }, { date: "2024-06-12", dfr: 3.75, mro: 4.25 }, { date: "2023-09-20", dfr: 4, mro: 4.5 }];
+  const ask = (q: string) => changeOutcome(changeAsk(q)!, rows, "2026-12-31");
+  assert.equal(ask("Did the ECB raise its deposit facility rate on 17 December 2026?")!.yes, true);
+  assert.equal(ask("Did the ECB cut its deposit facility rate on 6 June 2024?")!.yes, true);
+  assert.equal(ask("Did the ECB raise its deposit facility rate on 5 November 2026?")!.yes, false);
+  assert.equal(ask("Did the ECB raise its deposit rate by 50 basis points on 17 December 2026?")!.yes, false);
+  assert.equal(changeOutcome(changeAsk("Did the ECB raise rates on 30 December 2026?")!, rows, "2026-12-31"), null);
+  assert.equal(changeAsk("Did the ECB not raise rates on 17 December 2026?"), null);
 });
