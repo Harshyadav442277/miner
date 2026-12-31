@@ -150,6 +150,9 @@ export function changeAsk(q: string): ChangeAsk | null {
     : /\b(?:cut|cuts|lower|lowers|lowered|reduce|reduces|reduced|decrease|decreases|decreased)\b/i.test(q) ? "down"
     : /\b(?:change|changes|changed|move|moves|moved)\b/i.test(q) ? "any" : null;
   const days = datesIn(q);
+  // "In June 2024" names the month the decision was taken: recall said the rate did not change that month (2026-12-31).
+  const month = days.length ? null : q.match(new RegExp(`\\b(?:in|during|at\\s+its)\\s+(${MONTH})\\s+(20\\d\\d)\\b`, "i"));
+  if (month) days.push(`${month[2]}-${String(new Date(`${month[1]} 1, 2000 UTC`).getUTCMonth() + 1).padStart(2, "0")}`);
   if (!move || days.length !== 1) return null;
   const bp = q.match(/\bby\s+(\d+(?:\.\d+)?)\s*(basis\s+points?|bps?\b|percentage\s+points?)/i);
   const to = q.match(/\bto\s+(\d+(?:\.\d+)?)\s*(?:%|per\s?cent)/i);
@@ -162,22 +165,27 @@ export function changeAsk(q: string): ChangeAsk | null {
  * guessed to be that day's: null. Null too while the window is still open and empty. Pure.
  */
 export function changeOutcome(ask: ChangeAsk, rows: Array<{ date: string; dfr: number; mro: number | null }>, today: string): { yes: boolean; reason: string } | null {
-  if (ask.date > today || !rows.length || rows[rows.length - 1]!.date > ask.date) return null;
-  const gap = (d: string): number => Math.round((Date.parse(d) - Date.parse(ask.date)) / DAY_MS);
+  const month = ask.date.length === 7;
+  // The last day asked about: the day itself, or the month's last.
+  const end = month ? new Date(Date.UTC(Number(ask.date.slice(0, 4)), Number(ask.date.slice(5)), 0)).toISOString().slice(0, 10) : ask.date;
+  if (ask.date > today || !rows.length || rows[rows.length - 1]!.date > end) return null;
+  const gap = (d: string): number => Math.round((Date.parse(d) - Date.parse(end)) / DAY_MS);
   const name = ask.rate === "mro" ? "main refinancing" : "deposit facility";
-  const thursday = new Date(`${ask.date}T00:00:00Z`).getUTCDay() === 4;
-  const i = rows.findIndex((r) => gap(r.date) === 0 || (thursday && gap(r.date) === 6));
-  if (i < 0 && rows.some((r) => gap(r.date) > 0 && gap(r.date) <= 9)) return null;
+  const thursday = new Date(`${end}T00:00:00Z`).getUTCDay() === 4;
+  const decided = (d: string): string => new Date(Date.parse(d) - 6 * DAY_MS).toISOString().slice(0, 7);
+  const i = rows.findIndex((r) => (month ? decided(r.date) === ask.date : gap(r.date) === 0 || (thursday && gap(r.date) === 6)));
+  if (!month && i < 0 && rows.some((r) => gap(r.date) > 0 && gap(r.date) <= 9)) return null;
   const after = i < 0 ? undefined : rows[i]![ask.rate], before = i < 0 ? undefined : rows[i + 1]?.[ask.rate];
   if (i >= 0 && (typeof after !== "number" || typeof before !== "number")) return null;
   const delta = i < 0 ? 0 : Number((after! - before!).toFixed(2));
   if (i < 0 && gap(today) < 9) return null;
-  const level = i < 0 ? rows.find((r) => r.date <= ask.date)?.[ask.rate] : after;
+  const level = i < 0 ? rows.find((r) => r.date <= end)?.[ask.rate] : after;
   if (typeof level !== "number") return null;
   const moved = ask.move === "up" ? delta > 0 : ask.move === "down" ? delta < 0 : ask.move === "any" ? delta !== 0 : delta === 0;
   const yes = moved && (ask.points === null || Math.abs(delta) === ask.points) && (ask.to === null || level === ask.to);
   const said = delta === 0
-    ? `the ECB table lists no change to the ${name} rate taking effect on ${ask.date} or in the nine days after; it stood at ${level.toFixed(2)}%.`
+    ? month ? `the ECB table lists no change to the ${name} rate decided in ${ask.date}; it stood at ${level.toFixed(2)}% at the month's end.`
+      : `the ECB table lists no change to the ${name} rate taking effect on ${ask.date} or in the nine days after; it stood at ${level.toFixed(2)}%.`
     : `the ECB ${name} rate was ${delta > 0 ? "raised" : "lowered"} from ${before!.toFixed(2)}% to ${level.toFixed(2)}% with effect from ${rows[i]!.date}; the ECB dates a change by when it takes effect, six days after a Thursday decision.`;
   return { yes, reason: said };
 }

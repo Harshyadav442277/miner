@@ -1,6 +1,7 @@
+import { malformedWallet } from "../src/mission-routes";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { policyAsk } from "../src/eventfacts";
+import { changeAsk, changeOutcome, policyAsk } from "../src/eventfacts";
 import { quakeAsk } from "../src/eventrecords";
 import { amendmentAsked } from "../src/filings";
 import { indicatorsAsked } from "../src/macro";
@@ -62,3 +63,24 @@ test("an amount sold is read when the token bought is named first", () => {
   assert.deepEqual("problem" in ask ? ask : [ask.from, ask.to, ask.amount, ask.chain], ["USDC", "WETH", "120", "base"]);
   assert.equal(("problem" in askedSwap("How much ETH do I need to sell to get 120 USDC?", "", "", "", "", "") ), true);
 });
+
+test("an ECB decision asked by its month is read from the table", () => {
+  const rows = [{ date: "2024-09-18", dfr: 3.5, mro: 3.65 }, { date: "2024-06-12", dfr: 3.75, mro: 4.25 }, { date: "2023-09-20", dfr: 4, mro: 4.5 }];
+  const ask = (q: string) => changeOutcome(changeAsk(q)!, rows, "2026-12-31");
+  assert.equal(ask("Did the ECB raise its deposit rate in June 2024?")!.yes, false);
+  assert.match(ask("Did the ECB raise its deposit rate in June 2024?")!.reason, /lowered from 4.00% to 3.75%/);
+  assert.equal(ask("Did the ECB cut its deposit rate in June 2024?")!.yes, true);
+  assert.equal(ask("Did the ECB cut its deposit rate in July 2024?")!.yes, false);
+  assert.equal(changeOutcome(changeAsk("Did the ECB cut rates in December 2026?")!, rows, "2026-12-03"), null);
+  assert.equal(changeAsk("Will rates fall in June 2024?"), null);
+});
+
+test("a malformed wallet is caught in a parameter or the question, and an address or a hash is not", () => {
+  const good = "0x098B716B8Aaf21512996dC57EB0615e2383E2f96";
+  assert.equal(malformedWallet("", "", "0xZZinvalid"), "0xZZinvalid");
+  assert.equal(malformedWallet("Screen wallet 0x1234abcd for me", ""), "0x1234abcd");
+  assert.equal(malformedWallet("", "Sberbank", "0x12345"), "0x12345");
+  assert.equal(malformedWallet(`Is ${good} listed? tx 0x${"a".repeat(64)}`, good), null);
+  assert.equal(malformedWallet("Is 0x Labs sanctioned?", "0x Labs"), null);
+});
+
