@@ -38,11 +38,13 @@ export interface MissionRoute {
 
 const WALLET_ADDRESS = /^0x[0-9a-f]{40}$/i;
 const hit = (verdict: string): boolean => verdict === "match" || verdict === "possible_match";
+const SEVERITY: Record<string, number> = { no_match: 0, unknown: 1, possible_match: 2, match: 3 };
 
-/** A 0x word, sent or written, that is no address: not 40 hex digits, and not the 64 of a transaction hash. Pure. */
+/** A 0x word, sent or written, that is no address. Only a word in the question may be a 64-digit transaction hash. Pure. */
 export function malformedWallet(question: string, ...sent: string[]): string | null {
-  const words = [...sent, ...(String(question ?? "").slice(0, 2_000).match(/\b0x[0-9a-z]{4,}\b/gi) ?? [])];
-  return words.find((w) => /^0x[0-9a-z]{4,}$/i.test(w) && !WALLET_ADDRESS.test(w) && !/^0x[0-9a-f]{64}$/i.test(w)) ?? null;
+  const bad = (w: string): boolean => /^0x[0-9a-z]{4,}$/i.test(w) && !WALLET_ADDRESS.test(w);
+  const written = String(question ?? "").slice(0, 2_000).match(/\b0x[0-9a-z]{4,}\b/gi) ?? [];
+  return sent.find(bad) ?? written.find((w) => bad(w) && !/^0x[0-9a-f]{64}$/i.test(w)) ?? null;
 }
 
 export const MISSION_ROUTES: Record<string, MissionRoute> = {
@@ -52,16 +54,18 @@ export const MISSION_ROUTES: Record<string, MissionRoute> = {
     run: async (q, p) => {
       const name = p("name").trim(), wallet = p("wallet").trim();
       let r = await screenSanctions(q, name || wallet);
-      // Both sent: a listed wallet must not be hidden by a clean name.
-      if (name && WALLET_ADDRESS.test(wallet)) {
-        const w = await screenSanctions(q, wallet);
-        if (hit(w.verdict)) r = w;
+      let unread: string | null = null;
+      // Every wallet sent is screened, in any format: a listed or unread one must not hide behind a clean name.
+      if (wallet) {
+        const w = name ? await screenSanctions(q, wallet) : r;
+        if (w.subject_type !== "wallet" && !hit(w.verdict)) unread = wallet;
+        else if (SEVERITY[w.verdict]! > SEVERITY[r.verdict]!) r = w;
       }
       // A malformed address read as a name answered "No match", which reads as a cleared wallet (2026-12-31). A hit stands.
-      const bad = malformedWallet(q, name, wallet);
+      const bad = unread ?? malformedWallet(q, name, wallet);
       if (bad && !hit(r.verdict)) {
         return { verdict: "unknown", confidence: 0, error: "invalid_wallet",
-          reason: `"${bad.slice(0, 60)}" is not a wallet address: one is 0x followed by 40 hexadecimal characters. It was not screened, so this request is not cleared.` };
+          reason: `"${bad.slice(0, 60)}" was not recognised as a wallet address (an EVM one is 0x followed by 40 hexadecimal characters). It was not screened, so this request is not cleared.` };
       }
       return sanctionsIntentFields(r);
     },

@@ -84,3 +84,9 @@ test("a malformed wallet is caught in a parameter or the question, and an addres
   assert.equal(malformedWallet("Is 0x Labs sanctioned?", "0x Labs"), null);
 });
 
+test("a 64-digit value sent as the wallet is not taken for a transaction hash", () => {
+  const hash = `0x${"a".repeat(64)}`;
+  assert.equal(malformedWallet("", "Acme Bakery", hash), hash);
+  assert.equal(malformedWallet(`Screen Acme Bakery, paid in ${hash}`, "Acme Bakery"), null);
+});
+
