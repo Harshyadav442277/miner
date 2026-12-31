@@ -207,3 +207,10 @@ test("an amount to receive is refused, never quoted as an amount to sell", () =>
   assert.deepEqual(code("Get the best route for 900 USDC into LINK"), ["USDC", "LINK", "900"]);
   assert.deepEqual(code("", "WBTC/USDC", "3 WBTC"), ["WBTC", "USDC", "3"]);
 });
+
+test("an exact amount to receive beside another amount to sell is said, not silently dropped", () => {
+  const ask = askedSwap("I need to buy exactly 5000 USDC with WETH", "WETH/USDC", "", "", "1", "ethereum");
+  assert.equal("problem" in ask ? null : ask.notQuoted, "5000 USDC");
+  const plain = askedSwap("swap 1 ETH for USDC", "ETH/USDC", "", "", "1", "ethereum");
+  assert.equal("problem" in plain ? "" : plain.notQuoted, undefined);
+});

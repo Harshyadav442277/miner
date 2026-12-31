@@ -1,7 +1,7 @@
 /** What a swap question asks for: the amount, the two tokens and the chain. Pure. */
 import { CHAINS } from "./swap-quotes";
 
-export interface SwapAsk { chain: string; from: string; to: string; /** Units of the sold token, as decimal text. */ amount: string; amountStated: boolean }
+export interface SwapAsk { chain: string; from: string; to: string; /** Units of the sold token, as decimal text. */ amount: string; amountStated: boolean; /** An amount asked to be received, beside a different one sent to sell. */ notQuoted?: string }
 export type SwapProblem = { problem: string; code: string };
 
 const NAMES: Record<string, string> = {
@@ -115,5 +115,7 @@ export function askedSwap(question: string, pairParam: string, fromParam: string
   const missing = [from, to].find((t) => !CHAINS[chain]!.tokens[t]);
   if (missing) return { code: "unsupported_token", problem: `${missing === "WETH" ? "ETH" : missing} is not one of the tokens quoted on ${chain} here: ${supported(chain)}.` };
   if (amount !== null && !/[1-9]/.test(amount)) return { code: "invalid_amount", problem: "The amount to sell is zero. Send a positive amount." };
-  return { chain, from, to, amount: amount ?? "1", amountStated: amount !== null };
+  const wanted = receivedAmount(question, "", to);
+  const notQuoted = wanted && token(wanted.split(" ").pop()!) === to ? { notQuoted: wanted } : {};
+  return { chain, from, to, amount: amount ?? "1", amountStated: amount !== null, ...notQuoted };
 }
