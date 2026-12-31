@@ -187,7 +187,8 @@ const FIRST_TRY_MS = 6_000;
 /** How long each try may take, given what the first one used; 0 when a second cannot run. Pure. */
 export function tryBudget(timeoutMs: number, retry: boolean, usedMs = 0): { first: number; second: number } {
   const first = retry ? Math.min(timeoutMs, FIRST_TRY_MS) : timeoutMs;
-  const again = Math.min(3_000, BUDGET_MS - usedMs - 500);
+  // All that is left: a 3 s cap cut off a retry after a fast reset, though these hosts can take 8 s.
+  const again = BUDGET_MS - usedMs - 500;
   return { first, second: retry && again >= 2_000 ? again : 0 };
 }
 

@@ -167,8 +167,9 @@ test("an unreachable host is said to be unreachable before how to check it (live
 });
 
 test("the first handshake leaves room for a second", () => {
-  assert.deepEqual(tryBudget(9_000, true), { first: 6_000, second: 3_000 });
-  assert.equal(tryBudget(9_000, true, 6_000).second, 3_000);
+  assert.equal(tryBudget(9_000, true).first, 6_000);
+  assert.equal(tryBudget(9_000, true, 100).second, 9_400);
+  assert.equal(tryBudget(9_000, true, 6_000).second, 3_500);
   assert.equal(tryBudget(9_000, true, 9_000).second, 0);
   assert.deepEqual(tryBudget(5_000, false), { first: 5_000, second: 0 });
 });
