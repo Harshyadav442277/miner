@@ -37,6 +37,8 @@ export interface MissionRoute {
 }
 
 const WALLET_ADDRESS = /^0x[0-9a-f]{40}$/i;
+/** A wallet as compared: without a scheme such as "bitcoincash:" and without case. Pure. */
+const bare = (w: string): string => w.trim().replace(/^[a-z]+:/i, "").toLowerCase();
 const hit = (verdict: string): boolean => verdict === "match" || verdict === "possible_match";
 const SEVERITY: Record<string, number> = { no_match: 0, unknown: 1, possible_match: 2, match: 3 };
 
@@ -55,13 +57,12 @@ export const MISSION_ROUTES: Record<string, MissionRoute> = {
       const name = p("name").trim(), wallet = p("wallet").trim();
       let r = await screenSanctions(q, name || wallet);
       let unread: string | null = null;
-      // Every wallet sent is screened, in any format: a listed or unread one must not hide behind a clean name.
+      // A wallet sent is screened with the question and alone, and the more serious result of all of them stands. Unless the
+      // whole value is one address that was screened, nothing is cleared: a list of what junk looks like kept missing some.
       if (wallet) {
-        const w = name ? await screenSanctions(q, wallet) : r;
-        // Judged on the parameter alone: with the question beside it, a clean address written there made junk read as a wallet.
         const alone = await screenSanctions("", wallet);
-        if ((alone.subject_type !== "wallet" || /[\s,;|]/.test(wallet)) && !hit(w.verdict) && !hit(alone.verdict)) unread = wallet;
-        else if (SEVERITY[w.verdict]! > SEVERITY[r.verdict]!) r = w;
+        for (const s of [name ? await screenSanctions(q, wallet) : r, alone]) if (SEVERITY[s.verdict]! > SEVERITY[r.verdict]!) r = s;
+        if (alone.subject_type !== "wallet" || bare(String(alone.subject ?? "")) !== bare(wallet)) unread = wallet;
       }
       // A malformed address read as a name answered "No match", which reads as a cleared wallet (2026-12-31). A hit stands.
       const bad = unread ?? malformedWallet(q, name, wallet);

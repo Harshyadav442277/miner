@@ -96,3 +96,12 @@ test("an unreadable wallet parameter is not cleared by a clean address written i
   assert.equal(r.verdict, "unknown");
 });
 
+test("only a wallet value that is one whole address can be cleared", async () => {
+  const a = "0x742d35Cc6634C0532925a3b844Bc454e4438f44e";
+  const verdict = async (wallet: string) => {
+    const sent: Record<string, string> = { name: "Acme Bakery", wallet };
+    return ((await MISSION_ROUTES["/sanctions-screen"]!.run("", (...n) => sent[n[0]!] ?? "")) as { verdict: string }).verdict;
+  };
+  for (const wallet of [`${a}.junk`, `${a}/${a}`, `junk-${a}`, `${a}+x`]) assert.equal(await verdict(wallet), "unknown", wallet);
+});
+
