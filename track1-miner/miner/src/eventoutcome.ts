@@ -705,7 +705,9 @@ export async function resolveEvent(question: string, now = new Date()): Promise<
     // A quake's size, place and day are read from the catalogue or not at all: from memory, "no magnitude 7 within
     // 500 km of Tokyo in January 2024" was answered of the month of the Noto earthquake.
     const measured = /\b(?:earth)?quake\b/i.test(q) && /\b(?:magnitude|M)\s*\d/i.test(q);
-    const said = who || measured || (namesFutureYear(q, now) && !context) ? null : await recall(q, now, started);
+    // An ECB rate figure is read from the ECB's table or not at all: recall put 3.50% and 3.75% in one answer (2026-12-31).
+    const official = /\b(?:ecb|european central bank)\b/i.test(q) && /\brate\b/i.test(q) && /\d\s*(?:%|per\s?cent)/i.test(q);
+    const said = who || measured || official || (namesFutureYear(q, now) && !context) ? null : await recall(q, now, started);
     const recalled = said && ahead && said.answer === "no" ? null : said;
     if (context && recalled?.answer !== "yes") return { verdict: "unresolved", confidence: 0.7, outcome: null, market: null, event: q, source: context.source, reason: `${context.reason}${marketNote}` };
     if (recalled && recalled.answer !== "unresolved") {

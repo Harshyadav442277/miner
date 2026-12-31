@@ -88,6 +88,12 @@ const FORM = /\b(10-K|10-Q|8-K|20-F|6-K|40-F|S-1|S-3|S-4|F-1|DEF\s?14A|13F-HR|11
 const FORM_D = /\bform\s+D(\/A)?(?![\w-])/i;
 /** Forms 3, 4 and 5 (insider holdings and trades), filed under the issuer as well. A digit, so read only as "Form 4". */
 const FORM_INSIDER = /\bform\s+([345])(\/A)?(?![\w-])/i;
+/** "A 10-K amendment", "an amended 10-Q": the /A form, which a plain 10-K does not satisfy (2026-12-31). Pure. */
+export function amendmentAsked(form: string, q: string): boolean {
+  const f = form.replace(/\s+/g, "\\s?");
+  return new RegExp(`\\b${f}\\s+amendments?\\b|\\bamended\\s+${f}\\b|\\bamendments?\\s+(?:to|of)\\s+(?:(?:a|an|the|its)\\s+)?(?:\\d{4}\\s+)?${f}\\b`, "i").test(q);
+}
+
 /** A filing of the form asked. Form D counts its amendments: a fund files one D, then a D/A each year. Pure. */
 export const isForm = (filed: string, asked: string): boolean => filed === asked || (/^[D345]$/.test(asked) && filed === `${asked}/A`);
 
@@ -156,7 +162,7 @@ export function filingAsk(question: string, companyParam = "", formParam = "", n
   const forms = formParam.trim() ? [] : formsListed(q);
   const ended = periodEnded(asked) ?? periodEnded(periodParam);
   const until_day = asOf(asked);
-  const named = forms.length ? null : fm ? `${fm[1]!.toUpperCase().replace(/\s+/g, " ").replace(/^DEF\s?14A$/, "DEF 14A")}${fm[2] ? "/A" : ""}` : null;
+  const named = forms.length ? null : fm ? `${fm[1]!.toUpperCase().replace(/\s+/g, " ").replace(/^DEF\s?14A$/, "DEF 14A")}${fm[2] || amendmentAsked(fm[1]!, q) ? "/A" : ""}` : null;
   // Form D (exempt offerings) is a single letter, so it is read only as "form D" or a bare "D" parameter.
   const dm = fm ? null : formParam.match(/^\s*D(\/A)?\s*$/i) ?? `${companyParam} ${q}`.match(FORM_D);
   const insider = fm ? null : formParam.match(/^\s*([345])(\/A)?\s*$/i) ?? `${companyParam} ${q}`.match(FORM_INSIDER);

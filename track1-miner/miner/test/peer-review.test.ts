@@ -1,0 +1,64 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { policyAsk } from "../src/eventfacts";
+import { quakeAsk } from "../src/eventrecords";
+import { amendmentAsked } from "../src/filings";
+import { indicatorsAsked } from "../src/macro";
+import { phaseTrialsAsked, phaseTrialsAnswer } from "../src/phase-trials";
+import { paperTitle } from "../src/papers";
+import { exactFirst, sanctionsSentence } from "../src/sanctions-answer";
+import { askedSwap } from "../src/swap-ask";
+import type { Trial } from "../src/trial-record";
+
+// Cases from a peer review of 31 December, each with one that must not match.
+test("an ECB level asked exactly is a level", () => {
+  assert.equal(policyAsk("Was the ECB deposit facility rate exactly 3.75% on June 12 2024?")!.op, "=");
+  assert.equal(policyAsk("Was the ECB deposit facility rate 3.75% on June 12 2024?"), null);
+});
+
+test("an amendment is asked only when the words say so", () => {
+  assert.equal(amendmentAsked("10-K", "Did IBM file a 10-K amendment in 2024?"), true);
+  assert.equal(amendmentAsked("10-Q", "Has Tesla filed an amended 10-Q this year?"), true);
+  assert.equal(amendmentAsked("10-K", "Did IBM file a 10-K in 2024, and was there any amendment?"), false);
+  assert.equal(amendmentAsked("10-K", "Did IBM file a 10-K after the amendment to its bylaws?"), false);
+});
+
+test("trial questions keep their phase however it is asked", () => {
+  assert.deepEqual(phaseTrialsAsked("phase 3 trials of lecanemab for Alzheimer disease")!.phases, ["3"]);
+  assert.deepEqual(phaseTrialsAsked("Which phase two trials tested lecanemab for Alzheimer disease?")!.phases, ["2"]);
+  assert.equal(phaseTrialsAsked("Can you list phase III studies testing donanemab in early Alzheimer disease?")!.phases[0], "3");
+  assert.equal(phaseTrialsAsked("List phase 3 trials of lecanemab for Alzheimer disease including their NCT IDs.")!.words, "lecanemab Alzheimer disease");
+  assert.equal(phaseTrialsAsked("phases of the moon and trials of patience"), null);
+});
+
+test("a trial that does not name the drug is not listed for it", () => {
+  const trial = (id: string, title: string, drug: string): Trial => ({ id, title, acronym: null, phase: "Phase 3", status: "completed", conditions: ["Alzheimer disease"], interventions: [drug], sponsor: "x", results_posted: false } as unknown as Trial);
+  const got = phaseTrialsAnswer("s", { words: "donanemab Alzheimer", phases: ["3"], status: null }, 2, [trial("NCT1", "Tributyrin in Alzheimer", "tributyrin"), trial("NCT2", "Donanemab in early Alzheimer", "donanemab")]);
+  assert.deepEqual(got.trials.map((t) => t.id), ["NCT2"]);
+});
+
+test("the entry spelt as asked leads, and a near spelling says it is not exact", () => {
+  const hit = (name: string, score: number) => ({ list: "OFAC SDN", name, matched_name: name, score, type: "entity" });
+  assert.equal(exactFirst([hit("BANK MELLI IRAN ZAO", 1), hit("BANK MELLI IRAN", 1)], "Bank Melli Iran")[0]!.name, "BANK MELLI IRAN");
+  const body = (subject: string, score: number) => ({ verdict: "match", subject, matches: [hit("BANK MELLI IRAN ZAO", score)] });
+  assert.match(sanctionsSentence(body("BANK MELLI IRANX", 0.987))!, /not an exact match/);
+  assert.doesNotMatch(sanctionsSentence(body("Bank Melli Iran ZAO", 1))!, /not an exact match/);
+});
+
+test("a quake anywhere needs no place, and a place still wins over 'anywhere'", () => {
+  assert.equal(quakeAsk("Did a magnitude 8 or larger earthquake occur worldwide on March 11, 2011?")!.place, "");
+  assert.equal(quakeAsk("Did a magnitude 7 or greater earthquake hit anywhere in Japan in 2024?")!.place, "Japan");
+  assert.equal(quakeAsk("Did a magnitude 7 or greater earthquake happen in 2024?"), null);
+});
+
+test("growth of an economy is GDP growth, and a paper title stops before the question about its DOI", () => {
+  assert.deepEqual(indicatorsAsked("How fast did Brazil's economy grow in 2021?"), ["gdp_growth"]);
+  assert.deepEqual(indicatorsAsked("Is the economy class fare rising?"), []);
+  assert.equal(paperTitle("Who wrote Attention Is All You Need and what is its DOI?"), "Attention Is All You Need");
+});
+
+test("an amount sold is read when the token bought is named first", () => {
+  const ask = askedSwap("How much ETH can I get selling 120 USDC on Base?", "", "", "", "", "");
+  assert.deepEqual("problem" in ask ? ask : [ask.from, ask.to, ask.amount, ask.chain], ["USDC", "WETH", "120", "base"]);
+  assert.equal(("problem" in askedSwap("How much ETH do I need to sell to get 120 USDC?", "", "", "", "", "") ), true);
+});

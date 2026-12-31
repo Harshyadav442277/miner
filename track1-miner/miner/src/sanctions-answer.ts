@@ -51,6 +51,20 @@ function coverage(b: Record<string, unknown>): string | null {
 /** A hit at the match threshold, or an entry that shares another full name with one (sanctions.ts `sharedNames`). */
 const sureHit = (m: Hit): boolean => (typeof m.score === "number" && m.score >= 0.95) || m.shared_name === true;
 
+const spelt = (s: unknown): string => str(s).normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+const speltAs = (m: Hit, subject: string): boolean => [m.name, m.matched_name].some((n) => spelt(n) === spelt(subject));
+/** A word asked that no name of the entry has: "IRANX". A listed name with more words ("Vladimir Vladimirovich PUTIN") is not this. */
+const misspelt = (m: Hit, subject: string): boolean => spelt(subject).split(" ").some((w) => ![m.name, m.matched_name].some((n) => spelt(n).split(" ").includes(w)));
+
+/**
+ * The hits with one spelt exactly as asked first: "Bank Melli Iran" led with "BANK MELLI IRAN ZAO", an alias of another
+ * entry, while the entry of that very name came second (2026-12-31). Order only: no hit is added, dropped or rescored. Pure.
+ */
+export function exactFirst(hits: Hit[], subject: string): Hit[] {
+  const i = hits.findIndex((m) => speltAs(m, subject) && sureHit(m) && m.dob_check !== "differs");
+  return i > 0 ? [hits[i]!, ...hits.slice(0, i), ...hits.slice(i + 1)] : hits;
+}
+
 /** The sentence for a name screen: the decision first, then what matched what, or what was searched and not found. Pure. */
 export function sanctionsSentence(b: Record<string, unknown>): string | null {
   const verdict = str(b.verdict);
@@ -65,7 +79,7 @@ export function sanctionsSentence(b: Record<string, unknown>): string | null {
     return `No match: "${subject}" was not found on the ${series(names.map(spoken), "or")} list${names.length > 1 ? "s" : ""} (${searched}). No other list was screened.`;
   }
   if ((verdict !== "match" && verdict !== "possible_match") || wallet) return null;
-  const hits = (Array.isArray(b.matches) ? b.matches : []) as Hit[];
+  const hits = exactFirst((Array.isArray(b.matches) ? b.matches : []) as Hit[], subject);
   const hit = hits[0];
   const list = str(hit?.list);
   const listed = str(hit?.matched_name) || str(hit?.name);
@@ -83,7 +97,9 @@ export function sanctionsSentence(b: Record<string, unknown>): string | null {
       return `"${str(near.matched_name) || str(near.name)}" on the ${spoken(l)} list${near.dob_check === "differs" ? " (its birth year differs)" : ""}`;
     });
     const review = rest.length ? ` To review: ${series(rest, "and")}.` : "";
-    return `Match: "${subject}" matches ${entry}${also.length ? `, and the ${series(also.map(spoken), "and")} list${also.length > 1 ? "s" : ""}` : ""}.${review} A name match alone does not establish identity.`;
+    // A near spelling is a match to check, not the name asked: "BANK MELLI IRANX" read as listed under that name (2026-12-31).
+    const near = score !== null && score < 1 && hits.every((m) => misspelt(m, subject)) ? " The spelling differs, so this is not an exact match." : "";
+    return `Match: "${subject}" matches ${entry}${also.length ? `, and the ${series(also.map(spoken), "and")} list${also.length > 1 ? "s" : ""}` : ""}.${near}${review} A name match alone does not establish identity.`;
   }
   // Why a hit is only possible: the birth year given differs from the listed one, or only part of a listed name matched.
   const years = Array.isArray(hit.dob_years) ? hit.dob_years.join(" or ") : "";
@@ -117,13 +133,13 @@ function askedLists(b: Record<string, unknown>): { lead: string; on?: true } | n
   const asked = Array.isArray(b.requested_lists) ? b.requested_lists.map(str) : [];
   const hits = (Array.isArray(b.matches) ? b.matches : []) as Hit[];
   if (b.subject_type === "wallet" || (verdict !== "match" && verdict !== "possible_match") || !asked.length || !hits.length) return null;
-  const there = hits.find((m) => asked.includes(str(m.list)) && sameParty(hits[0]!, m));
+  const there = exactFirst(hits, str(b.subject) || str(b.name)).find((m) => asked.includes(str(m.list)) && sameParty(hits[0]!, m));
   if (!there) return null;
   const sure = sureHit(there) && there.dob_check !== "differs" && verdict === "match";
   const several = Array.isArray(b.also_screened) && b.also_screened.length > 0;
   const entry = str(there.matched_name) || str(there.name);
   return { ...(several ? {} : { on: true as const }),
-    lead: `${sure ? "Listed" : "Possibly listed"}: "${str(b.subject) || str(b.name)}" has the entry "${entry}" on the ${spoken(str(there.list))} list. ` };
+    lead: `${!sure ? "Possibly listed" : typeof there.score === "number" && there.score < 1 && misspelt(there, str(b.subject) || str(b.name)) ? "Listed under a near spelling" : "Listed"}: "${str(b.subject) || str(b.name)}" has the entry "${entry}" on the ${spoken(str(there.list))} list. ` };
 }
 
 /** A listing as served: a name repeated, an empty field and "no birth year was given" say nothing. Pure. */

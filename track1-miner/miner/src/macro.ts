@@ -87,7 +87,7 @@ export function indicatorsAsked(text: string): Indicator[] {
   if (/\b(?:cpi|inflation|consumer\s+prices?|hicp|price\s+index)\b/i.test(s.replace(/\bcore\s+(?:cpi|inflation)\b/gi, ""))) out.push("cpi");
   if (/\b(?:unemployment|jobless)\b/i.test(s)) out.push("unemployment");
   if (/\b(?:policy|interest|deposit(?:\s+facility)?|refinanc\w*|bank|repo|key|base|cash)\s+rates?\b|\b(?:fed(?:eral)?\s+funds|target\s+range|fomc)\b/i.test(s)) out.push("policy_rate");
-  if (/\bgdp\b[^.?]*\b(?:growth|grew|grow|growing|expand\w*|contract\w*)\b|\b(?:growth|grew|grow)\b[^.?]*\bgdp\b|\beconomic\s+growth\b/i.test(s)) out.push("gdp_growth");
+  if (/\bgdp\b[^.?]*\b(?:growth|grew|grow|growing|expand\w*|contract\w*)\b|\b(?:growth|grew|grow)\b[^.?]*\bgdp\b|\beconomic\s+growth\b|\beconomy\s+(?:grow|grew|grown|expand(?:ed)?|shrink|shrank|shrunk|contract(?:ed)?)\b/i.test(s)) out.push("gdp_growth");
   else if (/\bgdp\b|\bgross\s+domestic\s+product\b/i.test(s)) out.push("gdp");
   // "What share of the population is unemployed?" asks for the rate, so this is read only when nothing else is.
   if (!out.length && /\bpopulation\b|\bhow many people live\b/i.test(s)) out.push("population");

@@ -40,7 +40,15 @@ export const MISSION_ROUTES: Record<string, MissionRoute> = {
   "/sanctions-screen": {
     what: "A sanctions screening",
     params: ["name", "wallet"],
-    run: (q, p) => screenSanctions(q, p("name", "wallet")).then(sanctionsIntentFields),
+    run: (q, p) => {
+      const given = p("name", "wallet").trim();
+      // "0xZZinvalid" was screened as a name and answered "No match", which reads as a cleared wallet (2026-12-31).
+      if (/^0x[0-9a-z]{4,}$/i.test(given) && !/^0x[0-9a-f]{40}$/i.test(given)) {
+        return Promise.resolve({ verdict: "unknown", confidence: 0, error: "invalid_wallet",
+          reason: `"${given.slice(0, 60)}" is not a wallet address: one is 0x followed by 40 hexadecimal characters. Nothing was screened, so this is not a clearance.` });
+      }
+      return screenSanctions(q, given).then(sanctionsIntentFields);
+    },
   },
   "/company-registry": {
     what: "A company register lookup",

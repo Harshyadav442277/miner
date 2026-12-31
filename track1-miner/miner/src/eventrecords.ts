@@ -113,8 +113,10 @@ export function quakeAsk(q: string): QuakeAsk | null {
   const day = on ? isoDay(on[2]!, on[3]!, on[4]!) : null;
   if (on && day) return { ...size, radiusKm: null, place: on[1]!.trim(), start: day, end: day };
   const when = period(q);
-  const place = when ? placeNamed(q.replace(when.said, " ")) : null;
-  return when && place ? { ...size, radiusKm: null, place, start: when.start, end: when.end, loose: true } : null;
+  const named = when ? placeNamed(q.replace(when.said, " ")) : null;
+  // No place, only "worldwide": every quake of the size counts, and the place is left empty.
+  const place = named ?? (/\b(?:worldwide|anywhere|globally|in\s+the\s+world|on\s+earth)\b/i.test(q) ? "" : null);
+  return when && place !== null ? { ...size, radiusKm: null, place, start: when.start, end: when.end, loose: true } : null;
 }
 
 interface Feature { properties?: { mag?: number; place?: string; time?: number } }
@@ -128,7 +130,7 @@ export function placeNames(place: string, name: string): boolean {
 
 /** The catalogue events that fit: all within the radius asked, or those whose USGS place names it. Pure. */
 export function quakeHits(ask: QuakeAsk, features: Feature[]): Feature[] {
-  if (ask.radiusKm !== null) return features;
+  if (ask.radiusKm !== null || ask.place === "") return features;
   const town = ask.place.split(",")[0]!.trim();
   return features.filter((f) => placeNames(f.properties?.place ?? "", town));
 }
@@ -189,6 +191,6 @@ export async function resolveQuake(q: string, now: Date): Promise<EventOutcomeRe
     reason: hit
       ? `${word}: the USGS lists a magnitude ${hit.mag} quake, ${hit.place}, ${stamp(hit.time)} UTC.`
       : ask.loose
-        ? `${word}: the USGS catalogue lists no quake of magnitude ${size} anywhere ${span}, so none in ${ask.place}.`
+        ? `${word}: the USGS catalogue lists no quake of magnitude ${size} anywhere ${span}, so none${ask.place ? ` in ${ask.place}` : ""}.`
         : `${word}: the USGS catalogue lists no quake of magnitude ${size} ${where} ${span}.` };
 }

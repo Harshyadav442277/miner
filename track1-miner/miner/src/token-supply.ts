@@ -289,7 +289,7 @@ async function readAsked(question: string, tokenParam: string, chainParam: strin
   const now = new Date(), year = when?.match(/\b(?:19|20)\d\d\b/)?.[0], month = when?.match(/\b([A-Z][a-z]{2})[a-z]*\b/)?.[1];
   const current = year === String(now.getUTCFullYear()) && !/\d{4}-\d{2}/.test(when!) && (!month || month === now.toUTCString().slice(8, 11));
   const dated = when && !current && when !== now.toISOString().slice(0, 10) ? when : undefined;
-  const interval = question.match(/\b(?:between|from)\s+blocks?\s+(\d[\d,]*)\s+(?:and|to|through|until)\s+(?:block\s+)?(\d[\d,]*)/i);
+  const interval = question.match(/\b(?:between|from)\s+(?:(?:ethereum|base|arbitrum|polygon|optimism|mainnet)\s+)?blocks?\s+(\d[\d,]*)\s+(?:and|to|through|until)\s+(?:block\s+)?(\d[\d,]*)/i);
   if (interval) {
     const from = Number(interval[1]!.replace(/,/g, "")), to = Number(interval[2]!.replace(/,/g, ""));
     // "USDC supply change between blocks …" names no address: the listed contract is the one meant.
@@ -300,6 +300,10 @@ async function readAsked(question: string, tokenParam: string, chainParam: strin
         { chain, error: "invalid_supply_window" });
     }
     return supplyChange(chain, address, from, to, urls, named !== null);
+  }
+  if (past === null && /\b(?:how\s+much|did|has|have)\b[^?]{0,100}\b(?:chang(?:e|ed)|differ(?:ed)?|grow|grown|grew|increased?|decreased?|rise|risen|rose|fall|fallen|fell|shrink|shrank|shrunk)\b|\b(?:change|difference)\s+(?:in|of)\b|\bsupply\s+change\b/i.test(question)) {
+    return empty("insufficient_input", "A change in supply is read between two blocks, and two block numbers were not read from this request, so no change is given; the current supply would be a different figure. Ask, for example, how much it changed between blocks 21000000 and 21000100.",
+      { chain, token_address: token, error: "invalid_supply_window" });
   }
   if (dated && past === null) {
     return empty("unknown", `Supply is read at a block, and "${dated}" was not turned into one, so no figure is given; the current supply would be a different figure. Name the block number, or ask for the current supply.`,

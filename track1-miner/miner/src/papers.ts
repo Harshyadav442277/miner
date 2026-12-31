@@ -278,7 +278,7 @@ export function paperTitle(text: string): string | null {
  * capitalised words counts, so "Who wrote about graph networks?" stays a topic. Pure.
  */
 function askedTitle(s: string): string | null {
-  const m = s.match(/^\s*(?:who\s+(?:wrote|authored|published)|who\s+(?:are|were)\s+the\s+(?:(?:first|last|lead|senior)(?:\s+and\s+(?:first|last|senior))?\s+)?authors?\s+of|when\s+was|what(?:\s+is|'s)\s+the\s+doi\s+(?:of|for))\s+(?:the\s+)?((?:(?:\d{4}\s+)?(?:research\s+)?(?:paper|article|study|preprint)\s+)?)(?:(?:titled|called|entitled)\s+)?(.+?)(?:\s+(?:paper|article))?(?:\s*,?\s+and\s+(?:when|in\s+what|what\s+year|where|who)\b.*|\s+(?:first\s+)?(?:published|released|written))?\s*\?*\s*$/i);
+  const m = s.match(/^\s*(?:who\s+(?:wrote|authored|published)|who\s+(?:are|were)\s+the\s+(?:(?:first|last|lead|senior)(?:\s+and\s+(?:first|last|senior))?\s+)?authors?\s+of|when\s+was|what(?:\s+is|'s)\s+the\s+doi\s+(?:of|for))\s+(?:the\s+)?((?:(?:\d{4}\s+)?(?:research\s+)?(?:paper|article|study|preprint)\s+)?)(?:(?:titled|called|entitled)\s+)?(.+?)(?:\s+(?:paper|article))?(?:\s*,?\s+and\s+(?:when|in\s+what|what\s+year|where|who|what(?:\s+is|'s|\s+was)\s+(?:its|the)\s+doi)\b.*|\s+(?:first\s+)?(?:published|released|written))?\s*\?*\s*$/i);
   const title = m?.[2]?.replace(/^["'‘“]|["'’”]$/g, "").trim();
   if (!title || title.length < 6) return null;
   // In quotation marks it is a title however it is capitalised: "Highly accurate protein structure prediction with AlphaFold"

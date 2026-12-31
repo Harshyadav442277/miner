@@ -38,7 +38,7 @@ export function periodIn(text: string): string[] {
   return year ? [`${year}-01-01`, `${year}-12-31`] : [];
 }
 
-export interface Condition { field: "magnitude" | "depth"; op: ">" | ">=" | "<" | "<="; level: number }
+export interface Condition { field: "magnitude" | "depth"; op: ">" | ">=" | "<" | "<=" | "="; level: number }
 
 /** "magnitude exceeded 6.1 and depth was at most 35 km", "magnitude 5.5 or above". Pure. */
 export function quakeConditions(q: string): Condition[] {
@@ -53,8 +53,8 @@ export function quakeConditions(q: string): Condition[] {
   return out.filter((c, i) => out.findIndex((d) => d.field === c.field && d.op === c.op && d.level === c.level) === i);
 }
 
-const holds = (v: number, c: Condition): boolean => (c.op === ">" ? v > c.level : c.op === ">=" ? v >= c.level : c.op === "<" ? v < c.level : v <= c.level);
-const said = (c: Condition): string => `${c.field} ${({ ">": "above", ">=": "at least", "<": "below", "<=": "at most" })[c.op]} ${c.level}${c.field === "depth" ? " km" : ""}`;
+const holds = (v: number, c: Condition): boolean => (c.op === ">" ? v > c.level : c.op === ">=" ? v >= c.level : c.op === "<" ? v < c.level : c.op === "=" ? v === c.level : v <= c.level);
+const said = (c: Condition): string => `${c.field} ${({ ">": "above", ">=": "at least", "<": "below", "<=": "at most", "=": "exactly" })[c.op]} ${c.level}${c.field === "depth" ? " km" : ""}`;
 
 export interface AreaAsk { minMagnitude: number; radiusKm: number; place: string; latitude: number | null; longitude: number | null; start: string; end: string }
 
@@ -114,17 +114,17 @@ async function quakeByArea(q: string, now: Date): Promise<EventOutcomeResult | n
     : `the USGS catalogue lists no quake of magnitude ${ask.minMagnitude} or more within ${ask.radiusKm} km of ${ask.place} ${span}.`);
 }
 
-export interface PolicyAsk { rate: "mro" | "dfr"; date: string; op: ">" | ">=" | "<" | "<="; level: number }
+export interface PolicyAsk { rate: "mro" | "dfr"; date: string; op: ">" | ">=" | "<" | "<=" | "="; level: number }
 
 /** "was the interest rate on the main refinancing operations … at or above 4.10% on 25 May 2023?" Pure. */
 export function policyAsk(q: string): PolicyAsk | null {
   if (!/\b(?:ecb|eurosystem|european central bank)\b/i.test(q)) return null;
   const rate = /main refinancing/i.test(q) ? "mro" : /deposit (?:facility|rate)/i.test(q) ? "dfr" : null;
-  const m = q.match(/\b(at or above|at or below|at least|at most|above|below|over|under)\s+(\d+(?:\.\d+)?)\s*(?:%|per\s?cent)/i);
+  const m = q.match(/\b(at or above|at or below|at least|at most|above|below|over|under|exactly|equal to)\s+(\d+(?:\.\d+)?)\s*(?:%|per\s?cent)/i);
   const date = datesIn(q)[0];
   if (!rate || !m || !date) return null;
   const w = m[1]!.toLowerCase();
-  return { rate, date, op: w === "at or above" || w === "at least" ? ">=" : w === "at or below" || w === "at most" ? "<=" : w === "above" || w === "over" ? ">" : "<", level: Number(m[2]) };
+  return { rate, date, op: w === "at or above" || w === "at least" ? ">=" : w === "at or below" || w === "at most" ? "<=" : w === "above" || w === "over" ? ">" : w === "exactly" || w === "equal to" ? "=" : "<", level: Number(m[2]) };
 }
 
 async function policyRate(q: string, now: Date): Promise<EventOutcomeResult | null> {

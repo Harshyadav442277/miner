@@ -1,3 +1,4 @@
+import { knownToken } from "./known-tokens";
 import { walletQuantity } from "./wallet-rpc";
 
 // Issuer sources verified 2026-09-11 IST:
@@ -106,6 +107,9 @@ export async function tokenBalances(
   return Promise.all(symbols.map(async symbol => {
     const contract = symbol === "USDC" ? USDC[chain] : symbol === "USDT" && chain === "ethereum"
       ? "0xdac17f958d2ee523a2206206994597c13d831ec7" : undefined;
+    // DAI, WETH and the rest of the token table were refused as "not supported on this chain" (2026-12-31).
+    const listed = contract ? null : knownToken(chain, symbol);
+    if (listed) return erc20Balance(urls, listed, address, timeoutMs, symbol, tag);
     if (!contract) return { symbol, contract: null, amount: null, error: "unsupported_token" };
     const raw = await walletQuantity(urls, "eth_call", [{
       to: contract, data: `0x70a08231${address.slice(2).toLowerCase().padStart(64, "0")}`,

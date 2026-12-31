@@ -8,12 +8,12 @@ import type { ResearchResult } from "./research";
 
 export interface PhaseAsk { words: string; phases: string[]; status: "completed" | "under way" | null; count?: boolean }
 
-const N = "(?:[1-4]|IV|I{1,3})[ab]?";
+const N = "(?:[1-4]|IV|I{1,3}|one|two|three|four)[ab]?";
 const PHASE = String.raw`phase\s+(${N}(?:\s*(?:\/|-|–|,|and|or)\s*(?:phase\s+)?${N})*)`;
 const KIND = String.raw`(?:(?:clinical|randomi[sz]ed|controlled|human|pivotal)\s+)*(?:trials|studies)`;
-const OPEN = String.raw`^(?:please\s+)?(?:what|which|how\s+many|list|find|show(?:\s+me)?|give\s+me|are\s+there|have\s+there\s+been|were\s+there)\b`;
+const OPEN = String.raw`^(?:please\s+)?(?:(?:(?:can|could|would)\s+you\s+(?:please\s+)?)?(?:what|which|how\s+many|list|find|show(?:\s+me)?|give\s+me|are\s+there|have\s+there\s+been|were\s+there)\b|(?=phase\s))`;
 /** The phase before "trials", or after the subject: "Which trials of X are in phase 3?" */
-const BEFORE = new RegExp(String.raw`${OPEN}((?:\s+[a-z-]+){0,5}?)\s+${PHASE}\s+${KIND}\b(.*)$`, "i");
+const BEFORE = new RegExp(String.raw`${OPEN}((?:\s+[a-z-]+){0,5}?)(?:\s+|(?<![\s\S]))${PHASE}\s+${KIND}\b(.*)$`, "i");
 const AFTER = new RegExp(String.raw`${OPEN}((?:\s+[a-z-]+){0,3}?)\s+${KIND}\b(.*?)\b(?:are|is|were|reached|have\s+reached)\s+(?:now\s+|currently\s+)?(?:in|at)?\s*${PHASE}\s*[?.]*$`, "i");
 /** A filter the registry search is not given here: a year, a result, a place in a sequence. */
 const UNREAD = /\b(?:(?:19|20)\d\d|since|before|after|during|fail(?:ed|s)?|succeed\w*|success\w*|positive|negative|latest|largest|biggest|first|most|why|show(?:n|ed|s)?|found|find|compare\w*|versus|vs|not|without|except)\b/i;
@@ -21,11 +21,14 @@ const FILLER = new Set(("a an the any all of for in on with and or to by have ha
   + "individuals treatment treating treat therapy use using used testing test tested tests evaluating evaluate evaluated investigating investigate investigated examining examine examined study studying studied "
   + "assessing assess assessed exploring explored looking at involving involve involved exist registered listed run conducted done completed complete finished recruiting ongoing active under way clinical").split(" "));
 
-const ROMAN: Record<string, string> = { i: "1", ii: "2", iii: "3", iv: "4" };
+const ROMAN: Record<string, string> = { i: "1", ii: "2", iii: "3", iv: "4", one: "1", two: "2", three: "3", four: "4" };
+/** A drug by its name's ending: a trial that does not name it is not a trial of it. */
+const DRUG = /^[a-z]{4,}(?:mab|nib|tide|statin|vir|cept|cel|mycin|zole|pril|sartan|gliflozin|gliptin)$/i;
 const phasesOf = (s: string): string[] => [...new Set((s.match(new RegExp(`\\b${N}\\b`, "gi")) ?? []).map((x) => x.toLowerCase().replace(/[ab]$/, "")).map((x) => ROMAN[x] ?? x))];
 
 export function phaseTrialsAsked(question: string): PhaseAsk | null {
-  const q = question.trim();
+  // "… including their NCT IDs" says what to print, and was searched for as words of the record (2026-12-31).
+  const q = question.trim().replace(/[\s,]{0,5}(?:\b(?:including|with|and\s+give|give)\b[^.?]{0,20}\bNCT\s*(?:IDs?|numbers?|identifiers?)\b)[^.?]*(?=[.?]*$)/i, "");
   const before = BEFORE.exec(q);
   const after = before ? null : AFTER.exec(q);
   const [lead, phase, rest] = before ? [before[1]!, before[2]!, before[3]!] : after ? [after[1]!, after[3]!, after[2]!] : ["", "", ""];
@@ -46,6 +49,14 @@ export function phaseQuery(ask: PhaseAsk): string {
 
 export function phaseTrialsAnswer(subject: string, ask: PhaseAsk, total: number, trials: Trial[], now = new Date()): ResearchResult {
   const kind = `${ask.status ? `${ask.status} ` : ""}Phase ${ask.phases.join(" or ")}`;
+  const drugs = ask.words.split(" ").filter((w) => DRUG.test(w)).map((w) => w.toLowerCase());
+  if (drugs.length && trials.length) {
+    // The registry matches words anywhere in a record: a tributyrin trial was given as one of donanemab (2026-12-31).
+    const names = (t: Trial): boolean => { const s = `${t.title} ${t.acronym ?? ""} ${(t.interventions ?? []).join(" ")}`.toLowerCase(); return drugs.some((d) => s.includes(d)); };
+    const of = trials.filter(names);
+    // The total stays the registry's own count of the words.
+    trials = of;
+  }
   if (!trials.length) {
     return { subject, trials: [], citations: [], verdict: "no_evidence", confidence: 0.6, brief: `ClinicalTrials.gov returned no ${kind} trial for these words.`,
       reason: `ClinicalTrials.gov returned no ${kind} trial whose record holds all of the words "${ask.words}". That is one registry searched by those words; it does not show that no such trial exists elsewhere or under another name.` };

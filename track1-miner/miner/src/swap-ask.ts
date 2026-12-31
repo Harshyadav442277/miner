@@ -99,6 +99,11 @@ export function askedSwap(question: string, pairParam: string, fromParam: string
     const bare = new RegExp(`\\b(?:swap|sell|selling|trade|convert|exchange|exchanging|route)\\s+(?:for\\s+|from\\s+)?${WORD}\\s*(?:to|into|for|->|→|/)\\s*${WORD}\\b`, "i").exec(question);
     if (bare && !from && !to) { from = token(bare[1]!); to = token(bare[2]!); if (!from || !to) unknown ??= !from ? bare[1] : bare[2]; }
   }
+  // "How much ETH can I get selling 120 USDC?": the token bought is named before the amount sold.
+  if (!from && !to) {
+    const sale = /\bhow\s+(?:much|many)\s+([A-Za-z]{2,10})\s+(?:can|could|would|will|do|does)\s+(?:i|we|you|one)\s+(?:get|receive)\s+(?:by\s+|if\s+(?:i|we)\s+)?(?:selling|sell|swapping|swap|trading|for|from)\s+(\d[\d,_]{0,19}(?:\.\d{1,18})?)\s+([A-Za-z]{2,10})\b/i.exec(question);
+    if (sale && token(sale[1]!) && token(sale[3]!)) { from = token(sale[3]!); to = token(sale[1]!); amount ??= decimalText(sale[2]!); unknown = undefined; }
+  }
   // "How much USDC would I get for 2 ETH?" beside pair=ETH/USDC: the amount is there, in the token sold.
   if (from && to && amount === null) {
     const said = [...question.matchAll(new RegExp(`(?<![\\w.])${AMOUNT}\\s+${WORD}\\b`, "gi"))];

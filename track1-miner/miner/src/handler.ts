@@ -350,7 +350,8 @@ function sendAnswer(res: ServerResponse, _question: string, body: unknown): void
 function firstValue(url: URL, ...names: string[]): string {
   for (const n of names) {
     const v = url.searchParams.get(n);
-    if (v !== null && v.trim().length > 0) return v;
+    // Typographic quotes are read as plain ones: "Brazil’s GDP" named no country (2026-12-31).
+    if (v !== null && v.trim().length > 0) return v.replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"');
   }
   return "";
 }
@@ -924,7 +925,9 @@ function route(req: IncomingMessage, res: ServerResponse): void {
         verdict: "unknown",
         confidence: 0,
         reason:
-          "No wallet address was supplied with this request, so no balance could be read. " +
+          (/^0x0{40}$/.test(addressParam)
+            ? "The zero address in the address parameter is read as no wallet named; to read its balance, name it in the query. "
+            : "No wallet address was supplied with this request, so no balance could be read. ") +
           "Supply a 20-byte EVM address such as 0x742d35Cc6634C0532925a3b844Bc454e4438f44e, " +
           "and name a chain such as Base or Arbitrum.",
         error: "invalid_address",
