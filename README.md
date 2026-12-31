@@ -43,6 +43,14 @@ Twenty-one capabilities are at most nineteen services, and a strict reviewer may
 share resolvers. `/hashprice`, `/swap-route`, `/vuln-triage` and `/email-security` are new since 17 December 2026; the others existed before and were extended.
 "Not yet" means no one but the author has tested the change.
 
+## What the node's own validation says
+
+[`/api/miners/7187`](https://devnode.telegraphprotocol.com/api/miners/7187), read 31 December: of the 21 claimed Intents, 5 are approved, 9 were never
+graded (no request was asked) and 7 are rejected: swap route, hashprice, vulnerability triage, email security, sanctions, security review and event outcome.
+All stay routable. The seven were graded between 25 December 21:55 and 26 December 02:22 UTC, on the build deployed on 25 December at 16:21 UTC. That build did
+not yet serve swap route, hashprice, vulnerability triage or email security: they reached production on 26 December at 03:22 UTC. The other three have been
+changed since. The node has not graded any of the seven again.
+
 ## Call it
 
 ```bash
@@ -119,7 +127,7 @@ This repository has no licence file.
 - `/storm-alert` reads official warnings in the United States only. Elsewhere it grades MET Norway's forecast.
 - `/weather-forecast` counts days in UTC. It also serves current temperature, which is not entered: out-of-range coordinates got a value for the wrong place.
 - `/swap-route` is a read-only quote for an amount to sell. It sends nothing and does not ask market makers.
-- `/hashprice` is gross: no pool fee. Its first sentence gives the hashprice; the answer on profit is in `machine` and `reason`.
+- `/hashprice` is gross: no pool fee. A profit question or a stated claim is answered in the first sentence; a claim is tested only when both units are written.
 - `/macro` takes one country a request. Outside the US, the UK and the euro area its figures are annual.
 - `/sec-filings` needs the company's name spelt right. Annual figures were not tested.
 
