@@ -58,10 +58,14 @@ const misspelt = (m: Hit, subject: string): boolean => spelt(subject).split(" ")
 
 /**
  * The hits with one spelt exactly as asked first: "Bank Melli Iran" led with "BANK MELLI IRAN ZAO", an alias of another
- * entry, while the entry of that very name came second (2026-12-31). Order only: no hit is added, dropped or rescored. Pure.
+ * entry, while the entry of that very name came second (2026-12-31). Order only, and only between organisations or
+ * vessels on one list: a person's namesake is another party, and must not take the lead. Pure.
  */
 export function exactFirst(hits: Hit[], subject: string): Hit[] {
-  const i = hits.findIndex((m) => speltAs(m, subject) && sureHit(m) && m.dob_check !== "differs");
+  const lead = hits[0];
+  if (!lead || str(lead.type) === "individual" || speltAs(lead, subject)) return hits;
+  const i = hits.findIndex((m) => speltAs(m, subject) && str(m.type) === str(lead.type) && str(m.list) === str(lead.list)
+    && typeof m.score === "number" && m.score >= Number(lead.score ?? 0) && sureHit(m) && m.dob_check !== "differs");
   return i > 0 ? [hits[i]!, ...hits.slice(0, i), ...hits.slice(i + 1)] : hits;
 }
 
@@ -157,8 +161,12 @@ function compact(m: unknown): unknown {
  * `matches`, `lists_checked`, `lists_not_checked` and the reads stay: a compliance caller acts on them, and a screen that hides
  * which lists were not read is unsafe. The body itself when it has no screening result to restate. Pure.
  */
-export function sanctionsAnswer(b: Record<string, unknown>): Record<string, unknown> {
-  if (b.error || typeof b.matched !== "boolean" || typeof b.checked_at !== "string") return b;
+export function sanctionsAnswer(body: Record<string, unknown>): Record<string, unknown> {
+  if (body.error || typeof body.matched !== "boolean" || typeof body.checked_at !== "string") return body;
+  // Ordered once, so the sentence, `matches`, `closest` and the short reply's one entry name the same lead.
+  const given = (Array.isArray(body.matches) ? body.matches : []) as Hit[];
+  const ordered = body.subject_type === "wallet" ? given : exactFirst(given, str(body.subject) || str(body.name));
+  const b: Record<string, unknown> = ordered === given ? body : { ...body, matches: ordered, closest: ordered[0] };
   // A wallet match keeps its own sentence, which already names the listed owner.
   const sentence = sanctionsSentence(b) ?? (b.subject_type === "wallet" && b.matched ? str(b.answer) : null);
   if (!sentence) return b;

@@ -7,7 +7,7 @@ import { amendmentAsked } from "../src/filings";
 import { indicatorsAsked } from "../src/macro";
 import { phaseTrialsAsked, phaseTrialsAnswer } from "../src/phase-trials";
 import { paperTitle } from "../src/papers";
-import { exactFirst, sanctionsSentence } from "../src/sanctions-answer";
+import { exactFirst, sanctionsAnswer, sanctionsSentence } from "../src/sanctions-answer";
 import { askedSwap } from "../src/swap-ask";
 import type { Trial } from "../src/trial-record";
 
@@ -94,6 +94,10 @@ test("an unreadable wallet parameter is not cleared by a clean address written i
   const sent: Record<string, string> = { name: "Acme Bakery", wallet: "notawallet" };
   const r = (await MISSION_ROUTES["/sanctions-screen"]!.run("Screen Acme Bakery and wallet 0x742d35Cc6634C0532925a3b844Bc454e4438f44e", (...n) => sent[n[0]!] ?? "")) as { verdict: string };
   assert.equal(r.verdict, "unknown");
+  // The control: an unread list also answers "unknown", so a clean whole address has to be cleared.
+  sent.wallet = "0x742d35Cc6634C0532925a3b844Bc454e4438f44e";
+  const clean = (await MISSION_ROUTES["/sanctions-screen"]!.run("", (...n) => sent[n[0]!] ?? "")) as { verdict: string };
+  assert.equal(clean.verdict, "no_match");
 });
 
 test("only a wallet value that is one whole address can be cleared", async () => {
@@ -102,6 +106,16 @@ test("only a wallet value that is one whole address can be cleared", async () =>
     const sent: Record<string, string> = { name: "Acme Bakery", wallet };
     return ((await MISSION_ROUTES["/sanctions-screen"]!.run("", (...n) => sent[n[0]!] ?? "")) as { verdict: string }).verdict;
   };
+  assert.equal(await verdict(a), "no_match");
   for (const wallet of [`${a}.junk`, `${a}/${a}`, `junk-${a}`, `${a}+x`]) assert.equal(await verdict(wallet), "unknown", wallet);
+});
+
+test("the sentence, the matches and the closest entry name the same lead", () => {
+  const hit = (id: string, name: string, matched: string) => ({ list: "OFAC SDN", id, name, matched_name: matched, score: 1, type: "entity" });
+  const got = sanctionsAnswer({ matched: true, verdict: "match", subject: "Bank Melli Iran", name: "Bank Melli Iran", checked_at: "2026-12-31T00:00:00Z",
+    matches: [hit("25419", "MB BANK", "BANK MELLI IRAN ZAO"), hit("25578", "BANK MELLI IRAN", "BANK MELLI IRAN")], closest: hit("25419", "MB BANK", "BANK MELLI IRAN ZAO") }) as { answer: string; matches: { id: string }[]; closest: { name: string } };
+  assert.equal(got.matches[0]!.id, "25578");
+  assert.match(got.answer, /reference 25578/);
+  assert.equal(got.closest.name, "BANK MELLI IRAN");
 });
 
