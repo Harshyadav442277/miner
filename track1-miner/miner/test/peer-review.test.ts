@@ -1,4 +1,4 @@
-import { malformedWallet } from "../src/mission-routes";
+import { malformedWallet, MISSION_ROUTES } from "../src/mission-routes";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { changeAsk, changeOutcome, policyAsk } from "../src/eventfacts";
@@ -88,5 +88,11 @@ test("a 64-digit value sent as the wallet is not taken for a transaction hash", 
   const hash = `0x${"a".repeat(64)}`;
   assert.equal(malformedWallet("", "Acme Bakery", hash), hash);
   assert.equal(malformedWallet(`Screen Acme Bakery, paid in ${hash}`, "Acme Bakery"), null);
+});
+
+test("an unreadable wallet parameter is not cleared by a clean address written in the question", async () => {
+  const sent: Record<string, string> = { name: "Acme Bakery", wallet: "notawallet" };
+  const r = (await MISSION_ROUTES["/sanctions-screen"]!.run("Screen Acme Bakery and wallet 0x742d35Cc6634C0532925a3b844Bc454e4438f44e", (...n) => sent[n[0]!] ?? "")) as { verdict: string };
+  assert.equal(r.verdict, "unknown");
 });
 

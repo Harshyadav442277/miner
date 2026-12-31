@@ -58,7 +58,9 @@ export const MISSION_ROUTES: Record<string, MissionRoute> = {
       // Every wallet sent is screened, in any format: a listed or unread one must not hide behind a clean name.
       if (wallet) {
         const w = name ? await screenSanctions(q, wallet) : r;
-        if (w.subject_type !== "wallet" && !hit(w.verdict)) unread = wallet;
+        // Judged on the parameter alone: with the question beside it, a clean address written there made junk read as a wallet.
+        const alone = await screenSanctions("", wallet);
+        if ((alone.subject_type !== "wallet" || /[\s,;|]/.test(wallet)) && !hit(w.verdict) && !hit(alone.verdict)) unread = wallet;
         else if (SEVERITY[w.verdict]! > SEVERITY[r.verdict]!) r = w;
       }
       // A malformed address read as a name answered "No match", which reads as a cleared wallet (2026-12-31). A hit stands.
