@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { quakeAsk, quakeHits, rateAsk, resolveQuake } from "../src/eventrecords";
+import { placeNames, quakeAsk, quakeHits, rateAsk, resolveQuake } from "../src/eventrecords";
 import { conditionHolds, restateEvent } from "../src/eventoutcome";
 import type { Game } from "../src/scoreboard";
 
@@ -42,5 +42,37 @@ test("a quake elsewhere in the same country leaves a town question open; none at
   try {
     assert.equal(await asked(["192 km ENE of Nagqu, China"]), null);
     assert.equal(await asked(["Tonga"]), "No");
+  } finally { globalThis.fetch = real; }
+});
+
+test("a quake asked in plain words is read", () => {
+  const japan = { minMagnitude: 7, radiusKm: null, place: "Japan", start: "2024-01-01", end: "2024-01-31", loose: true };
+  assert.deepEqual(quakeAsk("A magnitude 7 or greater earthquake struck Japan in January 2024."), japan);
+  assert.deepEqual(quakeAsk("USGS records a magnitude 7 or greater earthquake in Japan between 1 January 2024 and 31 January 2024."), japan);
+  assert.deepEqual(quakeAsk("Did a magnitude 7.5 earthquake hit Japan on January 1, 2024?"),
+    { minMagnitude: 7.3, maxMagnitude: 7.7, radiusKm: null, place: "Japan", start: "2024-01-01", end: "2024-01-01", loose: true });
+  assert.equal(quakeAsk("Was there an earthquake of at least magnitude 6 in Taiwan in 2024?")!.minMagnitude, 6);
+  assert.equal(quakeAsk("An earthquake of magnitude 5 or less hit Japan in 2024."), null);
+});
+
+test("a place is matched as whole words", () => {
+  assert.equal(placeNames("12 km S of Bucharest, Romania", "Oman"), false);
+  assert.equal(placeNames("10 km N of Raton, New Mexico", "Mexico"), false);
+  assert.equal(placeNames("Somalia", "Mali"), false);
+  assert.equal(placeNames("2024 Noto Peninsula, Japan Earthquake", "Japan"), true);
+});
+
+test("a plain question is never answered No while other quakes of that size are listed", async () => {
+  const real = globalThis.fetch;
+  const asked = async (places: string[]) => {
+    globalThis.fetch = (async () => new Response(JSON.stringify({ features: places.map((place) => ({ properties: { mag: 7.8, place, time: 0 } })) }))) as typeof fetch;
+    return (await resolveQuake("Did a magnitude 7 or greater earthquake hit Turkey in February 2023?", new Date("2026-12-31T00:00:00Z")))!;
+  };
+  try {
+    const miss = await asked(["Kahramanmaras earthquake sequence"]);
+    assert.equal(miss.outcome, null);
+    assert.match(miss.reason, /Kahramanmaras/);
+    assert.equal((await asked(["Pazarcik, Turkey"])).outcome, "Yes");
+    assert.equal((await asked([])).outcome, "No");
   } finally { globalThis.fetch = real; }
 });
