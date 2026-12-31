@@ -448,6 +448,17 @@ export function sameParty(party: string, winner: string): boolean | null {
   return a.some((x) => w.includes(x)) ? null : false;
 }
 
+/**
+ * Whether a market is about the side the question asks about. "Will Argentina win against France …?" settled Yes was
+ * reported as Yes to "Did France win …?" (2026-12-31). A question or market that names no winning side passes. Pure.
+ */
+export function aboutSameSide(question: string, market: string): boolean {
+  const asked = /^(?:[^:]{0,80}:\s*)?(?:did|has|have|will)\s+(?:the\s+)?([^?]{1,80}?)\s+(?:win|won|beat|defeat)\b/i.exec(question.slice(0, 400))?.[1];
+  const named = /^(?:[^:]{0,60}:\s*)?(?:will\s+|did\s+)?(?:the\s+)?([^?]{1,80}?)\s+(?:to\s+)?(?:win|wins|won|beat|beats|defeat|defeats)\b/i.exec(market.slice(0, 400))?.[1];
+  if (!asked || !named) return true;
+  return !/\b(?:or|not|neither)\b/i.test(named) && sameParty(asked, named) === true;
+}
+
 /** A yes or no from a recorded winner list, or null when a name only partly matches. Pure. */
 export function recordAnswer(party: string, winners: string[]): boolean | null {
   const names = winners.map((w) => w.replace(/\s*\([^()]*\)$/, ""));
@@ -654,7 +665,7 @@ export async function resolveEvent(question: string, now = new Date()): Promise<
   // answer it: once "prediction market" stopped being refused (report F9), "who
   // won the 2022 FIFA World Cup?" settled against Manifold's "Will a previous host
   // of the FIFA World Cup win the 2022 FIFA World Cup?" and reported Yes.
-  const pool = [...(pm ?? []), ...(mf ?? [])].filter((c) => (!who || namedWinner(c) !== null) && datesAgree(q, c, now));
+  const pool = [...(pm ?? []), ...(mf ?? [])].filter((c) => (!who || namedWinner(c) !== null) && datesAgree(q, c, now) && aboutSameSide(q, foldCountries(c.question)));
   const best = bestMatch(q, pool);
   // A finished event with no settled market still has a recorded result.
   if (who && (!best || !best.c.settled)) {

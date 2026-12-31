@@ -1,3 +1,4 @@
+import { aboutSameSide } from "../src/eventoutcome";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -168,4 +169,12 @@ test("without a key the route answers as before: no market found", async () => {
   } finally {
     globalThis.fetch = real;
   }
+});
+
+test("a market about the other side does not answer whether this one won", () => {
+  const market = "Will Argentina win against France the Final of the 2022 FIFA World Cup?";
+  assert.equal(aboutSameSide("Did France win the 2022 FIFA World Cup final?", market), false);
+  assert.equal(aboutSameSide("Did Argentina win the 2022 FIFA World Cup final?", market), true);
+  assert.equal(aboutSameSide("Did the Philadelphia Eagles win Super Bowl LIX?", "Will the Eagles win Super Bowl LIX?"), true);
+  assert.equal(aboutSameSide("Did the ECB cut rates?", market), true);
 });
