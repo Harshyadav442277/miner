@@ -50,7 +50,7 @@ test("a quake asked in plain words is read", () => {
   assert.deepEqual(quakeAsk("A magnitude 7 or greater earthquake struck Japan in January 2024."), japan);
   assert.deepEqual(quakeAsk("USGS records a magnitude 7 or greater earthquake in Japan between 1 January 2024 and 31 January 2024."), japan);
   assert.deepEqual(quakeAsk("Did a magnitude 7.5 earthquake hit Japan on January 1, 2024?"),
-    { minMagnitude: 7.3, maxMagnitude: 7.7, radiusKm: null, place: "Japan", start: "2024-01-01", end: "2024-01-01", loose: true });
+    { minMagnitude: 7.3, named: 7.5, radiusKm: null, place: "Japan", start: "2024-01-01", end: "2024-01-01", loose: true });
   assert.equal(quakeAsk("Was there an earthquake of at least magnitude 6 in Taiwan in 2024?")!.minMagnitude, 6);
   assert.equal(quakeAsk("An earthquake of magnitude 5 or less hit Japan in 2024."), null);
 });
@@ -73,6 +73,21 @@ test("a plain question is never answered No while other quakes of that size are 
     assert.equal(miss.outcome, null);
     assert.match(miss.reason, /Kahramanmaras/);
     assert.equal((await asked(["Pazarcik, Turkey"])).outcome, "Yes");
+    assert.equal((await asked([])).outcome, "No");
+  } finally { globalThis.fetch = real; }
+});
+
+test("one named magnitude: close is Yes, a larger quake is never No", async () => {
+  const real = globalThis.fetch;
+  const asked = async (mags: number[]) => {
+    globalThis.fetch = (async () => new Response(JSON.stringify({ features: mags.map((mag) => ({ properties: { mag, place: "Noto Peninsula, Japan", time: 0 } })) }))) as typeof fetch;
+    return (await resolveQuake("Was there a magnitude 7 earthquake in Japan in January 2024?", new Date("2026-12-31T00:00:00Z")))!;
+  };
+  try {
+    const big = await asked([7.5]);
+    assert.equal(big.outcome, null);
+    assert.match(big.reason, /magnitude 7\.5 quake/);
+    assert.equal((await asked([7.5, 6.9])).outcome, "Yes");
     assert.equal((await asked([])).outcome, "No");
   } finally { globalThis.fetch = real; }
 });

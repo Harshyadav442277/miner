@@ -38,8 +38,8 @@ export async function resolveRate(q: string, now: Date): Promise<EventOutcomeRes
 
 export interface QuakeAsk {
   minMagnitude: number; start: string; end: string; place: string; radiusKm: number | null;
-  /** Set for one magnitude named without "or more": only quakes this close to it count. */
-  maxMagnitude?: number;
+  /** One magnitude named without "or more": a quake within 0.2 of it is a Yes, and a larger one is never a No. */
+  named?: number;
   /** Set for a question in plain words, whose place is only a name to look for: a miss never reads as "No". */
   loose?: boolean;
 }
@@ -106,7 +106,7 @@ export function quakeAsk(q: string): QuakeAsk | null {
   const exact = floor ? null : q.match(/\b(?:magnitude|M)[\s-]*(\d(?:\.\d+)?)(?![\d.])/i) ?? q.match(/\b(\d\.\d)[\s-]+magnitude\b/i);
   if (!floor && !exact) return null;
   const min = floor ? Number(floor[1]) : Math.round((Number(exact![1]) - 0.2) * 10) / 10;
-  const size = { minMagnitude: min, ...(exact ? { maxMagnitude: Math.round((Number(exact[1]) + 0.2) * 10) / 10 } : {}) };
+  const size = { minMagnitude: min, ...(exact ? { named: Number(exact[1]) } : {}) };
   const within = q.match(/\bwithin\s+(\d{1,4})\s*km\s+of\s+(.+?)\s+between\s+(\d{4}-\d\d-\d\d)\s+and\s+(\d{4}-\d\d-\d\d)\b/i);
   if (within) return { ...size, radiusKm: Number(within[1]), place: within[2]!.trim(), start: within[3]!, end: within[4]! };
   const on = q.match(/\b(?:north|south|east|west)[a-z-]*\s+of\s+(.+?)\s+on\s+(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})\b/i);
@@ -147,23 +147,29 @@ export async function resolveQuake(q: string, now: Date): Promise<EventOutcomeRe
     if (!at) return null;
     area = `&latitude=${at.latitude}&longitude=${at.longitude}&maxradiuskm=${ask.radiusKm}`;
   }
-  const ceiling = ask.maxMagnitude === undefined ? "" : `&maxmagnitude=${ask.maxMagnitude}`;
   let features: Feature[];
   try {
-    const r = await fetch(`${USGS}?format=geojson&starttime=${ask.start}&endtime=${after.toISOString().slice(0, 10)}&minmagnitude=${ask.minMagnitude}${ceiling}${area}&orderby=magnitude&limit=${PAGE}`,
+    const r = await fetch(`${USGS}?format=geojson&starttime=${ask.start}&endtime=${after.toISOString().slice(0, 10)}&minmagnitude=${ask.minMagnitude}${area}&orderby=magnitude&limit=${PAGE}`,
       { headers: { accept: "application/json" }, signal: AbortSignal.timeout(TIMEOUT_MS) });
     if (!r.ok) return null;
     features = ((await r.json()) as { features?: Feature[] }).features ?? [];
   } catch {
     return null;
   }
-  const hit = quakeHits(ask, features)[0]?.properties;
+  const hits = quakeHits(ask, features);
+  const top = ask.named === undefined ? Infinity : ask.named + 0.2;
+  const hit = hits.find((f) => (f.properties?.mag ?? 0) <= top + 1e-9)?.properties;
+  const larger = hit ? undefined : hits[0]?.properties;
   const open = after.getTime() > now.getTime();
   // A period still running can yet produce one, so only a hit settles it.
-  if (!hit && open) return null;
+  if (!hit && !larger && open) return null;
   const span = ask.start === ask.end ? `on ${ask.start} (UTC)` : `between ${ask.start} and ${ask.end} (UTC)`;
-  const size = ask.maxMagnitude === undefined ? `${ask.minMagnitude} or more` : `${ask.minMagnitude} to ${ask.maxMagnitude}`;
+  const size = `${ask.minMagnitude} or more`;
   const base = { market: null, event: null, venue: "USGS earthquake catalogue", play_money: false, source: USGS };
+  if (larger) {
+    return { ...base, verdict: "unresolved", confidence: 0.6, outcome: null,
+      reason: `The USGS lists a magnitude ${larger.mag} quake, ${larger.place}, ${stamp(larger.time)} UTC, which is larger than the ${ask.named} named; it lists none within 0.2 of ${ask.named} there ${span}.` };
+  }
   if (!hit && features.length) {
     // USGS names many quakes by sea, region or town alone, so a plain question's miss among other quakes settles nothing.
     if (ask.loose) {
