@@ -1,3 +1,4 @@
+import { testClaim } from "../src/hashprice";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { difficultyFromBits, subsidySats, type BlockRead } from "../src/btc-chain";
@@ -142,4 +143,13 @@ test("rewards that differ are a disagreement even on the same block", () => {
   const b: BlockRead = { source: "A", hash: HASH, height: 1, time: TIME, difficulty: 1, reward_sats: 5e9 };
   const r = stateHashprice(1, 10, [b, { ...b, source: "B", reward_sats: 5e9 - 1 }], null, false, null, { efficiency_j_per_th: null, power_usd_per_kwh: null });
   assert.equal(r.verdict, "sources_disagree");
+});
+
+test("a claim about what hashrate earns is tested only with both units written", () => {
+  assert.equal(testClaim("Verify the claim that one TH/s earns more than 1 BTC per day.", 50_170, 25.5)!.holds, false);
+  assert.equal(testClaim("Does 100 TH/s earn over 4000 sats a day?", 50_170, 25.5)!.holds, true);
+  assert.equal(testClaim("Is the hashprice above $20 per PH/s per day?", 50_170, 25.5)!.holds, true);
+  assert.equal(testClaim("Is a 21 J/TH miner profitable at over $0.08 per kWh a day?", 50_170, 25.5), null);
+  assert.equal(testClaim("Does one TH/s earn more than 1 per day?", 50_170, 25.5), null);
+  assert.equal(machineOf("21.5", "", "Electricity at 0.08 dollars per kWh").power_usd_per_kwh, 0.08);
 });

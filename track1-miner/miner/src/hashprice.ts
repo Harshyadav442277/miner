@@ -38,9 +38,11 @@ export interface HashpriceResult {
   btc_usd?: number | null;
   machine?: { efficiency_j_per_th: number; breakeven_usd_per_kwh: number; power_usd_per_kwh: number | null; margin_usd_per_ph_day: number | null };
   sources_agree?: boolean | null;
+  /** Set when the question claimed what an amount of hashrate earns in a day. */
+  claim_holds?: boolean;
   sources?: string[];
   formula: string;
-  verdict: "verified" | "single_source" | "sources_disagree" | "not_mined" | "insufficient_input" | "unknown";
+  verdict: "verified" | "single_source" | "sources_disagree" | "claim_false" | "not_mined" | "insufficient_input" | "unknown";
   confidence: number;
   reason: string;
   error?: string;
@@ -69,7 +71,8 @@ export function machineOf(efficiency: string, power: string, question: string): 
   const eff = /(\d+(?:\.\d+)?)/.exec(efficiency)?.[1] ?? /(\d+(?:\.\d+)?)\s*(?:J|W|joules?|watts?)\s*(?:\/|per\s+)\s*(?:TH?|terahash)/i.exec(question)?.[1];
   const cents = /(\d+(?:\.\d+)?)\s*(?:¢|c|cents?)\s*(?:\/|per\s+|a\s+)\s*(?:kWh|kilowatt)/i.exec(`${power} ${question}`)?.[1];
   const dollars = /^\s*\$?\s*(\d*\.?\d+)/.exec(power)?.[1] ?? /\$\s*(\d*\.?\d+)\s*(?:USD\s*)?(?:\/|per\s+|a\s+)\s*(?:kWh|kilowatt)/i.exec(question)?.[1];
-  const usd = cents ? Number(cents) / 100 : dollars ? Number(dollars) : null;
+  const worded = /(\d*\.?\d+)\s*(?:US\s*)?(?:dollars?|USD)\s*(?:\/|per\s+|a\s+)\s*(?:kWh|kilowatt)/i.exec(`${power} ${question}`)?.[1];
+  const usd = cents ? Number(cents) / 100 : worded ? Number(worded) : dollars ? Number(dollars) : null;
   const e = eff ? Number(eff) : null;
   return { efficiency_j_per_th: e && e > 1 && e < 10_000 ? e : null, power_usd_per_kwh: usd !== null && usd >= 0 && usd < 5 ? usd : null };
 }
@@ -84,9 +87,29 @@ export const withoutFees = (question: string): boolean =>
 /** Sats per PH/s per day. Past 1e13 a double has no exact cents (block 1 printed 100,582,838,058,471,690,000.00). Pure. */
 export const rateText = (v: number): string => (v < 1e13 ? say(v, 2) : `about ${say(Number(v.toPrecision(10)))}`);
 
+/**
+ * A claim that some hashrate earns more or less than an amount a day, tested against the figure read. Decided only when
+ * the hashrate unit (TH or PH) and the money unit are both written: they differ by a thousand and more. Pure.
+ */
+export function testClaim(question: string, satsPerPh: number, usdPerPh: number | null): { holds: boolean; lead: string } | null {
+  if (/\bnot\b|n't\b/i.test(question) || !/\b(?:day|daily)\b/i.test(question) || !/\b(?:earns?|mines?|pays?|makes?|yields?|produces?|hash\s?price)\b/i.test(question)) return null;
+  const rate = /(?<![/\w.])(?:(\d[\d,]*(?:\.\d+)?|one|a|each|per)[\s-]*)?(TH|PH)(?:\/s)?\b/i.exec(question);
+  const said = /\b(more than|greater than|over|above|at least|less than|under|below|at most)\s+(\$)?\s*(\d[\d,]*(?:\.\d+)?|\.\d+)\s*(BTC\b|bitcoins?\b|sats?\b|satoshis?\b|dollars?\b|USD\b)?(?!\s*(?:per|a|\/)\s*(?:kWh|kilowatt))/i.exec(question);
+  if (!rate || !said || !(said[2] || said[4])) return null;
+  const count = rate[1] && /\d/.test(rate[1]) ? Number(rate[1].replace(/,/g, "")) : 1;
+  const unit = rate[2]!.toUpperCase(), share = unit === "TH" ? count / 1000 : count;
+  const money = said[2] || /dollar|USD/i.test(said[4] ?? "") ? "USD" : /btc|bitcoin/i.test(said[4]!) ? "BTC" : "sats";
+  if (money === "USD" && usdPerPh === null) return null;
+  const earns = money === "USD" ? usdPerPh! * share : money === "BTC" ? (satsPerPh * share) / 1e8 : satsPerPh * share;
+  const level = Number(said[3]!.replace(/,/g, "")), word = said[1]!.toLowerCase();
+  const holds = /at least/.test(word) ? earns >= level : /at most/.test(word) ? earns <= level : /less|under|below/.test(word) ? earns < level : earns > level;
+  const show = (v: number): string => (money === "USD" ? `$${say(v, v < 1 ? 4 : 2)}` : `${v < 1 ? v.toPrecision(3) : say(v, 2)} ${money}`);
+  return { holds, lead: `${holds ? "Yes" : "No"}: ${say(count)} ${unit}/s earns about ${show(earns)} a day, ${holds ? "which is" : "which is not"} ${word} ${show(level)}.` };
+}
+
 /** Everything read, combined and stated. Pure. */
 export function stateHashprice(height: number, tip: number | null, reads: BlockRead[], mean: number | null, wantMean: boolean,
-  price: { usd: number; at: number } | null, machine: Machine, ask: { noFees?: boolean; date?: string | null; reward?: boolean } = {}): HashpriceResult {
+  price: { usd: number; at: number } | null, machine: Machine, ask: { noFees?: boolean; date?: string | null; reward?: boolean; question?: string } = {}): HashpriceResult {
   const usable = reads.filter((r) => r.reward_sats !== null);
   const main = usable[0];
   if (!main) return refuse("unknown", "upstream_unavailable", `Unknown: neither Bitcoin source returned block ${say(height)}. This is an outage, not a zero hashprice.`, height);
@@ -124,7 +147,14 @@ export function stateHashprice(height: number, tip: number | null, reads: BlockR
   if (tip !== null && tip - height < 2) parts.push(`The block has ${Math.max(1, tip - height + 1)} confirmation${tip === height ? "" : "s"} and could still be replaced.`);
   parts.push(`Gross expected revenue: pool fees, power and luck are not deducted.`);
   parts.push(both ? `${names.join(" and ")} agree on the block, its reward and its difficulty.` : `Read from ${names[0]} only; the second source did not answer.`);
+  const claim = testClaim(ask.question ?? "", avg !== null && ask.date ? avg : value, usd);
+  if (claim) parts.unshift(claim.lead);
+  else if (plan && plan.margin_usd_per_ph_day !== null && /\b(?:profit\w*|make(?:s)? money|worth|break[\s-]?even|lose|losing)\b/i.test(ask.question ?? "")) {
+    const up = plan.margin_usd_per_ph_day >= 0;
+    parts.unshift(`${up ? "Yes, profitable" : "No, not profitable"} before pool fees: at ${e} J/TH and $${machine.power_usd_per_kwh} per kWh the machine ${up ? "makes" : "loses"} $${say(Math.abs(plan.margin_usd_per_ph_day), 2)} per PH/s per day.`);
+  }
   return {
+    ...(claim ? { claim_holds: claim.holds } : {}),
     hashprice_sats_per_ph_day: round(value, 6), block_height: height, block_hash: main.hash, block_time: new Date(main.time * 1000).toISOString(),
     ...(tip !== null ? { confirmations: Math.max(1, tip - height + 1) } : {}),
     ...(ask.date ? { date: ask.date } : {}), basis: ask.noFees ? "subsidy_only" : "subsidy_and_fees", hashprice_excluding_fees_sats_per_ph_day: round(bare, 6),
@@ -134,7 +164,7 @@ export function stateHashprice(height: number, tip: number | null, reads: BlockR
     hashprice_usd_per_ph_day: usd === null ? null : round(usd, 4), btc_usd: usd === null ? null : price!.usd,
     ...(plan ? { machine: plan } : {}),
     sources_agree: both, sources: [...names, ...(usd !== null ? ["Chainlink BTC/USD on Ethereum"] : [])], formula: FORMULA,
-    verdict: both ? "verified" : "single_source", confidence: both ? 0.97 : 0.8, reason: parts.join(" "),
+    verdict: claim && !claim.holds ? "claim_false" : both ? "verified" : "single_source", confidence: both ? 0.97 : 0.8, reason: parts.join(" "),
   };
 }
 
@@ -165,5 +195,5 @@ export async function mineHashprice(question: string, heightParam = "", efficien
     rpcBlock(height), esploraBlock(height), wantMean ? meanReward(height) : null, recent ? btcUsd() : null,
   ]);
   return stateHashprice(height, tip, [rpc, esp].filter((r): r is BlockRead => r !== null), mean, wantMean, price, machine,
-    { noFees: withoutFees(question), date: found === null ? null : date, reward: !/hash\s?price/i.test(question) && /\b(?:pay|paid|earn|earned|reward|split)\b/i.test(question) });
+    { noFees: withoutFees(question), date: found === null ? null : date, reward: !/hash\s?price/i.test(question) && /\b(?:pay|paid|earn|earned|reward|split)\b/i.test(question), question });
 }
