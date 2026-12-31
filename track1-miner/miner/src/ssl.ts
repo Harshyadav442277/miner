@@ -180,6 +180,17 @@ function unreachable(domain: string, why: string, nxdomain = false): SslResult {
 /** A failure that a second try can clear: a slow or resetting server, not a missing name or a refused port. */
 const TRANSIENT = /timed out|ECONNRESET|ETIMEDOUT|EPIPE|ECONNABORTED/;
 
+const BUDGET_MS = 10_000;
+/** The first try leaves room for a second: a single 9 s try used up the budget, so no retry could run (2026-12-31). */
+const FIRST_TRY_MS = 6_000;
+
+/** How long each try may take, given what the first one used; 0 when a second cannot run. Pure. */
+export function tryBudget(timeoutMs: number, retry: boolean, usedMs = 0): { first: number; second: number } {
+  const first = retry ? Math.min(timeoutMs, FIRST_TRY_MS) : timeoutMs;
+  const again = Math.min(3_000, BUDGET_MS - usedMs - 500);
+  return { first, second: retry && again >= 2_000 ? again : 0 };
+}
+
 export async function checkCertificate(
   host: string,
   port = 443,
@@ -196,11 +207,12 @@ export async function checkCertificate(
   // handshake in four (2026-12-05), and a single 8 s try turned that into "unreachable". Everything, handshakes and
   // revocation, stays inside 8.5 s: expired.badssl.com took 10.3 s for a six-second try and its retry (2026-12-26).
   const started = Date.now();
-  const left = (): number => 10_000 - (Date.now() - started);
-  let got = await handshake(host, port, guard.address, timeoutMs);
-  if (options.retry !== false && got.result.verdict === "unreachable" && TRANSIENT.test(got.result.unreachable_reason ?? "")) {
-    const again = Math.min(3_000, left() - 500);
-    if (again >= 2_000) got = await handshake(host, port, guard.address, again);
+  const left = (): number => BUDGET_MS - (Date.now() - started);
+  const retry = options.retry !== false;
+  let got = await handshake(host, port, guard.address, tryBudget(timeoutMs, retry).first);
+  if (got.result.verdict === "unreachable" && TRANSIENT.test(got.result.unreachable_reason ?? "")) {
+    const again = tryBudget(timeoutMs, retry, Date.now() - started).second;
+    if (again) got = await handshake(host, port, guard.address, again);
   }
   const { result, leaf, issuer } = got;
   if (result.verdict !== "valid" || !leaf || options.revocation === false) return result;

@@ -1,6 +1,6 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
-import { normalizeTarget, checkCertificate } from "../src/ssl";
+import { normalizeTarget, checkCertificate, tryBudget } from "../src/ssl";
 
 describe("normalizeTarget", () => {
   test("accepts a bare hostname", () => {
@@ -164,4 +164,11 @@ test("an unreachable host is said to be unreachable before how to check it (live
   assert.equal(r.valid, false);
   assert.equal(r.issuer, null);
   assert.ok(r.unreachable_reason, "the real reason must still be recorded");
+});
+
+test("the first handshake leaves room for a second", () => {
+  assert.deepEqual(tryBudget(9_000, true), { first: 6_000, second: 3_000 });
+  assert.equal(tryBudget(9_000, true, 6_000).second, 3_000);
+  assert.equal(tryBudget(9_000, true, 9_000).second, 0);
+  assert.deepEqual(tryBudget(5_000, false), { first: 5_000, second: 0 });
 });
