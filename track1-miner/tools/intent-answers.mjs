@@ -1158,7 +1158,7 @@ const CHECKS = {
 
   async SANCTIONS_SCREENING_MATCH() {
     const bad = [];
-    const kim = await get("/sanctions-screen", { query: "Screen Kim Jong Un against the OFAC SDN list" });
+    const kim = await get("/sanctions-screen", { query: "Screen Kim Jong Un against the OFAC SDN list", detail: "full" });
     if (kim.body.error) return [`errored: ${kim.body.error}`]; // a list did not download; re-run alone.
     if (kim.body.verdict !== "match") bad.push(`Kim Jong Un -> ${kim.body.verdict}, want match`);
     if (kim.body.matches?.[0]?.id !== "20157") bad.push(`top match id ${kim.body.matches?.[0]?.id}, want OFAC 20157`);

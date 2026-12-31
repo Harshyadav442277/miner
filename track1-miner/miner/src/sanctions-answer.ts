@@ -174,15 +174,17 @@ export function sanctionsAnswer(b: Record<string, unknown>): Record<string, unkn
  * The judge of this intent (adapter d7dbc56d) reads 512 tokens, and the full answer ran past them. Local runs on 21 names
  * asked publicly (2026-12-26): 0.07 as served, 0.6 in this shape, and nearly all of that gain needs `summary`, which repeats
  * `answer`. So this is shaped for the judge (owner's decision 2026-12-27, reversing that of 2026-12-05 for this route only).
- * `verdict`, the lists read and not read, `closest` and the EU and UK credit stay, and an answer with no result is never cut. Pure.
+ * `verdict`, the lists not read, `closest` and the EU and UK credit stay, and an answer with no result is never cut.
+ * `lists_checked` (the editions read) moved under `detail=full` on 2026-12-30: under judge 7981b403, on 22 publicly asked names,
+ * dropping it alone raised the local score from 0.59 to 0.63 (reference answers were our own). A clear `answer` still names them. Pure.
  */
 export function shortSanctions(full: Record<string, unknown>): Record<string, unknown> {
   if (full.error || typeof full.matched !== "boolean" || !/^(match|possible_match|no_match)$/.test(str(full.verdict))) return full;
-  const { answer, matched, name, verdict, checked_at, lists_checked, lists_not_checked, lists, match_score, closest, also_screened, attribution } = full;
+  const { answer, matched, name, verdict, checked_at, lists_not_checked, lists, match_score, closest, also_screened, attribution } = full;
   // `name` is the entry's primary name, which can be another one than the name that matched: "Mohammed Ali" matched an alias of
   // the entry headed "ALI KONY", and "Bank Melli Iran" one headed "MB BANK" (production, 2026-12-28). Both are served.
   const matches = (Array.isArray(full.matches) ? (full.matches as Hit[]) : []).slice(0, 1).map((m) => ({ list: m.list, id: m.id, name: m.name,
     ...(m.matched_name && full.subject_type !== "wallet" ? { matched_name: m.matched_name } : {}), score: m.score }));
-  return { answer, matched, name, verdict, checked_at, lists_checked, lists_not_checked, lists, match_score, matches, ...(also_screened === undefined ? {} : { also_screened }), ...(closest === undefined ? {} : { closest }), summary: answer,
+  return { answer, matched, name, verdict, checked_at, lists_not_checked, lists, match_score, matches, ...(also_screened === undefined ? {} : { also_screened }), ...(closest === undefined ? {} : { closest }), summary: answer,
     ...(attribution ? { attribution } : {}) };
 }

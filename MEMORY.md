@@ -1,5 +1,11 @@
 # MEMORY.md — session continuity
 
+## 2026-12-30 ~18:10 UTC: sanctions judge tested locally; short reply loses `lists_checked`
+
+- Evidence and limits: `track1-miner/docs/evidence/sanctions-judge-2026-12-30/`. Local 0.60 to 0.64; our 307-311 average was 0.619,
+  the leaders 0.642-0.654. Rank 1 is not shown. Check the rank after the next epochs; roll back by reverting this commit.
+- `2c257749` is in `release/miner`, deployed 17:03 UTC and checked live (listed person before "LLC/Ltd" is flagged again).
+
 ## 2026-12-09 ~21:05 UTC (02:35 IST Dec 10): quality pass `12889903` on preview `miner-r71wzgrcz`; AWAITING THE OWNER'S RELEASE YES
 
 - Owner asked: "improve the whole miner's quality", with a parallel agent on sanctions, chat, crypto price and web search.
