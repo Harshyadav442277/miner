@@ -103,3 +103,11 @@ test("an ECB decision asked by its day is read from the change that takes effect
   assert.equal(changeOutcome(changeAsk("Did the ECB raise rates on 30 December 2026?")!, rows, "2026-12-31"), null);
   assert.equal(changeAsk("Did the ECB not raise rates on 17 December 2026?"), null);
 });
+
+test("a day that is not the decision is not given a later change", () => {
+  const rows = [{ date: "2026-12-23", dfr: 2.75, mro: 2.9 }, { date: "2026-09-16", dfr: 2.5, mro: 2.65 }];
+  for (const day of ["14 December 2026", "18 December 2026", "19 December 2026"]) {
+    assert.equal(changeOutcome(changeAsk(`Did the ECB raise its deposit rate on ${day}?`)!, rows, "2026-12-31"), null, day);
+  }
+  assert.equal(changeOutcome(changeAsk("Did the ECB raise its deposit rate on 23 December 2026?")!, rows, "2026-12-31")!.yes, true);
+});

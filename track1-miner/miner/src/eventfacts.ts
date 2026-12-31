@@ -157,14 +157,17 @@ export function changeAsk(q: string): ChangeAsk | null {
 }
 
 /**
- * The ECB table dates a change by when it takes effect, about six days after the decision, so a day asked about is
- * matched with a change on it or 4 to 9 days later. Null while that window is still open and empty. Pure.
+ * The ECB table dates a change by when it takes effect, the Wednesday after a Thursday decision, so a day asked about is
+ * matched with a change on it, or six days later when it is a Thursday. Any other change within nine days is not
+ * guessed to be that day's: null. Null too while the window is still open and empty. Pure.
  */
 export function changeOutcome(ask: ChangeAsk, rows: Array<{ date: string; dfr: number; mro: number | null }>, today: string): { yes: boolean; reason: string } | null {
   if (ask.date > today || !rows.length || rows[rows.length - 1]!.date > ask.date) return null;
   const gap = (d: string): number => Math.round((Date.parse(d) - Date.parse(ask.date)) / DAY_MS);
   const name = ask.rate === "mro" ? "main refinancing" : "deposit facility";
-  const i = rows.findIndex((r) => gap(r.date) === 0 || (gap(r.date) >= 4 && gap(r.date) <= 9));
+  const thursday = new Date(`${ask.date}T00:00:00Z`).getUTCDay() === 4;
+  const i = rows.findIndex((r) => gap(r.date) === 0 || (thursday && gap(r.date) === 6));
+  if (i < 0 && rows.some((r) => gap(r.date) > 0 && gap(r.date) <= 9)) return null;
   const after = i < 0 ? undefined : rows[i]![ask.rate], before = i < 0 ? undefined : rows[i + 1]?.[ask.rate];
   if (i >= 0 && (typeof after !== "number" || typeof before !== "number")) return null;
   const delta = i < 0 ? 0 : Number((after! - before!).toFixed(2));
@@ -175,7 +178,7 @@ export function changeOutcome(ask: ChangeAsk, rows: Array<{ date: string; dfr: n
   const yes = moved && (ask.points === null || Math.abs(delta) === ask.points) && (ask.to === null || level === ask.to);
   const said = delta === 0
     ? `the ECB table lists no change to the ${name} rate taking effect on ${ask.date} or in the nine days after; it stood at ${level.toFixed(2)}%.`
-    : `the ECB ${name} rate was ${delta > 0 ? "raised" : "lowered"} from ${before!.toFixed(2)}% to ${level.toFixed(2)}% with effect from ${rows[i]!.date}; the ECB dates a change by when it takes effect, about six days after the decision.`;
+    : `the ECB ${name} rate was ${delta > 0 ? "raised" : "lowered"} from ${before!.toFixed(2)}% to ${level.toFixed(2)}% with effect from ${rows[i]!.date}; the ECB dates a change by when it takes effect, six days after a Thursday decision.`;
   return { yes, reason: said };
 }
 
