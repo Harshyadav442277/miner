@@ -153,3 +153,12 @@ test("a claim about what hashrate earns is tested only with both units written",
   assert.equal(testClaim("Does one TH/s earn more than 1 per day?", 50_170, 25.5), null);
   assert.equal(machineOf("21.5", "", "Electricity at 0.08 dollars per kWh").power_usd_per_kwh, 0.08);
 });
+
+test("a power price is not read as a claim, and a long digit run is read quickly", () => {
+  for (const q of ["Does 100 TH/s earn more than $0.08 per kWh costs a day?", "Does 1 PH/s earn over 0.12 dollars per kWh each day?", "Does a TH/s earn under 0.05 USD/kWh a day?"]) {
+    assert.equal(testClaim(q, 50_170, 25.5), null, q);
+  }
+  const started = Date.now();
+  machineOf("", "", "1".repeat(1_000));
+  assert.ok(Date.now() - started < 500);
+});

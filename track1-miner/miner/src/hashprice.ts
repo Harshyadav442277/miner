@@ -71,7 +71,7 @@ export function machineOf(efficiency: string, power: string, question: string): 
   const eff = /(\d+(?:\.\d+)?)/.exec(efficiency)?.[1] ?? /(\d+(?:\.\d+)?)\s*(?:J|W|joules?|watts?)\s*(?:\/|per\s+)\s*(?:TH?|terahash)/i.exec(question)?.[1];
   const cents = /(\d+(?:\.\d+)?)\s*(?:¢|c|cents?)\s*(?:\/|per\s+|a\s+)\s*(?:kWh|kilowatt)/i.exec(`${power} ${question}`)?.[1];
   const dollars = /^\s*\$?\s*(\d*\.?\d+)/.exec(power)?.[1] ?? /\$\s*(\d*\.?\d+)\s*(?:USD\s*)?(?:\/|per\s+|a\s+)\s*(?:kWh|kilowatt)/i.exec(question)?.[1];
-  const worded = /(\d*\.?\d+)\s*(?:US\s*)?(?:dollars?|USD)\s*(?:\/|per\s+|a\s+)\s*(?:kWh|kilowatt)/i.exec(`${power} ${question}`)?.[1];
+  const worded = /(?<![\d.])(\d{1,6}(?:\.\d{1,6})?|\.\d{1,6})\s*(?:US\s*)?(?:dollars?|USD)\s*(?:\/|per\s+|a\s+)\s*(?:kWh|kilowatt)/i.exec(`${power} ${question}`)?.[1];
   const usd = cents ? Number(cents) / 100 : worded ? Number(worded) : dollars ? Number(dollars) : null;
   const e = eff ? Number(eff) : null;
   return { efficiency_j_per_th: e && e > 1 && e < 10_000 ? e : null, power_usd_per_kwh: usd !== null && usd >= 0 && usd < 5 ? usd : null };
@@ -94,7 +94,7 @@ export const rateText = (v: number): string => (v < 1e13 ? say(v, 2) : `about ${
 export function testClaim(question: string, satsPerPh: number, usdPerPh: number | null): { holds: boolean; lead: string } | null {
   if (/\bnot\b|n't\b/i.test(question) || !/\b(?:day|daily)\b/i.test(question) || !/\b(?:earns?|mines?|pays?|makes?|yields?|produces?|hash\s?price)\b/i.test(question)) return null;
   const rate = /(?<![/\w.])(?:(\d[\d,]*(?:\.\d+)?|one|a|each|per)[\s-]*)?(TH|PH)(?:\/s)?\b/i.exec(question);
-  const said = /\b(more than|greater than|over|above|at least|less than|under|below|at most)\s+(\$)?\s*(\d[\d,]*(?:\.\d+)?|\.\d+)\s*(BTC\b|bitcoins?\b|sats?\b|satoshis?\b|dollars?\b|USD\b)?(?!\s*(?:per|a|\/)\s*(?:kWh|kilowatt))/i.exec(question);
+  const said = /\b(more than|greater than|over|above|at least|less than|under|below|at most)\s+(\$)?\s*(\d[\d,]{0,19}(?:\.\d{1,12})?|\.\d{1,12})(?![\d.]*\d)(?!\s*(?:(?:dollars?|USD|sats?|BTC)\s*)?(?:per\s|a\s|\/)\s*(?:kWh|kilowatt))\s*(BTC\b|bitcoins?\b|sats?\b|satoshis?\b|dollars?\b|USD\b)?/i.exec(question);
   if (!rate || !said || !(said[2] || said[4])) return null;
   const count = rate[1] && /\d/.test(rate[1]) ? Number(rate[1].replace(/,/g, "")) : 1;
   const unit = rate[2]!.toUpperCase(), share = unit === "TH" ? count / 1000 : count;
@@ -169,6 +169,10 @@ export function stateHashprice(height: number, tip: number | null, reads: BlockR
 }
 
 export async function mineHashprice(question: string, heightParam = "", efficiencyParam = "", powerParam = ""): Promise<HashpriceResult> {
+  // Bounded before any pattern reads it: a long run of digits must not hold the event loop.
+  question = question.slice(0, 1_000);
+  efficiencyParam = efficiencyParam.slice(0, 100);
+  powerParam = powerParam.slice(0, 100);
   const asked = askedHeight(heightParam, question);
   if (asked === "bad") return refuse("insufficient_input", "invalid_height", `"${heightParam.slice(0, 40)}" is not a Bitcoin block height. Send a whole number such as 840000, or leave it out for the latest block.`);
   if (asked === null && /\b(?:ethereum|litecoin|dogecoin|monero|kaspa|LTC|DOGE|XMR|KAS)\b/i.test(question) && !/\bbitcoin|BTC\b/i.test(question)) {
