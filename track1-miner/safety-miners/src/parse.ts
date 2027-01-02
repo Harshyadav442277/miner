@@ -164,6 +164,16 @@ export function parseTx(text: string, chain: Chain): Tx {
     if (!who) throw new BadInput("the approval names no spender address");
     return done(token.address, encodeCall("approve", [who, approve[2] ? String(units(approve[2], token.decimals)) : "max"]), 0n);
   }
+  const swap = text.match(new RegExp(`\\bswap\\w*\\s+${AMOUNT}\\s+(?:of\\s+)?\\$?([A-Za-z]{2,8})\\s+(?:for|to|into)\\s+\\$?([A-Za-z]{2,8})\\b`, "i"));
+  if (swap && from && chain.v3 && [chain.native, "ETHER"].includes(swap[2]!.toUpperCase())) {
+    const out = tokenBySymbol(chain, swap[3]!), n = units(swap[1]!, 18);
+    if (out) {
+      const fee = ["USDC", "USDT", "WBTC", "CBBTC"].includes(out.symbol) ? 500 : 3000;
+      notes.push(`no calldata was given, so the swap was built here on Uniswap v3's ${fee / 10_000}% pool with no minimum output; an app may route it another way`);
+      return { from: addr(from), to: chain.v3.router, data: encodeFunctionData({ abi: V3, functionName: "exactInputSingle", args: [{ tokenIn: chain.wrapped, tokenOut: out.address, fee, recipient: addr(from), amountIn: n, amountOutMinimum: 0n, sqrtPriceLimitX96: 0n }] }), value: n, notes };
+    }
+  }
+  if (/\bswap/i.test(text)) throw new BadInput("a swap described in words has no calldata to run; supply the unsigned transaction your wallet or app built (from, to, data, value)");
   const send = text.match(new RegExp(`\\b(?:send|transfer|pay|move)\\w*\\s+(?:of\\s+)?${AMOUNT}\\s+(?:of\\s+)?\\$?([A-Za-z]{2,8})\\b`, "i")) ?? text.match(new RegExp(`\\b${AMOUNT}\\s+\\$?(ETH|BNB|POL|MATIC|USDC|USDT|DAI|WETH)\\b`, "i"));
   if (send) {
     const dest = labelled(text, "to|recipient|into") ?? addressesIn(text).find((x) => x.toLowerCase() !== from?.toLowerCase());
@@ -175,15 +185,5 @@ export function parseTx(text: string, chain: Chain): Tx {
     return done(token.address, encodeCall("transfer", [dest, String(units(send[1]!, token.decimals))]), 0n);
   }
   if (from && to && from.toLowerCase() !== to.toLowerCase() && wei > 0n) return done(to, "0x", wei);
-  const swap = text.match(new RegExp(`\\bswap\\w*\\s+${AMOUNT}\\s+(?:of\\s+)?\\$?([A-Za-z]{2,8})\\s+(?:for|to|into)\\s+\\$?([A-Za-z]{2,8})\\b`, "i"));
-  if (swap && from && chain.v3 && [chain.native, "ETHER"].includes(swap[2]!.toUpperCase())) {
-    const out = tokenBySymbol(chain, swap[3]!), n = units(swap[1]!, 18);
-    if (out) {
-      const fee = ["USDC", "USDT", "WBTC", "CBBTC"].includes(out.symbol) ? 500 : 3000;
-      notes.push(`no calldata was given, so the swap was built here on Uniswap v3's ${fee / 10_000}% pool with no minimum output; an app may route it another way`);
-      return { from: addr(from), to: chain.v3.router, data: encodeFunctionData({ abi: V3, functionName: "exactInputSingle", args: [{ tokenIn: chain.wrapped, tokenOut: out.address, fee, recipient: addr(from), amountIn: n, amountOutMinimum: 0n, sqrtPriceLimitX96: 0n }] }), value: n, notes };
-    }
-  }
-  if (/\bswap/i.test(text)) throw new BadInput("a swap described in words has no calldata to run; supply the unsigned transaction your wallet or app built (from, to, data, value)");
   throw new BadInput(`no transaction could be read; supply from, to, data and value${ensNameIn(text) ? ", with addresses rather than names" : ""}, for example {"from":"0x…","to":"0x…","data":"0x…","value":"0x0"}`);
 }
