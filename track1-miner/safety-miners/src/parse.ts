@@ -155,9 +155,12 @@ export function parseTx(text: string, chain: Chain, build = false): Tx {
   }
 
   text = text.slice(0, 2_000);
-  if ((text.match(new RegExp(`\\b(?:swap|send|transfer|pay|move|approv)\\w*\\s+(?:[a-z]+\\s+){0,2}(?:\\d|unlimited|infinite|max)`, "gi")) ?? []).length > 1) throw new Several(SEVERAL);
+  if ((text.match(new RegExp(`\\b(?:swap|send|transfer|pay|move|approv)\\w*\\s+(?:[a-z]+\\s+){0,2}(?:\\d|unlimited|infinite|max|all\\b|everything|it\\b)`, "gi")) ?? []).length > 1) throw new Several(SEVERAL);
   // Plain words: "approve unlimited USDC to 0x…", "send 1.5 ETH from 0x… to 0x…".
   const approve = text.match(new RegExp(`\\bapprov\\w*\\b[^.]*?\\b(unlimited|infinite|max(?:imum)?|${AMOUNT})\\s+(?:of\\s+)?(?:my\\s+)?\\$?([A-Za-z]{2,8})\\b`, "i"));
+  const explicit = text.match(new RegExp(`\\b(?:send|transfer|pay|move)\\w*\\s+(?:of\\s+)?${AMOUNT}\\s+(?:of\\s+)?\\$?([A-Za-z]{2,8})\\b`, "i"));
+  // "for my swap" is a reason; any other "swap" beside a payment or an approval is a second action.
+  if ((approve || explicit) && /\bswap/i.test(text.replace(/\b(?:for|after|before|from|my|the|a|this|that)\s+(?:(?:my|the|a|this|that|next|last)\s+)?swaps?\b(?!\s+(?:all|my|the|it|\d))/gi, " "))) throw new Several(SEVERAL);
   const spender = labelled(text, "to|for|spender|by") ;
   if (approve) {
     const token = tokenBySymbol(chain, approve[3]!);
@@ -176,9 +179,6 @@ export function parseTx(text: string, chain: Chain, build = false): Tx {
       return { from: addr(from), to: chain.v3.router, data: encodeFunctionData({ abi: V3, functionName: "exactInputSingle", args: [{ tokenIn: chain.wrapped, tokenOut: out.address, fee, recipient: addr(from), amountIn: n, amountOutMinimum: 0n, sqrtPriceLimitX96: 0n }] }), value: n, notes };
     }
   }
-  const explicit = text.match(new RegExp(`\\b(?:send|transfer|pay|move)\\w*\\s+(?:of\\s+)?${AMOUNT}\\s+(?:of\\s+)?\\$?([A-Za-z]{2,8})\\b`, "i"));
-  // "for my swap" is a reason; any other "swap" beside a payment is a second action.
-  if (explicit && /\bswap/i.test(text.replace(/\b(?:for|after|before|from|my|the|a|this|that)\s+(?:(?:my|the|a|this|that|next|last)\s+)?swaps?\b(?!\s+(?:all|my|the|it|\d))/gi, " "))) throw new Several(SEVERAL);
   if (!explicit && /\bswap/i.test(text)) throw new BadInput("a swap described in words has no calldata to run; supply the unsigned transaction your wallet or app built (from, to, data, value)");
   const send = explicit ?? text.match(new RegExp(`\\b${AMOUNT}\\s+\\$?(ETH|BNB|POL|MATIC|USDC|USDT|DAI|WETH)\\b`, "i"));
   if (send) {

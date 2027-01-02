@@ -150,12 +150,12 @@ export function readAsk(payload: string, chain: Chain, now: number): Ask {
     if (!tx.to && !/^0x60/.test(tx.data)) out.missing.push("the contract it is sent to");
     out.signals.push(...callSignals(call, tx.value));
     out.plainTransfer = tx.data === "0x" || /^(?:transfer|transferFrom|safeTransferFrom|safeBatchTransferFrom)$/.test(call.name ?? "");
-    out.mentions = addressesIn(payload.slice(0, 5_000)).slice(0, 8);
+    out.mentions = addressesIn(payload);
     return out;
   }
   // The account a sign-in names is the signer's own, on the line after the phrase; any other address in it still counts.
-  const words = payload.slice(0, 5_000).replace(/(wants you to sign in with your Ethereum account:?\s{0,4})0x[0-9a-fA-F]{40}(?![0-9a-zA-Z])/i, "$1");
-  return { ...readText(payload, chain), mentions: addressesIn(words).slice(0, 6) };
+  const words = payload.replace(/(wants you to sign in with your Ethereum account:?\s{0,4})0x[0-9a-fA-F]{40}(?![0-9a-zA-Z])/i, "$1");
+  return { ...readText(payload, chain), mentions: addressesIn(words) };
 }
 
 /** The values the intent's schema allows (read 2 January 2027). */
@@ -180,7 +180,11 @@ export async function signingRisk(payload: string, chain: Chain, origin: string)
     if (c.kind === "approval" && c.token && c.amount !== "0" && c.amount !== "none" && !a.grants.some((g) => same(g.to, c.to) && same(g.token, c.token!))) a.grants.push({ type: c.amount === "all" ? "all NFTs" : "allowance", to: c.to, token: c.token, amount: c.raw, unlimited: !!c.unlimited });
     if (c.kind === "transfer" && c.raw === null && !a.transfers.some((t) => same(t.to, c.to))) a.transfers.push({ token: c.token, to: c.to, amount: 1n });
   }
-  const parties = [...new Map([...a.grants.map((g) => g.to), ...a.transfers.map((t) => t.to), ...(a.tx?.to ? [a.tx.to] : []), ...a.mentions].map((x) => [x.toLowerCase(), x])).values()].slice(0, 12);
+  const explained = [...a.grants.flatMap((g) => [g.to, g.token]), ...a.transfers.flatMap((t) => [t.to, t.token]), a.tx?.to, a.tx?.from].filter((x): x is Address => !!x);
+  const unexplained = a.mentions.filter((x) => !explained.some((u) => same(u, x)) && !knownContract(x, chain.name) && !tokenByAddress(chain, x));
+  if (unexplained.length > 6) signals.push({ level: "high", text: `it names ${unexplained.length} addresses it does not explain, more than were checked` });
+  if (a.kind === "message" && payload.length > 5_000) signals.push({ level: "high", text: "the message is too long to have been read whole" });
+  const parties = [...new Map([...a.grants.map((g) => g.to), ...a.transfers.map((t) => t.to), ...(a.tx?.to ? [a.tx.to] : []), ...unexplained.slice(0, 6)].map((x) => [x.toLowerCase(), x])).values()].slice(0, 12);
   const tokens = [...new Set([...a.grants.map((g) => g.token), ...a.transfers.map((t) => t.token)].filter((t): t is Address => !!t && t !== ZERO))].slice(0, 5);
   const [facts, metas] = await Promise.all([
     Promise.all(parties.map(async (p): Promise<[string, Listing, Shape]> => { const [l, s] = await Promise.all([listings(chain, p), shape(chain, p)]); return [p.toLowerCase(), l, s]; })),
@@ -209,8 +213,7 @@ export async function signingRisk(payload: string, chain: Chain, origin: string)
     if (lost.length && !won.length && !a.plainTransfer) signals.push({ level: "high", text: `in a trial run ${list(lost)} leaves the wallet and nothing comes back` });
     else if (lost.length || won.length) signals.push({ level: "low", text: `in a trial run the wallet's change is ${list(sim.net.map((n) => n.text))}` });
   }
-  const used = [...a.grants.flatMap((g) => [g.to, g.token]), ...a.transfers.flatMap((t) => [t.to, t.token]), a.tx?.to, a.tx?.from].filter((x): x is Address => !!x);
-  for (const x of a.mentions) if (!used.some((u) => same(u, x)) && !vouched(x)) signals.push({ level: "medium", text: `it names ${x} without showing what that address would get` });
+  for (const x of unexplained.slice(0, 6)) signals.push({ level: "medium", text: `it names ${x} without showing what that address would get` });
   if (!signals.length) signals.push({ level: "low", text: "nothing in it gives a permission or moves an asset" });
   let level = worst(signals.map((s) => s.level));
   if (unread.size && level === "low" && parties.length) { level = "medium"; signals.push({ level: "medium", text: `${list([...unread])} did not answer, so the addresses are not fully checked` }); }
