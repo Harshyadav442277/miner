@@ -5,6 +5,8 @@ import { normalize } from "viem/ens";
 export class BadInput extends Error {}
 /** The request holds more than one action. Reading only one of them would leave the others unseen. */
 export class Several extends BadInput {}
+/** Words that were not read to the end. */
+export class TooLong extends BadInput {}
 
 const ADDRESS = /(?<![0-9a-zA-Z])0x[0-9a-fA-F]{40}(?![0-9a-zA-Z])/g;
 /** Every whole address in a text, in order, without repeats. Pure. */

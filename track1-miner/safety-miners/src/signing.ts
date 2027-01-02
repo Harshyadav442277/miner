@@ -1,12 +1,12 @@
 /** TRANSACTION_SIGNING_RISK: is it safe to sign this? Reads what the signature would allow, who would get that power, and where the request came from. */
 import { getAddress, type Address } from "viem";
-import { tokenByAddress, tokenBySymbol, type Chain } from "./chains.js";
+import { CHAINS, tokenByAddress, tokenBySymbol, type Chain } from "./chains.js";
 import { decodeCall, isBait, type Decoded, type Grant } from "./decode.js";
 import { hostOf, judgeSite, knownContract } from "./lists.js";
 import { jsonIn, parseTx, type Tx } from "./parse.js";
 import { FREEZE_NOTE, listings, mildFreeze, shape, type Listing, type Shape } from "./profile.js";
 import { meta, simulateTx, type Simulation } from "./simulate.js";
-import { BadInput, MAX, Several, addressesIn, amount, capital, list, same, unlimited } from "./text.js";
+import { BadInput, MAX, Several, TooLong, addressesIn, amount, capital, list, same, unlimited } from "./text.js";
 
 export type Level = "low" | "medium" | "high" | "critical";
 const RANK: Level[] = ["low", "medium", "high", "critical"];
@@ -79,10 +79,13 @@ export function readTyped(j: any, now: number): Ask {
     if (to) out.transfers.push({ token: verifying, to, amount: big(m.value) });
     until(m.validBefore);
   } else if (type === "OrderComponents" || type === "BulkOrder" || /^Order$/.test(type)) {
+    // Only the network's coin or a listed token counts as payment: a token nobody knows can be worth nothing.
+    const paying = (t: unknown): boolean => { const x = at(t); return !!x && Object.values(CHAINS).some((c) => !!tokenByAddress(c, x)); };
+    out.signals.push({ level: "medium", text: "once signed, anyone can complete it and take what it offers, at the price it states" });
     const offer = ([] as any[]).concat(m.offer ?? []), want = ([] as any[]).concat(m.consideration ?? []), me = at(m.offerer) ?? at(m.trader) ?? at(m.maker);
     out.what = `a marketplace order that sells ${offer.length || "your"} item${offer.length === 1 ? "" : "s"}`;
     if (type === "OrderComponents" && offer.length) {
-      const back = me ? want.filter((c) => at(c.recipient) && same(at(c.recipient)!, me)).reduce((s, c) => s + (big(c.endAmount ?? c.startAmount) ?? 0n), 0n) : 0n;
+      const back = me ? want.filter((c) => at(c.recipient) && same(at(c.recipient)!, me) && (Number(c.itemType ?? 0) === 0 || paying(c.token))).reduce((s, c) => s + (big(c.endAmount ?? c.startAmount) ?? 0n), 0n) : 0n;
       if (back < 10n ** 12n && want.every((c) => Number(c.itemType ?? 0) < 2)) out.signals.push({ level: "critical", text: back === 0n ? "the order gives your items away: no payment in it comes to you" : "the order sells your items for almost nothing" });
     } else out.signals.push({ level: "high", text: "a marketplace order can sell several items at once, and its price could not be confirmed from this payload" });
   } else if (type === "SafeTx") {
@@ -142,9 +145,13 @@ export function readText(text: string, chain: Chain): Ask {
 export function readAsk(payload: string, chain: Chain, now: number): Ask {
   const j = jsonIn(payload);
   const typed = j && !Array.isArray(j) && (j.domain || j.primaryType || j.types) ? j : Array.isArray(j) && typeof j[1] === "string" ? jsonIn(j[1]) : Array.isArray(j?.params) && typeof j.params[1] === "string" ? jsonIn(j.params[1]) : null;
-  if (typed && (typed.domain || typed.primaryType)) return readTyped(typed, now);
-  let tx: Tx | null = null;
-  try { tx = parseTx(payload, chain); } catch (e) { if (!(e instanceof BadInput) || e instanceof Several || j) throw e; }
+  if (typed && (typed.domain || typed.primaryType)) {
+    const m = typed.message ?? typed.value ?? {}, own = [m.owner, m.holder, m.offerer, m.maker, m.trader, m.from].map(at).filter((x): x is Address => !!x);
+    // Every address in it is looked up, whatever field it sits in; the signer's own is not.
+    return { ...readTyped(typed, now), mentions: addressesIn(JSON.stringify([typed.domain ?? {}, m])).filter((x) => !own.some((o) => same(o, x))) };
+  }
+  let tx: Tx | null = null, long = false;
+  try { tx = parseTx(payload, chain); } catch (e) { if (!(e instanceof BadInput) || e instanceof Several || j) throw e; long = e instanceof TooLong; }
   if (tx && (tx.data !== "0x" || tx.value > 0n)) {
     const call = decodeCall(tx.to ?? (ZERO as Address), tx.data);
     const out = ask("transaction", !tx.to ? (/^0x60/.test(tx.data) ? "a transaction that creates a contract" : `a call to ${call.name ?? `an unnamed function (${call.selector})`}`) : tx.data === "0x" ? `a payment of ${amount(tx.value, 18)} ${chain.native} to ${tx.to}` : `a transaction calling ${call.name ?? `an unnamed function (${call.selector})`} on ${tx.to}`, { tx, grants: call.grants });
@@ -156,6 +163,7 @@ export function readAsk(payload: string, chain: Chain, now: number): Ask {
     return out;
   }
   const out = readText(payload, chain);
+  if (long) out.signals.push({ level: /\b(?:approv|permit|allow|transfer|send|swap|pay|claim|unlimited)/i.test(payload) ? "high" : "medium", text: "it is too long to have been read whole" });
   if (!SIWE.test(payload.slice(0, 5_000))) return { ...out, mentions: addressesIn(payload) };
   // In a well-formed sign-in (EIP-4361) the address alone on the second line is the signer's own. It is still looked up, and any other address still counts.
   const strict = payload.trim().match(/^[^\s]{1,200} wants you to sign in with your Ethereum account:\r?\n(0x[0-9a-fA-F]{40})\r?\n/), whole = strict && /^URI: \S+/m.test(payload) && /^Nonce: \S+/m.test(payload);
@@ -190,11 +198,11 @@ export async function signingRisk(payload: string, chain: Chain, origin: string)
     if (c.kind === "transfer" && c.raw === null && !a.transfers.some((t) => same(t.to, c.to))) a.transfers.push({ token: c.token, to: c.to, amount: 1n });
   }
   const explained = [...a.grants.flatMap((g) => [g.to, g.token]), ...a.transfers.flatMap((t) => [t.to, t.token]), a.tx?.to, a.tx?.from].filter((x): x is Address => !!x);
-  const unexplained = a.mentions.filter((x) => !explained.some((u) => same(u, x)) && !knownContract(x, chain.name) && !tokenByAddress(chain, x));
+  // Typed data shows what its addresses are for by the fields they sit in, so there they are only looked up.
+  const unexplained = a.kind === "typed data" ? [] : a.mentions.filter((x) => !explained.some((u) => same(u, x)) && !knownContract(x, chain.name) && !tokenByAddress(chain, x));
   if (unexplained.length > 6) signals.push({ level: "high", text: `it names ${unexplained.length} addresses it does not explain, more than were checked` });
-  if ((a.kind === "message" || a.kind === "described") && payload.length > 5_000) signals.push({ level: "high", text: "it is too long to have been read whole" });
   // Explained or not, every address named is looked up, apart from the sender's own and the listed contracts.
-  const looked = a.mentions.filter((x) => !(a.tx?.from && same(x, a.tx.from)) && !knownContract(x, chain.name) && !tokenByAddress(chain, x)), foreign = a.grants.map((g) => g.token).filter((t) => t !== ZERO && !tokenByAddress(chain, t));
+  const looked = a.mentions.filter((x) => !(a.tx?.from && same(x, a.tx.from)) && !knownContract(x, chain.name) && !tokenByAddress(chain, x)), foreign = [...a.grants.map((g) => g.token), ...a.transfers.map((t) => t.token)].filter((t): t is Address => !!t && t !== ZERO && !tokenByAddress(chain, t));
   const parties = [...new Map([...a.grants.map((g) => g.to), ...a.transfers.map((t) => t.to), ...(a.tx?.to ? [a.tx.to] : []), ...looked, ...foreign, ...(a.signer ? [a.signer] : [])].map((x) => [x.toLowerCase(), x])).values()].slice(0, 12);
   const tokens = [...new Set([...a.grants.map((g) => g.token), ...a.transfers.map((t) => t.token)].filter((t): t is Address => !!t && t !== ZERO))].slice(0, 5);
   const [facts, metas] = await Promise.all([

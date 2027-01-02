@@ -1,7 +1,7 @@
 /** An unsent transaction out of whatever a caller supplies: JSON, a serialised transaction, labelled fields, a function call, or plain words. */
 import { encodeFunctionData, getAddress, isHex, parseAbi, parseAbiItem, parseTransaction, type AbiFunction, type Address, type Hex } from "viem";
 import { tokenBySymbol, type Chain } from "./chains.js";
-import { BadInput, MAX, Several, addressesIn, ensNameIn, units } from "./text.js";
+import { BadInput, MAX, Several, TooLong, addressesIn, ensNameIn, units } from "./text.js";
 
 const V3 = parseAbi(["function exactInputSingle((address tokenIn, address tokenOut, uint24 fee, address recipient, uint256 amountIn, uint256 amountOutMinimum, uint160 sqrtPriceLimitX96) params) payable returns (uint256)"]);
 export interface Tx { from: Address | null; to: Address | null; data: Hex; value: bigint; notes: string[] }
@@ -135,7 +135,7 @@ export function parseTx(text: string, chain: Chain, build = false): Tx {
   const LONG = "the request is too long to be read whole in words; supply the unsigned transaction itself";
   if (text.length > 4_000) {
     const words = hexData ? text.replace(hexData, " ") : text;
-    if (words.length > 4_000) throw new BadInput(LONG);
+    if (words.length > 4_000) throw new TooLong(LONG);
     text = `${words} data ${hexData}`;
   }
   const notes: string[] = [];
@@ -159,7 +159,7 @@ export function parseTx(text: string, chain: Chain, build = false): Tx {
     return done(to, encodeCall(call[1]!, parts), wei);
   }
 
-  if (text.length > 2_000) throw new BadInput(LONG);
+  if (text.length > 2_000) throw new TooLong(LONG);
   // "before I send it" speaks of the same transaction.
   const acts = text.replace(/\b(?:before|if|when|once|after|should)\s+(?:i|we|you)\s+(?:\w+\s+)?(?:send|sending|swap|pay|transfer|move|approve|sign)\s+it(?=\s*(?:[.?!:]|$))/gi, " ");
   if ((acts.match(new RegExp(`\\b(?:swap|send|transfer|pay|move|approv)\\w*\\s+(?:[a-z]+\\s+){0,2}(?:\\d|unlimited|infinite|max|all\\b|everything|it\\b)`, "gi")) ?? []).length > 1) throw new Several(SEVERAL);
