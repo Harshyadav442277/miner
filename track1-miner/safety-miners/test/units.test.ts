@@ -40,6 +40,10 @@ test("transactions are read from JSON, a wallet request, raw bytes, labels, call
   assert.equal(parseTx(serializeTransaction({ chainId: 1, to: X, value: 5n, type: "eip1559", maxFeePerGas: 1n }), E).value, 5n);
   assert.throws(() => parseTx(serializeTransaction({ chainId: 8453, to: X, value: 5n, type: "eip1559", maxFeePerGas: 1n }), E), /chain id 8453/);
 });
+test("the sender is found however the sentence is built", () => {
+  for (const t of [`If ${V} sent 1.5 ETH to ${X} now, would it revert?`, `${V} wants to send 1.5 ETH to ${X}`, `Would it fail if ${V} sends 1.5 ETH to ${X}?`, `send 1.5 ETH to ${X} from ${V}`]) { const x = parseTx(t, E); assert.equal(x.from, V, t); assert.equal(x.to, X, t); }
+  assert.equal(parseTx(`send 1.5 ETH to ${X}`, E).from, null);
+});
 test("amounts: whole coins, tokens' decimals, and wei are told apart", () => {
   assert.equal(parseTx(`send 1.5 ETH from ${V} to ${X}`, E).value, 15n * 10n ** 17n);
   assert.equal(parseTx(JSON.stringify({ from: V, to: X, value: "1000000000000000000" }), E).value, 10n ** 18n);

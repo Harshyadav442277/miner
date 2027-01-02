@@ -2,7 +2,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { CHAINS, NETWORKS, pickChain, type Chain } from "./chains.js";
 import { verifyDestination } from "./destination.js";
-import { parseTx } from "./parse.js";
+import { parseTx, senderIn } from "./parse.js";
 import { peg } from "./peg.js";
 import { poisoning } from "./poison.js";
 import { Outage, Reverted } from "./rpc.js";
@@ -37,7 +37,9 @@ export const ROUTES: Record<string, Route> = {
     let tx;
     try { tx = parseTx(source, chain, true); } catch (e) { if (!(e instanceof BadInput) || given === text || !text) throw e; tx = parseTx(await named(text, chain), chain, true); }
     // The sender is often only in the question.
-    if (!tx.from && text && given !== text) { const from = text.match(/\b(?:from|sender|by|my (?:wallet|address))\s*(?:is|=|:)?\s*(0x[0-9a-fA-F]{40})(?![0-9a-fA-F])/i)?.[1]; if (from) tx.from = addressesIn(from)[0]!; }
+    if (!tx.from && text && given !== text) { const from = senderIn(text); if (from && !(tx.to && from.toLowerCase() === tx.to.toLowerCase())) tx.from = addressesIn(from)[0]!; }
+    // What arrived, without its content: enough to see whether the network passed the question on.
+    console.log(JSON.stringify({ path: "/simulate", given: Object.keys(p).sort(), question: text.length > 0, sender: !!tx.from }));
     return simulationAnswer(await simulateTx(tx, chain), chain);
   } },
   "/signing-risk": { miner: "presign", intent: "TRANSACTION_SIGNING_RISK_GENERAL", needs: "payload", run: (p, chain, text) => {

@@ -26,6 +26,8 @@ const CASES = [
   ["presign", "/simulate", { chain: "ethereum", query: "Simulate sending 1 ETH from vitalik.eth to " + X }, (b) => b.success && has(b, "asset_changes", /1 ETH moves from 0xd8dA/)],
   ["presign", "/simulate", { chain: "ethereum", transaction: "swap 1 ETH for USDC on Uniswap" }, (b, s) => s === 400],
   ["presign", "/simulate", { chain: "base", query: `Simulate swapping 0.0001 ETH for USDC from ${V} on base before I send it. Does it revert, and what leaves my wallet?` }, (b) => b.success === true && has(b, "sender_net_changes", /USDC/)],
+  ["presign", "/simulate", { chain: "ethereum", transaction: `1.5 ETH to ${X}`, query: `If ${V} sent 1.5 ETH to ${X} on ethereum now, would it revert?` }, (b) => b.sender === V && b.success === true],
+  ["presign", "/simulate", { chain: "ethereum", transaction: `send 1.5 ETH to ${X}` }, (b) => b.sender_assumed && /No sender was given/.test(b.answer)],
   ["presign", "/simulate", { chain: "solana", transaction: "x" }, (b, s) => s === 400],
   ["presign", "/signing-risk", { chain: "ethereum", payload: "A site asks me to sign this permit for unlimited USDC. Is it safe to sign?" }, (b) => b.recommendation === "reject"],
   ["presign", "/signing-risk", { chain: "ethereum", origin: "https://uniswap-claim.com", payload: typed({ primaryType: "Permit", domain: { name: "USD Coin", chainId: 1, verifyingContract: U }, message: { owner: V, spender: X, value: BigInt(`0x${MAX}`).toString(), deadline: "1999999999" } }) }, (b) => b.risk_level === "CRITICAL"],

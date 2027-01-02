@@ -125,7 +125,7 @@ export function simulationAnswer(s: Simulation, chain: Chain): Record<string, un
   const moved = [out.length ? `${list(out)} would leave the sender` : "", got.length ? `${list(got)} would arrive` : "", approvals.length ? `${list(approvals.map((c) => `${c.to} could then spend ${c.amount === "all" || c.asset.includes("#") ? "" : `${c.amount} `}${c.asset}`))}` : ""].filter(Boolean);
   const others = s.changes.filter((c) => c.kind === "transfer" && !same(c.from, s.from) && !same(c.to, s.from)).length;
   const effect = moved.length ? capital(moved.join("; ")) : others ? `It moves assets between other addresses (${others} transfers), and nothing of the sender's` : "No balance or approval of the sender changes";
-  const lead = s.success ? `It would succeed on ${chain.label} if sent now.` : s.success === false ? `It would fail on ${chain.label} if sent now: ${s.revert_reason}.` : `It failed when tried from an unused address on ${chain.label}: ${s.revert_reason}. The real sender is needed for a firm answer.`;
+  const lead = s.success && s.assumedSender ? `No sender was given. From an unused address with enough ${chain.native} it succeeds on ${chain.label} now; the real sender's balance and permissions can change that.` : s.success ? `It would succeed on ${chain.label} if sent now.` : s.success === false ? `It would fail on ${chain.label} if sent now: ${s.revert_reason}.` : `It failed when tried from an unused address on ${chain.label}: ${s.revert_reason}. The real sender is needed for a firm answer.`;
   const detail = s.success ? `${effect}.` : "Nothing would move except the gas fee.";
   return {
     answer: `${lead} ${detail}`, success: s.success, revert_reason: s.revert_reason, asset_changes: s.asset_changes, summary: `${lead} ${detail}`,

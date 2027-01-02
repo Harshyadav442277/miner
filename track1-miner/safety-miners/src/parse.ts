@@ -102,6 +102,9 @@ function fromJson(j: any, chain: Chain): Tx | null {
 const WORD = String.raw`\s*(?:address|wallet|account)?\s*(?:is|=|:|→|->)?\s*["'\x60]?`;
 const A = "(0x[0-9a-fA-F]{40})(?![0-9a-fA-F])";
 const labelled = (text: string, names: string): string | null => text.match(new RegExp(`\\b(?:${names})${WORD}${A}`, "i"))?.[1] ?? null;
+/** Who a text says is sending: "from 0x…", or "0x… sends", "if 0x… sent". Pure. */
+export const senderIn = (text: string): string | null => labelled(text, "from|sender|signer|owner|by|as|my wallet|wallet")
+  ?? text.match(new RegExp(`${A}\\s+(?:(?:now|then|just|were|was|is|wants?|tries|tried|going|about|to)\\s+){0,3}(?:sen[dt]s?|sending|transfers?|transferred|transferring|pays?|paid|paying|moves?|moved|calls?|called|calling|approves?|approved|approving|swaps?|swapped|swapping)\\b`, "i"))?.[1] ?? null;
 const AMOUNT = String.raw`(\d[\d,]*(?:\.\d+)?)`;
 
 /** `build` lets a swap described in words be made into a call. Only the simulation asks for that: a signature must be judged on what is really being signed. */
@@ -139,7 +142,7 @@ export function parseTx(text: string, chain: Chain, build = false): Tx {
     text = `${words} data ${hexData}`;
   }
   const notes: string[] = [];
-  const from = labelled(text, "from|sender|signer|owner|by|as|my wallet|wallet") ;
+  const from = senderIn(text);
   let to = labelled(text, "to|target|contract|token|on|at|against|recipient|calls?|into");
   const data = text.match(/\b(?:call\s?data|data|input)\s*(?:is|=|:)?\s*["'`]?(0x(?:[0-9a-fA-F]{2})*)(?![0-9a-fA-F])/i)?.[1] ?? text.match(/(?<![0-9a-zA-Z])0x(?:[0-9a-fA-F]{8}(?:[0-9a-fA-F]{64})*)(?![0-9a-zA-Z])/)?.[0];
   const value = text.match(new RegExp(`\\b(?:value|sending|with|attach(?:ing)?|paying)\\s*(?:is|=|:|of)?\\s*${AMOUNT}\\s*(eth|ether|bnb|pol|matic|wei|gwei)?\\b`, "i"));
