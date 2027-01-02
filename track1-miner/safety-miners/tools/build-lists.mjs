@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Writes src/data/lists.json: the bundled copy of the three address and site lists, used when the live copy cannot be read.
+ * Writes src/bundled-lists.json: the bundled copy of the three address and site lists, used when the live copy cannot be read.
  *   node tools/build-lists.mjs
  * OFAC wallets come from this repository's own daily index of the US Treasury's SDN file (public domain). The reported-scam
  * addresses and sites are MyEtherWallet's ethereum-lists (MIT licence, notice kept in the file).
@@ -29,5 +29,5 @@ const sites = [...new Set(urls.map((x) => host(x.id)).filter((h) => h.includes("
 if (Object.keys(ofac).length < 50 || Object.keys(reported).length < 500 || sites.length < 1500) throw new Error("a list looks incomplete; nothing written");
 
 const out = { built_at: index.built_at, ofac_published: index.lists.find((l) => l.n === "OFAC SDN").pub, notice: "reported, sites: ethereum-lists, Copyright (c) MyEtherWallet, MIT License", ofac, reported, sites };
-writeFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "src", "data", "lists.json"), JSON.stringify(out));
+writeFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "src", "bundled-lists.json"), JSON.stringify(out));
 console.log(`OFAC wallets ${Object.keys(ofac).length}, reported addresses ${Object.keys(reported).length}, reported sites ${sites.length}`);

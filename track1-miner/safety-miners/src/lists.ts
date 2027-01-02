@@ -1,5 +1,5 @@
 /** Who is behind an address: OFAC's listed wallets, mixers, reported scams, and well-known contracts. */
-import bundled from "./data/lists.json" with { type: "json" };
+import bundled from "./bundled-lists.json" with { type: "json" };
 
 interface Lists { built_at: string; ofac_published: string | null; ofac: Record<string, string[]> }
 const INDEX = "https://raw.githubusercontent.com/Harshyadav442277/miner/sanctions-data/sanctions-index.json";
