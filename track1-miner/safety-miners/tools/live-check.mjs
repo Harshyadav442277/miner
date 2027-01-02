@@ -34,6 +34,8 @@ const CASES = [
   ["presign", "/signing-risk", { chain: "ethereum", payload: typed({ from: V, to: U, data: `0x095ea7b3${pad(LAZARUS)}${MAX}` }) }, (b) => b.risk_level === "CRITICAL" && has(b, "signals", /LAZARUS/)],
   ["presign", "/signing-risk", { chain: "ethereum", origin: "opensea.io", payload: `opensea.io wants you to sign in with your Ethereum account:\n${V}\n\nWelcome\n\nURI: https://opensea.io\nNonce: 1` }, (b) => b.recommendation === "sign"],
   ["presign", "/signing-risk", { chain: "ethereum", origin: "evil.xyz", payload: `opensea.io wants you to sign in with your Ethereum account:\n${V}` }, (b) => b.risk_level === "CRITICAL"],
+  ["presign", "/signing-risk", { chain: "ethereum", query: "uniswap-claim.com sent me this after I read opensea.io. Is it safe?", payload: "Welcome, this wants you to sign in to opensea.io" }, (b) => b.risk_level === "CRITICAL" && has(b, "signals", /imitates uniswap/)],
+  ["presign", "/signing-risk", { chain: "ethereum", query: "Is this login safe?", payload: `opensea.io wants you to sign in with your Ethereum account:\n${V}\n\nURI: https://opensea.io\nNonce: 1` }, (b) => b.recommendation === "caution"],
   ["presign", "/signing-risk", { chain: "ethereum", payload: `0x${"ab".repeat(32)}` }, (b) => b.risk_level === "CRITICAL"],
   ["payee", "/verify-destination", { chain: "base", address: V, recipient: "vitalik.eth", asset: "USDC" }, (b) => b.verified === true && b.can_receive],
   ["payee", "/verify-destination", { chain: "ethereum", address: X, recipient: "vitalik.eth", asset: "USDC" }, (b) => b.verified === false && b.resolved_address === V],

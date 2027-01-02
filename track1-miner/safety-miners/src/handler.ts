@@ -41,9 +41,10 @@ export const ROUTES: Record<string, Route> = {
     return simulationAnswer(await simulateTx(tx, chain), chain);
   } },
   "/signing-risk": { miner: "presign", intent: "TRANSACTION_SIGNING_RISK_GENERAL", needs: "payload", run: (p, chain, text) => {
-    // A sign-in message names a site itself, and cannot vouch for where it came from: for one, only the origin parameter counts.
-    const payload = pick(p, "payload", "transaction", "message", "typed_data") || text, asked = /wants\s+you\s+to\s+sign\s+in/i.test(payload + text) ? "" : text.slice(0, 2_000), site = asked.match(/\b(?:https?:\/\/)?((?:[a-z0-9-]+\.)+(?!eth\b)[a-z]{2,24})(?=[/\s,.?!)]|$)/i)?.[1] ?? "";
-    return signingRisk(payload, chain, pick(p, "origin", "site", "url", "domain") || site);
+    // Only the origin parameter can vouch for a site. Every site the question or payload names is judged too, and can only add a warning.
+    const payload = pick(p, "payload", "transaction", "message", "typed_data") || text;
+    const named = [...new Set([...`${text} ${payload}`.slice(0, 20_000).matchAll(/(?<![\w.@-])(?:https?:\/\/[^\s"'<>\\]{1,300}|(?:[a-z0-9-]{1,63}\.){1,6}(?!eth\b)[a-z]{2,24}(?![\w.-]*\w))/gi)].map((m) => m[0].replace(/[),.;!?]+$/, "")))];
+    return signingRisk(payload, chain, pick(p, "origin", "site", "url", "domain"), named);
   } },
   "/verify-destination": { miner: "payee", intent: "PAYMENT_DESTINATION_VERIFY_GENERAL", needs: "address", run: (p, chain, text) => {
     const address = pick(p, "address", "destination") || (addressesIn(text)[0] ?? ensNameIn(text) ?? "");

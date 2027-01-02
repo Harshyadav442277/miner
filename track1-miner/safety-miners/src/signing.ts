@@ -183,7 +183,7 @@ export function readAsk(payload: string, chain: Chain, now: number): Ask {
 /** The values the intent's schema allows (read 2 January 2027). */
 const RECOMMEND: Record<Level, string> = { low: "sign", medium: "caution", high: "reject", critical: "reject" };
 
-export async function signingRisk(payload: string, chain: Chain, origin: string): Promise<Record<string, unknown>> {
+export async function signingRisk(payload: string, chain: Chain, origin: string, named: string[] = []): Promise<Record<string, unknown>> {
   const a = readAsk(payload, chain, Date.now()), signals = [...a.signals];
   const site = judgeSite(origin), siwe = payload.slice(0, 5_000).match(SIWE)?.[1];
   if (site?.verdict === "reported") signals.push({ level: "critical", text: `${site.host} is on MyEtherWallet's list of phishing sites` });
@@ -191,6 +191,10 @@ export async function signingRisk(payload: string, chain: Chain, origin: string)
   if (site?.verdict === "copy") signals.push({ level: "critical", text: site.of ? `${site.host} imitates ${site.of} and is not that site` : `${site.host} uses look-alike letters` });
   if (site?.verdict === "unknown") signals.push({ level: "medium", text: `${site.host} is not a site this service knows` });
   if (siwe && site && hostOf(siwe) !== site.host) signals.push({ level: "critical", text: `the sign-in is for ${hostOf(siwe)} but ${site.host} is asking: that is how a login is stolen` });
+  const others = named.map(judgeSite).filter((x) => !!x && x.host !== site?.host).map((x) => x!);
+  for (const x of others.filter((o) => o.verdict !== "real" && o.verdict !== "unknown").slice(0, 3)) signals.push({ level: "critical", text: `it involves ${x.host}, ${x.verdict === "reported" ? "a reported phishing site" : x.of ? `which imitates ${x.of}` : "a disguised web address"}` });
+  const strange = others.find((o) => o.verdict === "unknown" && o.host.includes("."));
+  if (strange && !site) signals.push({ level: "medium", text: `${strange.host} is not a site this service knows` });
   if (siwe && !site) signals.push({ level: "medium", text: `the site asking was not given, so check that it is really ${hostOf(siwe)}` });
   if (siwe) { const own = judgeSite(siwe); if (own && own.verdict !== "real" && own.verdict !== "unknown") signals.push({ level: "critical", text: `the site it names, ${own.host}, is a copied, disguised or reported one` }); }
   if (a.chainId !== null && a.chainId !== chain.id) signals.push({ level: "high", text: `the typed data is for chain id ${a.chainId}, not ${chain.label} (${chain.id})` });
