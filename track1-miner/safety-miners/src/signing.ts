@@ -160,6 +160,9 @@ export function readAsk(payload: string, chain: Chain, now: number): Ask {
   // In a well-formed sign-in (EIP-4361) the address alone on the second line is the signer's own. It is still looked up, and any other address still counts.
   const strict = payload.trim().match(/^[^\s]{1,200} wants you to sign in with your Ethereum account:\r?\n(0x[0-9a-fA-F]{40})\r?\n/), whole = strict && /^URI: \S+/m.test(payload) && /^Nonce: \S+/m.test(payload);
   if (!whole) return { ...out, mentions: addressesIn(payload), signals: [...out.signals, { level: "medium", text: "it is not a complete sign-in message, which states its site, address, URI and nonce" }] };
+  // The site on the first line and the one in the URI must be the same, or the message says one thing and serves another.
+  const named = hostOf(strict![0]!.split(" ")[0]!), uris = [...payload.matchAll(/^URI: (\S+)/gm)].map((m) => hostOf(m[1]!));
+  if (uris.length !== 1 || uris[0] !== named) out.signals.push({ level: "critical", text: `it says it is for ${named} but its URI is ${uris.length === 1 ? uris[0] || "not a web address" : "given more than once"}` });
   return { ...out, signer: addressesIn(strict![1]!)[0]!, mentions: addressesIn(payload.replace(strict![1]!, " ")) };
 }
 
@@ -174,6 +177,7 @@ export async function signingRisk(payload: string, chain: Chain, origin: string)
   if (site?.verdict === "copy") signals.push({ level: "critical", text: site.of ? `${site.host} imitates ${site.of} and is not that site` : `${site.host} uses look-alike letters` });
   if (site?.verdict === "unknown") signals.push({ level: "medium", text: `${site.host} is not a site this service knows` });
   if (siwe && site && hostOf(siwe) !== site.host) signals.push({ level: "critical", text: `the sign-in is for ${hostOf(siwe)} but ${site.host} is asking: that is how a login is stolen` });
+  if (siwe && !site) signals.push({ level: "medium", text: `the site asking was not given, so check that it is really ${hostOf(siwe)}` });
   if (siwe && !origin) { const own = judgeSite(siwe); if (own?.verdict === "copy" || own?.verdict === "reported") signals.push({ level: "critical", text: `${own.host} is a copied or reported site` }); }
   if (a.chainId !== null && a.chainId !== chain.id) signals.push({ level: "high", text: `the typed data is for chain id ${a.chainId}, not ${chain.label} (${chain.id})` });
 

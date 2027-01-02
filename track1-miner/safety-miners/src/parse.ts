@@ -161,7 +161,7 @@ export function parseTx(text: string, chain: Chain, build = false): Tx {
 
   if (text.length > 2_000) throw new BadInput(LONG);
   // "before I send it" speaks of the same transaction.
-  const acts = text.replace(/\b(?:before|if|when|once|after|should)\s+(?:i|we|you)\s+(?:\w+\s+)?(?:send|sending|swap|pay|transfer|move|approve|sign)\s+it\b/gi, " ");
+  const acts = text.replace(/\b(?:before|if|when|once|after|should)\s+(?:i|we|you)\s+(?:\w+\s+)?(?:send|sending|swap|pay|transfer|move|approve|sign)\s+it(?=\s*(?:[.?!:]|$))/gi, " ");
   if ((acts.match(new RegExp(`\\b(?:swap|send|transfer|pay|move|approv)\\w*\\s+(?:[a-z]+\\s+){0,2}(?:\\d|unlimited|infinite|max|all\\b|everything|it\\b)`, "gi")) ?? []).length > 1) throw new Several(SEVERAL);
   // Plain words: "approve unlimited USDC to 0x…", "send 1.5 ETH from 0x… to 0x…".
   const approve = text.match(new RegExp(`\\bapprov\\w*\\b[^.]*?\\b(unlimited|infinite|max(?:imum)?|${AMOUNT})\\s+(?:of\\s+)?(?:my\\s+)?\\$?([A-Za-z]{2,8})\\b`, "i"));
