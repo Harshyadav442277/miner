@@ -132,7 +132,12 @@ export function parseTx(text: string, chain: Chain, build = false): Tx {
 
   // Calldata can be long; words are not. What follows reads words, with patterns that are slow on very long text.
   const hexData = text.match(/(?<![0-9a-zA-Z])0x[0-9a-fA-F]{64,}(?![0-9a-zA-Z])/)?.[0];
-  if (text.length > 4_000) text = hexData && hexData.length < text.length ? `${text.replace(hexData, " ").slice(0, 4_000)} data ${hexData}` : hexData ?? text.slice(0, 4_000);
+  const LONG = "the request is too long to be read whole in words; supply the unsigned transaction itself";
+  if (text.length > 4_000) {
+    const words = hexData ? text.replace(hexData, " ") : text;
+    if (words.length > 4_000) throw new BadInput(LONG);
+    text = `${words} data ${hexData}`;
+  }
   const notes: string[] = [];
   const from = labelled(text, "from|sender|signer|owner|by|as|my wallet|wallet") ;
   let to = labelled(text, "to|target|contract|token|on|at|against|recipient|calls?|into");
@@ -154,15 +159,15 @@ export function parseTx(text: string, chain: Chain, build = false): Tx {
     return done(to, encodeCall(call[1]!, parts), wei);
   }
 
-  text = text.slice(0, 2_000);
+  if (text.length > 2_000) throw new BadInput(LONG);
   // "before I send it" speaks of the same transaction.
   const acts = text.replace(/\b(?:before|if|when|once|after|should)\s+(?:i|we|you)\s+(?:\w+\s+)?(?:send|sending|swap|pay|transfer|move|approve|sign)\s+it\b/gi, " ");
   if ((acts.match(new RegExp(`\\b(?:swap|send|transfer|pay|move|approv)\\w*\\s+(?:[a-z]+\\s+){0,2}(?:\\d|unlimited|infinite|max|all\\b|everything|it\\b)`, "gi")) ?? []).length > 1) throw new Several(SEVERAL);
   // Plain words: "approve unlimited USDC to 0x…", "send 1.5 ETH from 0x… to 0x…".
   const approve = text.match(new RegExp(`\\bapprov\\w*\\b[^.]*?\\b(unlimited|infinite|max(?:imum)?|${AMOUNT})\\s+(?:of\\s+)?(?:my\\s+)?\\$?([A-Za-z]{2,8})\\b`, "i"));
   const explicit = text.match(new RegExp(`\\b(?:send|transfer|pay|move)\\w*\\s+(?:of\\s+)?${AMOUNT}\\s+(?:of\\s+)?\\$?([A-Za-z]{2,8})\\b`, "i"));
-  // "for my swap" is a reason; any other "swap" beside a payment or an approval is a second action.
-  if ((approve || explicit) && /\bswap/i.test(text.replace(/\b(?:for|after|before|from|my|the|a|this|that)\s+(?:(?:my|the|a|this|that|next|last)\s+)?swaps?\b(?!\s+(?:all|my|the|it|\d))/gi, " "))) throw new Several(SEVERAL);
+  // "for my swap" at the end of a clause is a reason; any other "swap" beside a payment or an approval is a second action.
+  if ((approve || explicit) && /\bswap/i.test(text.replace(/\bfor\s+(?:my|the|a|this)\s+(?:next\s+)?swap(?=\s*(?:[.,;!?)]|$))/gi, " "))) throw new Several(SEVERAL);
   const spender = labelled(text, "to|for|spender|by") ;
   if (approve) {
     const token = tokenBySymbol(chain, approve[3]!);

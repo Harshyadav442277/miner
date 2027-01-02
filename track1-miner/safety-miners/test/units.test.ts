@@ -144,6 +144,8 @@ test("a token's contract is recognised, a person's address is not", async () => 
   for (const r of ["USDC token contract", "the official USDC contract address", "Circle's USDC token"]) assert.ok("address" in (await resolveRecipient(r, E))!, r);
   for (const r of ["Alice's USDC address", "USDC address", "my friend USDC contract", "Coinbase", ""]) assert.equal(await resolveRecipient(r, E), null, r);
   assert.equal(parseTx(`Simulate swapping 1 ETH for USDC from ${V} before I send it`, E, true).to, E.v3!.router);
+  for (const t of ["after that swap USDC for ETH", "for the swap everything", "for a swap USDC to ETH"]) assert.throws(() => parseTx(`send 1 ETH from ${V} to ${X} ${t}`, E), /more than one/, t);
+  assert.throws(() => parseTx(`send 1 ETH from ${V} to ${X} ${"x ".repeat(1_500)}`, E), /too long/);
   assert.throws(() => parseTx(`approve 100 USDC to ${X} and then swap all my ETH`, E), /more than one/); assert.equal(decodeCall(USDC, parseTx(`approve 100 USDC to ${X} for my swap`, E).data).grants[0]!.amount, 100_000_000n);
   assert.throws(() => readAsk(`approve unlimited USDC to ${X} and then swap it all, send 5 USDC to ${X}`, E, NOW), /more than one/); assert.throws(() => parseTx(`send 1 ETH from ${V} to ${X}, then swap my USDC`, E), /more than one/);
 });

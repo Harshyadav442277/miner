@@ -188,8 +188,10 @@ export async function signingRisk(payload: string, chain: Chain, origin: string)
   const explained = [...a.grants.flatMap((g) => [g.to, g.token]), ...a.transfers.flatMap((t) => [t.to, t.token]), a.tx?.to, a.tx?.from].filter((x): x is Address => !!x);
   const unexplained = a.mentions.filter((x) => !explained.some((u) => same(u, x)) && !knownContract(x, chain.name) && !tokenByAddress(chain, x));
   if (unexplained.length > 6) signals.push({ level: "high", text: `it names ${unexplained.length} addresses it does not explain, more than were checked` });
-  if (a.kind === "message" && payload.length > 5_000) signals.push({ level: "high", text: "the message is too long to have been read whole" });
-  const parties = [...new Map([...a.grants.map((g) => g.to), ...a.transfers.map((t) => t.to), ...(a.tx?.to ? [a.tx.to] : []), ...unexplained.slice(0, 6), ...(a.signer ? [a.signer] : [])].map((x) => [x.toLowerCase(), x])).values()].slice(0, 12);
+  if ((a.kind === "message" || a.kind === "described") && payload.length > 5_000) signals.push({ level: "high", text: "it is too long to have been read whole" });
+  // Explained or not, every address named is looked up, apart from the sender's own and the listed contracts.
+  const looked = a.mentions.filter((x) => !(a.tx?.from && same(x, a.tx.from)) && !knownContract(x, chain.name) && !tokenByAddress(chain, x)), foreign = a.grants.map((g) => g.token).filter((t) => t !== ZERO && !tokenByAddress(chain, t));
+  const parties = [...new Map([...a.grants.map((g) => g.to), ...a.transfers.map((t) => t.to), ...(a.tx?.to ? [a.tx.to] : []), ...looked, ...foreign, ...(a.signer ? [a.signer] : [])].map((x) => [x.toLowerCase(), x])).values()].slice(0, 12);
   const tokens = [...new Set([...a.grants.map((g) => g.token), ...a.transfers.map((t) => t.token)].filter((t): t is Address => !!t && t !== ZERO))].slice(0, 5);
   const [facts, metas] = await Promise.all([
     Promise.all(parties.map(async (p): Promise<[string, Listing, Shape]> => { const [l, s] = await Promise.all([listings(chain, p), shape(chain, p)]); return [p.toLowerCase(), l, s]; })),
@@ -198,7 +200,7 @@ export async function signingRisk(payload: string, chain: Chain, origin: string)
   const of = new Map(facts.map(([k, l, s]) => [k, { l, s }])), tokenName = (t: Address | null): string => (t ? metas.find(([k]) => k === t.toLowerCase())?.[1] ?? "a token" : chain.native);
   const qty = (t: Address | null, n: bigint | null): string => (n === null ? "" : `${amount(n, t ? metas.find(([k]) => k === t.toLowerCase())?.[2] ?? 0 : 18)} `);
   const unread = new Set<string>();
-  if (new Set([...a.grants.map((g) => g.to.toLowerCase()), ...a.transfers.map((t) => t.to.toLowerCase())]).size > 12 || a.grants.length > 8) signals.push({ level: "high", text: "it gives permissions or assets to more addresses than were checked" });
+  if (new Set([...a.grants.map((g) => g.to), ...a.transfers.map((t) => t.to), ...looked, ...foreign].map((x) => x.toLowerCase())).size > 11 || a.grants.length > 8) signals.push({ level: "high", text: "it involves more addresses than were checked" });
   for (const [k, l, s] of facts) { const mild = mildFreeze(l.flags, s.kind); for (const f of l.flags) signals.push({ level: mild ? "medium" : "critical", text: `${parties.find((p) => p.toLowerCase() === k)}: ${f.text}${mild ? ` (${FREEZE_NOTE})` : ""}` }); l.unread.forEach((u) => unread.add(u)); }
   for (const g of a.grants.slice(0, 8)) {
     const who = of.get(g.to.toLowerCase()), name = knownContract(g.to, chain.name), called = name ? `${name} (${g.to})` : g.to;
