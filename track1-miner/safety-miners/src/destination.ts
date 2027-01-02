@@ -17,7 +17,8 @@ export async function resolveRecipient(recipient: string, chain: Chain): Promise
   if (direct) return { address: direct, how: "the address given" };
   const name = ensNameIn(recipient);
   if (name) { const r = await ensAddress(name, chain); return r ? { address: r.address, how: `${name}${r.own ? `'s own ${chain.label} record` : ""}`, own: r.own || chain.id === 1 } : { name, missing: true }; }
-  const sym = recipient.match(/^\s*(?:[\w'’]{1,20}\s+){0,3}\$?([A-Za-z]{2,8})\s+(?:token|token contract|contract|coin contract)(?:\s+address)?\s*$/i)?.[1];
+  // "the USDC token contract", "Circle USDC contract address": the word before the ending names the token.
+  const words = recipient.trim().replace(/(?:\s+(?:token|coin|contract|address))+$/i, "").split(/\s+/), sym = words.join(" ") !== recipient.trim() && words.length <= 4 ? words.at(-1)!.replace(/^\$/, "") : "";
   const token = sym ? tokenBySymbol(chain, sym) : null;
   if (token) return { address: token.address, how: `the ${token.symbol} token contract on ${chain.label}` };
   const want = recipient.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();

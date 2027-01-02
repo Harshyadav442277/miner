@@ -104,7 +104,8 @@ const A = "(0x[0-9a-fA-F]{40})(?![0-9a-fA-F])";
 const labelled = (text: string, names: string): string | null => text.match(new RegExp(`\\b(?:${names})${WORD}${A}`, "i"))?.[1] ?? null;
 const AMOUNT = String.raw`(\d[\d,]*(?:\.\d+)?)`;
 
-export function parseTx(text: string, chain: Chain): Tx {
+/** `build` lets a swap described in words be made into a call. Only the simulation asks for that: a signature must be judged on what is really being signed. */
+export function parseTx(text: string, chain: Chain, build = false): Tx {
   const j = jsonAt(text);
   if (j) {
     const t = fromJson(j.value, chain);
@@ -154,6 +155,7 @@ export function parseTx(text: string, chain: Chain): Tx {
   }
 
   text = text.slice(0, 2_000);
+  if ((text.match(new RegExp(`\\b(?:swap|send|transfer|pay|move|approv)\\w*\\s+(?:[a-z]+\\s+){0,2}(?:\\d|unlimited|infinite|max)`, "gi")) ?? []).length > 1) throw new BadInput(SEVERAL);
   // Plain words: "approve unlimited USDC to 0x…", "send 1.5 ETH from 0x… to 0x…".
   const approve = text.match(new RegExp(`\\bapprov\\w*\\b[^.]*?\\b(unlimited|infinite|max(?:imum)?|${AMOUNT})\\s+(?:of\\s+)?(?:my\\s+)?\\$?([A-Za-z]{2,8})\\b`, "i"));
   const spender = labelled(text, "to|for|spender|by") ;
@@ -165,16 +167,18 @@ export function parseTx(text: string, chain: Chain): Tx {
     return done(token.address, encodeCall("approve", [who, approve[2] ? String(units(approve[2], token.decimals)) : "max"]), 0n);
   }
   const swap = text.match(new RegExp(`\\bswap\\w*\\s+${AMOUNT}\\s+(?:of\\s+)?\\$?([A-Za-z]{2,8})\\s+(?:for|to|into)\\s+\\$?([A-Za-z]{2,8})\\b`, "i"));
-  if (swap && from && chain.v3 && [chain.native, "ETHER"].includes(swap[2]!.toUpperCase())) {
+  if (build && swap && from && chain.v3 && [chain.native, "ETHER"].includes(swap[2]!.toUpperCase())) {
     const out = tokenBySymbol(chain, swap[3]!), n = units(swap[1]!, 18);
     if (out) {
+      if (addressesIn(text).some((x) => x.toLowerCase() !== from.toLowerCase() && x.toLowerCase() !== out.address.toLowerCase())) throw new BadInput("the swap names another address, whose part in it is not clear; supply the unsigned transaction itself");
       const fee = ["USDC", "USDT", "WBTC", "CBBTC"].includes(out.symbol) ? 500 : 3000;
       notes.push(`no calldata was given, so the swap was built here on Uniswap v3's ${fee / 10_000}% pool with no minimum output; an app may route it another way`);
       return { from: addr(from), to: chain.v3.router, data: encodeFunctionData({ abi: V3, functionName: "exactInputSingle", args: [{ tokenIn: chain.wrapped, tokenOut: out.address, fee, recipient: addr(from), amountIn: n, amountOutMinimum: 0n, sqrtPriceLimitX96: 0n }] }), value: n, notes };
     }
   }
-  if (/\bswap/i.test(text)) throw new BadInput("a swap described in words has no calldata to run; supply the unsigned transaction your wallet or app built (from, to, data, value)");
-  const send = text.match(new RegExp(`\\b(?:send|transfer|pay|move)\\w*\\s+(?:of\\s+)?${AMOUNT}\\s+(?:of\\s+)?\\$?([A-Za-z]{2,8})\\b`, "i")) ?? text.match(new RegExp(`\\b${AMOUNT}\\s+\\$?(ETH|BNB|POL|MATIC|USDC|USDT|DAI|WETH)\\b`, "i"));
+  const explicit = text.match(new RegExp(`\\b(?:send|transfer|pay|move)\\w*\\s+(?:of\\s+)?${AMOUNT}\\s+(?:of\\s+)?\\$?([A-Za-z]{2,8})\\b`, "i"));
+  if (!explicit && /\bswap/i.test(text)) throw new BadInput("a swap described in words has no calldata to run; supply the unsigned transaction your wallet or app built (from, to, data, value)");
+  const send = explicit ?? text.match(new RegExp(`\\b${AMOUNT}\\s+\\$?(ETH|BNB|POL|MATIC|USDC|USDT|DAI|WETH)\\b`, "i"));
   if (send) {
     const dest = labelled(text, "to|recipient|into") ?? addressesIn(text).find((x) => x.toLowerCase() !== from?.toLowerCase());
     if (!dest) throw new BadInput("the transfer names no destination address");

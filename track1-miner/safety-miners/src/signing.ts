@@ -18,8 +18,10 @@ export interface Ask {
   signals: Signal[]; tx: Tx | null; chainId: number | null; missing: string[];
   /** A single transfer, which is meant to send something away for nothing in return. */
   plainTransfer: boolean;
+  /** Addresses the text names; they are looked up whatever the text says about them. */
+  mentions: Address[];
 }
-const ask = (kind: Ask["kind"], what: string, more: Partial<Ask> = {}): Ask => ({ kind, what, grants: [], transfers: [], signals: [], tx: null, chainId: null, missing: [], plainTransfer: false, ...more });
+const ask = (kind: Ask["kind"], what: string, more: Partial<Ask> = {}): Ask => ({ kind, what, grants: [], transfers: [], signals: [], tx: null, chainId: null, missing: [], plainTransfer: false, mentions: [], ...more });
 const big = (v: unknown): bigint | null => { try { return v === undefined || v === null || v === "" ? null : BigInt(v as any); } catch { return null; } };
 const at = (v: unknown): Address | null => (typeof v === "string" && /^0x[0-9a-fA-F]{40}$/.test(v) ? getAddress(v.toLowerCase()) : null);
 const ZERO = "0x0000000000000000000000000000000000000000";
@@ -150,7 +152,7 @@ export function readAsk(payload: string, chain: Chain, now: number): Ask {
     out.plainTransfer = tx.data === "0x" || /^(?:transfer|transferFrom|safeTransferFrom|safeBatchTransferFrom)$/.test(call.name ?? "");
     return out;
   }
-  return readText(payload, chain);
+  return { ...readText(payload, chain), mentions: addressesIn(payload.slice(0, 5_000)).slice(0, 6) };
 }
 
 /** The values the intent's schema allows (read 2 January 2027). */
@@ -175,7 +177,7 @@ export async function signingRisk(payload: string, chain: Chain, origin: string)
     if (c.kind === "approval" && c.token && c.amount !== "0" && c.amount !== "none" && !a.grants.some((g) => same(g.to, c.to) && same(g.token, c.token!))) a.grants.push({ type: c.amount === "all" ? "all NFTs" : "allowance", to: c.to, token: c.token, amount: c.raw, unlimited: !!c.unlimited });
     if (c.kind === "transfer" && c.raw === null && !a.transfers.some((t) => same(t.to, c.to))) a.transfers.push({ token: c.token, to: c.to, amount: 1n });
   }
-  const parties = [...new Map([...a.grants.map((g) => g.to), ...a.transfers.map((t) => t.to), ...(a.tx?.to ? [a.tx.to] : [])].map((x) => [x.toLowerCase(), x])).values()].slice(0, 12);
+  const parties = [...new Map([...a.grants.map((g) => g.to), ...a.transfers.map((t) => t.to), ...(a.tx?.to ? [a.tx.to] : []), ...a.mentions].map((x) => [x.toLowerCase(), x])).values()].slice(0, 12);
   const tokens = [...new Set([...a.grants.map((g) => g.token), ...a.transfers.map((t) => t.token)].filter((t): t is Address => !!t && t !== ZERO))].slice(0, 5);
   const [facts, metas] = await Promise.all([
     Promise.all(parties.map(async (p): Promise<[string, Listing, Shape]> => { const [l, s] = await Promise.all([listings(chain, p), shape(chain, p)]); return [p.toLowerCase(), l, s]; })),

@@ -35,7 +35,7 @@ export const ROUTES: Record<string, Route> = {
     const given = pick(p, "transaction", "tx", "payload") || (pick(p, "to", "data") ? JSON.stringify({ from: p.from, to: p.to, data: p.data, value: p.value }) : "") || text;
     const source = /^\s*[{[]/.test(given) ? given : await named(given, chain);
     let tx;
-    try { tx = parseTx(source, chain); } catch (e) { if (!(e instanceof BadInput) || given === text || !text) throw e; tx = parseTx(await named(text, chain), chain); }
+    try { tx = parseTx(source, chain, true); } catch (e) { if (!(e instanceof BadInput) || given === text || !text) throw e; tx = parseTx(await named(text, chain), chain, true); }
     // The sender is often only in the question.
     if (!tx.from && text && given !== text) { const from = text.match(/\b(?:from|sender|by|my (?:wallet|address))\s*(?:is|=|:)?\s*(0x[0-9a-fA-F]{40})(?![0-9a-fA-F])/i)?.[1]; if (from) tx.from = addressesIn(from)[0]!; }
     return simulationAnswer(await simulateTx(tx, chain), chain);

@@ -130,6 +130,13 @@ test("a payload cannot hide what it does", () => {
   assert.equal(level(safeTx(many)), "high"); assert.equal(level(safeTx("0x12345678")), "medium"); assert.equal(level(safeTx("0x", 1)), "critical");
   assert.equal(judgeSite("https://app.uniswap.org@evil.xyz/")!.verdict, "hidden"); assert.equal(hostOf("https://evil.xyz\\@app.uniswap.org"), "evil.xyz"); assert.equal(judgeSite("https://evil.xyz\\@app.uniswap.org")!.verdict, "unknown");
 });
+test("a request in words holds one action, and a swap never hides an address", () => {
+  const swap = `swap 1 ETH for USDC from ${V}`;
+  assert.equal(parseTx(swap, E, true).to, E.v3!.router); assert.throws(() => parseTx(swap, E), /swap/);
+  assert.throws(() => parseTx(`${swap} to ${X}`, E, true), /another address/); assert.throws(() => parseTx(`${swap} and then send 5 USDC to ${X}`, E, true), /more than one/); assert.throws(() => parseTx(`approve 5 USDC to ${X} and send 5 USDC to ${X}`, E), /more than one/);
+  assert.equal(parseTx(`send 1 ETH from ${V} to ${X} for my swap`, E).value, 10n ** 18n);
+  const a = readAsk(`${swap} to ${X}`, E, NOW); assert.ok(a.mentions.includes(X)); assert.notEqual(worst(a.signals.map((s) => s.level)), "low");
+});
 test("hostile text is read quickly", () => {
   const started = Date.now();
   for (const s of ["a(" + "address ".repeat(12_000) + "!)", "{".repeat(100_000), "approve ".repeat(12_000), "9".repeat(100_000), "data 0x" + "ab".repeat(50_000) + "g", "x".repeat(100_000) + " wants you", "a.".repeat(50_000), "send 1 ".repeat(14_000), "[" .repeat(50_000) + "1" + "]".repeat(50_000)]) {
