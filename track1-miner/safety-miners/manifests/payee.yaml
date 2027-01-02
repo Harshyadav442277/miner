@@ -40,7 +40,7 @@ endpoints:
     external_path: /address-poisoning
     method: GET
     intents: [ADDRESS_POISONING_DETECTION_GENERAL]
-    description: "Example questions: \"Is 0xd8dA6BF2...a96045 in my history really the address I paid before, or a look-alike?\". Compares all 40 characters with the intended address, and searches the wallet's token transfers of recent days for zero-value and dust transfers that planted it. Returns poisoned, matched_address and signals."
+    description: "Example questions: \"Is 0xd8dA6BF2...a96045 in my history really the address I paid before, or a look-alike?\". Compares all 40 characters with the intended address, and searches the wallet's latest token transfers (about six days on Ethereum, one on Optimism, ten hours on Arbitrum) for zero-value and dust transfers that planted it. Returns poisoned, matched_address and signals."
     params:
       query:
         required:

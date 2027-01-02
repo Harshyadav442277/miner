@@ -1,7 +1,7 @@
 /** An unsent transaction out of whatever a caller supplies: JSON, a serialised transaction, labelled fields, a function call, or plain words. */
 import { encodeFunctionData, getAddress, isHex, parseAbi, parseAbiItem, parseTransaction, type AbiFunction, type Address, type Hex } from "viem";
 import { tokenBySymbol, type Chain } from "./chains.js";
-import { BadInput, MAX, addressesIn, ensNameIn, units } from "./text.js";
+import { BadInput, MAX, Several, addressesIn, ensNameIn, units } from "./text.js";
 
 const V3 = parseAbi(["function exactInputSingle((address tokenIn, address tokenOut, uint24 fee, address recipient, uint256 amountIn, uint256 amountOutMinimum, uint160 sqrtPriceLimitX96) params) payable returns (uint256)"]);
 export interface Tx { from: Address | null; to: Address | null; data: Hex; value: bigint; notes: string[] }
@@ -73,11 +73,11 @@ export function encodeCall(fn: string, args: unknown[]): Hex {
 /** A JSON transaction object, or a wallet's eth_sendTransaction request around one. */
 const SEVERAL = "it holds more than one transaction; check them one at a time, so that none goes unread";
 function fromJson(j: any, chain: Chain): Tx | null {
-  if (Array.isArray(j) && j.length > 1 && typeof j[1] === "object") throw new BadInput(SEVERAL);
-  if (Array.isArray(j?.params) && j.params.filter((x: unknown) => x && typeof x === "object").length > 1) throw new BadInput(SEVERAL);
+  if (Array.isArray(j) && j.length > 1 && typeof j[1] === "object") throw new Several(SEVERAL);
+  if (Array.isArray(j?.params) && j.params.filter((x: unknown) => x && typeof x === "object").length > 1) throw new Several(SEVERAL);
   const outer = Array.isArray(j?.params) ? j.params[0] : j;
   if (Array.isArray(outer?.calls)) {
-    if (outer.calls.length !== 1) throw new BadInput(SEVERAL);
+    if (outer.calls.length !== 1) throw new Several(SEVERAL);
     return fromJson({ from: outer.from, chainId: outer.chainId, ...outer.calls[0] }, chain);
   }
   const t = Array.isArray(j) ? j[0] : Array.isArray(j.params) && typeof j.params[0] === "object" ? j.params[0] : j.transaction && typeof j.transaction === "object" ? j.transaction : j.tx && typeof j.tx === "object" ? j.tx : j;
@@ -114,7 +114,7 @@ export function parseTx(text: string, chain: Chain, build = false): Tx {
       for (let next = jsonAt(j.rest), n = 0; next; next = jsonAt(next.rest), n++) {
         let second: Tx | null = null, unreadable = n >= 20;
         try { second = fromJson(next.value, chain); } catch { unreadable = true; }
-        if (second || unreadable) throw new BadInput(SEVERAL);
+        if (second || unreadable) throw new Several(SEVERAL);
       }
       return t;
     }
@@ -155,7 +155,7 @@ export function parseTx(text: string, chain: Chain, build = false): Tx {
   }
 
   text = text.slice(0, 2_000);
-  if ((text.match(new RegExp(`\\b(?:swap|send|transfer|pay|move|approv)\\w*\\s+(?:[a-z]+\\s+){0,2}(?:\\d|unlimited|infinite|max)`, "gi")) ?? []).length > 1) throw new BadInput(SEVERAL);
+  if ((text.match(new RegExp(`\\b(?:swap|send|transfer|pay|move|approv)\\w*\\s+(?:[a-z]+\\s+){0,2}(?:\\d|unlimited|infinite|max)`, "gi")) ?? []).length > 1) throw new Several(SEVERAL);
   // Plain words: "approve unlimited USDC to 0x…", "send 1.5 ETH from 0x… to 0x…".
   const approve = text.match(new RegExp(`\\bapprov\\w*\\b[^.]*?\\b(unlimited|infinite|max(?:imum)?|${AMOUNT})\\s+(?:of\\s+)?(?:my\\s+)?\\$?([A-Za-z]{2,8})\\b`, "i"));
   const spender = labelled(text, "to|for|spender|by") ;
@@ -177,6 +177,8 @@ export function parseTx(text: string, chain: Chain, build = false): Tx {
     }
   }
   const explicit = text.match(new RegExp(`\\b(?:send|transfer|pay|move)\\w*\\s+(?:of\\s+)?${AMOUNT}\\s+(?:of\\s+)?\\$?([A-Za-z]{2,8})\\b`, "i"));
+  // "for my swap" is a reason; any other "swap" beside a payment is a second action.
+  if (explicit && /\bswap/i.test(text.replace(/\b(?:for|after|before|from|my|the|a|this|that)\s+(?:(?:my|the|a|this|that|next|last)\s+)?swaps?\b(?!\s+(?:all|my|the|it|\d))/gi, " "))) throw new Several(SEVERAL);
   if (!explicit && /\bswap/i.test(text)) throw new BadInput("a swap described in words has no calldata to run; supply the unsigned transaction your wallet or app built (from, to, data, value)");
   const send = explicit ?? text.match(new RegExp(`\\b${AMOUNT}\\s+\\$?(ETH|BNB|POL|MATIC|USDC|USDT|DAI|WETH)\\b`, "i"));
   if (send) {

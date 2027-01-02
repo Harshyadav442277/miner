@@ -33,7 +33,7 @@ curl "https://presign-miner.vercel.app/simulate?chain=ethereum&transaction=send+
 ## Limits
 
 - Simulation shows the latest block. State can change before a real transaction lands.
-- Wallet history for address poisoning covers about six days on Ethereum and less on Arbitrum and Optimism; other networks have no free node that searches it.
+- Wallet history for address poisoning covers about six days on Ethereum, one on Optimism and ten hours on Arbitrum; other networks have no free node that searches it.
 - A new token's locked liquidity and holder concentration are not checked.
 - MyEtherWallet's reports are mostly from 2018 to 2020. A clean result means no list read here names the address.
 - Public nodes set the capacity: they are free and rate limited.
@@ -42,7 +42,7 @@ curl "https://presign-miner.vercel.app/simulate?chain=ethereum&transaction=send+
 
 ```bash
 npm ci && npm test            # unit tests, no network
-node tools/live-check.mjs     # 49 questions with known answers, against the three live miners
+node tools/live-check.mjs     # 58 questions with known answers, against the three live miners
 node tools/build-manifests.mjs  # manifests/*.yaml, checked against the live intent schemas
 bash tools/deploy.sh          # deploys HEAD to the three Vercel projects
 ```

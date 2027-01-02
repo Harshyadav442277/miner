@@ -7,6 +7,7 @@ import { hostOf, judgeSite } from "../src/lists.js";
 import { jsonIn, parseTx } from "../src/parse.js";
 import { coinIn, status } from "../src/peg.js";
 import { contactsIn, lookalike, shared } from "../src/poison.js";
+import { resolveRecipient } from "../src/destination.js";
 import { mildFreeze } from "../src/profile.js";
 import { grade, type Facts } from "../src/risk.js";
 import { revertReason } from "../src/rpc.js";
@@ -136,6 +137,11 @@ test("a request in words holds one action, and a swap never hides an address", (
   assert.throws(() => parseTx(`${swap} to ${X}`, E, true), /another address/); assert.throws(() => parseTx(`${swap} and then send 5 USDC to ${X}`, E, true), /more than one/); assert.throws(() => parseTx(`approve 5 USDC to ${X} and send 5 USDC to ${X}`, E), /more than one/);
   assert.equal(parseTx(`send 1 ETH from ${V} to ${X} for my swap`, E).value, 10n ** 18n);
   const a = readAsk(`${swap} to ${X}`, E, NOW); assert.ok(a.mentions.includes(X)); assert.notEqual(worst(a.signals.map((s) => s.level)), "low");
+});
+test("a token's contract is recognised, a person's address is not", async () => {
+  for (const r of ["USDC token contract", "the official USDC contract address", "Circle's USDC token"]) assert.ok("address" in (await resolveRecipient(r, E))!, r);
+  for (const r of ["Alice's USDC address", "USDC address", "my friend USDC contract", "Coinbase", ""]) assert.equal(await resolveRecipient(r, E), null, r);
+  assert.throws(() => readAsk(`approve unlimited USDC to ${X} and then swap it all, send 5 USDC to ${X}`, E, NOW), /more than one/); assert.throws(() => parseTx(`send 1 ETH from ${V} to ${X}, then swap my USDC`, E), /more than one/);
 });
 test("hostile text is read quickly", () => {
   const started = Date.now();

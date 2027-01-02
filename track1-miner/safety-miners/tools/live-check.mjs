@@ -5,7 +5,18 @@ const V = "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045", X = "0x11111111111111111
 const LAZARUS = "0x098B716B8Aaf21512996dC57EB0615e2383E2f96", TORNADO = "0x910Cbd523D972eb0a6f4cAe4618aD62622b39DbF", FAKE = "0xd8dA111111111111111111111111111111116045", MAX = "f".repeat(64), pad = (a) => a.slice(2).toLowerCase().padStart(64, "0");
 const has = (b, f, re) => re.test(JSON.stringify(b[f] ?? ""));
 const typed = (o) => JSON.stringify(o);
+const DEAD = "0x000000000000000000000000000000000000dEaD", DAI = "0x6B175474E89094C44Da98b954EedeAC495271d0F", USDT = "0xdAC17F958D2ee523a2206206994597C13D831ec7";
 const CASES = [
+  // The example questions each intent's public schema carries.
+  ["presign", "/simulate", { chain: "ethereum", transaction: `a call of deposit() with zero value on the WETH contract 0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2 from ${DEAD} on Ethereum` }, (b) => b.success === true],
+  ["presign", "/simulate", { chain: "ethereum", transaction: `a transfer of 1000000000000 USDC (${U}) from ${DEAD} to ${DEAD} on Ethereum` }, (b) => b.success === false],
+  ["payee", "/address-poisoning", { chain: "ethereum", address: "0xD8DA6Bf200000000000000000000000000A96045", intended_address: V }, (b) => b.poisoned === true],
+  ["payee", "/verify-destination", { chain: "ethereum", address: V, recipient: "vitalik.eth" }, (b) => b.verified === true],
+  ["payee", "/verify-destination", { chain: "ethereum", address: DEAD, recipient: "vitalik.eth" }, (b) => b.verified === false],
+  ["token", "/token-security", { chain: "ethereum", token: `DAI (${DAI})` }, (b) => b.can_freeze === false],
+  ["token", "/token-security", { chain: "ethereum", token: `USDT (${USDT})` }, (b) => b.can_freeze === true],
+  ["token", "/stablecoin-peg", { stablecoin: `DAI (${DAI}) on Ethereum`, chain: "Ethereum" }, (b) => b.stablecoin === "DAI" && Math.abs(b.price_usd - 1) < 0.01],
+  ["token", "/stablecoin-peg", { stablecoin: "USDT", chain: "tron" }, (b, s) => s === 200 && has(b, "notes", /tron/)],
   ["presign", "/simulate", { chain: "ethereum", transaction: typed({ from: V, to: U, data: `0x095ea7b3${pad(P2)}${MAX}` }) }, (b) => b.success === true && has(b, "asset_changes", /unlimited USDC/)],
   ["presign", "/simulate", { chain: "base", transaction: `send 0.0001 ETH from ${V} to ${X}` }, (b) => b.success === true && has(b, "sender_net_changes", /-0.0001 ETH/)],
   ["presign", "/simulate", { chain: "ethereum", transaction: `transfer 900000000 USDC from ${V} to ${X}` }, (b) => b.success === false && /exceeds balance/.test(b.revert_reason)],

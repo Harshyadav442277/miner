@@ -3,7 +3,7 @@ kind: miner
 slug: livecert-token
 protocol: generic
 name: "LiveCert TokenProof: can this token be sold, and is this stablecoin on its peg"
-description: "Checks a token before it is bought or held. A fresh address buys it and sells it again inside a simulation of the latest block, which shows honeypots and measures the real buy and sell tax; the owner's powers to mint, freeze, pause, tax and replace the code are tried the same way; a copied symbol is matched to the real contract. For 15 stablecoins, the price from live Uniswap v3 quotes and Chainlink's feed on Ethereum, and the distance from the peg in basis points. Contract data only, no language model. Nothing is sent."
+description: "Checks a token before it is bought or held. A fresh address buys it and sells it again inside a simulation of the latest block, which shows honeypots and measures the real buy and sell tax; the owner's powers to mint and to freeze holders are tried the same way; functions that pause trading, change the tax or replace the code are found in the contract; a copied symbol is matched to the real contract. For 15 stablecoins, the price from live Uniswap v3 quotes and Chainlink's feed on Ethereum, and the distance from the peg in basis points. Contract data only, no language model. Nothing is sent."
 base_url: https://tokenproof-miner.vercel.app
 
 endpoints:

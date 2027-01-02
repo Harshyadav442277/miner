@@ -17,8 +17,8 @@ export async function resolveRecipient(recipient: string, chain: Chain): Promise
   if (direct) return { address: direct, how: "the address given" };
   const name = ensNameIn(recipient);
   if (name) { const r = await ensAddress(name, chain); return r ? { address: r.address, how: `${name}${r.own ? `'s own ${chain.label} record` : ""}`, own: r.own || chain.id === 1 } : { name, missing: true }; }
-  // "the USDC token contract", "Circle USDC contract address": the word before the ending names the token.
-  const words = recipient.trim().replace(/(?:\s+(?:token|coin|contract|address))+$/i, "").split(/\s+/), sym = words.join(" ") !== recipient.trim() && words.length <= 4 ? words.at(-1)!.replace(/^\$/, "") : "";
+  // "the USDC token contract", "Circle USDC contract address". "Alice's USDC address" is a person's, so any other word in front means no match.
+  const sym = recipient.trim().match(/^(?:(?:the|official|real|genuine|native|circle(?:['’]s)?|tether(?:['’]s)?)\s+){0,3}\$?([a-z]{2,8})\s+(?:token|coin|contract)(?:\s+(?:token|coin|contract|address)){0,2}$/i)?.[1];
   const token = sym ? tokenBySymbol(chain, sym) : null;
   if (token) return { address: token.address, how: `the ${token.symbol} token contract on ${chain.label}` };
   const want = recipient.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
@@ -56,7 +56,7 @@ export async function verifyDestination(input: { address: string; recipient: str
   if (test && !test.ok) problems.push(`a trial transfer of ${assetName} to it fails: ${revertReason(test.errorData, test.error)}`);
   if (!nativeAsked && !token) notes.push(`${assetName} is not a token this service knows on ${chain.label}, so receiving it was not tried; give its contract address`);
   const isToken = tokenByAddress(chain, dest);
-  if (s.kind === "contract" && token && (isToken || same(token.address, dest))) { canReceive = false; problems.push("it is a token's own contract: tokens sent there cannot be taken out again"); }
+  if (s.kind === "contract" && ((token && same(token.address, dest)) || (isToken && !(nativeAsked && same(dest, chain.wrapped))))) { canReceive = false; problems.push("it is a token's own contract: tokens sent there cannot be taken out again"); }
   const safe = s.kind === "contract" ? await read(chain, dest, "0xe75235b8").catch(() => null) : null;
   if (s.kind === "contract" && !isToken && !safe && !l.label) notes.push("it is a contract: only its own code can move what it receives, so confirm the recipient controls it");
   if (safe) notes.push(`it is a multi-signature wallet needing ${Number(BigInt(safe))} signature${BigInt(safe) === 1n ? "" : "s"}`);

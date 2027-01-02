@@ -1,6 +1,6 @@
 /** Routes for the three miners. MINER names the one a deployment serves; without it all routes answer, for development. */
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { NETWORKS, pickChain, type Chain } from "./chains.js";
+import { CHAINS, NETWORKS, pickChain, type Chain } from "./chains.js";
 import { verifyDestination } from "./destination.js";
 import { parseTx } from "./parse.js";
 import { peg } from "./peg.js";
@@ -82,10 +82,14 @@ export async function answer(path: string, p: Params): Promise<{ status: number;
   const refuse = (status: number, error: string, message: string): { status: number; body: Record<string, unknown> } => ({ status, body: { answer: message, error, summary: message, ...stamp } });
   const limit = Object.entries(p).find(([, v]) => v.length > 100_000);
   if (limit) return refuse(400, "too_large", `${limit[0]} is longer than 100,000 characters.`);
-  const chosen = pickChain(pick(p, "chain", "network"), text);
+  let chosen = pickChain(pick(p, "chain", "network"), text);
+  // A peg is measured on Ethereum whichever network is named, so an unread one is a note and not a refusal.
+  const elsewhere = path === "/stablecoin-peg" && "refused" in chosen ? chosen.refused : null;
+  if (elsewhere) chosen = { chain: CHAINS.ethereum, assumed: true };
   if ("refused" in chosen) return refuse(400, "chain_not_read", `${chosen.refused} is not read by this service. It reads ${NETWORKS}.`);
   try {
     const out = await route.run(p, chosen.chain, text);
+    if (elsewhere) out.notes = [`measured on Ethereum; a copy of the coin on ${elsewhere} can trade differently`, ...((out.notes as string[] | undefined) ?? [])];
     const { outage, ...rest } = out;
     return { status: outage ? 503 : 200, body: { ...rest, chain: chosen.chain.name, ...(chosen.assumed && path !== "/stablecoin-peg" ? { chain_assumed: true } : {}), ...stamp, took_ms: Date.now() - started } };
   } catch (e) {

@@ -6,7 +6,7 @@ import { hostOf, judgeSite, knownContract } from "./lists.js";
 import { jsonIn, parseTx, type Tx } from "./parse.js";
 import { FREEZE_NOTE, listings, mildFreeze, shape, type Listing, type Shape } from "./profile.js";
 import { meta, simulateTx, type Simulation } from "./simulate.js";
-import { BadInput, MAX, addressesIn, amount, capital, list, same, unlimited } from "./text.js";
+import { BadInput, MAX, Several, addressesIn, amount, capital, list, same, unlimited } from "./text.js";
 
 export type Level = "low" | "medium" | "high" | "critical";
 const RANK: Level[] = ["low", "medium", "high", "critical"];
@@ -142,7 +142,7 @@ export function readAsk(payload: string, chain: Chain, now: number): Ask {
   const typed = j && !Array.isArray(j) && (j.domain || j.primaryType || j.types) ? j : Array.isArray(j) && typeof j[1] === "string" ? jsonIn(j[1]) : Array.isArray(j?.params) && typeof j.params[1] === "string" ? jsonIn(j.params[1]) : null;
   if (typed && (typed.domain || typed.primaryType)) return readTyped(typed, now);
   let tx: Tx | null = null;
-  try { tx = parseTx(payload, chain); } catch (e) { if (!(e instanceof BadInput)) throw e; if (j) throw e; }
+  try { tx = parseTx(payload, chain); } catch (e) { if (!(e instanceof BadInput) || e instanceof Several || j) throw e; }
   if (tx && (tx.data !== "0x" || tx.value > 0n)) {
     const call = decodeCall(tx.to ?? (ZERO as Address), tx.data);
     const out = ask("transaction", !tx.to ? (/^0x60/.test(tx.data) ? "a transaction that creates a contract" : `a call to ${call.name ?? `an unnamed function (${call.selector})`}`) : tx.data === "0x" ? `a payment of ${amount(tx.value, 18)} ${chain.native} to ${tx.to}` : `a transaction calling ${call.name ?? `an unnamed function (${call.selector})`} on ${tx.to}`, { tx, grants: call.grants });
@@ -150,6 +150,7 @@ export function readAsk(payload: string, chain: Chain, now: number): Ask {
     if (!tx.to && !/^0x60/.test(tx.data)) out.missing.push("the contract it is sent to");
     out.signals.push(...callSignals(call, tx.value));
     out.plainTransfer = tx.data === "0x" || /^(?:transfer|transferFrom|safeTransferFrom|safeBatchTransferFrom)$/.test(call.name ?? "");
+    out.mentions = addressesIn(payload.slice(0, 5_000)).slice(0, 8);
     return out;
   }
   return { ...readText(payload, chain), mentions: addressesIn(payload.slice(0, 5_000)).slice(0, 6) };
@@ -206,6 +207,8 @@ export async function signingRisk(payload: string, chain: Chain, origin: string)
     if (lost.length && !won.length && !a.plainTransfer) signals.push({ level: "high", text: `in a trial run ${list(lost)} leaves the wallet and nothing comes back` });
     else if (lost.length || won.length) signals.push({ level: "low", text: `in a trial run the wallet's change is ${list(sim.net.map((n) => n.text))}` });
   }
+  const used = [...a.grants.flatMap((g) => [g.to, g.token]), ...a.transfers.flatMap((t) => [t.to, t.token]), a.tx?.to, a.tx?.from].filter((x): x is Address => !!x);
+  for (const x of a.mentions) if (!used.some((u) => same(u, x)) && !vouched(x)) signals.push({ level: "medium", text: `it names ${x} without showing what that address would get` });
   if (!signals.length) signals.push({ level: "low", text: "nothing in it gives a permission or moves an asset" });
   let level = worst(signals.map((s) => s.level));
   if (unread.size && level === "low" && parties.length) { level = "medium"; signals.push({ level: "medium", text: `${list([...unread])} did not answer, so the addresses are not fully checked` }); }
