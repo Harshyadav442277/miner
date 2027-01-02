@@ -1,0 +1,152 @@
+/** An unsent transaction out of whatever a caller supplies: JSON, a serialised transaction, labelled fields, a function call, or plain words. */
+import { encodeFunctionData, getAddress, isHex, parseAbiItem, parseTransaction, type AbiFunction, type Address, type Hex } from "viem";
+import { tokenBySymbol, type Chain } from "./chains.js";
+import { BadInput, MAX, addressesIn, ensNameIn, units } from "./text.js";
+
+export interface Tx { from: Address | null; to: Address | null; data: Hex; value: bigint; notes: string[] }
+/** Names that stand for an address ("alice.eth") are resolved by the caller first, so this stays pure. */
+
+const isAddress = (x: unknown): x is string => typeof x === "string" && /^0x[0-9a-fA-F]{40}$/.test(x.trim());
+const addr = (x: string): Address => getAddress(x.trim().toLowerCase());
+
+/** The first balanced {...} or [...] in a text, parsed. Pure. */
+export function jsonIn(text: string): any | null {
+  for (let start = text.search(/[{[]/); start >= 0; ) {
+    let depth = 0, quoted = false;
+    for (let i = start; i < text.length; i++) {
+      const c = text[i];
+      if (quoted) { if (c === "\\") i++; else if (c === '"') quoted = false; continue; }
+      if (c === '"') quoted = true;
+      else if (c === "{" || c === "[") depth++;
+      else if ((c === "}" || c === "]") && --depth === 0) {
+        try { const v = JSON.parse(text.slice(start, i + 1)); if (v && typeof v === "object") return v; } catch { /* not JSON from here */ }
+        break;
+      }
+    }
+    const next = text.slice(start + 1).search(/[{[]/);
+    start = next < 0 ? -1 : start + 1 + next;
+  }
+  return null;
+}
+
+/** Hex and whole numbers are wei, as in every wallet's own JSON; a decimal point or a named coin means whole coins. */
+function valueOf(v: unknown, notes: string[]): bigint {
+  if (v === undefined || v === null || v === "" || v === "0x") return 0n;
+  const s = String(typeof v === "number" ? v.toLocaleString("en-US", { useGrouping: false, maximumFractionDigits: 18 }) : v).trim();
+  const coin = s.match(/^([\d.,]+)\s*(eth|ether|bnb|pol|matic)$/i), gwei = s.match(/^([\d.,]+)\s*gwei$/i), wei = s.match(/^(\d+)\s*wei$/i);
+  if (coin) return units(coin[1]!, 18);
+  if (gwei) return units(gwei[1]!, 9);
+  if (wei) return BigInt(wei[1]!);
+  if (/^0x[0-9a-f]+$/i.test(s)) return BigInt(s);
+  if (/^\d+$/.test(s)) { if (s !== "0" && s.length < 10) notes.push(`value ${s} was read as wei`); return BigInt(s); }
+  return units(s, 18);
+}
+
+/** "approve(address,uint256)" with its arguments, encoded. Short forms use the common ERC-20 and ERC-721 signatures. */
+const SHORT: Record<string, string> = {
+  "transfer/2": "transfer(address,uint256)", "approve/2": "approve(address,uint256)", "transferFrom/3": "transferFrom(address,address,uint256)", "setApprovalForAll/2": "setApprovalForAll(address,bool)",
+  "mint/2": "mint(address,uint256)", "withdraw/1": "withdraw(uint256)", "deposit/0": "deposit()", "claim/0": "claim()", "balanceOf/1": "balanceOf(address)", "increaseAllowance/2": "increaseAllowance(address,uint256)",
+  "safeTransferFrom/3": "safeTransferFrom(address,address,uint256)", "transferOwnership/1": "transferOwnership(address)", "renounceOwnership/0": "renounceOwnership()", "burn/1": "burn(uint256)",
+};
+export function encodeCall(fn: string, args: unknown[]): Hex {
+  const signature = fn.replace(/^function\s+/, "").includes("(") ? fn.replace(/^function\s+/, "").replace(/\)[\s\S]*$/, ")") : SHORT[`${fn}/${args.length}`];
+  if (!signature) throw new BadInput(`the function "${fn.slice(0, 60)}" needs its argument types, for example transfer(address,uint256)`);
+  let item: AbiFunction;
+  try { item = parseAbiItem(`function ${signature}`) as AbiFunction; } catch { throw new BadInput(`"${signature.slice(0, 80)}" is not a function signature`); }
+  if (item.inputs.length !== args.length) throw new BadInput(`${signature} takes ${item.inputs.length} arguments and ${args.length} were given`);
+  const typed = args.map((v, i) => {
+    const t = item.inputs[i]!.type, s = typeof v === "string" ? v.trim().replace(/^["']|["']$/g, "") : v;
+    if (/^u?int\d*$/.test(t)) {
+      if (/^(?:max|unlimited|infinite|type\(uint256\)\.max|2\*\*256\s*-\s*1|maxuint256|max_uint256)$/i.test(String(s))) return MAX;
+      try { return BigInt(typeof s === "number" ? s.toLocaleString("en-US", { useGrouping: false }) : String(s).replace(/[,_]/g, "")); } catch { throw new BadInput(`"${String(s).slice(0, 40)}" is not a whole number for ${t}`); }
+    }
+    if (t === "bool") return s === true || /^(?:true|1)$/i.test(String(s));
+    if (t === "address") { if (!isAddress(s)) throw new BadInput(`"${String(s).slice(0, 50)}" is not an address`); return addr(s); }
+    return s;
+  });
+  try { return encodeFunctionData({ abi: [item], functionName: item.name, args: typed as any }); } catch (e) { throw new BadInput(`the arguments do not fit ${signature}: ${(e as Error).message.split("\n")[0]}`); }
+}
+
+/** A JSON transaction object, or a wallet's eth_sendTransaction request around one. */
+function fromJson(j: any): Tx | null {
+  const t = Array.isArray(j) ? j[0] : Array.isArray(j.params) && typeof j.params[0] === "object" ? j.params[0] : j.transaction && typeof j.transaction === "object" ? j.transaction : j.tx && typeof j.tx === "object" ? j.tx : j;
+  if (!t || typeof t !== "object") return null;
+  const notes: string[] = [], pick = (...keys: string[]): any => keys.map((k) => t[k]).find((v) => v !== undefined && v !== null && v !== "");
+  const from = pick("from", "sender", "account", "signer"), to = pick("to", "target", "contract", "contractAddress", "contract_address");
+  let data = pick("data", "input", "calldata", "callData", "call_data");
+  const fn = pick("function", "functionName", "function_name", "method", "signature");
+  if (!data && typeof fn === "string") {
+    const inline = fn.match(/^(\w+)\(([^)]*0x[\s\S]*|[\d\s,."']*)\)$/), args = pick("args", "arguments", "params", "parameters");
+    data = inline && !args ? encodeCall(inline[1]!, inline[2]!.trim() ? inline[2]!.split(",") : []) : encodeCall(fn, Array.isArray(args) ? args : args && typeof args === "object" ? Object.values(args) : []);
+  }
+  if (from === undefined && to === undefined && !data) return null;
+  if (from !== undefined && !isAddress(from)) throw new BadInput(`the sender "${String(from).slice(0, 50)}" is not an address`);
+  if (to !== undefined && !isAddress(to)) throw new BadInput(`the target "${String(to).slice(0, 50)}" is not an address`);
+  if (data && (!isHex(data) || data.length % 2)) throw new BadInput("the calldata is not whole hex bytes");
+  return { from: from ? addr(from) : null, to: to ? addr(to) : null, data: data ?? "0x", value: valueOf(pick("value", "amount"), notes), notes };
+}
+
+const WORD = String.raw`\s*(?:address|wallet|account)?\s*(?:is|=|:|→|->)?\s*["'\x60]?`;
+const A = "(0x[0-9a-fA-F]{40})(?![0-9a-fA-F])";
+const labelled = (text: string, names: string): string | null => text.match(new RegExp(`\\b(?:${names})${WORD}${A}`, "i"))?.[1] ?? null;
+const AMOUNT = String.raw`(\d[\d,]*(?:\.\d+)?)`;
+
+export function parseTx(text: string, chain: Chain): Tx {
+  const j = jsonIn(text);
+  if (j) { const t = fromJson(j); if (t) return t; }
+
+  const raw = text.match(/(?<![0-9a-zA-Z])0x(?:0[1-4][c-f]|[ef])[0-9a-f]{50,}/i)?.[0];
+  if (raw && raw.length % 2 === 0) {
+    try {
+      const t = parseTransaction(raw as Hex) as { to?: Address; data?: Hex; value?: bigint; chainId?: number };
+      if (t.chainId && t.chainId !== chain.id) throw new BadInput(`the serialised transaction is for chain id ${t.chainId}, not ${chain.label}`);
+      const from = labelled(text.replace(raw, " "), "from|sender|by|as");
+      return { from: from ? addr(from) : null, to: t.to ? addr(t.to) : null, data: t.data ?? "0x", value: t.value ?? 0n, notes: [] };
+    } catch (e) { if (e instanceof BadInput) throw e; /* long calldata, not a transaction */ }
+  }
+
+  const notes: string[] = [];
+  const from = labelled(text, "from|sender|signer|owner|by|as|my wallet|wallet") ;
+  let to = labelled(text, "to|target|contract|token|on|at|against|recipient|calls?|into");
+  const data = text.match(/\b(?:call\s?data|data|input)\s*(?:is|=|:)?\s*["'`]?(0x(?:[0-9a-fA-F]{2})*)(?![0-9a-fA-F])/i)?.[1] ?? text.match(/(?<![0-9a-zA-Z])0x(?:[0-9a-fA-F]{8}(?:[0-9a-fA-F]{64})*)(?![0-9a-zA-Z])/)?.[0];
+  const value = text.match(new RegExp(`\\b(?:value|sending|with|attach(?:ing)?|paying)\\s*(?:is|=|:|of)?\\s*${AMOUNT}\\s*(eth|ether|bnb|pol|matic|wei|gwei)?\\b`, "i"));
+  const wei = value ? valueOf(value[2] ? `${value[1]} ${value[2]}` : value[1]!.includes(".") ? value[1] : value[1], notes) : 0n;
+  const done = (target: string | null, d: Hex, v: bigint): Tx => ({ from: from && target && from.toLowerCase() === target.toLowerCase() && addressesIn(text).length > 1 ? null : from ? addr(from) : null, to: target ? addr(target) : null, data: d, value: v, notes });
+  if (data && data.length > 2) return done(to, data as Hex, wei);
+
+  const call = text.match(/\b([a-zA-Z_]\w*)\(([^()]*)\)/);
+  if (call && /^(?:\s*(?:address|u?int\d*|bool|bytes\d*|string)(?:\[\])?(?:\s+\w+)?\s*,?)+$/.test(call[2]!)) {
+    const args = text.slice(call.index! + call[0].length).match(/^\s*(?:with|args?|arguments|values?|:|=|\s)*[([]?\s*((?:0x[0-9a-fA-F]{40}|\d[\d_]*|true|false|max|unlimited)(?:\s*(?:,|and|\s)\s*(?:0x[0-9a-fA-F]{40}|\d[\d_]*|true|false|max|unlimited))*)/i)?.[1];
+    if (args) return done(to ?? null, encodeCall(call[0], args.split(/\s*(?:,|\band\b|\s)\s*/).filter(Boolean)), wei);
+  } else if (call) {
+    const parts = call[2]!.trim() ? call[2]!.split(",").map((s) => s.trim().replace(/^\w+\s*[:=]\s*/, "")) : [];
+    const outside = text.replace(call[0], " ");
+    to = labelled(outside, "to|target|contract|token|on|at|against|into") ?? addressesIn(outside).find((x) => x.toLowerCase() !== from?.toLowerCase()) ?? null;
+    if (!to) { const sym = outside.match(/\bon\s+(?:the\s+)?\$?([A-Za-z]{2,8})\b/); const t = sym && tokenBySymbol(chain, sym[1]!); if (t) to = t.address; }
+    return done(to, encodeCall(call[1]!, parts), wei);
+  }
+
+  // Plain words: "approve unlimited USDC to 0x…", "send 1.5 ETH from 0x… to 0x…".
+  const approve = text.match(new RegExp(`\\bapprov\\w*\\b[^.]*?\\b(unlimited|infinite|max(?:imum)?|${AMOUNT})\\s+(?:of\\s+)?(?:my\\s+)?\\$?([A-Za-z]{2,8})\\b`, "i"));
+  const spender = labelled(text, "to|for|spender|by") ;
+  if (approve) {
+    const token = tokenBySymbol(chain, approve[3]!);
+    if (!token) throw new BadInput(`${approve[3]} is not a token this service knows on ${chain.label}; give its contract address`);
+    const who = spender && spender.toLowerCase() !== from?.toLowerCase() ? spender : addressesIn(text).find((x) => x.toLowerCase() !== from?.toLowerCase());
+    if (!who) throw new BadInput("the approval names no spender address");
+    return done(token.address, encodeCall("approve", [who, approve[2] ? String(units(approve[2], token.decimals)) : "max"]), 0n);
+  }
+  const send = text.match(new RegExp(`\\b(?:send|transfer|pay|move)\\w*\\s+(?:of\\s+)?${AMOUNT}\\s+(?:of\\s+)?\\$?([A-Za-z]{2,8})\\b`, "i")) ?? text.match(new RegExp(`\\b${AMOUNT}\\s+\\$?(ETH|BNB|POL|MATIC|USDC|USDT|DAI|WETH)\\b`, "i"));
+  if (send) {
+    const dest = labelled(text, "to|recipient|into") ?? addressesIn(text).find((x) => x.toLowerCase() !== from?.toLowerCase());
+    if (!dest) throw new BadInput("the transfer names no destination address");
+    const sym = send[2]!.toUpperCase();
+    if (sym === chain.native || sym === "ETHER" || (sym === "MATIC" && chain.native === "POL")) return done(dest, "0x", units(send[1]!, 18));
+    const token = tokenBySymbol(chain, sym);
+    if (!token) throw new BadInput(`${sym} is not a token this service knows on ${chain.label}; give its contract address`);
+    return done(token.address, encodeCall("transfer", [dest, String(units(send[1]!, token.decimals))]), 0n);
+  }
+  if (from && to && from.toLowerCase() !== to.toLowerCase() && wei > 0n) return done(to, "0x", wei);
+  if (/\bswap/i.test(text)) throw new BadInput("a swap described in words has no calldata to run; supply the unsigned transaction your wallet or app built (from, to, data, value)");
+  throw new BadInput(`no transaction could be read; supply from, to, data and value${ensNameIn(text) ? ", with addresses rather than names" : ""}, for example {"from":"0x…","to":"0x…","data":"0x…","value":"0x0"}`);
+}

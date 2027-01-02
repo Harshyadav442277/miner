@@ -1,0 +1,17 @@
+{
+  "name": "safety-miners",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Three Telegraph miners that check a transaction, a payee or a token before money moves.",
+  "type": "module",
+  "main": "dist/src/server.js",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "compile": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "node dist/src/server.js",
+    "test": "tsc -p tsconfig.json && node --test dist/test/*.test.js"
+  },
+  "dependencies": { "viem": "^2.58.19" },
+  "devDependencies": { "@types/node": "^22.20.8", "typescript": "^5.9.3" }
+}
