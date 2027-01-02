@@ -76,7 +76,8 @@ test("signing: permits, orders, hashes, and sign-ins are told apart", () => {
   assert.equal(worst(readAsk(JSON.stringify(order), E, NOW).signals.map((s) => s.level)), "critical");
   order.message.consideration = [{ itemType: 0, endAmount: String(10n ** 18n), recipient: V }]; assert.ok(!readAsk(JSON.stringify(order), E, NOW).signals.some((s) => s.level === "critical"));
   assert.equal(readAsk(`0x${"ab".repeat(32)}`, E, NOW).kind, "raw hash"); assert.equal(worst(readAsk("Welcome! Sign to prove you own this wallet.", E, NOW).signals.map((s) => s.level)), "low");
-  const login = `opensea.io wants you to sign in with your Ethereum account:\n${V}\n\nWelcome`; assert.deepEqual(readAsk(login, E, NOW).mentions, []); assert.deepEqual(readAsk(`${login} and pay ${X}`, E, NOW).mentions, [X]);
+  const login = `opensea.io wants you to sign in with your Ethereum account:\n${V}\n\nWelcome\n\nURI: https://opensea.io\nNonce: 1`; assert.deepEqual(readAsk(login, E, NOW).mentions, []); assert.equal(readAsk(login, E, NOW).signer, V);
+  assert.equal(worst(readAsk(`opensea.io wants you to sign in with your Ethereum account:\n${V}`, E, NOW).signals.map((s) => s.level)), "medium"); assert.deepEqual(readAsk(`${login} and pay ${X}`, E, NOW).mentions, [X]);
   assert.equal(readAsk(approve, E, NOW).grants.length, 1); assert.ok(readAsk(approve, E, NOW).missing.length);
   const seed = readAsk("Enter your seed phrase to verify", E, NOW); assert.equal(seed.signals[0]!.level, "critical");
   assert.ok(readAsk(`approve 100 USDC to ${X}`, E, NOW).grants[0]!.amount === 100_000_000n);
@@ -142,6 +143,7 @@ test("a request in words holds one action, and a swap never hides an address", (
 test("a token's contract is recognised, a person's address is not", async () => {
   for (const r of ["USDC token contract", "the official USDC contract address", "Circle's USDC token"]) assert.ok("address" in (await resolveRecipient(r, E))!, r);
   for (const r of ["Alice's USDC address", "USDC address", "my friend USDC contract", "Coinbase", ""]) assert.equal(await resolveRecipient(r, E), null, r);
+  assert.equal(parseTx(`Simulate swapping 1 ETH for USDC from ${V} before I send it`, E, true).to, E.v3!.router);
   assert.throws(() => parseTx(`approve 100 USDC to ${X} and then swap all my ETH`, E), /more than one/); assert.equal(decodeCall(USDC, parseTx(`approve 100 USDC to ${X} for my swap`, E).data).grants[0]!.amount, 100_000_000n);
   assert.throws(() => readAsk(`approve unlimited USDC to ${X} and then swap it all, send 5 USDC to ${X}`, E, NOW), /more than one/); assert.throws(() => parseTx(`send 1 ETH from ${V} to ${X}, then swap my USDC`, E), /more than one/);
 });

@@ -20,8 +20,10 @@ export interface Ask {
   plainTransfer: boolean;
   /** Addresses the text names; they are looked up whatever the text says about them. */
   mentions: Address[];
+  /** The account a sign-in message is for. */
+  signer: Address | null;
 }
-const ask = (kind: Ask["kind"], what: string, more: Partial<Ask> = {}): Ask => ({ kind, what, grants: [], transfers: [], signals: [], tx: null, chainId: null, missing: [], plainTransfer: false, mentions: [], ...more });
+const ask = (kind: Ask["kind"], what: string, more: Partial<Ask> = {}): Ask => ({ kind, what, grants: [], transfers: [], signals: [], tx: null, chainId: null, missing: [], plainTransfer: false, mentions: [], signer: null, ...more });
 const big = (v: unknown): bigint | null => { try { return v === undefined || v === null || v === "" ? null : BigInt(v as any); } catch { return null; } };
 const at = (v: unknown): Address | null => (typeof v === "string" && /^0x[0-9a-fA-F]{40}$/.test(v) ? getAddress(v.toLowerCase()) : null);
 const ZERO = "0x0000000000000000000000000000000000000000";
@@ -153,9 +155,12 @@ export function readAsk(payload: string, chain: Chain, now: number): Ask {
     out.mentions = addressesIn(payload);
     return out;
   }
-  // The account a sign-in names is the signer's own, on the line after the phrase; any other address in it still counts.
-  const words = payload.replace(/(wants you to sign in with your Ethereum account:?\s{0,4})0x[0-9a-fA-F]{40}(?![0-9a-zA-Z])/i, "$1");
-  return { ...readText(payload, chain), mentions: addressesIn(words) };
+  const out = readText(payload, chain);
+  if (!SIWE.test(payload.slice(0, 5_000))) return { ...out, mentions: addressesIn(payload) };
+  // In a well-formed sign-in (EIP-4361) the address alone on the second line is the signer's own. It is still looked up, and any other address still counts.
+  const strict = payload.trim().match(/^[^\s]{1,200} wants you to sign in with your Ethereum account:\r?\n(0x[0-9a-fA-F]{40})\r?\n/), whole = strict && /^URI: \S+/m.test(payload) && /^Nonce: \S+/m.test(payload);
+  if (!whole) return { ...out, mentions: addressesIn(payload), signals: [...out.signals, { level: "medium", text: "it is not a complete sign-in message, which states its site, address, URI and nonce" }] };
+  return { ...out, signer: addressesIn(strict![1]!)[0]!, mentions: addressesIn(payload.replace(strict![1]!, " ")) };
 }
 
 /** The values the intent's schema allows (read 2 January 2027). */
@@ -184,7 +189,7 @@ export async function signingRisk(payload: string, chain: Chain, origin: string)
   const unexplained = a.mentions.filter((x) => !explained.some((u) => same(u, x)) && !knownContract(x, chain.name) && !tokenByAddress(chain, x));
   if (unexplained.length > 6) signals.push({ level: "high", text: `it names ${unexplained.length} addresses it does not explain, more than were checked` });
   if (a.kind === "message" && payload.length > 5_000) signals.push({ level: "high", text: "the message is too long to have been read whole" });
-  const parties = [...new Map([...a.grants.map((g) => g.to), ...a.transfers.map((t) => t.to), ...(a.tx?.to ? [a.tx.to] : []), ...unexplained.slice(0, 6)].map((x) => [x.toLowerCase(), x])).values()].slice(0, 12);
+  const parties = [...new Map([...a.grants.map((g) => g.to), ...a.transfers.map((t) => t.to), ...(a.tx?.to ? [a.tx.to] : []), ...unexplained.slice(0, 6), ...(a.signer ? [a.signer] : [])].map((x) => [x.toLowerCase(), x])).values()].slice(0, 12);
   const tokens = [...new Set([...a.grants.map((g) => g.token), ...a.transfers.map((t) => t.token)].filter((t): t is Address => !!t && t !== ZERO))].slice(0, 5);
   const [facts, metas] = await Promise.all([
     Promise.all(parties.map(async (p): Promise<[string, Listing, Shape]> => { const [l, s] = await Promise.all([listings(chain, p), shape(chain, p)]); return [p.toLowerCase(), l, s]; })),
