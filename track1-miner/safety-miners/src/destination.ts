@@ -2,7 +2,7 @@
 import { encodeFunctionData, getAddress, parseAbi, type Address } from "viem";
 import { CHAINS, tokenByAddress, tokenBySymbol, type Chain } from "./chains.js";
 import { KNOWN_CONTRACTS, mixer } from "./lists.js";
-import { ensAddress, ensName, listings, shape } from "./profile.js";
+import { FREEZE_NOTE, ensAddress, ensName, listings, mildFreeze, shape } from "./profile.js";
 import { code, read, revertReason, rpc, simulate } from "./rpc.js";
 import { NOBODY, meta } from "./simulate.js";
 import { BadInput, addressesIn, badChecksum, capital, ensNameIn, list, same } from "./text.js";
@@ -17,7 +17,7 @@ export async function resolveRecipient(recipient: string, chain: Chain): Promise
   if (direct) return { address: direct, how: "the address given" };
   const name = ensNameIn(recipient);
   if (name) { const r = await ensAddress(name, chain); return r ? { address: r.address, how: `${name}${r.own ? `'s own ${chain.label} record` : ""}`, own: r.own || chain.id === 1 } : { name, missing: true }; }
-  const sym = recipient.match(/^\s*(?:the\s+)?(?:official\s+)?\$?([A-Za-z]{2,8})\s+(?:token|token contract|contract|contract address|coin contract)\b/i)?.[1];
+  const sym = recipient.match(/^\s*(?:[\w'’]{1,20}\s+){0,3}\$?([A-Za-z]{2,8})\s+(?:token|token contract|contract|coin contract)(?:\s+address)?\s*$/i)?.[1];
   const token = sym ? tokenBySymbol(chain, sym) : null;
   if (token) return { address: token.address, how: `the ${token.symbol} token contract on ${chain.label}` };
   const want = recipient.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
@@ -46,7 +46,9 @@ export async function verifyDestination(input: { address: string; recipient: str
   const matches = resolved ? same(resolved.address, dest) : null;
   if (typed && badChecksum(typed)) problems.push("the address's capital letters do not fit its checksum, so a character was probably mistyped");
   if (NULLS.has(dest.toLowerCase())) problems.push("it is a burn address: anything sent there is lost");
-  for (const f of l.flags) problems.push(f.text);
+  const mild = mildFreeze(l.flags, s.kind);
+  for (const f of l.flags) (mild ? notes : problems).push(f.text);
+  if (mild) notes.push(FREEZE_NOTE);
 
   // Can it receive the asset here?
   let canReceive: boolean | null = test ? test.ok : null;

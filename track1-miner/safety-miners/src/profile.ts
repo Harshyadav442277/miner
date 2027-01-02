@@ -27,7 +27,10 @@ export async function shape(chain: Chain, address: Address): Promise<Shape> {
   return { kind: c === "0x" ? "wallet" : "contract", code: c, delegate: null };
 }
 
-export interface Flagged { severity: "critical" | "high"; text: string; source: string }
+/** `issuer`: a stablecoin issuer's freeze. On a wallet it marks stolen or sanctioned money; on a contract it often only keeps coins from being sent there by mistake. */
+export interface Flagged { severity: "critical" | "high"; text: string; source: string; issuer?: true }
+export const mildFreeze = (flags: Flagged[], kind: Kind): boolean => kind === "contract" && flags.length > 0 && flags.every((f) => f.issuer);
+export const FREEZE_NOTE = "issuers also block contracts so that nobody loses coins by sending them there, so on a contract this alone is not a mark of fraud";
 export interface Listing { flags: Flagged[]; checked: string[]; unread: string[]; label: string | null }
 
 /** Every list an address can be on. `unread` names the ones that did not answer, so a clean result is never claimed for them. */
@@ -40,17 +43,17 @@ export async function listings(chain: Chain, address: Address): Promise<Listing>
   const flags: Flagged[] = [], checked = [`OFAC SDN wallets (list of ${lists.ofac_published ?? lists.built_at.slice(0, 10)})`], unread: string[] = [];
   const row = lists.ofac[key];
   if (row) flags.push({ severity: "critical", text: `OFAC lists it as a wallet of ${row[0]}${row[1] ? ` (${row[1]})` : ""}`, source: `https://sanctionssearch.ofac.treas.gov/Details.aspx?id=${row[2]}` });
-  const onChain = (v: boolean | null | undefined, name: string, text: string, source: string, severity: Flagged["severity"]): void => {
+  const onChain = (v: boolean | null | undefined, name: string, text: string, source: string, severity: Flagged["severity"], issuer = false): void => {
     if (v === undefined) return;
     if (v === null) unread.push(name); else checked.push(name);
-    if (v) flags.push({ severity, text, source });
+    if (v) flags.push({ severity, text, source, ...(issuer ? { issuer: true as const } : {}) });
   };
   // Issuers block the well-known token contracts so that nobody loses coins by sending them there. Only a token on this service's own list is
   // excused: what an unknown contract says about itself never clears it.
   const isToken = !!tokenByAddress(chain, address);
   onChain(sanctioned, "Chainalysis sanctions contract", "the Chainalysis sanctions contract marks it as sanctioned", `contract ${oracle}`, "critical");
-  onChain(isToken ? circle && false : circle, "Circle's USDC freeze list", "Circle has blacklisted it: it cannot send or receive USDC", `contract ${usdc?.address}`, "critical");
-  onChain(isToken ? tether && false : tether, "Tether's USDT freeze list", "Tether has blacklisted it: its USDT is frozen", `contract ${usdt?.address}`, "critical");
+  onChain(isToken ? circle && false : circle, "Circle's USDC freeze list", "Circle has blacklisted it: it cannot send or receive USDC", `contract ${usdc?.address}`, "critical", true);
+  onChain(isToken ? tether && false : tether, "Tether's USDT freeze list", "Tether has blacklisted it: its USDT is frozen", `contract ${usdt?.address}`, "critical", true);
   const mix = mixer(key), scam = scamReport(key);
   if (mix) flags.push({ severity: "high", text: `it is a contract of ${mix}`, source: "contract address" });
   if (scam) flags.push({ severity: "critical", text: `reported as a scam${scam.date ? ` on ${scam.date}` : ""}: ${scam.comment}`, source: "MyEtherWallet ethereum-lists" });

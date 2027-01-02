@@ -44,6 +44,8 @@ const CASES = [
   ["token", "/token-security", { chain: "ethereum", token: "PEPE" }, (b) => !b.can_mint && b.honeypot === false && b.ownership_renounced],
   ["token", "/token-security", { chain: "ethereum", token: "0x5d96e995926846373ac09496d5632cc56eec347e" }, (b) => b.honeypot === true && b.risk_level === "CRITICAL"],
   ["token", "/token-security", { chain: "ethereum", token: "0x7d4c5d3dc462217110f2b0732ff5864b54ce9b99" }, (b) => b.risk_level === "CRITICAL" && has(b, "findings", /calls itself USDS/)],
+  ["token", "/token-security", { chain: "ethereum", token: "0xD533a949740bb3306d119CC777fa900bA034cd52" }, (b) => b.risk_level === "MEDIUM" && b.can_mint && b.honeypot === false],
+  ["payee", "/verify-destination", { chain: "ethereum", address: P2, recipient: "Circle USDC token contract", asset: "USDC" }, (b) => b.verified === false && b.resolved_address === U],
   ["token", "/token-security", { chain: "ethereum", token: "WETH" }, (b) => b.honeypot === false && !b.can_mint && b.risk_level === "LOW"],
   ["token", "/token-security", { chain: "bsc", token: "CAKE" }, (b) => b.honeypot === false],
   ["token", "/token-security", { chain: "polygon", token: "USDC" }, (b) => b.honeypot === false && b.can_freeze],

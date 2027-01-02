@@ -1,7 +1,7 @@
 /** BLOCKCHAIN_ADDRESS_RISK: how risky is it to deal with this address? Lists first, then what the chain shows about its age and nature. */
 import { type Address } from "viem";
 import { type Chain } from "./chains.js";
-import { activity, ensName, listings, proxyOf, shape } from "./profile.js";
+import { FREEZE_NOTE, activity, ensName, listings, mildFreeze, proxyOf, shape } from "./profile.js";
 import type { Level } from "./signing.js";
 import { amount, list } from "./text.js";
 
@@ -9,14 +9,15 @@ const round = (n: number): number => Math.round(n * 100) / 100;
 const gradeOf = (score: number): Level => (score >= 0.9 ? "critical" : score >= 0.6 ? "high" : score >= 0.3 ? "medium" : "low");
 
 export interface Facts {
-  flags: Array<{ severity: "critical" | "high"; text: string }>; unread: string[]; label: string | null; kind: "contract" | "wallet" | "delegated wallet"; delegateFlagged: boolean;
+  flags: Array<{ severity: "critical" | "high"; text: string }>; unread: string[]; label: string | null; kind: "contract" | "wallet" | "delegated wallet"; delegateFlagged: boolean; /** Only an issuer's freeze, and on a contract. */ mild?: boolean;
   sent: number; balance: bigint; sentAgo: { days: number; sent: number } | null; upgradeable: boolean | null; name: string | null;
 }
 /** The grade from the facts. Each point added is one of the signals returned, so the score can be checked by hand. Pure. */
 export function grade(f: Facts, chain: Chain): { score: number; level: Level; signals: string[] } {
   const signals = f.flags.map((x) => x.text);
-  let score = f.flags.some((x) => x.severity === "critical") ? 0.97 : f.flags.length ? 0.85 : f.label ? 0.05 : 0.1;
+  let score = f.mild ? 0.5 : f.flags.some((x) => x.severity === "critical") ? 0.97 : f.flags.length ? 0.85 : f.label ? 0.05 : 0.1;
   const add = (points: number, text: string): void => { if (!f.flags.length) score += points; signals.push(text); };
+  if (f.mild) signals.push(FREEZE_NOTE);
   if (f.label) signals.push(`it is ${f.label}`);
   if (f.kind === "contract") {
     if (!f.label) add(0.2, "it is a contract this service cannot name, so what its code does is not vouched for");
@@ -39,10 +40,10 @@ export function grade(f: Facts, chain: Chain): { score: number; level: Level; si
 export async function addressRisk(address: Address, chain: Chain): Promise<Record<string, unknown>> {
   const [l, s, act, name] = await Promise.all([listings(chain, address), shape(chain, address), activity(chain, address), ensName(address)]);
   const [proxy, delegate] = await Promise.all([s.kind === "contract" ? proxyOf(chain, address, s.code) : null, s.delegate ? listings(chain, s.delegate) : null]);
-  const g = grade({ flags: l.flags, unread: l.unread, label: l.label, kind: s.kind, delegateFlagged: !!delegate?.flags.length, sent: act.sent, balance: act.balance, sentAgo: act.sentAgo, upgradeable: proxy ? proxy.upgradeable : null, name }, chain);
+  const g = grade({ flags: l.flags, unread: l.unread, label: l.label, kind: s.kind, delegateFlagged: !!delegate?.flags.length, mild: mildFreeze(l.flags, s.kind), sent: act.sent, balance: act.balance, sentAgo: act.sentAgo, upgradeable: proxy ? proxy.upgradeable : null, name }, chain);
   const word = { critical: "Critical risk, do not deal with this address", high: "High risk", medium: "Medium risk", low: "Low risk" }[g.level];
   const summary = l.flags.length
-    ? `${word}: ${list(l.flags.slice(0, 3).map((f) => f.text))}.`
+    ? `${word}: ${list(l.flags.slice(0, 3).map((f) => f.text))}${mildFreeze(l.flags, s.kind) ? `; ${FREEZE_NOTE}` : ""}.`
     : `${word}: no sanctions list, issuer freeze list, mixer list or scam report checked names ${l.label ? `${l.label} (${address})` : address}; ${g.signals.filter((x) => x !== "no list checked names it").slice(0, 2).join("; ")}.`;
   return {
     answer: summary, risk_level: g.level.toUpperCase(), risk_score: g.score, signals: g.signals, summary,

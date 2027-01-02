@@ -2,7 +2,7 @@
 import { concat, encodeFunctionData, parseAbi, toFunctionSelector, type Address, type Hex } from "viem";
 import { CHAINS, tokenByAddress, tokenBySymbol, type Chain } from "./chains.js";
 import { selectorsIn } from "./decode.js";
-import { existedAgo, listings, proxyOf, shape } from "./profile.js";
+import { FREEZE_NOTE, existedAgo, listings, mildFreeze, proxyOf, shape } from "./profile.js";
 import { addressIn, code, read, simulate, type SimCall } from "./rpc.js";
 import { worst, type Level } from "./signing.js";
 import { NOBODY, meta } from "./simulate.js";
@@ -62,11 +62,12 @@ export function imitates(chain: Chain, token: Address, symbol: string): { symbol
 const AGE = 90;
 export interface Verdict { level: Level; text: string }
 /** The findings behind the grade, worst first. Pure. */
-export function findingsOf(x: { known: boolean; powers: Powers; trade: Trade | null; moves: { could: number; couldNot: number; reason: string | null } | null; fake: { symbol: string; real: Address } | null; proxy: { upgradeable: boolean; kind: string } | null; flags: string[]; canMint: boolean; canFreeze: boolean; aged: boolean | null }): Verdict[] {
+export function findingsOf(x: { known: boolean; powers: Powers; trade: Trade | null; moves: { could: number; couldNot: number; reason: string | null } | null; fake: { symbol: string; real: Address } | null; proxy: { upgradeable: boolean; kind: string } | null; flags: string[]; frozen?: string[]; canMint: boolean; canFreeze: boolean; aged: boolean | null }): Verdict[] {
   const f: Verdict[] = [], { powers: p, trade: t } = x, who = (a: Address): string => (p.owner && same(a, p.owner) ? `its owner (${p.ownerKind === "contract" ? "a contract" : "a single private wallet"}, ${a})` : `its ${p.roles.find((r) => same(r.address, a))?.role ?? "controller"} (${a})`);
   // Issuer powers over a listed token are disclosed by its issuer; over an unknown token they are the usual way holders lose.
   const power = (bad: Level): Level => (x.known ? "low" : p.ownerKind && p.ownerKind !== "contract" ? "high" : bad);
   for (const text of x.flags) f.push({ level: "critical", text });
+  for (const text of x.frozen ?? []) f.push({ level: "medium", text: `${text} (${FREEZE_NOTE})` });
   if (x.fake) f.push({ level: "critical", text: `it calls itself ${x.fake.symbol} but the real ${x.fake.symbol} is ${x.fake.real}` });
   if (p.anyoneMints) f.push({ level: "critical", text: "anyone can mint new tokens: an unused address did so in a trial run" });
   if (t && !t.canSell) f.push({ level: "critical", text: `honeypot: bought on ${t.venue} and could not be sold again (${t.reason})${t.canTransfer === false ? "; it could not be transferred either" : ""}` });
@@ -108,7 +109,7 @@ export async function tokenSecurity(asked: string, text: string, chain: Chain): 
   const canMint = powers.anyoneMints || !!powers.minter || (powers.mint.length > 0 && active), canFreeze = !!powers.freezer || ((powers.freeze.length > 0 || powers.take.length > 0) && active);
   const fake = known ? null : imitates(chain, token, m.symbol);
   const honeypot = wrapped ? false : trade ? !trade.canSell : moves ? (moves.could ? false : true) : null;
-  const findings = findingsOf({ known, powers, trade, moves, fake, proxy, flags: l.flags.map((f) => f.text), canMint, canFreeze, aged });
+  const findings = findingsOf({ known, powers, trade, moves, fake, proxy, ...(mildFreeze(l.flags, "contract") ? { flags: [], frozen: l.flags.map((f) => f.text) } : { flags: l.flags.map((f) => f.text) }), canMint, canFreeze, aged });
   if (wrapped) { const i = findings.findIndex((f) => f.text.startsWith("no pool")); if (i >= 0) findings[i] = { level: "low", text: `it is the wrapped ${chain.native} contract, which pays ${chain.native} back one for one` }; }
   const level = worst(findings.map((f) => f.level)), name = `${m.symbol} (${token})`;
   const yes = (v: boolean | null): string => (v === null ? "could not be tested" : v ? "yes" : "no");

@@ -7,6 +7,7 @@ import { hostOf, judgeSite } from "../src/lists.js";
 import { jsonIn, parseTx } from "../src/parse.js";
 import { coinIn, status } from "../src/peg.js";
 import { contactsIn, lookalike, shared } from "../src/poison.js";
+import { mildFreeze } from "../src/profile.js";
 import { grade, type Facts } from "../src/risk.js";
 import { revertReason } from "../src/rpc.js";
 import { readAsk, worst } from "../src/signing.js";
@@ -96,6 +97,10 @@ test("risk grades follow the facts", () => {
   const f: Facts = { flags: [], unread: [], label: null, kind: "wallet", delegateFlagged: false, sent: 500, balance: 1n, sentAgo: { days: 365, sent: 100 }, upgradeable: null, name: null };
   assert.equal(grade(f, E).level, "low"); assert.equal(grade({ ...f, sent: 0, balance: 0n, sentAgo: null }, E).level, "medium"); assert.equal(grade({ ...f, flags: [{ severity: "critical", text: "listed" }] }, E).level, "critical");
   assert.equal(grade({ ...f, flags: [{ severity: "high", text: "mixer" }] }, E).level, "high"); assert.equal(grade({ ...f, unread: ["a", "b"] }, E).level, "medium");
+});
+test("an issuer's freeze means less on a contract than on a wallet", () => {
+  const freeze = { severity: "critical" as const, text: "frozen", source: "x", issuer: true as const }, listed = { severity: "critical" as const, text: "listed", source: "y" };
+  assert.ok(mildFreeze([freeze], "contract")); assert.ok(!mildFreeze([freeze], "wallet")); assert.ok(!mildFreeze([freeze], "delegated wallet")); assert.ok(!mildFreeze([freeze, listed], "contract")); assert.ok(!mildFreeze([], "contract"));
 });
 test("peg grades and coin names", () => {
   assert.equal(status(-26), "on_peg"); assert.equal(status(-94), "minor_deviation"); assert.equal(status(267), "depegged");

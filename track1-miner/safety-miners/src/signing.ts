@@ -4,7 +4,7 @@ import { tokenByAddress, tokenBySymbol, type Chain } from "./chains.js";
 import { decodeCall, isBait, type Decoded, type Grant } from "./decode.js";
 import { hostOf, judgeSite, knownContract } from "./lists.js";
 import { jsonIn, parseTx, type Tx } from "./parse.js";
-import { listings, shape, type Listing, type Shape } from "./profile.js";
+import { FREEZE_NOTE, listings, mildFreeze, shape, type Listing, type Shape } from "./profile.js";
 import { meta, simulateTx, type Simulation } from "./simulate.js";
 import { BadInput, MAX, addressesIn, amount, capital, list, same, unlimited } from "./text.js";
 
@@ -185,7 +185,7 @@ export async function signingRisk(payload: string, chain: Chain, origin: string)
   const qty = (t: Address | null, n: bigint | null): string => (n === null ? "" : `${amount(n, t ? metas.find(([k]) => k === t.toLowerCase())?.[2] ?? 0 : 18)} `);
   const unread = new Set<string>();
   if (new Set([...a.grants.map((g) => g.to.toLowerCase()), ...a.transfers.map((t) => t.to.toLowerCase())]).size > 12 || a.grants.length > 8) signals.push({ level: "high", text: "it gives permissions or assets to more addresses than were checked" });
-  for (const [k, l] of facts) { for (const f of l.flags) signals.push({ level: "critical", text: `${parties.find((p) => p.toLowerCase() === k)}: ${f.text}` }); l.unread.forEach((u) => unread.add(u)); }
+  for (const [k, l, s] of facts) { const mild = mildFreeze(l.flags, s.kind); for (const f of l.flags) signals.push({ level: mild ? "medium" : "critical", text: `${parties.find((p) => p.toLowerCase() === k)}: ${f.text}${mild ? ` (${FREEZE_NOTE})` : ""}` }); l.unread.forEach((u) => unread.add(u)); }
   for (const g of a.grants.slice(0, 8)) {
     const who = of.get(g.to.toLowerCase()), name = knownContract(g.to, chain.name), called = name ? `${name} (${g.to})` : g.to;
     if (g.amount === 0n) { signals.push({ level: "low", text: `it removes ${called}'s permission to spend ${tokenName(g.token)}` }); continue; }

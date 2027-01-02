@@ -62,10 +62,10 @@ export async function poisoning(input: { address: string; intended: string; wall
   if (!address && !cut) throw new BadInput("give the full address to check");
   if (!intended && !intendedCut && !wallet) throw new BadInput("give the address it should be (intended_address), or the wallet whose history to search");
 
-  const past = wallet ? await history(wallet, chain).catch(() => null) : null;
+  const past = wallet && !(address && intended && same(address, intended)) ? await history(wallet, chain).catch(() => null) : null;
   const signals: string[] = [], where = past ? `the wallet's token transfers of about the last ${past.days < 2 ? `${Math.round(past.days * 24)} hours` : `${Math.round(past.days)} days`}${past.complete ? "" : " (some of them could not be read)"}` : null;
   const notes: string[] = [];
-  if (wallet && !past) notes.push(`no public node would search this wallet's history on ${chain.label}, so only the addresses themselves were compared`);
+  if (wallet && !past && !(address && intended && same(address, intended))) notes.push(`no public node would search this wallet's history on ${chain.label}, so only the addresses themselves were compared`);
   if (typed && badChecksum(typed)) signals.push("its capital letters do not fit its checksum, so it was altered or mistyped");
 
   const done = (poisoned: boolean | null, matched: Address | null, summary: string): Record<string, unknown> => ({

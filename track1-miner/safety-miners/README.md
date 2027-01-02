@@ -42,7 +42,7 @@ curl "https://presign-miner.vercel.app/simulate?chain=ethereum&transaction=send+
 
 ```bash
 npm ci && npm test            # unit tests, no network
-node tools/live-check.mjs     # 47 questions with known answers, against the three live miners
+node tools/live-check.mjs     # 49 questions with known answers, against the three live miners
 node tools/build-manifests.mjs  # manifests/*.yaml, checked against the live intent schemas
 bash tools/deploy.sh          # deploys HEAD to the three Vercel projects
 ```
