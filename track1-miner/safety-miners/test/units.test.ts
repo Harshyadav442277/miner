@@ -76,6 +76,7 @@ test("signing: permits, orders, hashes, and sign-ins are told apart", () => {
   assert.equal(worst(readAsk(JSON.stringify(order), E, NOW).signals.map((s) => s.level)), "critical");
   order.message.consideration = [{ itemType: 0, endAmount: String(10n ** 18n), recipient: V }]; assert.ok(!readAsk(JSON.stringify(order), E, NOW).signals.some((s) => s.level === "critical"));
   assert.equal(readAsk(`0x${"ab".repeat(32)}`, E, NOW).kind, "raw hash"); assert.equal(worst(readAsk("Welcome! Sign to prove you own this wallet.", E, NOW).signals.map((s) => s.level)), "low");
+  const login = `opensea.io wants you to sign in with your Ethereum account:\n${V}\n\nWelcome`; assert.deepEqual(readAsk(login, E, NOW).mentions, []); assert.deepEqual(readAsk(`${login} and pay ${X}`, E, NOW).mentions, [X]);
   assert.equal(readAsk(approve, E, NOW).grants.length, 1); assert.ok(readAsk(approve, E, NOW).missing.length);
   const seed = readAsk("Enter your seed phrase to verify", E, NOW); assert.equal(seed.signals[0]!.level, "critical");
   assert.ok(readAsk(`approve 100 USDC to ${X}`, E, NOW).grants[0]!.amount === 100_000_000n);

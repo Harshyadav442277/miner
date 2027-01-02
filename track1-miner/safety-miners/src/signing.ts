@@ -153,7 +153,9 @@ export function readAsk(payload: string, chain: Chain, now: number): Ask {
     out.mentions = addressesIn(payload.slice(0, 5_000)).slice(0, 8);
     return out;
   }
-  return { ...readText(payload, chain), mentions: addressesIn(payload.slice(0, 5_000)).slice(0, 6) };
+  // The account a sign-in names is the signer's own, on the line after the phrase; any other address in it still counts.
+  const words = payload.slice(0, 5_000).replace(/(wants you to sign in with your Ethereum account:?\s{0,4})0x[0-9a-fA-F]{40}(?![0-9a-zA-Z])/i, "$1");
+  return { ...readText(payload, chain), mentions: addressesIn(words).slice(0, 6) };
 }
 
 /** The values the intent's schema allows (read 2 January 2027). */
