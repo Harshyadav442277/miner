@@ -79,14 +79,20 @@ export function readTyped(j: any, now: number): Ask {
     if (to) out.transfers.push({ token: verifying, to, amount: big(m.value) });
     until(m.validBefore);
   } else if (type === "OrderComponents" || type === "BulkOrder" || /^Order$/.test(type)) {
-    // Only the network's coin or a listed token counts as payment: a token nobody knows can be worth nothing.
-    const paying = (t: unknown): boolean => { const x = at(t); return !!x && Object.values(CHAINS).some((c) => !!tokenByAddress(c, x)); };
+    // What comes back is counted only in coins whose worth is plain: the network's own, its wrapped form, and dollar or euro coins.
+    const payment = (c: any): "real" | "tiny" | "unclear" => {
+      const n = [big(c.startAmount), big(c.endAmount)].filter((x): x is bigint => x !== null).reduce<bigint | null>((m, x) => (m === null || x < m ? x : m), null), x = at(c.token);
+      const t = Number(c.itemType ?? 0) === 0 ? { symbol: "ETH", decimals: 18 } : x ? Object.values(CHAINS).map((k) => tokenByAddress(k, x)).find((k) => !!k) : null;
+      if (n === null || !t || !/^(?:W?(?:ETH|BNB|POL)|.*USD.*|DAI|GHO|FRAX|EURC)$/.test(t.symbol)) return "unclear";
+      return n * 1_000n >= 10n ** BigInt(t.decimals) * (/^W?(?:ETH|BNB|POL)$/.test(t.symbol) ? 1n : 1_000n) ? "real" : "tiny";
+    };
     out.signals.push({ level: "medium", text: "once signed, anyone can complete it and take what it offers, at the price it states" });
     const offer = ([] as any[]).concat(m.offer ?? []), want = ([] as any[]).concat(m.consideration ?? []), me = at(m.offerer) ?? at(m.trader) ?? at(m.maker);
     out.what = `a marketplace order that sells ${offer.length || "your"} item${offer.length === 1 ? "" : "s"}`;
     if (type === "OrderComponents" && offer.length) {
-      const back = me ? want.filter((c) => at(c.recipient) && same(at(c.recipient)!, me) && (Number(c.itemType ?? 0) === 0 || paying(c.token))).reduce((s, c) => s + (big(c.endAmount ?? c.startAmount) ?? 0n), 0n) : 0n;
-      if (back < 10n ** 12n && want.every((c) => Number(c.itemType ?? 0) < 2)) out.signals.push({ level: "critical", text: back === 0n ? "the order gives your items away: no payment in it comes to you" : "the order sells your items for almost nothing" });
+      const back = want.filter((c) => me && at(c.recipient) && same(at(c.recipient)!, me)).map(payment);
+      if (!back.length) out.signals.push({ level: "critical", text: "the order gives your items away: no payment in it comes to you" });
+      else if (!back.includes("real")) out.signals.push(back.includes("unclear") ? { level: "high", text: "what the order pays you is in a token whose worth could not be confirmed" } : { level: "critical", text: "the order sells your items for almost nothing" });
     } else out.signals.push({ level: "high", text: "a marketplace order can sell several items at once, and its price could not be confirmed from this payload" });
   } else if (type === "SafeTx") {
     const to = at(m.to);
@@ -146,9 +152,8 @@ export function readAsk(payload: string, chain: Chain, now: number): Ask {
   const j = jsonIn(payload);
   const typed = j && !Array.isArray(j) && (j.domain || j.primaryType || j.types) ? j : Array.isArray(j) && typeof j[1] === "string" ? jsonIn(j[1]) : Array.isArray(j?.params) && typeof j.params[1] === "string" ? jsonIn(j.params[1]) : null;
   if (typed && (typed.domain || typed.primaryType)) {
-    const m = typed.message ?? typed.value ?? {}, own = [m.owner, m.holder, m.offerer, m.maker, m.trader, m.from].map(at).filter((x): x is Address => !!x);
-    // Every address in it is looked up, whatever field it sits in; the signer's own is not.
-    return { ...readTyped(typed, now), mentions: addressesIn(JSON.stringify([typed.domain ?? {}, m])).filter((x) => !own.some((o) => same(o, x))) };
+    // Every address in it is looked up, whatever field it sits in and whoever it is said to be.
+    return { ...readTyped(typed, now), mentions: addressesIn(JSON.stringify([typed.domain ?? {}, typed.message ?? {}, typed.value ?? {}])) };
   }
   let tx: Tx | null = null, long = false;
   try { tx = parseTx(payload, chain); } catch (e) { if (!(e instanceof BadInput) || e instanceof Several || j) throw e; long = e instanceof TooLong; }
@@ -163,7 +168,7 @@ export function readAsk(payload: string, chain: Chain, now: number): Ask {
     return out;
   }
   const out = readText(payload, chain);
-  if (long) out.signals.push({ level: /\b(?:approv|permit|allow|transfer|send|swap|pay|claim|unlimited)/i.test(payload) ? "high" : "medium", text: "it is too long to have been read whole" });
+  if (long || payload.length > 5_000) out.signals.push({ level: payload.length > 5_000 || /approv|permit|allow|transfer|send|swap|pay|claim|unlimited|delegat|seed|phrase|private key/i.test(payload) ? "high" : "medium", text: "it is too long to have been read whole" });
   if (!SIWE.test(payload.slice(0, 5_000))) return { ...out, mentions: addressesIn(payload) };
   // In a well-formed sign-in (EIP-4361) the address alone on the second line is the signer's own. It is still looked up, and any other address still counts.
   const strict = payload.trim().match(/^[^\s]{1,200} wants you to sign in with your Ethereum account:\r?\n(0x[0-9a-fA-F]{40})\r?\n/), whole = strict && /^URI: \S+/m.test(payload) && /^Nonce: \S+/m.test(payload);
