@@ -2,7 +2,7 @@
 import { getAddress, type Address } from "viem";
 import { CHAINS, tokenByAddress, tokenBySymbol, type Chain } from "./chains.js";
 import { decodeCall, isBait, type Decoded, type Grant } from "./decode.js";
-import { hostOf, judgeSite, knownContract } from "./lists.js";
+import { hostOf, judgeSite, knownContract, siteOf } from "./lists.js";
 import { jsonIn, parseTx, type Tx } from "./parse.js";
 import { FREEZE_NOTE, listings, mildFreeze, shape, type Listing, type Shape } from "./profile.js";
 import { meta, simulateTx, type Simulation } from "./simulate.js";
@@ -169,8 +169,9 @@ export function readAsk(payload: string, chain: Chain, now: number): Ask {
   const strict = payload.trim().match(/^[^\s]{1,200} wants you to sign in with your Ethereum account:\r?\n(0x[0-9a-fA-F]{40})\r?\n/), whole = strict && /^URI: \S+/m.test(payload) && /^Nonce: \S+/m.test(payload);
   if (!whole) return { ...out, mentions: addressesIn(payload), signals: [...out.signals, { level: "medium", text: "it is not a complete sign-in message, which states its site, address, URI and nonce" }] };
   // The site on the first line and the one in the URI must be the same, or the message says one thing and serves another.
-  const named = hostOf(strict![0]!.split(" ")[0]!), uris = [...payload.matchAll(/^URI: (\S+)/gm)].map((m) => hostOf(m[1]!));
-  if (uris.length !== 1 || uris[0] !== named) out.signals.push({ level: "critical", text: `it says it is for ${named} but its URI is ${uris.length === 1 ? uris[0] || "not a web address" : "given more than once"}` });
+  const named = siteOf(strict![0]!.split(" ")[0]!), uris = [...payload.matchAll(/^URI: (\S+)/gm)].map((m) => siteOf(m[1]!)), uri = uris.length === 1 ? uris[0] : null;
+  if (!named || named.hidden || !uri || uri.hidden) out.signals.push({ level: "critical", text: "the site it names is not a plain web address, or is given more than once" });
+  else if (uri.host !== named.host) out.signals.push({ level: "critical", text: `it says it is for ${named.host} but its URI is ${uri.host}` });
   return { ...out, signer: addressesIn(strict![1]!)[0]!, mentions: addressesIn(payload.replace(strict![1]!, " ")) };
 }
 
@@ -186,7 +187,7 @@ export async function signingRisk(payload: string, chain: Chain, origin: string)
   if (site?.verdict === "unknown") signals.push({ level: "medium", text: `${site.host} is not a site this service knows` });
   if (siwe && site && hostOf(siwe) !== site.host) signals.push({ level: "critical", text: `the sign-in is for ${hostOf(siwe)} but ${site.host} is asking: that is how a login is stolen` });
   if (siwe && !site) signals.push({ level: "medium", text: `the site asking was not given, so check that it is really ${hostOf(siwe)}` });
-  if (siwe && !origin) { const own = judgeSite(siwe); if (own?.verdict === "copy" || own?.verdict === "reported") signals.push({ level: "critical", text: `${own.host} is a copied or reported site` }); }
+  if (siwe) { const own = judgeSite(siwe); if (own && own.verdict !== "real" && own.verdict !== "unknown") signals.push({ level: "critical", text: `the site it names, ${own.host}, is a copied, disguised or reported one` }); }
   if (a.chainId !== null && a.chainId !== chain.id) signals.push({ level: "high", text: `the typed data is for chain id ${a.chainId}, not ${chain.label} (${chain.id})` });
 
   // What a trial run shows is added to what the payload says, so an approval made deep inside another contract is graded too.

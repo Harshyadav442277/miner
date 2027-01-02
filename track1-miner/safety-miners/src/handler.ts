@@ -41,7 +41,8 @@ export const ROUTES: Record<string, Route> = {
     return simulationAnswer(await simulateTx(tx, chain), chain);
   } },
   "/signing-risk": { miner: "presign", intent: "TRANSACTION_SIGNING_RISK_GENERAL", needs: "payload", run: (p, chain, text) => {
-    const payload = pick(p, "payload", "transaction", "message", "typed_data") || text, site = text.slice(0, 2_000).match(/\b(?:https?:\/\/)?((?:[a-z0-9-]+\.)+(?!eth\b)[a-z]{2,24})(?=[/\s,.?!)]|$)/i)?.[1] ?? "";
+    // A site is taken from the question only when the payload came apart from it: a payload cannot vouch for where it came from.
+    const given = pick(p, "payload", "transaction", "message", "typed_data"), payload = given || text, asked = given || !/wants you to sign in/i.test(text) ? text.slice(0, 2_000).replace(given || "\0", " ") : "", site = asked.match(/\b(?:https?:\/\/)?((?:[a-z0-9-]+\.)+(?!eth\b)[a-z]{2,24})(?=[/\s,.?!)]|$)/i)?.[1] ?? "";
     return signingRisk(payload, chain, pick(p, "origin", "site", "url", "domain") || site);
   } },
   "/verify-destination": { miner: "payee", intent: "PAYMENT_DESTINATION_VERIFY_GENERAL", needs: "address", run: (p, chain, text) => {

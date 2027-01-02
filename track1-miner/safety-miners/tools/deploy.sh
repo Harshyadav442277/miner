@@ -3,6 +3,8 @@
 # Each project gets a clean copy of the commit outside the working tree, so nothing uncommitted is ever released.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+[ -z "$(git status --porcelain .)" ] || { echo "commit first: uncommitted changes would be tested and not deployed"; exit 1; }
+npx tsc -p tsconfig.json --noEmit && npm test >/tmp/safety-test.log 2>&1 || { echo "types or tests fail, nothing deployed"; grep -E "^(✖|not ok)" /tmp/safety-test.log | head; exit 1; }
 WORK="${SAFETY_WORK:-$HOME/tg-deploy/safety-links}" SCOPE=wukong4
 declare -A PROJECT=([presign]=presign-miner [payee]=payeecheck-miner [token]=tokenproof-miner)
 release() {
