@@ -21,7 +21,7 @@ export const lookalike = (x: string, y: string): boolean => { const s = shared(x
 const odds = (n: number): string => { const p = 16 ** n; return p >= 1e12 ? `1 in ${(p / 1e12).toLocaleString("en-US", { maximumFractionDigits: 0 })} trillion` : p >= 1e9 ? `1 in ${(p / 1e9).toFixed(0)} billion` : `1 in ${(p / 1e6).toFixed(0)} million`; };
 
 export interface Contact { address: Address; real: number; zero: number; unknownToken: number; sentTo: number; example: string | null }
-/** What a wallet's transfers say about each address it met. A zero-value transfer, or one of an unknown token, is how look-alikes are planted. Pure. */
+/** What a wallet's transfers say about each address it met. Only a real amount of a listed token sent by the wallet itself vouches for an address: anyone can send a wallet something. A zero-value transfer, or one of an unknown token, is how look-alikes are planted. Pure. */
 export function contactsIn(logs: SimLog[], wallet: string, chain: Chain): Map<string, Contact> {
   const out = new Map<string, Contact>();
   for (const l of logs as Array<SimLog & { transactionHash?: string }>) {
@@ -32,7 +32,7 @@ export function contactsIn(logs: SimLog[], wallet: string, chain: Chain): Map<st
     const value = BigInt(l.data.slice(0, 66)), token = tokenByAddress(chain, l.address);
     if (value === 0n) { c.zero++; c.example ??= `zero-value transfer in ${l.transactionHash ?? "a transaction"}`; }
     else if (!token) { c.unknownToken++; }
-    else if (value < 10n ** BigInt(Math.max(0, token.decimals - 2)) && !/ETH|BTC|BNB|POL/.test(token.symbol)) { c.zero++; c.example ??= `dust of ${amount(value, token.decimals)} ${token.symbol} in ${l.transactionHash ?? "a transaction"}`; }
+    else if (value <= 10n ** BigInt(Math.max(0, token.decimals - (/ETH|BTC|BNB|POL/.test(token.symbol) ? 4 : 1)))) { c.zero++; c.example ??= `dust of ${amount(value, token.decimals)} ${token.symbol} in ${l.transactionHash ?? "a transaction"}`; }
     else { c.real++; if (same(from, wallet)) c.sentTo++; }
     out.set(other.toLowerCase(), c);
   }
@@ -76,7 +76,7 @@ export async function poisoning(input: { address: string; intended: string; wall
   if (!address) {
     // Only the ends of the address are known. They can rule an address out, and can never rule one in.
     const fits = (x: string): boolean => x.slice(2).toLowerCase().startsWith(cut!.head) && x.toLowerCase().endsWith(cut!.tail);
-    const found = past ? [...past.contacts.values()].filter((c) => fits(c.address)) : [];
+    const found: Contact[] = past ? [...past.contacts.values()].filter((c) => fits(c.address)) : [];
     if (found.length > 1) { signals.push(...found.map((c) => `${c.address}: ${c.real} real transfers, ${c.zero} zero-value or dust`)); return done(true, found.sort((x, y) => y.sentTo - x.sentTo || y.real - x.real)[0]!.address, `Yes, poisoned: ${found.length} different addresses in the wallet's history look like 0x${cut!.head}…${cut!.tail}. Compare all 40 characters before you pay.`); }
     if (intended && !fits(intended)) return done(false, null, `0x${cut!.head}…${cut!.tail} does not fit ${intended} even at the ends, so it is a different address and not a look-alike of it. Do not use it in its place.`);
     return done(null, intended, `Cannot tell: 0x${cut!.head}…${cut!.tail} shows only the ends, and a planted look-alike has the same ends${intended ? ` as ${intended}` : ""}. Open the full address and compare all 40 characters.`);
@@ -102,10 +102,11 @@ export async function poisoning(input: { address: string; intended: string; wall
   }
   if (!past) return done(null, null, `Cannot tell: the history of ${wallet} on ${chain.label} could not be searched here. Give the address you meant (intended_address) for an exact comparison.`);
   const twins = [...past.contacts.values()].filter((c) => lookalike(c.address, address)).sort((x, y) => y.sentTo - x.sentTo || y.real - x.real);
-  const genuine = twins.find((t) => t.real > 0);
+  const genuine = twins.find((t) => t.sentTo > 0);
   planted(here);
-  if (genuine && !(here && here.sentTo > genuine.sentTo)) { const s = shared(genuine.address, address); signals.unshift(`the wallet really traded with ${genuine.address} (${genuine.real} transfer${genuine.real > 1 ? "s" : ""}), which has the same first ${s.head} and last ${s.tail} characters`); return done(true, genuine.address, `Yes, poisoned: ${address} imitates ${genuine.address}, which the wallet really dealt with. Do not send to it.`); }
-  if (twins.length) { signals.unshift(`look-alikes of it are in the history: ${list(twins.slice(0, 3).map((t) => t.address))}`); return done(here?.real ? false : null, null, here?.real ? `No: ${address} is the one the wallet really dealt with, but ${twins.length} look-alike${twins.length > 1 ? "s were" : " was"} planted beside it. Copy it from a trusted record, not from the history.` : `Suspicious: ${address} and ${twins[0]!.address} look alike and the wallet has no real transfer with either in ${where}. Compare with the address you meant.`); }
+  if (genuine && !(here && here.sentTo > genuine.sentTo)) { const s = shared(genuine.address, address); signals.unshift(`the wallet itself paid ${genuine.address} (${genuine.sentTo} time${genuine.sentTo > 1 ? "s" : ""}), which has the same first ${s.head} and last ${s.tail} characters`); return done(true, genuine.address, `Yes, poisoned: ${address} imitates ${genuine.address}, which the wallet itself has paid. Do not send to it.`); }
+  if (twins.length) { signals.unshift(`look-alikes of it are in the history: ${list(twins.slice(0, 3).map((t) => t.address))}`); return done(here?.sentTo ? false : null, null, here?.sentTo ? `No: ${address} is the one the wallet itself has paid, but ${twins.length} look-alike${twins.length > 1 ? "s were" : " was"} planted beside it. Copy it from a trusted record, not from the history.` : `Suspicious: ${address} and ${twins[0]!.address} look alike and the wallet has paid neither in ${where}. Compare with the address you meant.`); }
   if (here && here.zero && !here.real) return done(null, null, `Suspicious: ${address} appears in the wallet's history only through zero-value or dust transfers, which is how look-alikes are planted. Compare it with the address you meant.`);
-  return done(here?.real ? false : null, null, here?.real ? `No look-alike of ${address} is in ${where}, and the wallet has real transfers with it.` : `No sign of poisoning, but not confirmed: ${address} does not appear in ${where}. Compare it with the full address you meant.`);
+  if (here?.real && !here.sentTo) return done(null, null, `Not confirmed: ${address} has sent the wallet funds, but the wallet has never paid it in ${where}. Receiving something from an address does not make it the one you meant; compare all 40 characters.`);
+  return done(here?.sentTo ? false : null, null, here?.sentTo ? `No look-alike of ${address} is in ${where}, and the wallet itself has paid it.` : `No sign of poisoning, but not confirmed: ${address} does not appear in ${where}. Compare it with the full address you meant.`);
 }

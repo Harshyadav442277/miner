@@ -68,12 +68,13 @@ export async function verifyDestination(input: { address: string; recipient: str
   if (resolved && matches && resolved.own === false) notes.push(`${input.recipient.trim()} sets no separate ${chain.label} address; its main record is used`);
 
   const who = input.recipient.trim().slice(0, 80) || "the recipient";
-  const verified = matches === false || problems.length ? false : matches && canReceive !== false ? (canReceive === null ? null : true) : null;
+  // A list that did not answer may be the one that names the address, so the match alone is not enough for a yes.
+  const verified = matches === false || problems.length ? false : matches && canReceive === true && !l.unread.length ? true : null;
   let lead: string;
   if (matches === false) lead = `No: ${dest} is not ${who}'s address. ${resolved!.how.startsWith("the ") ? capital(resolved!.how) : resolved!.how} is ${resolved!.address}. Do not send.`;
   else if (matches && problems.length) lead = `Do not send: the address matches ${who}, but ${list(problems.slice(0, 2))}.`;
   else if (matches && verified) lead = `Yes: ${dest} is ${who}${resolved!.how === "the address given" ? "" : `'s address (${resolved!.how})`}, and it can receive ${assetName} on ${chain.label}.`;
-  else if (matches) lead = `${dest} matches ${who}, but receiving ${assetName} on ${chain.label} was not confirmed.`;
+  else if (matches) lead = `Not fully verified: ${dest} matches ${who}, but ${l.unread.length ? `${list(l.unread)} did not answer, so it was not fully checked` : `receiving ${assetName} on ${chain.label} was not confirmed`}.`;
   else if (target && "missing" in target) lead = `Not verified: ${target.name} has no address record, so it cannot be matched to ${dest}.`;
   else lead = `Not verified: nothing on chain ties ${dest} to "${who}"${problems.length ? `, and ${list(problems.slice(0, 2))}` : ""}. Ask the recipient to confirm the full address another way, or to give an ENS name.`;
   if (reverse && matches !== true) notes.push(`the address calls itself ${reverse} in ENS, which shows a name its owner chose, not who they are`);

@@ -1,0 +1,71 @@
+#!/usr/bin/env node
+/** Asks the three deployed miners questions whose answers are known, and fails if one is wrong.   node tools/live-check.mjs [presign|payee|token] */
+const BASE = { presign: "https://presign-miner.vercel.app", payee: "https://payeecheck-miner.vercel.app", token: "https://tokenproof-miner.vercel.app" };
+const V = "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045", X = "0x1111111111111111111111111111111111111112", U = "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", UB = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", P2 = "0x000000000022D473030F116dDEE9F6B43aC78BA3";
+const LAZARUS = "0x098B716B8Aaf21512996dC57EB0615e2383E2f96", TORNADO = "0x910Cbd523D972eb0a6f4cAe4618aD62622b39DbF", FAKE = "0xd8dA111111111111111111111111111111116045", MAX = "f".repeat(64), pad = (a) => a.slice(2).toLowerCase().padStart(64, "0");
+const has = (b, f, re) => re.test(JSON.stringify(b[f] ?? ""));
+const typed = (o) => JSON.stringify(o);
+const CASES = [
+  ["presign", "/simulate", { chain: "ethereum", transaction: typed({ from: V, to: U, data: `0x095ea7b3${pad(P2)}${MAX}` }) }, (b) => b.success === true && has(b, "asset_changes", /unlimited USDC/)],
+  ["presign", "/simulate", { chain: "base", transaction: `send 0.0001 ETH from ${V} to ${X}` }, (b) => b.success === true && has(b, "sender_net_changes", /-0.0001 ETH/)],
+  ["presign", "/simulate", { chain: "ethereum", transaction: `transfer 900000000 USDC from ${V} to ${X}` }, (b) => b.success === false && /exceeds balance/.test(b.revert_reason)],
+  ["presign", "/simulate", { chain: "ethereum", transaction: `from ${V} to 0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2 function deposit() value 1 ETH` }, (b) => b.success && has(b, "sender_net_changes", /\+1 WETH/)],
+  ["presign", "/simulate", { chain: "ethereum", transaction: `send 999999 ETH from ${V} to ${X}` }, (b) => b.success === false && /holds/.test(b.revert_reason)],
+  ["presign", "/simulate", { chain: "arbitrum", transaction: `approve(${X}, 1000000) on 0xaf88d065e77c8cC2239327C5EDb3A432268e5831 from ${V}` }, (b) => b.success && has(b, "asset_changes", /spend 1 USDC/)],
+  ["presign", "/simulate", { chain: "ethereum", query: "Simulate sending 1 ETH from vitalik.eth to " + X }, (b) => b.success && has(b, "asset_changes", /1 ETH moves from 0xd8dA/)],
+  ["presign", "/simulate", { chain: "ethereum", transaction: "swap 1 ETH for USDC on Uniswap" }, (b, s) => s === 400],
+  ["presign", "/simulate", { chain: "solana", transaction: "x" }, (b, s) => s === 400],
+  ["presign", "/signing-risk", { chain: "ethereum", payload: "A site asks me to sign this permit for unlimited USDC. Is it safe to sign?" }, (b) => b.recommendation === "do_not_sign"],
+  ["presign", "/signing-risk", { chain: "ethereum", origin: "https://uniswap-claim.com", payload: typed({ primaryType: "Permit", domain: { name: "USD Coin", chainId: 1, verifyingContract: U }, message: { owner: V, spender: X, value: BigInt(`0x${MAX}`).toString(), deadline: "1999999999" } }) }, (b) => b.risk_level === "critical"],
+  ["presign", "/signing-risk", { chain: "ethereum", origin: "app.uniswap.org", payload: typed({ from: V, to: U, data: `0x095ea7b3${pad(P2)}${"0".repeat(57)}5f5e100` }) }, (b) => b.risk_level === "low" && has(b, "grants", /"100"/)],
+  ["presign", "/signing-risk", { chain: "ethereum", origin: "app.uniswap.org", payload: typed({ from: V, to: U, data: `0x095ea7b3${pad(P2)}${MAX}` }) }, (b) => b.risk_level === "medium"],
+  ["presign", "/signing-risk", { chain: "ethereum", payload: typed({ from: V, to: U, data: `0x095ea7b3${pad(LAZARUS)}${MAX}` }) }, (b) => b.risk_level === "critical" && has(b, "signals", /LAZARUS/)],
+  ["presign", "/signing-risk", { chain: "ethereum", origin: "opensea.io", payload: `opensea.io wants you to sign in with your Ethereum account:\n${V}\n\nWelcome\n\nURI: https://opensea.io\nNonce: 1` }, (b) => b.recommendation === "safe_to_sign"],
+  ["presign", "/signing-risk", { chain: "ethereum", origin: "evil.xyz", payload: `opensea.io wants you to sign in with your Ethereum account:\n${V}` }, (b) => b.risk_level === "critical"],
+  ["presign", "/signing-risk", { chain: "ethereum", payload: `0x${"ab".repeat(32)}` }, (b) => b.risk_level === "critical"],
+  ["payee", "/verify-destination", { chain: "base", address: V, recipient: "vitalik.eth", asset: "USDC" }, (b) => b.verified === true && b.can_receive],
+  ["payee", "/verify-destination", { chain: "ethereum", address: X, recipient: "vitalik.eth", asset: "USDC" }, (b) => b.verified === false && b.resolved_address === V],
+  ["payee", "/verify-destination", { chain: "ethereum", address: U, recipient: U, asset: "USDC" }, (b) => b.verified === false && b.can_receive === false],
+  ["payee", "/verify-destination", { chain: "ethereum", address: V, recipient: "Coinbase", asset: "ETH" }, (b) => b.verified === null],
+  ["payee", "/verify-destination", { chain: "ethereum", address: LAZARUS, recipient: LAZARUS, asset: "USDC" }, (b) => b.verified === false && has(b, "problems", /OFAC/)],
+  ["payee", "/verify-destination", { chain: "ethereum", address: "0x9fb29aac15b9a4b7f17c3385939b007540f4d791", recipient: "0x9fb29aac15b9a4b7f17c3385939b007540f4d791" }, (b) => b.verified !== undefined],
+  ["payee", "/address-poisoning", { chain: "ethereum", address: FAKE, intended_address: V }, (b) => b.poisoned === true && b.matched_address === V],
+  ["payee", "/address-poisoning", { chain: "base", address: V, intended_address: "vitalik.eth" }, (b) => b.poisoned === false],
+  ["payee", "/address-poisoning", { chain: "ethereum", address: X, intended_address: V }, (b) => b.poisoned === false && /Do not pay/.test(b.answer)],
+  ["payee", "/address-poisoning", { chain: "ethereum", query: `Is 0xd8dA6BF2...a96045 in my history really the address I paid before, ${V}, or a look-alike?` }, (b) => b.address !== undefined],
+  ["payee", "/address-risk", { chain: "ethereum", address: LAZARUS }, (b) => b.risk_level === "critical" && b.risk_score > 0.9],
+  ["payee", "/address-risk", { chain: "ethereum", address: TORNADO }, (b) => /high|critical/.test(b.risk_level)],
+  ["payee", "/address-risk", { chain: "ethereum", address: V }, (b) => b.risk_level === "low"],
+  ["payee", "/address-risk", { chain: "ethereum", address: U }, (b) => b.risk_level === "low"],
+  ["payee", "/address-risk", { chain: "polygon", address: "0x7eade7000000000000000000000000000000beef" }, (b) => b.risk_level === "medium"],
+  ["token", "/token-security", { chain: "base", token: UB }, (b) => b.can_freeze && b.can_mint && b.honeypot === false && b.risk_level === "low"],
+  ["token", "/token-security", { chain: "ethereum", token: "USDT" }, (b) => b.can_freeze && b.can_mint && b.honeypot === false],
+  ["token", "/token-security", { chain: "ethereum", token: "PEPE" }, (b) => !b.can_mint && b.honeypot === false && b.ownership_renounced],
+  ["token", "/token-security", { chain: "ethereum", token: "0x5d96e995926846373ac09496d5632cc56eec347e" }, (b) => b.honeypot === true && b.risk_level === "critical"],
+  ["token", "/token-security", { chain: "ethereum", token: "0x7d4c5d3dc462217110f2b0732ff5864b54ce9b99" }, (b) => b.risk_level === "critical" && has(b, "findings", /calls itself USDS/)],
+  ["token", "/token-security", { chain: "ethereum", token: "WETH" }, (b) => b.honeypot === false && !b.can_mint && b.risk_level === "low"],
+  ["token", "/token-security", { chain: "bsc", token: "CAKE" }, (b) => b.honeypot === false],
+  ["token", "/token-security", { chain: "polygon", token: "USDC" }, (b) => b.honeypot === false && b.can_freeze],
+  ["token", "/token-security", { chain: "base", token: V }, (b, s) => s === 400],
+  ["token", "/token-security", { chain: "ethereum", token: "MOONCAT" }, (b, s) => s === 400],
+  ["token", "/stablecoin-peg", { stablecoin: "USDC" }, (b) => b.peg_status === "on_peg" && Math.abs(b.price_usd - 1) < 0.005],
+  ["token", "/stablecoin-peg", { query: "Is Tether holding its dollar peg right now?" }, (b) => b.stablecoin === "USDT" && b.price_usd > 0.9],
+  ["token", "/stablecoin-peg", { stablecoin: "EURC" }, (b) => b.peg_target_usd > 1 && Math.abs(b.deviation_bps) < 200],
+  ["token", "/stablecoin-peg", { stablecoin: "BTC" }, (b, s) => s === 400],
+];
+const only = process.argv[2], list = CASES.filter((c) => !only || c[0] === only), times = [];
+let bad = 0, next = 0;
+await Promise.all(Array.from({ length: 6 }, async () => {
+  while (next < list.length) {
+    const [miner, path, params, check] = list[next++], t = Date.now();
+    let status = 0, body = {};
+    try { const r = await fetch(`${BASE[miner]}${path}?${new URLSearchParams(params)}`, { signal: AbortSignal.timeout(28_000) }); status = r.status; body = await r.json(); } catch (e) { body = { error: e.message }; }
+    const ms = Date.now() - t, ok = (() => { try { return (status === 200 || status === 400) && !!check(body, status); } catch { return false; } })();
+    times.push(ms);
+    if (!ok) { bad++; console.log(`WRONG ${path} ${JSON.stringify(params).slice(0, 140)}\n      ${status} ${JSON.stringify(body).slice(0, 500)}`); }
+    else if (process.argv.includes("-v")) console.log(`ok    ${ms} ms ${path} ${String(body.answer).slice(0, 180)}`);
+  }
+}));
+times.sort((a, b) => a - b);
+console.log(`${list.length - bad} of ${list.length} right; median ${times[times.length >> 1]} ms, slowest ${times.at(-1)} ms`);
+process.exitCode = bad ? 1 : 0;

@@ -39,7 +39,14 @@ export function readTyped(j: any, now: number): Ask {
   const until = (v: unknown): void => { const s = lasting(big(v), now); if (s) out.signals.push(s); };
   if (type === "Permit") {
     out.what = `an off-chain approval (permit) for ${name || "a token"}`;
-    give(verifying, at(m.spender), "allowed" in m ? (m.allowed === true || m.allowed === "true" ? MAX : 0n) : big(m.value ?? m.amount));
+    // Two kinds of permit share this name. The declared fields decide which it is, as they do for the contract; a field that is shown and not declared is a trick.
+    const fields = Array.isArray(j.types?.[type]) ? new Set((j.types[type] as Array<{ name?: unknown }>).map((f) => String(f?.name))) : null, has = (k: string): boolean => (fields ? fields.has(k) : k in m);
+    const extra = fields ? Object.keys(m).filter((k) => !fields.has(k)) : [], no = (v: unknown): boolean => v === false || v === 0 || /^(?:false|0|0x0+)$/i.test(String(v));
+    const daiStyle = has("allowed"), n = daiStyle ? (no(m.allowed) ? 0n : MAX) : big(m.value ?? m.amount);
+    if (extra.length) out.signals.push({ level: "high", text: `it shows fields its type does not declare (${extra.slice(0, 3).join(", ").slice(0, 80)}), which the contract would ignore` });
+    if (daiStyle && has("value")) out.signals.push({ level: "high", text: "it mixes the fields of two kinds of permit, so what it allows cannot be trusted" });
+    if (n === null || !at(m.spender)) out.signals.push({ level: "high", text: "its amount or spender cannot be read, so treat it as unlimited" });
+    give(verifying, at(m.spender), n);
     until(m.deadline ?? m.expiry);
     if (!verifying) out.missing.push("the token contract (domain.verifyingContract)");
   } else if (/^Permit(?:Single|Batch)$/.test(type)) {
@@ -77,16 +84,17 @@ export function readTyped(j: any, now: number): Ask {
   return out;
 }
 
+const SIWE = /(?<![^\s"'`])([^\s"'`]{1,200}) wants you to sign in with your Ethereum account/i;
 const LIMITLESS = /\b(?:unlimited|infinite|infinity|max(?:imum)?(?:\s+(?:amount|allowance))?|uint256[\s_.-]?max|2\^?\*{0,2}256)\b/i;
 
 /** A personal_sign message, a raw hash, or a request described in words. Pure. */
 export function readText(text: string, chain: Chain): Ask {
-  const t = text.trim();
+  const t = text.trim().slice(0, 5_000);
   if (/^["'`]?0x[0-9a-fA-F]{64}["'`]?$/.test(t) || (/\b(?:eth_sign|raw hash|blind sign)/i.test(t) && /0x[0-9a-fA-F]{64}(?![0-9a-fA-F])/.test(t))) {
     return ask("raw hash", "a bare 32-byte hash", { signals: [{ level: "critical", text: "it is a raw hash (eth_sign): it can stand for any transaction, and nothing shows what it authorises" }] });
   }
   if (/\b(?:seed phrase|recovery phrase|secret phrase|mnemonic|private key|12 words|24 words)\b/i.test(t) && !/\bnever\b/i.test(t)) return ask("message", "a request that mentions your seed phrase or private key", { signals: [{ level: "critical", text: "no real site or signature ever needs a seed phrase or private key" }] });
-  const siwe = t.match(/([^\s"'`]+) wants you to sign in with your Ethereum account/i);
+  const siwe = t.match(SIWE);
   if (siwe) return ask("message", `a Sign-In with Ethereum message for ${hostOf(siwe[1]!)}`);
   const addresses = addressesIn(t);
   if (/\bset\s?approval\s?for\s?all\b/i.test(t)) {
@@ -114,7 +122,7 @@ export function readText(text: string, chain: Chain): Ask {
 /** The request as read: typed data, then a transaction, then text. Pure. */
 export function readAsk(payload: string, chain: Chain, now: number): Ask {
   const j = jsonIn(payload);
-  const typed = j && (j.domain || j.primaryType || j.types) ? j : Array.isArray(j) && typeof j[1] === "string" ? jsonIn(j[1]) : Array.isArray(j?.params) && typeof j.params[1] === "string" ? jsonIn(j.params[1]) : null;
+  const typed = j && !Array.isArray(j) && (j.domain || j.primaryType || j.types) ? j : Array.isArray(j) && typeof j[1] === "string" ? jsonIn(j[1]) : Array.isArray(j?.params) && typeof j.params[1] === "string" ? jsonIn(j.params[1]) : null;
   if (typed && (typed.domain || typed.primaryType)) return readTyped(typed, now);
   let tx: Tx | null = null;
   try { tx = parseTx(payload, chain); } catch (e) { if (!(e instanceof BadInput)) throw e; if (j) throw e; }
@@ -124,7 +132,9 @@ export function readAsk(payload: string, chain: Chain, now: number): Ask {
     out.transfers = [...call.transfers.map((t) => ({ token: t.token as Address | null, to: t.to, amount: t.amount as bigint | null })), ...(tx.value > 0n && tx.to ? [{ token: null, to: tx.to, amount: tx.value }] : [])];
     if (!tx.to && !/^0x60/.test(tx.data)) out.missing.push("the contract it is sent to");
     if (isBait(call.selector)) out.signals.push(tx.value > 0n ? { level: "critical", text: `it is named "${call.name}" yet sends ${amount(tx.value, 18)} ${chain.native} away: a claim does not ask you to pay` } : { level: "medium", text: `"${call.name}" is a name drainer contracts often use` });
-    else if (call.selector && !call.name) out.signals.push({ level: "medium", text: `the function ${call.selector} is not one this service can name` });
+    else if (call.name && !call.understood) out.signals.push({ level: "medium", text: `what "${call.name}" does to your assets cannot be told from the payload alone` });
+    if (call.truncated) out.signals.push({ level: "high", text: "it packs more calls than were read, so some of what it does is unknown" });
+    if (call.selector && !call.name) out.signals.push({ level: "medium", text: `the function ${call.selector} is not one this service can name` });
     return out;
   }
   return readText(payload, chain);
@@ -134,24 +144,33 @@ const RECOMMEND: Record<Level, string> = { low: "safe_to_sign", medium: "review_
 
 export async function signingRisk(payload: string, chain: Chain, origin: string): Promise<Record<string, unknown>> {
   const a = readAsk(payload, chain, Date.now()), signals = [...a.signals];
-  const site = judgeSite(origin), siwe = payload.match(/([^\s"'`]+) wants you to sign in with your Ethereum account/i)?.[1];
+  const site = judgeSite(origin), siwe = payload.slice(0, 5_000).match(SIWE)?.[1];
   if (site?.verdict === "reported") signals.push({ level: "critical", text: `${site.host} is on MyEtherWallet's list of phishing sites` });
+  if (site?.verdict === "hidden") signals.push({ level: "critical", text: `its web address puts a false name before an @; the real site is ${site.host}` });
   if (site?.verdict === "copy") signals.push({ level: "critical", text: site.of ? `${site.host} imitates ${site.of} and is not that site` : `${site.host} uses look-alike letters` });
   if (site?.verdict === "unknown") signals.push({ level: "medium", text: `${site.host} is not a site this service knows` });
   if (siwe && site && hostOf(siwe) !== site.host) signals.push({ level: "critical", text: `the sign-in is for ${hostOf(siwe)} but ${site.host} is asking: that is how a login is stolen` });
   if (siwe && !origin) { const own = judgeSite(siwe); if (own?.verdict === "copy" || own?.verdict === "reported") signals.push({ level: "critical", text: `${own.host} is a copied or reported site` }); }
   if (a.chainId !== null && a.chainId !== chain.id) signals.push({ level: "high", text: `the typed data is for chain id ${a.chainId}, not ${chain.label} (${chain.id})` });
 
-  const parties = [...new Map([...a.grants.map((g) => g.to), ...a.transfers.map((t) => t.to), ...(a.tx?.to ? [a.tx.to] : [])].map((x) => [x.toLowerCase(), x])).values()].slice(0, 6);
+  // What a trial run shows is added to what the payload says, so an approval made deep inside another contract is graded too.
+  const sim: Simulation | null = a.tx?.from ? await simulateTx(a.tx, chain).catch(() => null) : null;
+  if (a.tx?.from && !sim) signals.push({ level: "medium", text: "a trial run was not possible just now" });
+  for (const c of sim?.changes ?? []) {
+    if (!same(c.from, sim!.from)) continue;
+    if (c.kind === "approval" && c.token && c.amount !== "0" && c.amount !== "none" && !a.grants.some((g) => same(g.to, c.to) && same(g.token, c.token!))) a.grants.push({ type: c.amount === "all" ? "all NFTs" : "allowance", to: c.to, token: c.token, amount: c.raw, unlimited: !!c.unlimited });
+    if (c.kind === "transfer" && c.raw === null && !a.transfers.some((t) => same(t.to, c.to))) a.transfers.push({ token: c.token, to: c.to, amount: 1n });
+  }
+  const parties = [...new Map([...a.grants.map((g) => g.to), ...a.transfers.map((t) => t.to), ...(a.tx?.to ? [a.tx.to] : [])].map((x) => [x.toLowerCase(), x])).values()].slice(0, 12);
   const tokens = [...new Set([...a.grants.map((g) => g.token), ...a.transfers.map((t) => t.token)].filter((t): t is Address => !!t && t !== ZERO))].slice(0, 5);
-  const [facts, metas, sim] = await Promise.all([
+  const [facts, metas] = await Promise.all([
     Promise.all(parties.map(async (p): Promise<[string, Listing, Shape]> => { const [l, s] = await Promise.all([listings(chain, p), shape(chain, p)]); return [p.toLowerCase(), l, s]; })),
     Promise.all(tokens.map(async (t): Promise<[string, string, number]> => { const m = tokenByAddress(chain, t) ?? (await meta(chain, t).catch(() => null)); return [t.toLowerCase(), m?.symbol ?? t, m?.decimals ?? 0]; })),
-    a.tx?.from ? simulateTx(a.tx, chain).catch(() => null) : Promise.resolve(null as Simulation | null),
   ]);
   const of = new Map(facts.map(([k, l, s]) => [k, { l, s }])), tokenName = (t: Address | null): string => (t ? metas.find(([k]) => k === t.toLowerCase())?.[1] ?? "a token" : chain.native);
   const qty = (t: Address | null, n: bigint | null): string => (n === null ? "" : `${amount(n, t ? metas.find(([k]) => k === t.toLowerCase())?.[2] ?? 0 : 18)} `);
   const unread = new Set<string>();
+  if (new Set([...a.grants.map((g) => g.to.toLowerCase()), ...a.transfers.map((t) => t.to.toLowerCase())]).size > 12 || a.grants.length > 8) signals.push({ level: "high", text: "it gives permissions or assets to more addresses than were checked" });
   for (const [k, l] of facts) { for (const f of l.flags) signals.push({ level: "critical", text: `${parties.find((p) => p.toLowerCase() === k)}: ${f.text}` }); l.unread.forEach((u) => unread.add(u)); }
   for (const g of a.grants.slice(0, 8)) {
     const who = of.get(g.to.toLowerCase()), name = knownContract(g.to, chain.name), called = name ? `${name} (${g.to})` : g.to;
@@ -161,7 +180,7 @@ export async function signingRisk(payload: string, chain: Chain, origin: string)
     if (g.type === "ownership" || g.type === "module" || g.type === "upgrade") signals.push({ level: "high", text: `it hands ${g.type === "upgrade" ? "the contract's code" : "control"} of ${g.token} to ${g.to}` });
     if (who && who.s.kind !== "contract" && g.type !== "ownership") signals.push({ level: "critical", text: `${g.to} is a private wallet, not a contract: no real app asks to let a wallet spend your assets` });
   }
-  for (const t of a.transfers.slice(0, 5)) signals.push({ level: knownContract(t.to, chain.name) || (t.token === null && a.tx?.data !== "0x") ? "low" : "medium", text: `it sends ${qty(t.token, t.amount)}${tokenName(t.token)} to ${t.to}` });
+  for (const t of a.transfers.slice(0, 5)) signals.push({ level: t.amount === 0n || knownContract(t.to, chain.name) || (t.token === null && a.tx?.data !== "0x") ? "low" : "medium", text: t.amount === 0n ? `what it buys goes to ${t.to}` : `it sends ${qty(t.token, t.amount)}${tokenName(t.token)} to ${t.to}` });
   if (a.tx?.to && a.tx.data !== "0x" && of.get(a.tx.to.toLowerCase())?.s.kind === "wallet") signals.push({ level: "medium", text: `${a.tx.to} has no contract on ${chain.label}, so the call would do nothing there` });
   if (sim?.success === false) signals.push({ level: "medium", text: `run now it would fail: ${sim.revert_reason}` });
   if (sim?.success) {

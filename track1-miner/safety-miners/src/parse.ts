@@ -10,8 +10,10 @@ const isAddress = (x: unknown): x is string => typeof x === "string" && /^0x[0-9
 const addr = (x: string): Address => getAddress(x.trim().toLowerCase());
 
 /** The first balanced {...} or [...] in a text, parsed. Pure. */
-export function jsonIn(text: string): any | null {
-  for (let start = text.search(/[{[]/); start >= 0; ) {
+export function jsonIn(text: string): any | null { return jsonAt(text)?.value ?? null; }
+function jsonAt(text: string): { value: any; rest: string } | null {
+  // Each start reads at most the whole text, so the number of starts tried is limited.
+  for (let start = text.search(/[{[]/), tries = 0; start >= 0 && tries < 20; tries++) {
     let depth = 0, quoted = false;
     for (let i = start; i < text.length; i++) {
       const c = text[i];
@@ -19,7 +21,7 @@ export function jsonIn(text: string): any | null {
       if (c === '"') quoted = true;
       else if (c === "{" || c === "[") depth++;
       else if ((c === "}" || c === "]") && --depth === 0) {
-        try { const v = JSON.parse(text.slice(start, i + 1)); if (v && typeof v === "object") return v; } catch { /* not JSON from here */ }
+        try { const v = JSON.parse(text.slice(start, i + 1)); if (v && typeof v === "object") return { value: v, rest: text.slice(i + 1) }; } catch { /* not JSON from here */ }
         break;
       }
     }
@@ -68,7 +70,15 @@ export function encodeCall(fn: string, args: unknown[]): Hex {
 }
 
 /** A JSON transaction object, or a wallet's eth_sendTransaction request around one. */
-function fromJson(j: any): Tx | null {
+const SEVERAL = "it holds more than one transaction; check them one at a time, so that none goes unread";
+function fromJson(j: any, chain: Chain): Tx | null {
+  if (Array.isArray(j) && j.length > 1 && typeof j[1] === "object") throw new BadInput(SEVERAL);
+  if (Array.isArray(j?.params) && j.params.filter((x: unknown) => x && typeof x === "object").length > 1) throw new BadInput(SEVERAL);
+  const outer = Array.isArray(j?.params) ? j.params[0] : j;
+  if (Array.isArray(outer?.calls)) {
+    if (outer.calls.length !== 1) throw new BadInput(SEVERAL);
+    return fromJson({ from: outer.from, chainId: outer.chainId, ...outer.calls[0] }, chain);
+  }
   const t = Array.isArray(j) ? j[0] : Array.isArray(j.params) && typeof j.params[0] === "object" ? j.params[0] : j.transaction && typeof j.transaction === "object" ? j.transaction : j.tx && typeof j.tx === "object" ? j.tx : j;
   if (!t || typeof t !== "object") return null;
   const notes: string[] = [], pick = (...keys: string[]): any => keys.map((k) => t[k]).find((v) => v !== undefined && v !== null && v !== "");
@@ -80,6 +90,8 @@ function fromJson(j: any): Tx | null {
     data = inline && !args ? encodeCall(inline[1]!, inline[2]!.trim() ? inline[2]!.split(",") : []) : encodeCall(fn, Array.isArray(args) ? args : args && typeof args === "object" ? Object.values(args) : []);
   }
   if (from === undefined && to === undefined && !data) return null;
+  const id = pick("chainId", "chain_id", "chainID");
+  if (id !== undefined && /^(?:0x[0-9a-f]+|\d+)$/i.test(String(id)) && Number(id) !== chain.id) throw new BadInput(`the transaction is for chain id ${Number(id)}, not ${chain.label} (${chain.id})`);
   if (from !== undefined && !isAddress(from)) throw new BadInput(`the sender "${String(from).slice(0, 50)}" is not an address`);
   if (to !== undefined && !isAddress(to)) throw new BadInput(`the target "${String(to).slice(0, 50)}" is not an address`);
   if (data && (!isHex(data) || data.length % 2)) throw new BadInput("the calldata is not whole hex bytes");
@@ -92,8 +104,11 @@ const labelled = (text: string, names: string): string | null => text.match(new 
 const AMOUNT = String.raw`(\d[\d,]*(?:\.\d+)?)`;
 
 export function parseTx(text: string, chain: Chain): Tx {
-  const j = jsonIn(text);
-  if (j) { const t = fromJson(j); if (t) return t; }
+  const j = jsonAt(text);
+  if (j) {
+    const t = fromJson(j.value, chain);
+    if (t) { const more = jsonIn(j.rest); if (more && (more.to || more.data || more.calls || more.params)) throw new BadInput(SEVERAL); return t; }
+  }
 
   const raw = text.match(/(?<![0-9a-zA-Z])0x(?:0[1-4][c-f]|[ef])[0-9a-f]{50,}/i)?.[0];
   if (raw && raw.length % 2 === 0) {
@@ -105,6 +120,9 @@ export function parseTx(text: string, chain: Chain): Tx {
     } catch (e) { if (e instanceof BadInput) throw e; /* long calldata, not a transaction */ }
   }
 
+  // Calldata can be long; words are not. What follows reads words, with patterns that are slow on very long text.
+  const hexData = text.match(/(?<![0-9a-zA-Z])0x[0-9a-fA-F]{64,}(?![0-9a-zA-Z])/)?.[0];
+  if (text.length > 4_000) text = hexData && hexData.length < text.length ? `${text.replace(hexData, " ").slice(0, 4_000)} data ${hexData}` : hexData ?? text.slice(0, 4_000);
   const notes: string[] = [];
   const from = labelled(text, "from|sender|signer|owner|by|as|my wallet|wallet") ;
   let to = labelled(text, "to|target|contract|token|on|at|against|recipient|calls?|into");
@@ -115,7 +133,7 @@ export function parseTx(text: string, chain: Chain): Tx {
   if (data && data.length > 2) return done(to, data as Hex, wei);
 
   const call = text.match(/\b([a-zA-Z_]\w*)\(([^()]*)\)/);
-  if (call && /^(?:\s*(?:address|u?int\d*|bool|bytes\d*|string)(?:\[\])?(?:\s+\w+)?\s*,?)+$/.test(call[2]!)) {
+  if (call && call[2]!.trim() && call[2]!.split(",").every((t) => /^\s*(?:address|u?int\d{0,3}|bool|bytes\d{0,2}|string)(?:\[\])?(?:\s+\w{1,40})?\s*$/.test(t))) {
     const args = text.slice(call.index! + call[0].length).match(/^\s*(?:with|args?|arguments|values?|:|=|\s)*[([]?\s*((?:0x[0-9a-fA-F]{40}|\d[\d_]*|true|false|max|unlimited)(?:\s*(?:,|and|\s)\s*(?:0x[0-9a-fA-F]{40}|\d[\d_]*|true|false|max|unlimited))*)/i)?.[1];
     if (args) return done(to ?? null, encodeCall(call[0], args.split(/\s*(?:,|\band\b|\s)\s*/).filter(Boolean)), wei);
   } else if (call) {
@@ -126,6 +144,7 @@ export function parseTx(text: string, chain: Chain): Tx {
     return done(to, encodeCall(call[1]!, parts), wei);
   }
 
+  text = text.slice(0, 2_000);
   // Plain words: "approve unlimited USDC to 0x…", "send 1.5 ETH from 0x… to 0x…".
   const approve = text.match(new RegExp(`\\bapprov\\w*\\b[^.]*?\\b(unlimited|infinite|max(?:imum)?|${AMOUNT})\\s+(?:of\\s+)?(?:my\\s+)?\\$?([A-Za-z]{2,8})\\b`, "i"));
   const spender = labelled(text, "to|for|spender|by") ;

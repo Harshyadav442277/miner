@@ -41,7 +41,7 @@ export const ROUTES: Record<string, Route> = {
     return simulationAnswer(await simulateTx(tx, chain), chain);
   } },
   "/signing-risk": { miner: "presign", intent: "TRANSACTION_SIGNING_RISK_GENERAL", needs: "payload", run: (p, chain, text) => {
-    const payload = pick(p, "payload", "transaction", "message", "typed_data") || text, site = text.match(/\b(?:https?:\/\/)?((?:[a-z0-9-]+\.)+(?!eth\b)[a-z]{2,24})(?=[/\s,.?!)]|$)/i)?.[1] ?? "";
+    const payload = pick(p, "payload", "transaction", "message", "typed_data") || text, site = text.slice(0, 2_000).match(/\b(?:https?:\/\/)?((?:[a-z0-9-]+\.)+(?!eth\b)[a-z]{2,24})(?=[/\s,.?!)]|$)/i)?.[1] ?? "";
     return signingRisk(payload, chain, pick(p, "origin", "site", "url", "domain") || site);
   } },
   "/verify-destination": { miner: "payee", intent: "PAYMENT_DESTINATION_VERIFY_GENERAL", needs: "address", run: (p, chain, text) => {
@@ -78,7 +78,7 @@ const flat = (o: Record<string, unknown>): Params => Object.fromEntries(Object.e
 export async function answer(path: string, p: Params): Promise<{ status: number; body: Record<string, unknown> }> {
   const route = ROUTES[path], started = Date.now();
   if (!route || (serving && route.miner !== serving)) return { status: 404, body: { error: "not_found", endpoints: Object.keys(ROUTES).filter((r) => !serving || ROUTES[r]!.miner === serving) } };
-  const text = (p.query ?? p.question ?? "").slice(0, 20_000), stamp = { intent: route.intent, checked_at: new Date().toISOString() };
+  const text = (p.query ?? p.question ?? "").slice(0, 8_000), stamp = { intent: route.intent, checked_at: new Date().toISOString() };
   const refuse = (status: number, error: string, message: string): { status: number; body: Record<string, unknown> } => ({ status, body: { answer: message, error, summary: message, ...stamp } });
   const limit = Object.entries(p).find(([, v]) => v.length > 100_000);
   if (limit) return refuse(400, "too_large", `${limit[0]} is longer than 100,000 characters.`);

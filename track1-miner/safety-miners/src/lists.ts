@@ -69,7 +69,16 @@ const REAL_SITES = ["uniswap.org", "opensea.io", "aave.com", "metamask.io", "1in
   "safe.global", "ens.domains", "zora.co", "coinbase.com", "binance.com", "walletconnect.com", "makerdao.com", "sky.money", "ethena.fi", "pendle.finance", "morpho.org", "jumper.exchange",
   "across.to", "stargate.finance", "layerzero.network", "arbitrum.io", "optimism.io", "base.org", "polygon.technology", "eigenlayer.xyz", "rainbow.me", "revoke.cash", "cow.fi", "galxe.com"];
 
-export const hostOf = (origin: string): string => origin.trim().toLowerCase().replace(/^[a-z]+:\/\//, "").replace(/^[^@/]*@/, "").split(/[/?#:\s]/)[0]!.replace(/^www\./, "").replace(/\.$/, "");
+/** The host a browser would open, read by the same rules a browser uses; null when it is not a web address. `hidden`: a name before an @ pretends to be the host. */
+export function siteOf(origin: string): { host: string; hidden: boolean } | null {
+  const s = origin.trim().slice(0, 2_000);
+  if (!s || /\s/.test(s)) return null;
+  try {
+    const u = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(s) ? s : `https://${s}`);
+    return { host: u.hostname.toLowerCase().replace(/^www\./, "").replace(/\.$/, ""), hidden: !!(u.username || u.password) };
+  } catch { return null; }
+}
+export const hostOf = (origin: string): string => siteOf(origin)?.host ?? "";
 
 function distance(x: string, y: string): number {
   let row = Array.from({ length: y.length + 1 }, (_, i) => i);
@@ -82,8 +91,11 @@ function distance(x: string, y: string): number {
 }
 
 /** What a site's name says about it: one of the real sites, a near copy of one, a reported site, or simply unknown. Pure. */
-export function judgeSite(origin: string): { host: string; verdict: "real" | "copy" | "reported" | "unknown"; of?: string } | null {
-  const host = hostOf(origin);
+export function judgeSite(origin: string): { host: string; verdict: "real" | "copy" | "reported" | "hidden" | "unknown"; of?: string } | null {
+  if (!origin.trim()) return null;
+  const site = siteOf(origin), host = site?.host ?? "";
+  if (!site) return { host: origin.trim().slice(0, 60), verdict: /xn--|@/i.test(origin) ? "copy" : "unknown" };
+  if (site.hidden) return { host, verdict: "hidden" };
   if (!/^[^\s.]+(?:\.[^\s.]+)+$/.test(host)) return null;
   const real = REAL_SITES.find((d) => host === d || host.endsWith(`.${d}`));
   if (real) return { host, verdict: "real", of: real };

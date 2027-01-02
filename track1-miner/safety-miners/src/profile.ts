@@ -2,7 +2,7 @@
 import { createPublicClient, encodeFunctionData, fallback, getAddress, http, parseAbi, size, toCoinType, type Address, type Hex } from "viem";
 import { mainnet } from "viem/chains";
 import { CHAINS, tokenByAddress, type Chain } from "./chains.js";
-import { assertPublicHost } from "./guard.js";
+import { gatewayRead } from "./gateway.js";
 import { knownContract, mixer, sanctionLists, scamReport } from "./lists.js";
 import { addressIn, code, read, rpc, slot } from "./rpc.js";
 
@@ -45,8 +45,9 @@ export async function listings(chain: Chain, address: Address): Promise<Listing>
     if (v === null) unread.push(name); else checked.push(name);
     if (v) flags.push({ severity, text, source });
   };
-  // Issuers block their own and each other's token contracts, so that nobody loses coins by sending them there. That is no mark against a token.
-  const isToken = !!tokenByAddress(chain, address) || (((circle || tether) && (await read(chain, address, "0x18160ddd").catch(() => null)) !== null));
+  // Issuers block the well-known token contracts so that nobody loses coins by sending them there. Only a token on this service's own list is
+  // excused: what an unknown contract says about itself never clears it.
+  const isToken = !!tokenByAddress(chain, address);
   onChain(sanctioned, "Chainalysis sanctions contract", "the Chainalysis sanctions contract marks it as sanctioned", `contract ${oracle}`, "critical");
   onChain(isToken ? circle && false : circle, "Circle's USDC freeze list", "Circle has blacklisted it: it cannot send or receive USDC", `contract ${usdc?.address}`, "critical");
   onChain(isToken ? tether && false : tether, "Tether's USDT freeze list", "Tether has blacklisted it: its USDT is frozen", `contract ${usdt?.address}`, "critical");
@@ -96,22 +97,7 @@ export async function existedAgo(chain: Chain, address: Address, days: number): 
   return rpc<Hex>(chain.rpcs, "eth_getCode", [address, `0x${Math.round(head - (days * 86_400) / chain.blockSeconds).toString(16)}`], 3_000).then((c) => !!c && c !== "0x", () => null);
 }
 
-/** An ENS resolver may name any web address to read from; only public https hosts are contacted, and redirects are refused. */
-async function gateway({ data, sender, urls }: { data: Hex; sender: Address; urls: readonly string[] }): Promise<Hex> {
-  for (const template of urls.slice(0, 3)) {
-    try {
-      const url = new URL(template.replace("{sender}", sender.toLowerCase()).replace("{data}", data));
-      if (url.protocol !== "https:" || (url.port && url.port !== "443") || !(await assertPublicHost(url.hostname)).allowed) continue;
-      const get = template.includes("{data}");
-      const r = await fetch(url, { redirect: "error", signal: AbortSignal.timeout(3_000), ...(get ? {} : { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ data, sender }) }) });
-      const text = await r.text();
-      const answer = text.trim().startsWith("{") ? (JSON.parse(text) as { data?: string }).data : text.trim();
-      if (r.ok && /^0x[0-9a-f]*$/i.test(answer ?? "")) return answer as Hex;
-    } catch { /* the next gateway */ }
-  }
-  throw new Error("no ENS gateway answered");
-}
-const ens = createPublicClient({ chain: mainnet, ccipRead: { request: gateway }, transport: fallback(CHAINS.ethereum.rpcs.map((u) => http(u, { timeout: 4_000, retryCount: 0 }))) });
+const ens = createPublicClient({ chain: mainnet, ccipRead: { request: gatewayRead }, transport: fallback(CHAINS.ethereum.rpcs.map((u) => http(u, { timeout: 4_000, retryCount: 0 }))) });
 
 /** The address an ENS name points to on this network: its own record for the network when it has one, else the main record. */
 export async function ensAddress(name: string, chain: Chain): Promise<{ address: Address; own: boolean } | null> {

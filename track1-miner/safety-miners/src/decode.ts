@@ -26,12 +26,20 @@ const BAIT = new Map(["claim()", "claimReward()", "claimRewards()", "securityUpd
 export const isBait = (selector: string | null): boolean => !!selector && BAIT.has(selector as Hex);
 
 export type Grant = { type: "allowance" | "all NFTs" | "ownership" | "upgrade" | "module"; to: Address; token: Address; amount: bigint | null; unlimited: boolean };
-export interface Decoded { name: string | null; selector: Hex | null; args: readonly unknown[]; grants: Grant[]; transfers: Array<{ token: Address; from: Address | null; to: Address; amount: bigint }>; inner: Decoded[]; target: Address }
+export interface Decoded { name: string | null; selector: Hex | null; args: readonly unknown[]; grants: Grant[]; transfers: Array<{ token: Address; from: Address | null; to: Address; amount: bigint }>; inner: Decoded[]; target: Address;
+  /** False when the function was named but what it does to the sender is not read here; true is never assumed. */
+  understood: boolean;
+  /** Some of the calls packed inside were not read. */
+  truncated: boolean }
 
-/** Reads calldata, and the calls packed inside it, up to three levels deep. An unknown function keeps its selector and no name. Pure. */
-export function decodeCall(target: Address, data: Hex, depth = 0): Decoded {
-  const out: Decoded = { name: null, selector: data.length >= 10 ? (data.slice(0, 10).toLowerCase() as Hex) : null, args: [], grants: [], transfers: [], inner: [], target };
-  if (!out.selector) return out;
+/** Functions whose whole effect on the sender is in `grants` and `transfers`, or that only pack other calls. */
+const UNDERSTOOD = new Set(["transfer", "transferFrom", "approve", "increaseAllowance", "decreaseAllowance", "setApprovalForAll", "safeTransferFrom", "safeBatchTransferFrom", "permit", "transferOwnership", "upgradeTo", "addOwnerWithThreshold",
+  "enableModule", "deposit", "multicall", "aggregate3", "execTransaction"]);
+
+/** Reads calldata, and the calls packed inside it, up to five levels deep and 200 calls in all. An unknown function keeps its selector and no name. Pure. */
+export function decodeCall(target: Address, data: Hex, depth = 0, budget = { left: 200 }): Decoded {
+  const out: Decoded = { name: null, selector: data.length >= 10 ? (data.slice(0, 10).toLowerCase() as Hex) : null, args: [], grants: [], transfers: [], inner: [], target, understood: false, truncated: false };
+  if (!out.selector) { out.understood = data === "0x"; return out; }
   let d: { functionName: string; args?: readonly unknown[] };
   try { d = decodeFunctionData({ abi: CALLS, data }); } catch {
     out.name = BAIT.get(out.selector) ?? null;
@@ -50,11 +58,17 @@ export function decodeCall(target: Address, data: Hex, depth = 0): Decoded {
   else if (d.functionName === "enableModule") grant("module", x[0], target, null);
   else if (d.functionName === "transfer") out.transfers.push({ token: target, from: null, to: x[0], amount: x[1] });
   else if (d.functionName === "transferFrom") out.transfers.push({ token: target, from: x[0], to: x[1], amount: x[2] });
-  if (depth < 3) {
-    if (d.functionName === "multicall") out.inner = (x.at(-1) as Hex[]).slice(0, 20).map((h) => decodeCall(target, h, depth + 1));
-    else if (d.functionName === "aggregate3") out.inner = (x[0] as Array<{ target: Address; callData: Hex }>).slice(0, 20).map((c) => decodeCall(c.target, c.callData, depth + 1));
-    else if (d.functionName === "execTransaction") out.inner = [decodeCall(x[0], x[2], depth + 1)];
-    for (const i of out.inner) { out.grants.push(...i.grants); out.transfers.push(...i.transfers); }
+  else if (d.functionName === "safeTransferFrom") out.transfers.push({ token: target, from: x[0], to: x[1], amount: 1n });
+  else if (d.functionName === "safeBatchTransferFrom") out.transfers.push({ token: target, from: x[0], to: x[1], amount: BigInt((x[2] as unknown[]).length) });
+  else if (/^swapExact/.test(d.functionName)) { const to = x.at(-2) as Address, path = x.at(-3) as Address[]; out.transfers.push({ token: path.at(-1) ?? target, from: null, to, amount: 0n }); }
+  else if (d.functionName === "exactInputSingle") out.transfers.push({ token: x[0].tokenOut, from: null, to: x[0].recipient, amount: 0n });
+  out.understood = UNDERSTOOD.has(d.functionName);
+  const packed: Array<[Address, Hex]> = d.functionName === "multicall" ? (x.at(-1) as Hex[]).map((h) => [target, h]) : d.functionName === "aggregate3" ? (x[0] as Array<{ target: Address; callData: Hex }>).map((c) => [c.target, c.callData]) : d.functionName === "execTransaction" ? [[x[0], x[2]]] : [];
+  for (const [to, h] of packed) {
+    if (depth >= 5 || budget.left-- <= 0) { out.truncated = true; break; }
+    const i = decodeCall(to, h, depth + 1, budget);
+    out.inner.push(i); out.grants.push(...i.grants); out.transfers.push(...i.transfers);
+    out.understood &&= i.understood; out.truncated ||= i.truncated;
   }
   return out;
 }

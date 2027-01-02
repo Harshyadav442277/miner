@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { encodeFunctionData, getAddress, parseAbi, serializeTransaction, type Address, type Hex } from "viem";
 import { CHAINS, chainNamed, pickChain } from "../src/chains.js";
 import { decodeCall, isBait, selectorsIn } from "../src/decode.js";
-import { judgeSite } from "../src/lists.js";
+import { hostOf, judgeSite } from "../src/lists.js";
 import { jsonIn, parseTx } from "../src/parse.js";
 import { coinIn, status } from "../src/peg.js";
 import { contactsIn, lookalike, shared } from "../src/poison.js";
@@ -80,7 +80,7 @@ test("signing: permits, orders, hashes, and sign-ins are told apart", () => {
 });
 test("sites: real, copied and unknown", () => {
   for (const s of ["https://app.uniswap.org/swap", "opensea.io"]) assert.equal(judgeSite(s)!.verdict, "real", s);
-  for (const s of ["uniswap-claim.com", "app.uniswap.org.evil.xyz", "opensea.lo", "un1swap.org", "xn--unswap-l9a.org", "metamask.app"]) assert.equal(judgeSite(s)!.verdict, "copy", s);
+  for (const s of ["uniswap-claim.com", "app.uniswap.org.evil.xyz", "opensea.lo", "un1swap.org", "xn--unswap-l9a.org", "un\u0456swap.org", "metamask.app"]) assert.equal(judgeSite(s)!.verdict, "copy", s);
   for (const s of ["example.com", "mydapp.xyz", "basement.org"]) assert.equal(judgeSite(s)!.verdict, "unknown", s);
   assert.equal(judgeSite("web3nodes.network")!.verdict, "reported"); assert.equal(judgeSite(""), null);
 });
@@ -103,6 +103,28 @@ test("peg grades and coin names", () => {
 });
 test("a copied symbol is caught, spelled as it may be", () => {
   assert.equal(imitates(E, X, "USDC")!.symbol, "USDC"); assert.equal(imitates(E, X, "USD₮")!.symbol, "USDT"); assert.equal(imitates(E, USDC, "USDC"), null); assert.equal(imitates(E, X, "MYCOIN"), null);
+});
+test("a payload cannot hide what it does", () => {
+  const t = (types: string[], message: object): string => JSON.stringify({ types: { Permit: types.map((name) => ({ name, type: "uint256" })) }, primaryType: "Permit", domain: { name: "X", chainId: 1, verifyingContract: USDC }, message });
+  const level = (s: string): string => worst(readAsk(s, E, NOW).signals.map((x) => x.level));
+  const trick = readAsk(t(["owner", "spender", "value", "deadline"], { spender: X, value: String(MAX), allowed: false }), E, NOW);
+  assert.ok(trick.grants[0]!.unlimited); assert.ok(trick.signals.some((s) => s.level === "high"));
+  assert.ok(readAsk(t(["holder", "spender", "allowed"], { spender: X, allowed: 1 }), E, NOW).grants[0]!.unlimited); assert.equal(readAsk(t(["holder", "spender", "allowed"], { spender: X, allowed: false }), E, NOW).grants.length, 0);
+  assert.equal(level(t(["spender", "value"], { spender: X, value: "lots" })), "high");
+  const many = encodeFunctionData({ abi, functionName: "multicall", args: [[...Array.from({ length: 300 }, () => encodeFunctionData({ abi, functionName: "transfer", args: [X, 0n] })), approve]] });
+  assert.equal(level(JSON.stringify({ from: V, to: USDC, data: many })), "high");
+  const late = encodeFunctionData({ abi, functionName: "multicall", args: [[...Array.from({ length: 50 }, () => encodeFunctionData({ abi, functionName: "transfer", args: [X, 0n] })), approve]] }); assert.equal(decodeCall(USDC, late).grants.length, 1);
+  assert.throws(() => readAsk(JSON.stringify([{ from: V, to: X, value: "0x1" }, { from: V, to: USDC, data: approve }]), E, NOW), /more than one/); assert.throws(() => parseTx(JSON.stringify({ method: "wallet_sendCalls", params: [{ from: V, calls: [{ to: X }, { to: USDC, data: approve }] }] }), E), /more than one/);
+  assert.throws(() => parseTx(`{"from":"${V}","to":"${X}","value":"0x1"} {"from":"${V}","to":"${USDC}","data":"${approve}"}`, E), /more than one/); assert.throws(() => parseTx(JSON.stringify({ from: V, to: X, value: "1", chainId: "0x2105" }), E), /chain id 8453/);
+  assert.equal(judgeSite("https://app.uniswap.org@evil.xyz/")!.verdict, "hidden"); assert.equal(hostOf("https://evil.xyz\\@app.uniswap.org"), "evil.xyz"); assert.equal(judgeSite("https://evil.xyz\\@app.uniswap.org")!.verdict, "unknown");
+});
+test("hostile text is read quickly", () => {
+  const started = Date.now();
+  for (const s of ["a(" + "address ".repeat(12_000) + "!)", "{".repeat(100_000), "approve ".repeat(12_000), "9".repeat(100_000), "data 0x" + "ab".repeat(50_000) + "g", "x".repeat(100_000) + " wants you", "a.".repeat(50_000), "send 1 ".repeat(14_000), "[" .repeat(50_000) + "1" + "]".repeat(50_000)]) {
+    const t = Date.now(); try { readAsk(s, E, NOW); } catch (e) { assert.ok(e instanceof BadInput, String(e)); } try { parseTx(s, E); } catch (e) { assert.ok(e instanceof BadInput, String(e)); } judgeSite(s); ensNameIn(s.slice(0, 8_000));
+    assert.ok(Date.now() - t < 700, `${s.slice(0, 20)} took ${Date.now() - t} ms`);
+  }
+  assert.ok(Date.now() - started < 4_000);
 });
 test("text helpers", () => {
   assert.equal(amount(1_234_567_891_000n, 6), "1,234,567.89"); assert.equal(amount(123n, 18), "0.000000000000000123"); assert.equal(amount(-15n * 10n ** 17n, 18), "-1.5"); assert.equal(amount(0n, 6), "0");
