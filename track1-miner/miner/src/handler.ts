@@ -30,7 +30,7 @@ import { convertExtras, moneyComparison, plainAmounts, severalTargets } from "./
 import { convertCrypto } from "./convert-crypto";
 import { askedBlock, asksForFees, compareGas, severalChains, getGasAtBlock, getGasPrice, withUsage, withUsd, notAFeeQuestion, resolveChain as resolveGasChain, type GasResult } from "./gas";
 import { getFinancialData, type FinancialResult } from "./financial";
-import { assessFraud, type FraudResult } from "./fraud";
+import { fraudCheck, type FraudResult } from "./fraud-model";
 import { checkBalance, type WalletResult } from "./wallet";
 import { unreadChain, walletChain } from "./wallet-chain";
 import { checkFact, type FactCheckResult } from "./factcheck";
@@ -70,7 +70,7 @@ import { synthesise, type SynthesisResult } from "./synthesis";
 import { answerLicensing, ledger } from "./sources";
 import { capture, captureEnabled, record } from "./capture";
 import { chatMaxAge } from "./chat-keyless";
-import { cdnMaxAge } from "./llm-quota";
+import { cdnMaxAge, MODEL_HOST } from "./llm-quota";
 
 const CACHE_TTL_MS = Number(process.env.CACHE_TTL_MS ?? 60_000);
 /** A gas reading's reuse window: under one Ethereum block. */
@@ -159,11 +159,13 @@ const CVE_TTL_MS = Number(process.env.CVE_CACHE_TTL_MS ?? 6 * 60 * 60 * 1000);
  * A provider that replies afterwards finds the response already sent and is
  * dropped, which is why `send` is idempotent rather than merely guarded here.
  *
- * Read per call rather than once at load, so it stays configurable and testable.
+ * Read per call rather than once at load, so it stays configurable and testable. 20 s since 2027-01-02, inside the function's 30 s: the
+ * node waits 90 s for a validation answer and up to three minutes for a scoring one (docs/miners/miner-validation), so at 11 s a
+ * research answer with a slow index was given up for an outage.
  */
 function watchdogMs(): number {
   const v = Number(process.env.WATCHDOG_MS);
-  return Number.isFinite(v) && v > 0 ? v : 11_000;
+  return Number.isFinite(v) && v > 0 ? v : 20_000;
 }
 const pending = new WeakMap<ServerResponse, ReturnType<typeof setTimeout>>();
 const answered = new WeakSet<ServerResponse>();
@@ -295,9 +297,9 @@ export function withResearchBrief(q: string, paragraph = false) {
     // RESEARCH_QUERY and RESEARCH_SYNTHESIS define `answer` as "the one-paragraph research answer" (read 2026-11-26);
     // the envelope's lead sentence made it the one-line brief again.
     return { ...r, reason, brief: b, ...(paragraph ? { answer: researchParagraph(reason) } : {}), brief_basis: found
-      ? "one sentence written by a language model (Groq) from the cited evidence, with general scientific knowledge where the evidence is indirect"
-      : outage ? "one sentence written by a language model (Groq) from general scientific knowledge: the trial registry and literature index did not answer"
-      : "one sentence written by a language model (Groq) from general scientific knowledge: no study was retrieved for this question" };
+      ? `one sentence written by a language model (${MODEL_HOST}) from the cited evidence, with general scientific knowledge where the evidence is indirect`
+      : outage ? `one sentence written by a language model (${MODEL_HOST}) from general scientific knowledge: the trial registry and literature index did not answer`
+      : `one sentence written by a language model (${MODEL_HOST}) from general scientific knowledge: no study was retrieved for this question` };
   };
 }
 
@@ -515,7 +517,23 @@ function handleInContext(req: IncomingMessage, res: ServerResponse): void {
 // Asset and identifier params (a ticker, coin name or CVE id) are public names, not a person's text: FINANCIAL_DATA
 // scored 0 in epochs 35–38 with no record of which asset was asked (2026-11-22).
 const LOGGED_VALUES = new Set(["__path", "chain", "record_type", "type", "period", "form", "target_language", "window_hours", "metric", "block",
-  "symbol", "ticker", "asset", "cve_id", "indicator", "country"]);
+  "symbol", "ticker", "asset", "cve_id", "indicator", "country",
+  // A window, a token pair, a chain list and a label set are choices too: half of the empty answers of 31 December to 2 January could
+  // not be explained without them (2027-01-02).
+  "hours", "pair", "chains", "categories", "labels"]);
+
+/** Parameters that can hold anything, a person's words included: what kind of thing was sent and how long it is, never the thing. */
+const KIND_ONLY = new Set(["target", "subject", "reference", "token", "query", "location"]);
+
+/** What a free value is, for the log: one fixed word and a rough size. The archive is public, so no part of the value is kept. Pure. */
+export function valueKind(v: string): string {
+  const s = v.trim(), words = s.split(/\s+/).length;
+  const kind = /^0x[0-9a-f]{64}$/i.test(s) ? "hash" : /^0x[0-9a-f]{40}$/i.test(s) ? "address" : /^(?:GHSA-|CVE-\d)/i.test(s) ? "advisory"
+    : /^https?:\/\//i.test(s) ? (/github\.com/i.test(s) ? "repo-url" : "url") : /^(?:[a-z0-9-]+\.)+[a-z]{2,}$/i.test(s) ? "host" : /^@?[\w./-]+(?:@|==)v?\d/.test(s) ? "package"
+    : /[{};]|=>|\bfunction\b|\bdef\b/.test(s) ? "code" : words === 1 ? "word" : "prose";
+  const dated = /\b(?:19|20)\d\d-\d\d-\d\d\b|\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d/i.test(s) ? "+date" : "";
+  return `${kind}${words > 1 ? (words > 40 ? "-long" : words > 10 ? "-mid" : "-short") : ""}${/0x[0-9a-f]{40}/i.test(s) && !/^(?:hash|address)$/.test(kind) ? "+0x" : ""}${dated}`;
+}
 
 const ASSET_PARAMS = new Set(["symbol", "ticker", "asset", "indicator", "country"]);
 
@@ -530,7 +548,10 @@ export function resultLine(path: string, body: unknown): string {
 export function logParam(name: string, raw: string): string {
   const v = raw.trim();
   if (!v) return `${name}=EMPTY`;
+  if (KIND_ONLY.has(name)) return `${name}~${valueKind(v)}`;
   if (!LOGGED_VALUES.has(name)) return name;
+  // A list of labels is short words; anything longer may be the text itself.
+  if (/^(?:categories|labels)$/.test(name)) return v.split(/[,|;\n]/).some((x) => x.trim().split(/\s+/).length > 5) ? `${name}=TEXT` : `${name}=${v.slice(0, 120).replace(/[^\w .:/|;-]/g, "_")}`;
   // A ticker or a coin name is at most four words; anything longer is a sentence and is not logged (GAPS G349).
   if (ASSET_PARAMS.has(name) && (v.length > 40 || v.split(/\s+/).length > 4)) return `${name}=TEXT`;
   return `${name}=${v.slice(0, 40).replace(/[^\w .:/-]/g, "_")}`;
@@ -1709,7 +1730,7 @@ function route(req: IncomingMessage, res: ServerResponse): void {
      */
     const subjectParam = firstValue(url, "address", "text", "message", "url", "subject");
     const q = withSubject(firstValue(url, "query", "q", "question", "input"), subjectParam);
-    assessFraud(`${subjectParam} ${q}`.trim())
+    fraudCheck(`${subjectParam} ${q}`.trim(), subjectParam || q)
       .then((r) => sendAnswer(res, q, r))
       .catch(() => upstreamUnavailable(res, "A fraud risk assessment", (subjectParam || q).slice(0, 40), q));
     return;

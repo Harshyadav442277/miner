@@ -50,9 +50,13 @@ test("configuration counts as reviewable code; a repository link is not a site",
   assert.equal(isRepoLink("https://github.com/lodash/lodash"), true);
   assert.equal(isRepoLink("github.com/expressjs/express"), true);
   assert.equal(isRepoLink("https://example.com/github.com/x/y"), false);
-  const r = await securityReview("", "https://github.com/lodash/lodash");
-  assert.equal(r.error, "repository_not_fetched", "github.com's own headers are not the repository's security");
-  assert.equal(r.vulnerability_count, null);
+  const real = globalThis.fetch;
+  globalThis.fetch = (async () => new Response("{}", { status: 404 })) as unknown as typeof fetch;
+  try {
+    const r = await securityReview("", "https://github.com/someone/dotfiles");
+    assert.equal(r.error, "repository_not_fetched", "github.com's own headers are not the repository's security");
+    assert.equal(r.vulnerability_count, null);
+  } finally { globalThis.fetch = real; }
 });
 
 test("a server banner with a version is a CWE-200 finding", () => {

@@ -20,6 +20,8 @@ import { weatherKinds, type WeatherKinds } from "./weather-kinds";
 import { MET_ATTRIBUTION, conditionOfSymbols, coveredHours, metForecast, stepAt, stepsFrom } from "./metno";
 
 const DEFAULT_TIMEOUT_MS = 8000;
+/** The longest window WEATHER_FORECAST_GENERAL asks for (window_hours, 1 to 240). The source reaches about nine and a half days, and a shorter answer says so. */
+const MAX_HOURS = 240;
 
 export interface ForecastResult {
   location: string;
@@ -64,7 +66,7 @@ export async function getForecast(
   declared = "",
 ): Promise<ForecastResult> {
   const now = new Date().toISOString();
-  const window = Math.max(1, Math.min(168, Math.floor(hours)));
+  const window = Math.max(1, Math.min(MAX_HOURS, Math.floor(hours)));
   const base: ForecastResult = {
     location: query,
     verdict: "unknown",
@@ -114,6 +116,16 @@ export async function getForecast(
   // A requested period the provider does not cover must be said plainly rather
   // than silently answered with a different period.
   if (stepAt(all, startMs) < 0) {
+    // A place and a window sent as parameters are a question of their own: 12 of 45 such requests came back with no temperature
+    // because the words beside them named a day no forecast reaches. The window from now is given, and the day is said not to be covered.
+    if (declared && resolveDateRequest(declared) === null && declared.trim() !== query.trim()) {
+      const near = await getForecast(declared, window, timeoutMs, daysRequested, declared);
+      if (near.verdict !== "unknown") {
+        const day = new Date(startMs).toISOString().slice(0, 10);
+        return { ...near, requested_hours: wantHours, coverage_complete: false, confidence: 0.3,
+          reason: `No forecast covers ${day}: ${startMs < Date.now() ? "that day is past" : "that day is further ahead than the source forecasts"}. The forecast from now is given instead. ${near.reason}` };
+      }
+    }
     return {
       ...base,
       location: place.name,
@@ -198,7 +210,7 @@ export async function getForecast(
     : `, hourly until ${coarseAt.slice(11, 16)} UTC on ${written(coarseAt).replace(/, \d{4}$/, "")} and 6-hourly after that`;
   const shortfall = n < wantHours ? `, which is as far ahead as the source forecasts` : "";
   // A longer window was cut without a word (manifest audit, 2026-12-25).
-  const cut = hours > 168 ? ` You asked for ${Math.floor(hours)} hours; forecasts here go no further than 168 (7 days), so the rest is not covered.` : "";
+  const cut = hours > MAX_HOURS ? ` You asked for ${Math.floor(hours)} hours; forecasts here go no further than ${MAX_HOURS} (10 days), so the rest is not covered.` : "";
 
   return {
     location: place.name,
@@ -206,7 +218,7 @@ export async function getForecast(
     condition,
     window_hours: n,
     requested_hours: wantHours,
-    coverage_complete: n === wantHours && hours <= 168,
+    coverage_complete: n === wantHours && hours <= MAX_HOURS,
     time_basis: "UTC",
     span_days: daysEcho && n === daysEcho * 24 ? daysEcho : null,
     start_time: times[0] ? `${times[0]}Z` : null,

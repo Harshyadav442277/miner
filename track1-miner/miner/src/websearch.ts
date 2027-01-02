@@ -28,6 +28,7 @@
  * 0.833, a headline list 0.167 and static knowledge ~1e-11 against authored
  * ground truths. Those are authored, not real, so they chose nothing here.
  */
+import { MODEL_HOST } from "./llm-quota";
 import { sumReply } from "./chat-keyless";
 import { knownAsset, lookupCryptoPrice } from "./cryptoprice";
 import { currentFactSourced } from "./currentfacts";
@@ -292,7 +293,7 @@ export async function headlineAnswer(question: string, articles: Article[], ms =
   // 400, not 160: gpt-oss spends part of max_completion_tokens on hidden reasoning, and on production the direct
   // answer was missing for the Fed and World Cup questions while it led for OpenAI and Tesla (2026-11-08).
   return phrase({
-    system: ANSWER_SYSTEM, user: `Question: ${question}\nHeadlines:\n${lines}`, maxTokens: 400, polish: true, deadlineMs: ms,
+    system: ANSWER_SYSTEM, user: `Question: ${question}\nHeadlines:\n${lines}`, maxTokens: 400, label: true, deadlineMs: ms,
     clean: (raw) => headlineSentence(raw),
   });
 }
@@ -382,8 +383,8 @@ export function supportedFigures(answer: string, titles: string): boolean {
 export function basisOf(wb: { basis: "found" | "knowledge" } | null): { brief_basis?: string } {
   if (!wb) return {};
   return { brief_basis: wb.basis === "found"
-    ? "one sentence written by a language model (Groq) from what this search found"
-    : "one sentence written by a language model (Groq) from general knowledge: the search did not answer the question" };
+    ? `one sentence written by a language model (${MODEL_HOST}) from what this search found`
+    : `one sentence written by a language model (${MODEL_HOST}) from general knowledge: the search did not answer the question` };
 }
 
 /**
@@ -538,7 +539,7 @@ export async function webSearch(question: string, topic = ""): Promise<WebSearch
     const age = current ? "current" : "available";
     // The direct answer leads when the model gives one from the titles; the dated citations follow it.
     // Inside the route's 11 s watchdog: two news passes can take ~9 s, so the model gets what is left of 10 s.
-    const ms = Math.min(3_000, 10_000 - (Date.now() - started));
+    const ms = Math.min(4_000, 10_000 - (Date.now() - started));
     // One grounded completion per search. A second request used the same
     // titles and could substitute a guess from memory for a sourced answer.
     const direct = await headlineAnswer(q, articles, ms).catch(() => null);
@@ -564,7 +565,7 @@ export async function webSearch(question: string, topic = ""): Promise<WebSearch
       : newsDown ? " The news index did not answer, so no current reporting is included." : " No current news report on this subject was found.";
     // The article the answer quotes is its source: "Who is the CEO of OpenAI?" came back with sources [] (2026-11-08).
     const page = wiki && wiki !== "unavailable" ? `https://en.wikipedia.org/wiki/${encodeURIComponent(wiki.title.replace(/ /g, "_"))}` : null;
-    const summary = await webBrief(q, background, Math.min(3_000, 10_000 - (Date.now() - started))).catch(() => null);
+    const summary = await webBrief(q, background, Math.min(4_000, 10_000 - (Date.now() - started))).catch(() => null);
     const wb = summary && !(future && predicts(summary.brief) && !/^No (?:report|source|evidence)\b/i.test(summary.brief)) &&
       !(summary.basis === "knowledge" && CURRENT.test(q)) &&
       (summary.basis !== "found" || supportedFigures(summary.brief, background)) ? summary : null;
@@ -587,7 +588,7 @@ export async function webSearch(question: string, topic = ""): Promise<WebSearch
    */
   // With nothing found, the scored brief was the outage or absence sentence. A knowledge answer is given instead,
   // labelled, and the reason still says what was and was not searched.
-  const known = CURRENT.test(q) || future ? null : await webBrief(q, "", Math.min(3_000, 10_000 - (Date.now() - started))).catch(() => null);
+  const known = CURRENT.test(q) || future ? null : await webBrief(q, "", Math.min(4_000, 10_000 - (Date.now() - started))).catch(() => null);
   const knownFields = known ? { direct_answer: known.brief, ...basisOf(known) } : {};
   const knownLead = known ? `${known.brief} That is from general knowledge, not from this search. ` : "";
 

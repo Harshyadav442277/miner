@@ -10,6 +10,7 @@
  * exists; otherwise, or with no key, the answer is the source sentence that
  * best matches the question, quoted with its citation. Nothing uncited ships.
  */
+import { MODEL_HOST } from "./llm-quota";
 import { phrase } from "./llm";
 import { sumReply } from "./chat-keyless";
 import { unitAnswer } from "./units";
@@ -411,5 +412,5 @@ export async function answerQuestion(text: string, contextParam = ""): Promise<Q
   }
   // The search hits were rejected as not answering, so none of them is cited (Iceland's population cited "Java").
   return { ...r, citations: [], verdict: "answered", confidence: 0.5, method: "model_general_knowledge",
-    reason: `${/[.!?]$/.test(answer) ? answer : `${answer}.`} This answer is from a language model's general knowledge (Groq): no Wikipedia article answering it was found.` };
+    reason: `${/[.!?]$/.test(answer) ? answer : `${answer}.`} This answer is from a language model's general knowledge (${MODEL_HOST}): no Wikipedia article answering it was found.` };
 }

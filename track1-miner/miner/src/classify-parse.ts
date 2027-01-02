@@ -93,6 +93,34 @@ export function splitLabels(seg: string): string[] {
   return unique.length >= 2 && labels.length <= 12 ? unique : [];
 }
 
+/**
+ * The labels of the `categories` parameter, which is a list and nothing else. The widest separator present splits it, so "World,
+ * Sports, Sci/Tech" keeps Sci/Tech whole; a JSON array and "a | b | c" are lists too (the pipe was refused as no labels,
+ * 2027-01-02). "billing: money questions" keeps the name before the colon when every item has one.
+ */
+export function declaredLabels(param: string): string[] {
+  const s = String(param ?? "").trim();
+  if (!s) return [];
+  let parts: string[] | null = null;
+  if (/^[[{]/.test(s)) {
+    try {
+      const v = JSON.parse(s) as unknown;
+      const list = Array.isArray(v) ? v : v && typeof v === "object" ? Object.keys(v) : [];
+      parts = list.map((x) => (typeof x === "string" ? x : x && typeof x === "object" ? String((x as { name?: unknown; label?: unknown }).name ?? (x as { label?: unknown }).label ?? "") : String(x)));
+    } catch { /* a bracketed list that is not JSON is split below */ }
+  }
+  if (!parts) {
+    const bare = s.replace(/^(?:categories|labels|classes|options)\s*[:=]\s*/i, "").replace(/^[[({]\s*/, "").replace(/\s*[\])}]$/, "");
+    const mark = [/\s*\n\s*/, /\s*\|\s*/, /\s*;\s*/, /\s*,\s*/, /\s+(?:or|vs\.?|versus)\s+/i, /\s*\/\s*/, /\s+and\s+/i].find((m) => bare.split(m).filter(Boolean).length >= 2);
+    parts = mark ? bare.split(mark) : [bare];
+    // "a, b or c" and "a, b, and c": the last item still carries its conjunction.
+    const last = parts[parts.length - 1] ?? "";
+    if (mark && parts.length >= 2) parts.splice(-1, 1, ...last.replace(/^(?:and|or)\s+/i, "").split(/\s+or\s+/i));
+  }
+  const named = parts.filter(Boolean).every((p) => /^[^:]{1,40}:\s+\S/.test(p)) ? parts.map((p) => p.split(":")[0]!) : parts;
+  return [...new Set(named.map(cleanLabel).filter((l) => l.length > 0 && l.length <= 80))].slice(0, 100);
+}
+
 /** What follows the label list: the passage, minus its "Text:" prefix and its quotes. */
 function afterList(after: string): string {
   return String(after ?? "")

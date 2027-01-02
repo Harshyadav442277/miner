@@ -8,6 +8,7 @@
  * exists once replaced a cited one (production, 2026-12-28). Beside cited papers the model's own knowledge is added after
  * them, labelled, and never instead of them. A sentence saying that something does not exist is dropped.
  */
+import { MODEL_HOST } from "./llm-quota";
 import { clauseBrief } from "./clause";
 import { dataValue, JSON_REPLY_TOKENS, parseObject, phrase, plainHyphens, SIDE_MODEL } from "./llm";
 import { phaseTrialsAsked } from "./phase-trials";
@@ -55,14 +56,14 @@ export async function directResearch<T extends Researched>(question: string, r: 
   const { error: _error, ...rest } = r;
   if (said.basis === "evidence" && r.verdict === "evidence") {
     return { ...rest, answer: said.answer, brief, reason: `${said.answer} ${r.reason}`,
-      brief_basis: "written by a language model (Groq) from the cited evidence" } as unknown as T;
+      brief_basis: `written by a language model (${MODEL_HOST}) from the cited evidence` } as unknown as T;
   }
   if (r.verdict === "evidence") {
     if (BIOMEDICAL.test(q)) return r;
-    const added = `General knowledge from a language model (Groq), not from the source cited: ${said.answer}`;
+    const added = `General knowledge from a language model (${MODEL_HOST}), not from the source cited: ${said.answer}`;
     return { ...r, answer: `${r.answer ?? r.reason} ${added}`, reason: `${r.reason} ${added}`, model_written: true };
   }
   return { ...rest, answer: said.answer, brief, verdict: "knowledge", confidence: 0.6, model_written: true, citations: [], trials: [],
-    reason: `${said.answer} Written by a language model (Groq) from general knowledge; no cited study answers this question.`,
-    brief_basis: "written by a language model (Groq) from general knowledge" } as unknown as T;
+    reason: `${said.answer} Written by a language model (${MODEL_HOST}) from general knowledge; no cited study answers this question.`,
+    brief_basis: `written by a language model (${MODEL_HOST}) from general knowledge` } as unknown as T;
 }

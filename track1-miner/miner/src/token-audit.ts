@@ -4,7 +4,9 @@
  * from Sourcify and the owner and proxy slot from the chain, and each of the five things asked is answered from them.
  * These are text checks on the source, not a review of its logic, and no trade is simulated.
  */
-import type { GenAnswer } from "./genai";
+
+/** The shape genai.ts serves, declared here so that reading a contract brings no model code with it. */
+export interface TokenAudit { verdict?: string; confidence: number; reason: string; error?: string; [k: string]: unknown }
 
 const UA = "livecert-miner/1.0 (+https://miner-wine.vercel.app)";
 const CHAINS: Record<string, { id: number; rpc: string }> = {
@@ -67,7 +69,7 @@ async function verifiedSource(id: number, address: string): Promise<{ name: stri
   }
 }
 
-export async function auditToken({ address, chain }: { address: string; chain: string }): Promise<GenAnswer> {
+export async function auditToken({ address, chain }: { address: string; chain: string }): Promise<TokenAudit> {
   const net = CHAINS[chain]!;
   const none = { findings: [], summary: null, finding_count: null, source: SOURCE };
   const call = (data: string): Promise<string | null> => rpc(net.rpc, "eth_call", [{ to: address, data }, "latest"]);
@@ -95,5 +97,5 @@ export async function auditToken({ address, chain }: { address: string; chain: s
     `Taxes: ${f.fees ? "a fee or tax is declared" : "none declared"}. Mintable: ${f.mint ? "yes" : "no public mint function"}. Proxy: ${proxy ? "yes" : "no"}. ` +
     `Owner: ${owner === null ? "no owner() answer" : renounced ? "renounced" : owner}.`;
   return { answer, verdict, summary: answer, findings, finding_count: findings.length, confidence: 0.75, source: SOURCE,
-    reason: `${answer} Read from the source verified on Sourcify and from the chain; these are fixed text checks, not a review of the logic.` } as GenAnswer;
+    reason: `${answer} Read from the source verified on Sourcify and from the chain; these are fixed text checks, not a review of the logic.` } as TokenAudit;
 }

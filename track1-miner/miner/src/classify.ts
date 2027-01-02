@@ -43,7 +43,7 @@
  */
 import { analyseSentiment, passageClause, wordList } from "./sentiment";
 import { CUE_SETS, contentWords, cueStem, stem, textWords } from "./classify-cues";
-import { classifiedText, labelSet, negatedTerms, splitLabels, wantsMultiLabel } from "./classify-parse";
+import { classifiedText, declaredLabels, labelSet, negatedTerms, wantsMultiLabel } from "./classify-parse";
 import { leadLabel, leadLabels, matchedClause, orList, placement, placementMany } from "./classify-answer";
 import { phraseClassification } from "./prose-phrase";
 
@@ -182,12 +182,16 @@ export function degrade(missed: boolean, r: ClassifyResult): ClassifyResult {
 
 export async function classifyText(question: string, textParam = "", labelsParam = ""): Promise<ClassifyResult> {
   const q = String(question ?? "").trim();
-  const declared = splitLabels(String(labelsParam ?? ""));
+  const declared = declaredLabels(labelsParam);
   const labels = declared.length ? declared : labelSet(q).labels;
   const text = classifiedText(q, textParam);
   // A topic question with no labels stays refused: classifying it against a default
   // news-section set was tried on 2026-11-06 and labelled "NASA confirms water ice on
   // the Moon" as environment on the preview. A wrong label is worse than asking for labels.
+  if (declared.length === 1 && text) {
+    return { verdict: "classified", label: declared[0]!, confidence: 0.3,
+      reason: `${declared[0]}. It is the only category supplied, so nothing was compared; send two or more to have one chosen.` };
+  }
   if (labels.length < 2) {
     return {
       verdict: "unknown", label: null, confidence: 0, error: "no_labels",
@@ -213,7 +217,7 @@ export async function classifyText(question: string, textParam = "", labelsParam
    * prompt puts. Without a key it resolves null at once and nothing below
    * changes. Why the register matters: prose-phrase.ts.
    */
-  const phrased = wantsMultiLabel(q) ? Promise.resolve(null) : phraseClassification(noun, text, labels).catch(() => null);
+  const phrased = wantsMultiLabel(q) ? Promise.resolve(null) : phraseClassification(noun, text, labels, undefined, declared.length > 1).catch(() => null);
   /** A model was configured and asked, and gave no reading: a 429, a timeout or a refusal. */
   const missed = async (): Promise<boolean> => Boolean(process.env.GROQ_API_KEY) && !wantsMultiLabel(q) && (await phrased) === null;
   /**
@@ -224,7 +228,7 @@ export async function classifyText(question: string, textParam = "", labelsParam
    */
   const secondReading = async (): Promise<ClassifyResult | null> => {
     if (!(await missed())) return null;
-    const said = await phraseClassification(noun, text, labels, 2_500).catch(() => null);
+    const said = await phraseClassification(noun, text, labels, 2_500, declared.length > 1).catch(() => null);
     return said ? { verdict: "classified", label: said.label, confidence: 0.6,
       reason: `${said.reason} The word list alone did not separate the labels, so this rests on the model's reading.` } : null;
   };
@@ -234,7 +238,7 @@ export async function classifyText(question: string, textParam = "", labelsParam
     const said = await phrased;
     // Only where the word list found an opinion word: a text with none stays the
     // keyless neutral reading rather than a label asserted without evidence.
-    if (said && s.compound) {
+    if (said && (s.compound || declared.length > 1)) {
       return { verdict: "classified", label: said.label, reason: said.reason,
         confidence: said.label.toLowerCase() === s.verdict ? s.confidence : 0.7 };
     }

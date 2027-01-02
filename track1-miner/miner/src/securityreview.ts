@@ -20,6 +20,7 @@ import { MODEL_HOST } from "./llm-quota";
 import { dataValue, parseObject, phrase, type PhraseRequest } from "./llm";
 import { releaseExists, settleEcosystems, unplacedPackage } from "./package-registry";
 import { productsIn, reviewProducts } from "./product-review";
+import { advisoryId, contractPowers, githubRepo, packageOfRepo } from "./security-target";
 import { statusOf } from "./urlscan-net";
 import { LINE_NOTE, numberLines } from "./review-validation";
 
@@ -39,7 +40,7 @@ export interface SecurityReviewResult {
   /** The release that clears every advisory found, looked up in OSV; absent when none was confirmed. */
   fixed_version?: string;
   target: string | null;
-  target_kind: "packages" | "site" | "code" | "described" | null;
+  target_kind: "packages" | "site" | "code" | "described" | "advisory" | "contract" | null;
   verdict: SecurityVerdict | "unknown" | "insufficient_input";
   vulnerability_count: number | null;
   issues: string[];
@@ -145,6 +146,12 @@ export function bareNamedPackage(target: string): { ecosystem: "npm" | "PyPI"; n
   const name = (first ? first[2] : second?.[1])?.replace(/[.-]+$/, "");
   if (!eco || !name) return null;
   return /^(?:npm|node|node\.js)$/.test(eco) ? { ecosystem: "npm", name } : { ecosystem: "PyPI", name };
+}
+
+/** A well-known npm or PyPI package named and nothing else ("django"): a model answered it from memory. Pure. */
+export function commonPackage(target: string): { ecosystem: "npm" | "PyPI"; name: string } | null {
+  const known = WELL_KNOWN[String(target ?? "").trim().toLowerCase().replace(/\.js$/, "")];
+  return known && (known[0] === "npm" || known[0] === "PyPI") ? { ecosystem: known[0], name: known[1] } : null;
 }
 
 /** The latest published version of a package, from its registry; null when the registry does not answer or has no such package. */
@@ -357,6 +364,24 @@ async function reviewPackages(target: string, pkgs: PackageSpec[]): Promise<Secu
     reason: `${summary}${absent ? ` ${absent}` : ""}${doubt}${ids.length > MAX_DETAILS ? ` Details were read for the first ${MAX_DETAILS} of ${ids.length}.` : ""} Known vulnerabilities only: code-level flaws in how a package is used are not checked.` };
 }
 
+/** One advisory, asked about by its id or its page: the record itself, with the severity of its GitHub twin when its own has none. */
+async function reviewAdvisory(target: string, id: string): Promise<SecurityReviewResult | null> {
+  const base = { target, target_kind: "advisory" as const, source: "OSV.dev (GitHub Advisory Database and the databases it collects; CC-BY 4.0, CC0)" };
+  const read = (x: string): Promise<OsvVuln | null> => osvJson(`/vulns/${encodeURIComponent(x)}`).then((v) => v as OsvVuln, () => null);
+  const own = await read(id);
+  if (!own) return null;
+  const twin = osvSeverity(own) === "unknown" ? (own.aliases ?? []).find((a) => a.startsWith("GHSA-")) : undefined;
+  const v = (twin ? await read(twin) : null) ?? own;
+  const known = { ...v, aliases: [...new Set([...(v.aliases ?? []), ...(own.aliases ?? []), id])] };
+  const pkgs = [...new Set((v.affected ?? []).map((a) => a.package?.name).filter((x): x is string => !!x))].slice(0, 3);
+  const fixes = [...new Set((v.affected ?? []).flatMap((a) => a.ranges ?? []).filter((r) => r.type !== "GIT").flatMap((r) => r.events ?? []).map((e) => e.fixed).filter((x): x is string => !!x))].sort(byVersion).slice(0, 5);
+  const severity = osvSeverity(v), title = dataValue(v.summary ?? v.details ?? own.summary ?? own.details ?? "", 240) || "Known vulnerability";
+  const finding: SecurityFinding = { id: issueId(known), severity, title, where: pkgs.join(", ") || null, fix: fixes.length ? `Fixed in ${fixes.join(", ")}` : null };
+  const verdict = verdictOf([finding]);
+  const summary = `${verdict}: ${finding.id} is a ${severity === "unknown" ? "published" : `${severity}-severity`} vulnerability${pkgs.length ? ` in ${pkgs.join(", ")}` : ""}: ${title.replace(/\.$/, "")}.${fixes.length ? ` Fixed in ${fixes.join(", ")}.` : ""}`;
+  return { ...base, verdict, vulnerability_count: 1, issues: [finding.id], findings: [finding], summary, confidence: 0.9, reason: `${summary} Read from the advisory record; no installed version was checked against it.` };
+}
+
 /** Header checks, each with the CWE its absence is filed under. */
 const HEADER_CHECKS: Array<{ id: string; title: string; severity: SecurityFinding["severity"]; missing: (h: Record<string, string | string[] | undefined>) => boolean }> = [
   { id: "CWE-319", title: "No Strict-Transport-Security header, so browsers may fall back to plain HTTP", severity: "medium", missing: (h) => !h["strict-transport-security"] },
@@ -461,7 +486,7 @@ async function reviewCode(target: string, kind: "code" | "described" = "code"): 
   // answer to "Will anacron backdoor impact Linux systems?", live 2026-12-26).
   if (kind === "described" && !got.findings.length) {
     const unsure = `No verdict: nothing in what was sent shows a weakness, and no code, package version or advisory record was examined. ${got.summary.replace(/^(?:secure|insecure|needs changes)\s*[:.-]\s*/i, "")}`;
-    return { ...base, verdict: "insufficient_input", vulnerability_count: null, issues: [], findings: [], summary: unsure, confidence: 0.3, error: "nothing_to_examine",
+    return { ...base, verdict: "insufficient_input", vulnerability_count: 0, issues: [], findings: [], summary: unsure, confidence: 0.3, error: "nothing_to_examine",
       reason: `${unsure} Send the code, or a package with its version, for a verdict.` };
   }
   const verdict = verdictOf(got.findings);
@@ -479,6 +504,17 @@ export async function securityReview(question: string, targetParam = ""): Promis
     confidence: 0, source: null, error: "no_target",
     reason: "No target was supplied. Send code, a package with its version (lodash@4.17.15, requests==2.19.0), a contract or a site as the target parameter." };
   if (!target) return none;
+  const advisory = advisoryId(target);
+  const record = advisory ? await reviewAdvisory(target, advisory) : null;
+  if (record) return record;
+  const powers = looksLikeCode(target) ? null : await contractPowers(target);
+  if (powers && !("findings" in powers)) return { ...none, target: target.slice(0, 200), target_kind: "contract", error: powers.error, reason: powers.reason };
+  if (powers) {
+    const verdict = verdictOf(powers.findings), n = powers.findings.length;
+    const summary = `${verdict}: ${n ? `${n} owner power${n === 1 ? "" : "s"} or upgrade path${n === 1 ? "" : "s"} found` : "no owner power or upgrade path found"} in the verified source. ${powers.summary}`;
+    return { target: target.slice(0, 200), target_kind: "contract", source: powers.source, verdict, vulnerability_count: n, issues: [...new Set(powers.findings.map((f) => f.id))], findings: sorted(powers.findings),
+      summary, confidence: n ? 0.7 : 0.5, reason: `${summary} These are fixed checks of the verified source; its logic was not reviewed, so this is not a full audit.` };
+  }
   const pkgs = looksLikeCode(target) && !/"dependencies"|==/.test(target) ? [] : parsePackages(target);
   const { settled, notes, open } = await settleEcosystems(pkgs);
   if (settled.length) {
@@ -488,7 +524,9 @@ export async function securityReview(question: string, targetParam = ""): Promis
   }
   // A package named without a version is not left to a model's recall ("lodash: Insecure", audit 2026-12-05): the latest
   // published version is read from the registry and checked against OSV, and the answer says that is what was checked.
-  const bare = looksLikeCode(target) ? null : bareNamedPackage(target);
+  const repo = githubRepo(target);
+  const published = repo ? await packageOfRepo(repo.owner, repo.repo) : null;
+  const bare = looksLikeCode(target) ? null : published ?? bareNamedPackage(target) ?? commonPackage(target);
   if (bare) {
     const version = await latestVersion(bare);
     if (!version) {
@@ -497,7 +535,7 @@ export async function securityReview(question: string, targetParam = ""): Promis
     }
     const r = await reviewPackages(target, [{ ecosystem: bare.ecosystem, name: bare.name, version, published: true }]);
     if (r.error) return r;
-    const note = `No version was named, so the latest published version, ${version}, was checked; other releases may have other advisories.`;
+    const note = `${published ? `The repository's ${bare.ecosystem} package ${bare.name} (matched by deps.dev) was checked, not the files in the repository. ` : ""}No version was named, so the latest published version, ${version}, was checked; other releases may have other advisories.`;
     return { ...r, summary: `${r.summary} ${note}`, reason: `${r.reason} ${note}`, version_checked: version };
   }
   const products = looksLikeCode(target) ? [] : productsIn(target);
@@ -518,7 +556,7 @@ export async function securityReview(question: string, targetParam = ""): Promis
   // A repository link reviewed as a site would grade github.com's own headers, not the repository.
   if (isRepoLink(target)) {
     return { ...none, target: target.slice(0, 200), error: "repository_not_fetched",
-      reason: "A repository link was sent, and repositories are not fetched. Send the code itself, or its dependencies with versions (a package.json, a requirements.txt, or name@version), as the target." };
+      reason: "A repository link was sent, and no npm or PyPI package is published from it under its name; the files themselves are not fetched. Send the code itself, or its dependencies with versions (a package.json, a requirements.txt, or name@version), as the target." };
   }
   const site = siteOf(target);
   if (site) return reviewSite(target, site);

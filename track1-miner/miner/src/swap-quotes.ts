@@ -32,6 +32,16 @@ export const CHAINS: Record<string, Chain> = {
       WBTC: { address: "0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599", decimals: 8 }, CBBTC: { address: CBBTC, decimals: 8 },
       LINK: { address: "0x514910771AF9Ca656af840dff83E8264EcF986CA", decimals: 18 }, UNI: { address: "0x1f9840a85d5aF5bf1D1762F925BDADdC4201F984", decimals: 18 },
       AAVE: { address: "0x7Fc66500c84A76Ad7e9c93437bFc5Ac33E2DDaE9", decimals: 18 },
+      // Each symbol() and decimals() below was read over the chain's public RPC on 2027-01-02.
+      SHIB: { address: "0x95aD61b0a150d79219dCF64E1E6Cc01f0B64C4cE", decimals: 18 }, PEPE: { address: "0x6982508145454Ce325dDbE47a25d4ec3d2311933", decimals: 18 },
+      LDO: { address: "0x5A98FcBEA516Cf06857215779Fd812CA3beF1B32", decimals: 18 }, MKR: { address: "0x9f8F72aA9304c8B593d555F12eF6589cC3A579A2", decimals: 18 },
+      COMP: { address: "0xc00e94Cb662C3520282E6f5717214004A7f26888", decimals: 18 }, CRV: { address: "0xD533a949740bb3306d119CC777fa900bA034cd52", decimals: 18 },
+      WSTETH: { address: "0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0", decimals: 18 }, ENS: { address: "0xC18360217D8F7Ab5e7c516566761Ea12Ce7F9D72", decimals: 18 },
+      ENA: { address: "0x57e114B691Db790C35207b2e685D4A43181e6061", decimals: 18 }, ONDO: { address: "0xfAbA6f8e4a5E8Ab82F62fe7C39859FA577269BE3", decimals: 18 },
+      GRT: { address: "0xc944E90C64B2c07662A292be6244BDf05Cda44a7", decimals: 18 }, USDE: { address: "0x4c9EDD5852cd905f086C759E8383e09bff1E68B3", decimals: 18 },
+      PYUSD: { address: "0x6c3ea9036406852006290770BEdFcAbA0e23A0e8", decimals: 6 }, EURC: { address: "0x1aBaEA1f7C830bD89Acc67eC4af516284b1bC33c", decimals: 6 },
+      APE: { address: "0x4d224452801ACEd8B2F0aebE155379bb5D594381", decimals: 18 }, SUSHI: { address: "0x6B3595068778DD592e39A122f4f5a5cF09C90fE2", decimals: 18 },
+      ARB: { address: "0xB50721BCf8d664c30412Cfbc6cf7a15145234ad1", decimals: 18 },
     },
     venues: [
       { name: "Uniswap v3", kind: "v3", address: "0x61fFE014bA17989E743c5F6cB21bF9697530B21e", tiers: V3_TIERS },
@@ -47,6 +57,7 @@ export const CHAINS: Record<string, Chain> = {
     tokens: {
       WETH: { address: "0x4200000000000000000000000000000000000006", decimals: 18 }, USDC: { address: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", decimals: 6 },
       DAI: { address: "0x50c5725949A6F0c72E6C4a641F24049A917DB0Cb", decimals: 18 }, CBBTC: { address: CBBTC, decimals: 8 },
+      AERO: { address: "0x940181a94A35A4569E4529A3CDfB74e38FD98631", decimals: 18 }, EURC: { address: "0x60a3E35Cc302bFA44Cb288Bc5a4F316Fdb1adb42", decimals: 6 },
     },
     venues: [
       { name: "Uniswap v3", kind: "v3", address: "0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a", tiers: V3_TIERS },
@@ -62,6 +73,7 @@ export const CHAINS: Record<string, Chain> = {
       WETH: { address: "0x82aF49447D8a07e3bd95BD0d56f35241523fBab1", decimals: 18 }, USDC: { address: "0xaf88d065e77c8cC2239327C5EDb3A432268e5831", decimals: 6 },
       USDT: { address: "0xFd086bC7CD5C481DCC9C85ebE478A1C0b69FCbb9", decimals: 6 }, DAI: { address: "0xDA10009cBd5D07dd0CeCc66161FC93D7c9000da1", decimals: 18 },
       WBTC: { address: "0x2f2a2543B76A4166549F7aaB2e75Bef0aefC5B0f", decimals: 8 }, ARB: { address: "0x912CE59144191C1204E64559FE8253a0e49E6548", decimals: 18 },
+      LINK: { address: "0xf97f4df75117a78c1A5a0DBb814Af92458539FB4", decimals: 18 }, UNI: { address: "0xFa7F8980b0f1E64A2062791cc3b0871572f1F7f0", decimals: 18 },
     },
     venues: [
       { name: "Uniswap v3", kind: "v3", address: "0x61fFE014bA17989E743c5F6cB21bF9697530B21e", tiers: V3_TIERS },

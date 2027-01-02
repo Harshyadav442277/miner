@@ -92,6 +92,8 @@ const budgetMs = (): number => {
 };
 /** Below this, there is no point starting another model: the reply would miss the budget. */
 const MIN_ATTEMPT_MS = 1_500;
+/** A label call's first attempt gets at least this: the spare took about 2 s on production (2026-12-30). */
+const LABEL_ATTEMPT_MS = 2_500;
 /** The cap for a `long` request: the handler's watchdog answers at 11 s, so the model must finish first. */
 const LONG_BUDGET_MS = 9_000;
 /** The order for a `long` request: the largest model writes the best review or text, then the other two. */
@@ -126,6 +128,14 @@ export interface PhraseRequest {
    * that gained a model call that day are held to SIDE_MODEL, so the other two models are left to the rest.
    */
   only?: string;
+  /**
+   * A short reply that IS the answer: one label, one grade, or the sentence that answers a search (classification, sentiment, fraud,
+   * web and news search, research briefs). Without it a search answered with a list of headlines. Asked of the spare first, where
+   * such a call is about 5 to 8 of the day's 10,000 free Neurons, then of two Groq models, so it neither waits for a daily count no new
+   * instance has seen (`polish`) nor takes chat's requests. 5 of 14 classifications came back with no category, and TEXT_CLASSIFICATION
+   * averaged 0.16 over epochs 327-334 where three miners held 1.00, because every call was refused as polish (2027-01-02).
+   */
+  label?: boolean;
   /** The caller has an answer without the model, so this call may not spend the day's last requests (llm-quota.ts). */
   polish?: boolean;
   /** Sampling temperature; 0.2 when absent. A verdict should not change between two asks of the same claim. */
@@ -260,7 +270,7 @@ async function ask(model: string, r: PhraseRequest, key: string, ms: number, met
         // The spare's JSON mode is not documented for this model; every JSON prompt asks for JSON and `clean` checks it.
         ...(url === ENDPOINT ? {
           // The gpt-oss pair rejects "none" with a 400, so a fast fallback to one of them runs at "low".
-          reasoning_effort: r.fast && !model.startsWith("openai/gpt-oss") ? "none" : "low",
+          reasoning_effort: (r.fast || r.label) && !model.startsWith("openai/gpt-oss") ? "none" : "low",
           ...(r.json ? { response_format: { type: "json_object" } } : {}),
         } : { chat_template_kwargs: { enable_thinking: false } }),
       }),
@@ -315,6 +325,21 @@ export async function phrase(r: PhraseRequest): Promise<string | null> {
     if (cache.size >= CACHE_MAX) cache.delete(cache.keys().next().value as string);
     cache.set(id, { text: out, at: Date.now() });
     return out;
+  }
+  if (r.label) {
+    const cloud = spare();
+    const tries = [...(cloud ? [{ model: SPARE_MODEL, key: cloud.key, url: cloud.url }] : []), ...[FAST_MODEL, fastFallback()].map((model) => ({ model, key, url: ENDPOINT }))];
+    for (const [i, t] of tries.entries()) {
+      const left = deadline - Date.now();
+      if (left < FAST_RETRY_MIN_MS) break;
+      const out = await ask(t.model, r, t.key, i < tries.length - 1 ? Math.min(left, Math.max(LABEL_ATTEMPT_MS, Math.ceil(left * 0.6))) : left, undefined, t.url);
+      if (!out || out === "rate") continue;
+      if (r.report) { r.report.via = t.model; r.report.salvaged = false; }
+      if (cache.size >= CACHE_MAX) cache.delete(cache.keys().next().value as string);
+      cache.set(id, { text: out, at: Date.now() });
+      return out;
+    }
+    return null;
   }
   for (let i = 0; i < MODELS.length; i++) {
     const left = deadline - Date.now();

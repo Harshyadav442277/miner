@@ -6,7 +6,8 @@ export type SwapProblem = { problem: string; code: string };
 
 const NAMES: Record<string, string> = {
   ETH: "WETH", ETHER: "WETH", ETHEREUM: "WETH", WETH: "WETH", USDC: "USDC", USDT: "USDT", TETHER: "USDT", DAI: "DAI", WBTC: "WBTC", BTC: "WBTC", BITCOIN: "WBTC",
-  CBBTC: "CBBTC", LINK: "LINK", CHAINLINK: "LINK", UNI: "UNI", AAVE: "AAVE", ARB: "ARB",
+  CBBTC: "CBBTC", LINK: "LINK", CHAINLINK: "LINK", UNI: "UNI", UNISWAP: "UNI", AAVE: "AAVE", ARB: "ARB",
+  SHIB: "SHIB", PEPE: "PEPE", LDO: "LDO", LIDO: "LDO", MKR: "MKR", COMP: "COMP", CRV: "CRV", WSTETH: "WSTETH", ENS: "ENS", ENA: "ENA", ONDO: "ONDO", GRT: "GRT", USDE: "USDE", PYUSD: "PYUSD", EURC: "EURC", APE: "APE", SUSHI: "SUSHI", AERO: "AERO",
 };
 const CHAIN_NAMES: Record<string, string> = { ethereum: "ethereum", eth: "ethereum", mainnet: "ethereum", "1": "ethereum", base: "base", "8453": "base", arbitrum: "arbitrum", "arbitrum one": "arbitrum", arb: "arbitrum", "42161": "arbitrum" };
 const OTHER_CHAIN = /\b(?:solana|polygon|optimism|bsc|bnb chain|avalanche|gnosis|linea|scroll|zksync|unichain|sui)\b/i;
@@ -63,8 +64,13 @@ export function receivedAmount(question: string, amountParam: string, to: string
 const exactOutput = (received: string): SwapProblem => ({ code: "exact_output_unsupported",
   problem: `An exact amount to receive (${received}) cannot be quoted here: every route is quoted for an amount to sell, so no quote is given in place of the one asked for. Send how much you would sell, such as "swap 5,000 USDC into ETH".` });
 
-export function askedSwap(question: string, pairParam: string, fromParam: string, toParam: string, amountParam: string, chainParam: string): SwapAsk | SwapProblem {
-  const supported = (chain: string): string => Object.keys(CHAINS[chain]!.tokens).map((t) => (t === "WETH" ? "ETH" : t === "CBBTC" ? "cbBTC" : t)).join(", ");
+/** A token as its issuer writes it. */
+const WRITTEN: Record<string, string> = { WETH: "ETH", CBBTC: "cbBTC", WSTETH: "wstETH", USDE: "USDe" };
+
+export function askedSwap(asked: string, pairParam: string, fromParam: string, toParam: string, amountParam: string, chainParam: string): SwapAsk | SwapProblem {
+  const supported = (chain: string): string => Object.keys(CHAINS[chain]!.tokens).map((t) => WRITTEN[t] ?? t).join(", ");
+  // "10 ETH to USDC on Arbitrum" sent as the pair is a sentence, and is read as the question is.
+  const question = pairParam.trim().split(/\s+/).length > 3 || /\d/.test(pairParam) ? `${asked} swap ${pairParam}`.trim() : asked;
   const named = chainParam.trim() || (/\b(?:on|via|at)\s+(arbitrum one|arbitrum|base|ethereum|mainnet)\b/i.exec(question)?.[1] ?? "");
   const chain = named ? CHAIN_NAMES[named.toLowerCase()] : "ethereum";
   if (!chain || (!chainParam.trim() && OTHER_CHAIN.test(question))) {
@@ -118,7 +124,7 @@ export function askedSwap(question: string, pairParam: string, fromParam: string
   }
   if (from === to) return { code: "same_token", problem: "The two tokens are the same asset, so there is nothing to route: ETH and WETH convert one to one by wrapping." };
   const missing = [from, to].find((t) => !CHAINS[chain]!.tokens[t]);
-  if (missing) return { code: "unsupported_token", problem: `${missing === "WETH" ? "ETH" : missing} is not one of the tokens quoted on ${chain} here: ${supported(chain)}.` };
+  if (missing) return { code: "unsupported_token", problem: `${WRITTEN[missing] ?? missing} is not one of the tokens quoted on ${chain} here: ${supported(chain)}.` };
   if (amount !== null && !/[1-9]/.test(amount)) return { code: "invalid_amount", problem: "The amount to sell is zero. Send a positive amount." };
   const wanted = receivedAmount(question, "", to);
   const notQuoted = wanted && token(wanted.split(" ").pop()!) === to ? { notQuoted: wanted } : {};
