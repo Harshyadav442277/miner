@@ -1,7 +1,7 @@
 /** TRANSACTION_SIGNING_RISK: is it safe to sign this? Reads what the signature would allow, who would get that power, and where the request came from. */
 import { getAddress, type Address } from "viem";
 import { tokenByAddress, tokenBySymbol, type Chain } from "./chains.js";
-import { decodeCall, isBait, type Grant } from "./decode.js";
+import { decodeCall, isBait, type Decoded, type Grant } from "./decode.js";
 import { hostOf, judgeSite, knownContract } from "./lists.js";
 import { jsonIn, parseTx, type Tx } from "./parse.js";
 import { listings, shape, type Listing, type Shape } from "./profile.js";
@@ -16,11 +16,24 @@ export interface Signal { level: Level; text: string }
 export interface Ask {
   kind: "transaction" | "typed data" | "message" | "raw hash" | "described"; what: string; grants: Grant[]; transfers: Array<{ token: Address | null; to: Address; amount: bigint | null }>;
   signals: Signal[]; tx: Tx | null; chainId: number | null; missing: string[];
+  /** A single transfer, which is meant to send something away for nothing in return. */
+  plainTransfer: boolean;
 }
-const ask = (kind: Ask["kind"], what: string, more: Partial<Ask> = {}): Ask => ({ kind, what, grants: [], transfers: [], signals: [], tx: null, chainId: null, missing: [], ...more });
+const ask = (kind: Ask["kind"], what: string, more: Partial<Ask> = {}): Ask => ({ kind, what, grants: [], transfers: [], signals: [], tx: null, chainId: null, missing: [], plainTransfer: false, ...more });
 const big = (v: unknown): bigint | null => { try { return v === undefined || v === null || v === "" ? null : BigInt(v as any); } catch { return null; } };
 const at = (v: unknown): Address | null => (typeof v === "string" && /^0x[0-9a-fA-F]{40}$/.test(v) ? getAddress(v.toLowerCase()) : null);
 const ZERO = "0x0000000000000000000000000000000000000000";
+
+/** What calldata's own shape says against it. Every path that reads calldata goes through here. Pure. */
+function callSignals(call: Decoded, value: bigint): Signal[] {
+  const out: Signal[] = [];
+  if (isBait(call.selector)) out.push(value > 0n ? { level: "critical", text: `it is named "${call.name}" yet sends ${amount(value, 18)} coins away: a claim does not ask you to pay` } : { level: "medium", text: `"${call.name}" is a name drainer contracts often use` });
+  else if (call.selector && !call.name) out.push({ level: "medium", text: `the function ${call.selector} is not one this service can name` });
+  else if (!call.understood) out.push({ level: "medium", text: `what "${call.name}" does to your assets cannot be told from the payload alone` });
+  if (call.truncated) out.push({ level: "high", text: "it packs more calls than were read, so some of what it does is unknown" });
+  if (call.delegated) out.push({ level: "critical", text: `it is a delegate call: the code at ${call.delegated} would run as the Safe itself and could take everything in it` });
+  return out;
+}
 
 /** How long the permission lasts, from a deadline in seconds. */
 function lasting(seconds: bigint | null, now: number): Signal | null {
@@ -74,8 +87,10 @@ export function readTyped(j: any, now: number): Ask {
       const inner = decodeCall(to, /^0x[0-9a-fA-F]*$/.test(String(m.data)) ? m.data : "0x");
       out.what = `approval of a Safe transaction that calls ${inner.name ?? inner.selector ?? "no function"} on ${to}`;
       out.grants.push(...inner.grants); out.transfers.push(...inner.transfers.map((t) => ({ token: t.token, to: t.to, amount: t.amount })));
+      out.signals.push(...callSignals(inner, big(m.value) ?? 0n));
+      if (!/^0x(?:[0-9a-fA-F]{2})*$/.test(String(m.data ?? "0x"))) out.signals.push({ level: "high", text: "its calldata cannot be read" });
       if ((big(m.value) ?? 0n) > 0n) out.transfers.push({ token: null, to, amount: big(m.value) });
-      if (Number(m.operation) === 1) out.signals.push({ level: "critical", text: "it is a delegate call: the target's code would run as the Safe itself and could take everything in it" });
+      if (big(m.operation ?? 0) !== 0n) out.signals.push({ level: "critical", text: "it is a delegate call: the target's code would run as the Safe itself and could take everything in it" });
     }
   } else if (/authorization/i.test(type) && at(m.address)) out.signals.push({ level: "critical", text: `it lets the code at ${at(m.address)} act as your whole wallet (EIP-7702)` });
   else if (/mail|login|auth|message|vote|ballot|delegation/i.test(type) && !addressesIn(JSON.stringify(m)).length) out.what = `a ${type} signature that names no token or spender`;
@@ -131,16 +146,15 @@ export function readAsk(payload: string, chain: Chain, now: number): Ask {
     const out = ask("transaction", !tx.to ? (/^0x60/.test(tx.data) ? "a transaction that creates a contract" : `a call to ${call.name ?? `an unnamed function (${call.selector})`}`) : tx.data === "0x" ? `a payment of ${amount(tx.value, 18)} ${chain.native} to ${tx.to}` : `a transaction calling ${call.name ?? `an unnamed function (${call.selector})`} on ${tx.to}`, { tx, grants: call.grants });
     out.transfers = [...call.transfers.map((t) => ({ token: t.token as Address | null, to: t.to, amount: t.amount as bigint | null })), ...(tx.value > 0n && tx.to ? [{ token: null, to: tx.to, amount: tx.value }] : [])];
     if (!tx.to && !/^0x60/.test(tx.data)) out.missing.push("the contract it is sent to");
-    if (isBait(call.selector)) out.signals.push(tx.value > 0n ? { level: "critical", text: `it is named "${call.name}" yet sends ${amount(tx.value, 18)} ${chain.native} away: a claim does not ask you to pay` } : { level: "medium", text: `"${call.name}" is a name drainer contracts often use` });
-    else if (call.name && !call.understood) out.signals.push({ level: "medium", text: `what "${call.name}" does to your assets cannot be told from the payload alone` });
-    if (call.truncated) out.signals.push({ level: "high", text: "it packs more calls than were read, so some of what it does is unknown" });
-    if (call.selector && !call.name) out.signals.push({ level: "medium", text: `the function ${call.selector} is not one this service can name` });
+    out.signals.push(...callSignals(call, tx.value));
+    out.plainTransfer = tx.data === "0x" || /^(?:transfer|transferFrom|safeTransferFrom|safeBatchTransferFrom)$/.test(call.name ?? "");
     return out;
   }
   return readText(payload, chain);
 }
 
-const RECOMMEND: Record<Level, string> = { low: "safe_to_sign", medium: "review_first", high: "do_not_sign", critical: "do_not_sign" };
+/** The values the intent's schema allows (read 2 January 2027). */
+const RECOMMEND: Record<Level, string> = { low: "sign", medium: "caution", high: "reject", critical: "reject" };
 
 export async function signingRisk(payload: string, chain: Chain, origin: string): Promise<Record<string, unknown>> {
   const a = readAsk(payload, chain, Date.now()), signals = [...a.signals];
@@ -180,12 +194,14 @@ export async function signingRisk(payload: string, chain: Chain, origin: string)
     if (g.type === "ownership" || g.type === "module" || g.type === "upgrade") signals.push({ level: "high", text: `it hands ${g.type === "upgrade" ? "the contract's code" : "control"} of ${g.token} to ${g.to}` });
     if (who && who.s.kind !== "contract" && g.type !== "ownership") signals.push({ level: "critical", text: `${g.to} is a private wallet, not a contract: no real app asks to let a wallet spend your assets` });
   }
-  for (const t of a.transfers.slice(0, 5)) signals.push({ level: t.amount === 0n || knownContract(t.to, chain.name) || (t.token === null && a.tx?.data !== "0x") ? "low" : "medium", text: t.amount === 0n ? `what it buys goes to ${t.to}` : `it sends ${qty(t.token, t.amount)}${tokenName(t.token)} to ${t.to}` });
+  if (a.transfers.length > 12) signals.push({ level: "high", text: `it makes ${a.transfers.length} transfers, more than were checked one by one` });
+  const vouched = (to: Address): boolean => !!knownContract(to, chain.name) || !!tokenByAddress(chain, to);
+  for (const t of [...a.transfers].sort((x, y) => Number(vouched(x.to) || x.amount === 0n) - Number(vouched(y.to) || y.amount === 0n)).slice(0, 12)) signals.push({ level: t.amount === 0n || vouched(t.to) ? "low" : "medium", text: t.amount === 0n ? `what it buys goes to ${t.to}` : `it sends ${qty(t.token, t.amount)}${tokenName(t.token)} to ${t.to}` });
   if (a.tx?.to && a.tx.data !== "0x" && of.get(a.tx.to.toLowerCase())?.s.kind === "wallet") signals.push({ level: "medium", text: `${a.tx.to} has no contract on ${chain.label}, so the call would do nothing there` });
   if (sim?.success === false) signals.push({ level: "medium", text: `run now it would fail: ${sim.revert_reason}` });
   if (sim?.success) {
     const lost = sim.net.filter((n) => n.raw < 0n).map((n) => n.text.slice(1)), won = sim.net.filter((n) => n.raw > 0n);
-    if (lost.length && !won.length && a.tx?.data !== "0x" && !a.transfers.some((t) => t.token)) signals.push({ level: "high", text: `in a trial run ${list(lost)} leaves the wallet and nothing comes back` });
+    if (lost.length && !won.length && !a.plainTransfer) signals.push({ level: "high", text: `in a trial run ${list(lost)} leaves the wallet and nothing comes back` });
     else if (lost.length || won.length) signals.push({ level: "low", text: `in a trial run the wallet's change is ${list(sim.net.map((n) => n.text))}` });
   }
   if (!signals.length) signals.push({ level: "low", text: "nothing in it gives a permission or moves an asset" });
@@ -193,12 +209,12 @@ export async function signingRisk(payload: string, chain: Chain, origin: string)
   if (unread.size && level === "low" && parties.length) { level = "medium"; signals.push({ level: "medium", text: `${list([...unread])} did not answer, so the addresses are not fully checked` }); }
   signals.sort((x, y) => RANK.indexOf(y.level) - RANK.indexOf(x.level));
   const recommendation = RECOMMEND[level], top = signals.filter((s) => s.level === level).slice(0, 2).map((s) => s.text);
-  const verdict = recommendation === "do_not_sign" ? "Do not sign this." : recommendation === "review_first" ? "Check this before you sign." : "This looks safe to sign.";
+  const verdict = recommendation === "reject" ? "Do not sign this." : recommendation === "caution" ? "Check this before you sign." : "This looks safe to sign.";
   const summary = `${verdict} It is ${a.what}: ${top.join("; ")}.${a.missing.length ? ` Not given: ${list(a.missing)}.` : ""}`;
   return {
-    answer: summary, recommendation, risk_level: level, signals: signals.map((s) => `${s.level}: ${s.text}`), summary,
+    answer: summary, recommendation, risk_level: level.toUpperCase(), signals: signals.map((s) => `${s.level}: ${s.text}`), summary,
     payload_type: a.kind, grants: a.grants.slice(0, 10).map((g) => ({ type: g.type, spender: g.to, token: g.token === ZERO ? null : g.token, amount: g.unlimited ? "unlimited" : qty(g.token, g.amount).trim(), spender_is: knownContract(g.to, chain.name) ?? of.get(g.to.toLowerCase())?.s.kind ?? null })),
     origin: site?.host ?? null, missing: a.missing, simulated: sim ? sim.success : null,
-    advice: recommendation === "do_not_sign" ? "Reject it in the wallet. If you already signed a permission, revoke it from the wallet or the token's own contract." : capital(recommendation === "review_first" ? "approve only the exact amount you need, and open the site from your own bookmark." : "read the wallet's own window and confirm it shows the same thing."),
+    advice: recommendation === "reject" ? "Reject it in the wallet. If you already signed a permission, revoke it from the wallet or the token's own contract." : capital(recommendation === "caution" ? "approve only the exact amount you need, and open the site from your own bookmark." : "read the wallet's own window and confirm it shows the same thing."),
   };
 }

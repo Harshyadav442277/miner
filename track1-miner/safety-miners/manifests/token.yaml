@@ -1,0 +1,121 @@
+version: "1"
+kind: miner
+slug: livecert-token
+protocol: generic
+name: "LiveCert TokenProof: can this token be sold, and is this stablecoin on its peg"
+description: "Checks a token before it is bought or held. A fresh address buys it and sells it again inside a simulation of the latest block, which shows honeypots and measures the real buy and sell tax; the owner's powers to mint, freeze, pause, tax and replace the code are tried the same way; a copied symbol is matched to the real contract. For 15 stablecoins, the price from live Uniswap v3 quotes and Chainlink's feed on Ethereum, and the distance from the peg in basis points. Contract data only, no language model. Nothing is sent."
+base_url: https://tokenproof-miner.vercel.app
+
+endpoints:
+  - path: /token-security
+    external_path: /token-security
+    method: GET
+    intents: [TOKEN_SECURITY_VERIFY_GENERAL]
+    description: "Example questions: \"Is token 0x8335...913 on base a honeypot, and can its owner mint or freeze balances?\". Returns honeypot, can_mint, can_freeze, risk_level, findings, buy_tax_percent, sell_tax_percent, owner and proxy."
+    params:
+      query:
+        required:
+          - name: token
+            type: string
+            intents: [TOKEN_SECURITY_VERIFY_GENERAL]
+            description: "Token contract address, or the symbol of a well-known token."
+          - name: chain
+            type: string
+            intents: [TOKEN_SECURITY_VERIFY_GENERAL]
+            description: "Network: ethereum, base, arbitrum, optimism, polygon or bsc."
+        optional:
+          - name: query
+            type: string
+            intents: [TOKEN_SECURITY_VERIFY_GENERAL]
+            description: "The question, word for word."
+  - path: /stablecoin-peg
+    external_path: /stablecoin-peg
+    method: GET
+    intents: [STABLECOIN_PEG_VERIFY_GENERAL]
+    description: "Example questions: \"Is USDC holding its dollar peg right now, and how far off is it?\". Returns price_usd, deviation_bps, peg_status (on_peg, minor_deviation or depegged) and each source's own price and time. EURC is measured against the euro."
+    params:
+      query:
+        required:
+          - name: stablecoin
+            type: string
+            intents: [STABLECOIN_PEG_VERIFY_GENERAL]
+            description: "Symbol or contract: USDC, USDT, DAI, USDS, USDe, PYUSD, GHO, crvUSD, FRAX, TUSD, LUSD, RLUSD, FDUSD, USDP or EURC."
+        optional:
+          - name: chain
+            type: string
+            intents: [STABLECOIN_PEG_VERIFY_GENERAL]
+            description: "Network: ethereum, base, arbitrum, optimism, polygon or bsc."
+          - name: query
+            type: string
+            intents: [STABLECOIN_PEG_VERIFY_GENERAL]
+            description: "The question, word for word."
+
+semantics:
+  signal_mapping:
+    label_field: answer
+    reason_field: summary
+  supported_intents:
+    - TOKEN_SECURITY_VERIFY_GENERAL
+    - STABLECOIN_PEG_VERIFY_GENERAL
+
+intent_mapping:
+  TOKEN_SECURITY_VERIFY_GENERAL:
+    endpoint: /token-security
+    input:
+      token: { from: token }
+      chain: { from: chain }
+    output:
+      can_freeze: { path: can_freeze }
+      can_mint: { path: can_mint }
+      honeypot: { path: honeypot }
+      risk_level: { path: risk_level }
+      findings: { path: findings }
+      summary: { path: summary }
+  STABLECOIN_PEG_VERIFY_GENERAL:
+    endpoint: /stablecoin-peg
+    input:
+      stablecoin: { from: stablecoin }
+      chain: { from: chain }
+    output:
+      price_usd: { path: price_usd }
+      deviation_bps: { path: deviation_bps }
+      peg_status: { path: peg_status }
+      summary: { path: summary }
+
+input_schema:
+  type: object
+  properties:
+    token: { type: string, description: "Token contract address, or the symbol of a well-known token." }
+    chain: { type: string, description: "Network: ethereum, base, arbitrum, optimism, polygon or bsc." }
+    query: { type: string, description: "The question, word for word." }
+    stablecoin: { type: string, description: "Symbol or contract: USDC, USDT, DAI, USDS, USDe, PYUSD, GHO, crvUSD, FRAX, TUSD, LUSD, RLUSD, FDUSD, USDP or EURC." }
+
+output_schema:
+  type: object
+  properties:
+    answer: { type: string }
+    can_freeze: { type: [boolean, "null"] }
+    can_mint: { type: [boolean, "null"] }
+    honeypot: { type: [boolean, "null"] }
+    risk_level: { type: [string, "null"] }
+    findings: { type: [array, "null"] }
+    summary: { type: [string, "null"] }
+    price_usd: { type: [number, "null"] }
+    deviation_bps: { type: [number, "null"] }
+    peg_status: { type: [string, "null"] }
+
+errors:
+  message_path: answer
+  code_path: error
+
+docs:
+  website: https://tokenproof-miner.vercel.app
+  repository: https://github.com/Harshyadav442277/miner/tree/safety-miners/track1-miner/safety-miners
+
+auth:
+  type: none
+
+rate_limit_per_sec: 5
+cache_ttl_sec: 15
+circuit_threshold: 5
+circuit_cooldown_seconds: 30

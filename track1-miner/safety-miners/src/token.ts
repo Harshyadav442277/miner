@@ -116,7 +116,7 @@ export async function tokenSecurity(asked: string, text: string, chain: Chain): 
   const lead = `${capital(level)} risk: ${known ? `this is the real ${m.symbol} contract (${token}) on ${chain.label}` : `${name} on ${chain.label}`}. Honeypot: ${yes(honeypot)}. Mintable: ${yes(canMint)}. Holders can be frozen: ${yes(canFreeze)}.`;
   const summary = `${lead}${top.length ? ` ${capital(top.join("; "))}.` : known && (canMint || canFreeze) ? " Those powers belong to its issuer." : ""}`;
   return {
-    answer: summary, can_freeze: canFreeze, can_mint: canMint, honeypot, risk_level: level, findings: findings.map((f) => `${f.level}: ${f.text}`), summary,
+    answer: summary, can_freeze: canFreeze, can_mint: canMint, honeypot, risk_level: level.toUpperCase(), findings: findings.map((f) => `${f.level}: ${f.text}`), summary,
     token, symbol: m.symbol, decimals: m.decimals, listed_token: known, owner: powers.owner, owner_type: powers.ownerKind, ownership_renounced: powers.renounced, roles: powers.roles,
     buy_tax_percent: trade?.buyTax ?? null, sell_tax_percent: trade?.sellTax ?? null, tested_on: trade?.venue ?? null, proxy: proxy ? { kind: proxy.kind, implementation: proxy.implementation, upgradeable: proxy.upgradeable } : null,
     limits: "Tried with small amounts at the latest block. Locked liquidity, holder concentration and rules that start later are not checked, and a symbol's text is whatever its author wrote.",

@@ -69,7 +69,7 @@ export async function verifyDestination(input: { address: string; recipient: str
 
   const who = input.recipient.trim().slice(0, 80) || "the recipient";
   // A list that did not answer may be the one that names the address, so the match alone is not enough for a yes.
-  const verified = matches === false || problems.length ? false : matches && canReceive === true && !l.unread.length ? true : null;
+  const verified = matches === false || problems.length ? false : !matches ? false : canReceive === true && !l.unread.length ? true : null;
   let lead: string;
   if (matches === false) lead = `No: ${dest} is not ${who}'s address. ${resolved!.how.startsWith("the ") ? capital(resolved!.how) : resolved!.how} is ${resolved!.address}. Do not send.`;
   else if (matches && problems.length) lead = `Do not send: the address matches ${who}, but ${list(problems.slice(0, 2))}.`;

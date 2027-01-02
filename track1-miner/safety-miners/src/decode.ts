@@ -1,5 +1,6 @@
 /** Calldata in words: what function is called, and which powers over the sender's assets it hands out. */
 import { decodeFunctionData, parseAbi, toFunctionSelector, type Address, type Hex } from "viem";
+import { CHAINS } from "./chains.js";
 import { MAX, unlimited } from "./text.js";
 
 export const CALLS = parseAbi([
@@ -26,19 +27,23 @@ const BAIT = new Map(["claim()", "claimReward()", "claimRewards()", "securityUpd
 export const isBait = (selector: string | null): boolean => !!selector && BAIT.has(selector as Hex);
 
 export type Grant = { type: "allowance" | "all NFTs" | "ownership" | "upgrade" | "module"; to: Address; token: Address; amount: bigint | null; unlimited: boolean };
-export interface Decoded { name: string | null; selector: Hex | null; args: readonly unknown[]; grants: Grant[]; transfers: Array<{ token: Address; from: Address | null; to: Address; amount: bigint }>; inner: Decoded[]; target: Address;
+export interface Decoded { name: string | null; selector: Hex | null; args: readonly unknown[]; grants: Grant[]; transfers: Array<{ /** null for the network's own coin */ token: Address | null; from: Address | null; to: Address; amount: bigint }>; inner: Decoded[]; target: Address;
   /** False when the function was named but what it does to the sender is not read here; true is never assumed. */
   understood: boolean;
   /** Some of the calls packed inside were not read. */
-  truncated: boolean }
+  truncated: boolean;
+  /** A Safe is told to run another contract's code as itself. */
+  delegated: Address | null }
 
+/** deposit() means "wrap my coins" only on a wrapped coin's own contract; anywhere else the name proves nothing. */
+const WRAPPED = new Set(Object.values(CHAINS).map((c) => c.wrapped.toLowerCase()));
 /** Functions whose whole effect on the sender is in `grants` and `transfers`, or that only pack other calls. */
 const UNDERSTOOD = new Set(["transfer", "transferFrom", "approve", "increaseAllowance", "decreaseAllowance", "setApprovalForAll", "safeTransferFrom", "safeBatchTransferFrom", "permit", "transferOwnership", "upgradeTo", "addOwnerWithThreshold",
-  "enableModule", "deposit", "multicall", "aggregate3", "execTransaction"]);
+  "enableModule", "multicall", "aggregate3", "execTransaction"]);
 
 /** Reads calldata, and the calls packed inside it, up to five levels deep and 200 calls in all. An unknown function keeps its selector and no name. Pure. */
 export function decodeCall(target: Address, data: Hex, depth = 0, budget = { left: 200 }): Decoded {
-  const out: Decoded = { name: null, selector: data.length >= 10 ? (data.slice(0, 10).toLowerCase() as Hex) : null, args: [], grants: [], transfers: [], inner: [], target, understood: false, truncated: false };
+  const out: Decoded = { name: null, selector: data.length >= 10 ? (data.slice(0, 10).toLowerCase() as Hex) : null, args: [], grants: [], transfers: [], inner: [], target, understood: false, truncated: false, delegated: null };
   if (!out.selector) { out.understood = data === "0x"; return out; }
   let d: { functionName: string; args?: readonly unknown[] };
   try { d = decodeFunctionData({ abi: CALLS, data }); } catch {
@@ -62,13 +67,17 @@ export function decodeCall(target: Address, data: Hex, depth = 0, budget = { lef
   else if (d.functionName === "safeBatchTransferFrom") out.transfers.push({ token: target, from: x[0], to: x[1], amount: BigInt((x[2] as unknown[]).length) });
   else if (/^swapExact/.test(d.functionName)) { const to = x.at(-2) as Address, path = x.at(-3) as Address[]; out.transfers.push({ token: path.at(-1) ?? target, from: null, to, amount: 0n }); }
   else if (d.functionName === "exactInputSingle") out.transfers.push({ token: x[0].tokenOut, from: null, to: x[0].recipient, amount: 0n });
-  out.understood = UNDERSTOOD.has(d.functionName);
+  out.understood = UNDERSTOOD.has(d.functionName) || (d.functionName === "deposit" && WRAPPED.has(target.toLowerCase()));
+  if (d.functionName === "execTransaction") {
+    if (x[1] > 0n) out.transfers.push({ token: null, from: target, to: x[0], amount: x[1] });
+    if (Number(x[3]) !== 0) out.delegated = x[0];
+  }
   const packed: Array<[Address, Hex]> = d.functionName === "multicall" ? (x.at(-1) as Hex[]).map((h) => [target, h]) : d.functionName === "aggregate3" ? (x[0] as Array<{ target: Address; callData: Hex }>).map((c) => [c.target, c.callData]) : d.functionName === "execTransaction" ? [[x[0], x[2]]] : [];
   for (const [to, h] of packed) {
     if (depth >= 5 || budget.left-- <= 0) { out.truncated = true; break; }
     const i = decodeCall(to, h, depth + 1, budget);
     out.inner.push(i); out.grants.push(...i.grants); out.transfers.push(...i.transfers);
-    out.understood &&= i.understood; out.truncated ||= i.truncated;
+    out.understood &&= i.understood; out.truncated ||= i.truncated; out.delegated ??= i.delegated;
   }
   return out;
 }

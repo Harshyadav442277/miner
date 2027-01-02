@@ -1,0 +1,123 @@
+version: "1"
+kind: miner
+slug: livecert-presign
+protocol: generic
+name: "LiveCert PreSign: what a transaction would do, and whether to sign it"
+description: "Checks a transaction before it is signed. The unsigned transaction is run on the latest block of a public node with eth_simulateV1 and never sent: success or the decoded revert reason, each coin, token and NFT moved, permissions granted, and the sender's own balances read before and after. A signing request (transaction, EIP-712 permit, Permit2, marketplace order, Safe transaction, sign-in message or raw hash) is decoded into who could take what, and the spender and the asking site are checked. Six networks. No language model. What cannot be read is reported as unknown, never as safe."
+base_url: https://presign-miner.vercel.app
+
+endpoints:
+  - path: /simulate
+    external_path: /simulate
+    method: GET
+    intents: [TRANSACTION_SIMULATION_GENERAL]
+    description: "Example questions: \"Simulate this swap from 0x6872...de on base before I send it: does it revert, and what leaves my wallet?\". Runs an unsigned transaction on the latest block without sending it. Returns success, revert_reason, asset_changes, sender_net_changes, gas_used and block."
+    params:
+      query:
+        required:
+          - name: transaction
+            type: string
+            intents: [TRANSACTION_SIMULATION_GENERAL]
+            description: "The unsigned transaction: JSON {from, to, data, value}, serialised bytes, a function call, or words such as \"send 1.5 ETH from 0x… to 0x…\"."
+          - name: chain
+            type: string
+            intents: [TRANSACTION_SIMULATION_GENERAL]
+            description: "Network: ethereum, base, arbitrum, optimism, polygon or bsc."
+        optional:
+          - name: query
+            type: string
+            intents: [TRANSACTION_SIMULATION_GENERAL]
+            description: "The question, word for word."
+  - path: /signing-risk
+    external_path: /signing-risk
+    method: GET
+    intents: [TRANSACTION_SIGNING_RISK_GENERAL]
+    description: "Example questions: \"A site asks me to sign this permit for unlimited USDC. Is it safe to sign?\". Decodes what the signature allows, who gets that power and where the request comes from. Returns recommendation (sign, caution or reject), risk_level, signals and grants."
+    params:
+      query:
+        required:
+          - name: payload
+            type: string
+            intents: [TRANSACTION_SIGNING_RISK_GENERAL]
+            description: "What is to be signed: the transaction, EIP-712 typed data, message or hash, or the request in words."
+          - name: chain
+            type: string
+            intents: [TRANSACTION_SIGNING_RISK_GENERAL]
+            description: "Network: ethereum, base, arbitrum, optimism, polygon or bsc."
+        optional:
+          - name: origin
+            type: string
+            intents: [TRANSACTION_SIGNING_RISK_GENERAL]
+            description: "The site or app asking for the signature."
+          - name: query
+            type: string
+            intents: [TRANSACTION_SIGNING_RISK_GENERAL]
+            description: "The question, word for word."
+
+semantics:
+  signal_mapping:
+    label_field: answer
+    reason_field: summary
+  supported_intents:
+    - TRANSACTION_SIMULATION_GENERAL
+    - TRANSACTION_SIGNING_RISK_GENERAL
+
+intent_mapping:
+  TRANSACTION_SIMULATION_GENERAL:
+    endpoint: /simulate
+    input:
+      transaction: { from: transaction }
+      chain: { from: chain }
+    output:
+      success: { path: success }
+      revert_reason: { path: revert_reason }
+      asset_changes: { path: asset_changes }
+      summary: { path: summary }
+  TRANSACTION_SIGNING_RISK_GENERAL:
+    endpoint: /signing-risk
+    input:
+      payload: { from: payload }
+      chain: { from: chain }
+      origin: { from: origin }
+    output:
+      recommendation: { path: recommendation }
+      risk_level: { path: risk_level }
+      signals: { path: signals }
+      summary: { path: summary }
+
+input_schema:
+  type: object
+  properties:
+    transaction: { type: string, description: "The unsigned transaction: JSON {from, to, data, value}, serialised bytes, a function call, or words such as \"send 1.5 ETH from 0x… to 0x…\"." }
+    chain: { type: string, description: "Network: ethereum, base, arbitrum, optimism, polygon or bsc." }
+    query: { type: string, description: "The question, word for word." }
+    payload: { type: string, description: "What is to be signed: the transaction, EIP-712 typed data, message or hash, or the request in words." }
+    origin: { type: string, description: "The site or app asking for the signature." }
+
+output_schema:
+  type: object
+  properties:
+    answer: { type: string }
+    success: { type: [boolean, "null"] }
+    revert_reason: { type: [string, "null"] }
+    asset_changes: { type: [array, "null"] }
+    summary: { type: [string, "null"] }
+    recommendation: { type: [string, "null"] }
+    risk_level: { type: [string, "null"] }
+    signals: { type: [array, "null"] }
+
+errors:
+  message_path: answer
+  code_path: error
+
+docs:
+  website: https://presign-miner.vercel.app
+  repository: https://github.com/Harshyadav442277/miner/tree/safety-miners/track1-miner/safety-miners
+
+auth:
+  type: none
+
+rate_limit_per_sec: 5
+cache_ttl_sec: 15
+circuit_threshold: 5
+circuit_cooldown_seconds: 30

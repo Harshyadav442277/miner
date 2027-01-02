@@ -1,0 +1,174 @@
+version: "1"
+kind: miner
+slug: livecert-payee
+protocol: generic
+name: "LiveCert PayeeCheck: is this the right address, and is it safe to pay"
+description: "Checks a crypto address before it is paid. Whether it belongs to the intended recipient (ENS read on chain, token and well-known contracts) and can receive the asset there, tried with a trial transfer that is never sent; whether it is a look-alike planted in the wallet's history; and how risky it is, from OFAC's listed wallets, the Chainalysis sanctions contract, Circle's and Tether's freeze lists, mixer contracts and public scam reports. Names every list read and every list that did not answer. Six networks. No language model."
+base_url: https://payeecheck-miner.vercel.app
+
+endpoints:
+  - path: /verify-destination
+    external_path: /verify-destination
+    method: GET
+    intents: [PAYMENT_DESTINATION_VERIFY_GENERAL]
+    description: "Example questions: \"Before I send 500 USDC on base, is 0x6872...de really the address of alice.eth, and can it receive it?\". Returns verified, is_contract, resolved_address, can_receive, problems and notes. A recipient nothing on chain can confirm is reported as not verified."
+    params:
+      query:
+        required:
+          - name: address
+            type: string
+            intents: [PAYMENT_DESTINATION_VERIFY_GENERAL]
+            description: "The destination: a full 0x address or an ENS name."
+          - name: recipient
+            type: string
+            intents: [PAYMENT_DESTINATION_VERIFY_GENERAL]
+            description: "Who or what it should belong to: an ENS name, an address, or a contract such as \"USDC token contract\"."
+          - name: chain
+            type: string
+            intents: [PAYMENT_DESTINATION_VERIFY_GENERAL]
+            description: "Network: ethereum, base, arbitrum, optimism, polygon or bsc."
+        optional:
+          - name: asset
+            type: string
+            intents: [PAYMENT_DESTINATION_VERIFY_GENERAL]
+            description: "Token symbol or contract to be sent; the network's own coin when absent."
+          - name: query
+            type: string
+            intents: [PAYMENT_DESTINATION_VERIFY_GENERAL]
+            description: "The question, word for word."
+  - path: /address-poisoning
+    external_path: /address-poisoning
+    method: GET
+    intents: [ADDRESS_POISONING_DETECTION_GENERAL]
+    description: "Example questions: \"Is 0xd8dA6BF2...a96045 in my history really the address I paid before, or a look-alike?\". Compares all 40 characters with the intended address, and searches the wallet's token transfers of recent days for zero-value and dust transfers that planted it. Returns poisoned, matched_address and signals."
+    params:
+      query:
+        required:
+          - name: address
+            type: string
+            intents: [ADDRESS_POISONING_DETECTION_GENERAL]
+            description: "The address to check."
+          - name: chain
+            type: string
+            intents: [ADDRESS_POISONING_DETECTION_GENERAL]
+            description: "Network: ethereum, base, arbitrum, optimism, polygon or bsc."
+        optional:
+          - name: intended_address
+            type: string
+            intents: [ADDRESS_POISONING_DETECTION_GENERAL]
+            description: "The address it should be, or its ENS name."
+          - name: wallet
+            type: string
+            intents: [ADDRESS_POISONING_DETECTION_GENERAL]
+            description: "The wallet whose recent history to search (Ethereum, Arbitrum and Optimism)."
+          - name: query
+            type: string
+            intents: [ADDRESS_POISONING_DETECTION_GENERAL]
+            description: "The question, word for word."
+  - path: /address-risk
+    external_path: /address-risk
+    method: GET
+    intents: [BLOCKCHAIN_ADDRESS_RISK_GENERAL]
+    description: "Example questions: \"How risky is it to interact with 0x6872...de on ethereum?\". Sanctions, issuer freeze, mixer and scam lists, then the address's age, activity, code and upgradeability. Returns risk_level, risk_score (0 to 1), signals, lists_checked and lists_not_read."
+    params:
+      query:
+        required:
+          - name: address
+            type: string
+            intents: [BLOCKCHAIN_ADDRESS_RISK_GENERAL]
+            description: "Wallet or contract address, or ENS name."
+          - name: chain
+            type: string
+            intents: [BLOCKCHAIN_ADDRESS_RISK_GENERAL]
+            description: "Network: ethereum, base, arbitrum, optimism, polygon or bsc."
+        optional:
+          - name: query
+            type: string
+            intents: [BLOCKCHAIN_ADDRESS_RISK_GENERAL]
+            description: "The question, word for word."
+
+semantics:
+  signal_mapping:
+    label_field: answer
+    reason_field: summary
+  supported_intents:
+    - PAYMENT_DESTINATION_VERIFY_GENERAL
+    - ADDRESS_POISONING_DETECTION_GENERAL
+    - BLOCKCHAIN_ADDRESS_RISK_GENERAL
+
+intent_mapping:
+  PAYMENT_DESTINATION_VERIFY_GENERAL:
+    endpoint: /verify-destination
+    input:
+      address: { from: address }
+      recipient: { from: recipient }
+      chain: { from: chain }
+      asset: { from: asset }
+    output:
+      verified: { path: verified }
+      is_contract: { path: is_contract }
+      resolved_address: { path: resolved_address }
+      summary: { path: summary }
+  ADDRESS_POISONING_DETECTION_GENERAL:
+    endpoint: /address-poisoning
+    input:
+      address: { from: address }
+      intended_address: { from: intended_address }
+      wallet: { from: wallet }
+      chain: { from: chain }
+    output:
+      poisoned: { path: poisoned }
+      matched_address: { path: matched_address }
+      signals: { path: signals }
+      summary: { path: summary }
+  BLOCKCHAIN_ADDRESS_RISK_GENERAL:
+    endpoint: /address-risk
+    input:
+      address: { from: address }
+      chain: { from: chain }
+    output:
+      risk_level: { path: risk_level }
+      risk_score: { path: risk_score }
+      signals: { path: signals }
+      summary: { path: summary }
+
+input_schema:
+  type: object
+  properties:
+    address: { type: string, description: "Wallet or contract address, or ENS name." }
+    recipient: { type: string, description: "Who or what it should belong to: an ENS name, an address, or a contract such as \"USDC token contract\"." }
+    chain: { type: string, description: "Network: ethereum, base, arbitrum, optimism, polygon or bsc." }
+    asset: { type: string, description: "Token symbol or contract to be sent; the network's own coin when absent." }
+    query: { type: string, description: "The question, word for word." }
+    intended_address: { type: string, description: "The address it should be, or its ENS name." }
+    wallet: { type: string, description: "The wallet whose recent history to search (Ethereum, Arbitrum and Optimism)." }
+
+output_schema:
+  type: object
+  properties:
+    answer: { type: string }
+    verified: { type: [boolean, "null"] }
+    is_contract: { type: [boolean, "null"] }
+    resolved_address: { type: [string, "null"] }
+    summary: { type: [string, "null"] }
+    poisoned: { type: [boolean, "null"] }
+    matched_address: { type: [string, "null"] }
+    signals: { type: [array, "null"] }
+    risk_level: { type: [string, "null"] }
+    risk_score: { type: [number, "null"] }
+
+errors:
+  message_path: answer
+  code_path: error
+
+docs:
+  website: https://payeecheck-miner.vercel.app
+  repository: https://github.com/Harshyadav442277/miner/tree/safety-miners/track1-miner/safety-miners
+
+auth:
+  type: none
+
+rate_limit_per_sec: 5
+cache_ttl_sec: 15
+circuit_threshold: 5
+circuit_cooldown_seconds: 30

@@ -116,6 +116,13 @@ test("a payload cannot hide what it does", () => {
   const late = encodeFunctionData({ abi, functionName: "multicall", args: [[...Array.from({ length: 50 }, () => encodeFunctionData({ abi, functionName: "transfer", args: [X, 0n] })), approve]] }); assert.equal(decodeCall(USDC, late).grants.length, 1);
   assert.throws(() => readAsk(JSON.stringify([{ from: V, to: X, value: "0x1" }, { from: V, to: USDC, data: approve }]), E, NOW), /more than one/); assert.throws(() => parseTx(JSON.stringify({ method: "wallet_sendCalls", params: [{ from: V, calls: [{ to: X }, { to: USDC, data: approve }] }] }), E), /more than one/);
   assert.throws(() => parseTx(`{"from":"${V}","to":"${X}","value":"0x1"} {"from":"${V}","to":"${USDC}","data":"${approve}"}`, E), /more than one/); assert.throws(() => parseTx(JSON.stringify({ from: V, to: X, value: "1", chainId: "0x2105" }), E), /chain id 8453/);
+  assert.throws(() => parseTx(`{"from":"${V}","to":"${X}","value":"0x1"} {"note":1} {"sender":"${V}","target":"${USDC}","calldata":"${approve}"}`, E), /more than one/);
+  const safe = parseAbi(["function execTransaction(address,uint256,bytes,uint8,uint256,uint256,uint256,address,address,bytes)", "function deposit()"]), zero = "0x0000000000000000000000000000000000000000" as Address;
+  const exec = (value: bigint, data: Hex, op: number): Hex => encodeFunctionData({ abi: safe, functionName: "execTransaction", args: [X, value, data, op, 0n, 0n, 0n, zero, zero, "0x"] });
+  assert.equal(decodeCall(V, exec(5n, "0x", 0)).transfers[0]!.amount, 5n); assert.equal(level(JSON.stringify({ from: V, to: V, data: exec(0n, "0x", 1) })), "critical");
+  const dep = encodeFunctionData({ abi: safe, functionName: "deposit" }); assert.ok(decodeCall(E.wrapped, dep).understood); assert.ok(!decodeCall(X, dep).understood);
+  const safeTx = (data: string, operation = 0): string => JSON.stringify({ primaryType: "SafeTx", domain: { chainId: 1, verifyingContract: V }, message: { to: USDC, value: "0", data, operation } });
+  assert.equal(level(safeTx(many)), "high"); assert.equal(level(safeTx("0x12345678")), "medium"); assert.equal(level(safeTx("0x", 1)), "critical");
   assert.equal(judgeSite("https://app.uniswap.org@evil.xyz/")!.verdict, "hidden"); assert.equal(hostOf("https://evil.xyz\\@app.uniswap.org"), "evil.xyz"); assert.equal(judgeSite("https://evil.xyz\\@app.uniswap.org")!.verdict, "unknown");
 });
 test("hostile text is read quickly", () => {

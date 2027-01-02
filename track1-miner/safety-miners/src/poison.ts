@@ -43,7 +43,7 @@ const WINDOWS = 5;
 /** The wallet's token transfers over the last blocks the public node will search; null on networks where no node offers that. */
 async function history(wallet: Address, chain: Chain): Promise<{ contacts: Map<string, Contact>; days: number; complete: boolean } | null> {
   if (!chain.logs) return null;
-  const { url, span } = chain.logs, head = Number(await rpc<Hex>([url, ...chain.rpcs], "eth_blockNumber", []));
+  const { url, span } = chain.logs, head = Number(await rpc<Hex>([...chain.rpcs, url], "eth_blockNumber", []));
   const topic = pad(wallet.toLowerCase() as Hex, { size: 32 }), hex = (n: number): Hex => `0x${n.toString(16)}`;
   const jobs = Array.from({ length: WINDOWS }, (_, i) => [[TRANSFER, topic], [TRANSFER, null, topic]].map((topics) =>
     rpc<SimLog[]>([url], "eth_getLogs", [{ fromBlock: hex(head - (i + 1) * span + 1), toBlock: hex(head - i * span), topics }], 5_500).catch(() => null))).flat();

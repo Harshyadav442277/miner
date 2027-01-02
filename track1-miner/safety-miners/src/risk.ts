@@ -45,7 +45,7 @@ export async function addressRisk(address: Address, chain: Chain): Promise<Recor
     ? `${word}: ${list(l.flags.slice(0, 3).map((f) => f.text))}.`
     : `${word}: no sanctions list, issuer freeze list, mixer list or scam report checked names ${l.label ? `${l.label} (${address})` : address}; ${g.signals.filter((x) => x !== "no list checked names it").slice(0, 2).join("; ")}.`;
   return {
-    answer: summary, risk_level: g.level, risk_score: g.score, signals: g.signals, summary,
+    answer: summary, risk_level: g.level.toUpperCase(), risk_score: g.score, signals: g.signals, summary,
     address, address_type: s.kind, known_as: l.label, ens_name: name, transactions_sent: s.kind === "contract" ? null : act.sent, balance: `${amount(act.balance, 18)} ${chain.native}`,
     proxy: proxy ? { kind: proxy.kind, implementation: proxy.implementation, upgradeable: proxy.upgradeable } : null, delegate: s.delegate,
     lists_checked: l.checked, lists_not_read: l.unread, evidence: l.flags.map((f) => ({ finding: f.text, source: f.source })),
